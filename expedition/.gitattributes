@@ -1,0 +1,8 @@
+*.i16 -text
+*.wasm -text
+*.glb -text
+*.ttf -text
+*.webp -text
+*.png -text
+*.jpg -text
+*.mp4 -text

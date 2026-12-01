@@ -1,0 +1,884 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111a19">
+<title>Nguồn ảnh và dữ liệu · Atlas by Road</title>
+<style>
+*{box-sizing:border-box}
+html{color-scheme:dark;scroll-padding-top:2rem;background:#111a19;color:#f2f0e8;font:100%/1.55 system-ui,sans-serif}
+body{margin:auto;padding:2rem clamp(1rem,5vw,5rem) 4rem;max-width:80rem}
+a{color:#a7e4ce;text-decoration-thickness:.08em;text-underline-offset:.19em}
+a:hover{color:#fff}
+a:focus-visible{outline:2px solid #effaab;outline-offset:4px}
+header{max-width:54rem;padding:3.5rem 0 2rem}
+h1,h2{line-height:1.14}
+h1{font-size:clamp(2.4rem,7vw,4.7rem);margin:0 0 1.25rem;letter-spacing:-.045em}
+h2{font-size:1.3rem;margin:.2rem 0}
+p{margin:.55rem 0}
+header p{color:#d1dcd6}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,28rem),1fr));gap:0 2rem}
+article{display:flex;align-items:flex-start;gap:1rem;border-top:1px solid #43524c;padding:1.45rem 0;overflow-wrap:anywhere}
+article:target{border-top:2px solid #a7e4ce}
+article img{width:6rem;aspect-ratio:1;object-fit:cover;border-radius:.35rem}
+article p{font-size:.94rem}
+article span,.meta{color:#bcc9c0}
+nav{display:flex;flex-wrap:wrap;gap:.35rem 1rem;font-size:.92rem}
+@media(max-width:34rem){article img{width:4.65rem}}
+</style>
+<nav aria-label="Điều hướng"><a href="./">Về game</a>
+  <a href="data-credits.html">Nguồn cảnh 3D</a></nav>
+<header>
+  <h1>Nguồn ảnh và dữ liệu</h1>
+  <p>Tọa độ các địa danh lấy từ Wikidata theo
+    <a href="https://www.wikidata.org/wiki/Wikidata:Licensing">CC0</a>.
+    Lời gợi ý và phần khám phá được viết bằng tiếng Việt cho Atlas by Road.</p>
+  <p>Ảnh được thu nhỏ, chuyển sang WebP và có thể cắt khung khi hiển thị. Bản ảnh trong game
+    mang giấy phép ghi bên dưới từng tác phẩm.
+    <a href="data/places.json">Danh mục địa danh</a> ·
+    <a href="data/fleet-photos.json">Danh mục ảnh phương tiện</a>.</p>
+  <p><a href="data/panoramas.json">Danh mục ảnh toàn cảnh 360°</a>
+    ghi tọa độ máy ảnh và nguồn xác nhận ảnh cầu. Ảnh toàn cảnh giữ nguyên toàn bộ trường nhìn.</p>
+</header>
+<main>
+    <article id="ha-long-bay">
+      <img src="assets/places/ha-long-bay.webp" loading="lazy" alt="">
+      <div>
+        <h2>Vịnh Hạ Long</h2>
+        <p class="meta">Việt Nam · Châu Á</p>
+        <p>Ha Long Bay in 2019.jpg <span>— Taewangkorea</span></p>
+        <nav aria-label="Nguồn Vịnh Hạ Long">
+          <a href="https://commons.wikimedia.org/wiki/File:Ha_Long_Bay_in_2019.jpg">Ảnh gốc</a>
+          <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>
+          <a href="https://www.wikidata.org/wiki/Q190128">Tọa độ</a> <a href="https://en.wikipedia.org/wiki/H%E1%BA%A1_Long_Bay">Đọc thêm</a>
+        </nav>
+      </div>
+    </article>
+
+    <article id="angkor-wat">
+      <img src="assets/places/angkor-wat.webp" loading="lazy" alt="">
+      <div>
+        <h2>Angkor Wat</h2>
+        <p class="meta">Campuchia · Châu Á</p>
+        <p>Angkor Wat.jpg <span>— Bjørn Christian Tørrissen</span></p>
+        <nav aria-label="Nguồn Angkor Wat">
+          <a href="https://commons.wikimedia.org/wiki/File:Angkor_Wat.jpg">Ảnh gốc</a>
+          <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>
+          <a href="https://www.wikidata.org/wiki/Q43473">Tọa độ</a> <a href="https://en.wikipedia.org/wiki/Angkor_Wat">Đọc thêm</a>
+        </nav>
+      </div>
+    </article>
+
+    <article id="mount-fuji">
+      <img src="assets/places/mount-fuji.webp" loading="lazy" alt="">
+      <div>
+        <h2>Núi Phú Sĩ</h2>
+        <p class="meta">Nhật Bản · Châu Á</p>
+        <p>View of Mount Fuji from Ōwakudani 20211202.jpg <span>— Suicasmo</span></p>
+        <nav aria-label="Nguồn Núi Phú Sĩ">
+          <a href="https://commons.wikimedia.org/wiki/File:View_of_Mount_Fuji_from_%C5%8Cwakudani_20211202.jpg">Ảnh gốc</a>
+          <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>
+          <a href="https://www.wikidata.org/wiki/Q39231">Tọa độ</a> <a href="https://en.wikipedia.org/wiki/Mount_Fuji">Đọc thêm</a>
+        </nav>
+      </div>
+    </article>
+
+    <article id="taj-mahal">
+      <img src="assets/places/taj-mahal.webp" loading="lazy" alt="">
+      <div>
+        <h2>Taj Mahal</h2>
+        <p class="meta">Ấn Độ · Châu Á</p>
+        <p>Aks The Reflection Taj Mahal.jpg <span>— Antrix3</span></p>
+        <nav aria-label="Nguồn Taj Mahal">
+          <a href="https://commons.wikimedia.org/wiki/File:Aks_The_Reflection_Taj_Mahal.jpg">Ảnh gốc</a>
+          <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>
+          <a href="https://www.wikidata.org/wiki/Q9141">Tọa độ</a> <a href="https://en.wikipedia.org/wiki/Taj_Mahal">Đọc thêm</a>
+        </nav>
+      </div>
+    </article>
+
+    <article id="petra">
+      <img src="assets/places/petra.webp" loading="lazy" alt="">
+      <div>
+        <h2>Kho báu Al-Khazneh</h2>
+        <p class="meta">Jordan · Châu Á</p>
+        <p>Al khazneh.jpg <span>— Susanahajer</span></p>
+        <nav aria-label="Nguồn Kho báu Al-Khazneh">
+          <a href="https://commons.wikimedia.org/wiki/File:Al_khazneh.jpg">Ảnh gốc</a>
+          <a href="https://creativecommons.org/licenses/by-sa/3.0">CC BY-SA 3.0</a>
+          <a href="https://www.wikidata.org/wiki/Q1259626">Tọa độ</a> <a href="https://en.wikipedia.org/wiki/Al-Khazneh">Đọc thêm</a>
+        </nav>
+      </div>
+    </article>
+
+    <article id="bagan">
+      <img src="assets/places/bagan.webp" loading="lazy" alt="">
+      <div>
+        <h2>Cố đô Bagan</h2>
+        <p class="meta">Myanmar · Châu Á</p>
+        <p>Bagan, Burma.jpg <span>— Corto Maltese 1999</span></p>
+        <nav aria-label="Nguồn Cố đô Bagan">
+          <a href="https://commons.wikimedia.org/wiki/File:Bagan,_Burma.jpg">Ảnh gốc</a>
+          <a href="https://creativecommons.org/licenses/by/2.0">CC BY 2.0</a>
+          <a href="https://www.wikidata.org/wiki/Q29317">Tọa độ</a> <a href="https://en.wikipedia.org/wiki/Bagan">Đọc thêm</a>
+        </nav>
+      </div>
+    </article>
+
+    <article id="borobudur">
+      <img src="assets/places/borobudur.webp" loading="lazy" alt="">
+      <div>
+        <h2>Đền Borobudur</h2>
+        <p class="meta">Indonesia · Châu Á</p>
+        <p>Pradaksina.jpg <span>— Heri nugroho</span></p>
+        <nav aria-label="Nguồn Đền Borobudur">
+          <a href="https://commons.wikimedia.org/wiki/File:Pradaksina.jpg">Ảnh gốc</a>
+          <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>
+          <a href="https://www.wikidata.org/wiki/Q42798">Tọa độ</a> <a href="https://en.wikipedia.org/wiki/Borobudur">Đọc thêm</a>
+        </nav>
+      </div>
+    </article>
+
+    <article id="great-wall">
+      <img src="assets/places/great-wall.webp" loading="lazy" alt="">
+      <div>
+        <h2>Vạn Lý Trường Thành tại Mộ Điền Dục</h2>
+        <p class="meta">Trung Quốc · Châu Á</p>
+        <p>Great Wall of China July 2006.JPG <span>— Velatrix</span></p>
+        <nav aria-label="Nguồn Vạn Lý Trường Thành tại Mộ Điền Dục">
+          <a href="https://commons.wikimedia.org/wiki/File:Great_Wall_of_China_July_2006.JPG">Ảnh gốc</a>
+          <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.en">CC0</a>
+          <a href="https://www.wikidata.org/wiki/Q212610">Tọa độ</a> <a href="https://en.wikipedia.org/wiki/Mutianyu">Đọc thêm</a>
+        </nav>
+      </div>
+    </article>
+
+    <article id="sigiriya">
+      <img src="assets/places/sigiriya.webp" loading="lazy" alt="">
+      <div>
+        <h2>Pháo đài Sigiriya</h2>
+        <p class="meta">Sri Lanka · Châu Á</p>
+        <p>Sigiriya (141688197).jpeg <span>— Wrobell</span></p>
+        <nav aria-label="Nguồn Pháo đài Sigiriya">
+          <a href="https://commons.wikimedia.org/wiki/File:Sigiriya_(141688197).jpeg">Ảnh gốc</a>
+          <a href="https://creativecommons.org/licenses/by-sa/3.0">CC BY-SA 3.0</a>
+          <a href="https://www.wikidata.org/wiki/Q272153">Tọa độ</a> <a href="https://en.wikipedia.org/wiki/Sigiriya">Đọc thêm</a>
+        </nav>
+      </div>
+    </article>
+
+    <article id="bromo">
+      <img src="assets/places/bromo.webp" loading="lazy" alt="">
+      <div>
+        <h2>Núi Bromo</h2>
+        <p class="meta">Indonesia · Châu Á</p>
+        <p>Bromo-Semeru-Batok-Widodaren.jpg <span>— Riza Nugraha</span></p>
+        <nav aria-label="Nguồn Núi Bromo">
+          <a href="https://commons.wikimedia.org/wiki/File:Bromo-Semeru-Batok-Widodaren.jpg">Ảnh gốc</a>
+          <a href="https://creativecommons.org/licenses/by/2.0">CC BY 2.0</a>
+          <a href="https://www.wikidata.org/wiki/Q679590">Tọa độ</a> <a href="https://en.wikipedia.org/wiki/Mount_Bromo">Đọc thêm</a>
+        </nav>
+      </div>
+    </article>
+
+    <article id="pyramids">
+      <img src="assets/places/pyramids.webp" loading="lazy" alt="">
+      <div>
+        <h2>Kim tự tháp Giza</h2>
+        <p class="meta">Ai Cập · Châu Phi</p>
+        <p>Pyramids of the Giza Necropolis.jpg <span>— KennyOMG</span></p>
+        <nav aria-label="Nguồn Kim tự tháp Giza">
+          <a href="https://commons.wikimedia.org/wiki/File:Pyramids_of_the_Giza_Necropolis.jpg">Ảnh gốc</a>
+          <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>
+          <a href="https://www.wikidata.org/wiki/Q12508">Tọa độ</a> <a href="https://en.wikipedia.org/wiki/Giza_pyramid_complex">Đọc thêm</a>
+        </nav>
+      </div>
+    </article>
+
+    <article id="victoria-falls">
+      <img src="assets/places/victoria-falls.webp" loading="lazy" alt="">
+      <div>
+        <h2>Thác Victoria</h2>
+        <p class="meta">Zambia / Zimbabwe · Châu Phi</p>
+        <p>Aerial view of Victoria Falls, August 2018.jpg <span>— Murray Foubister</span></p>
+        <nav aria-label="Nguồn Thác Victoria">
+          <a href="https://commons.wikimedia.org/wiki/File:Aerial_view_of_Victoria_Falls,_August_2018.jpg">Ảnh gốc</a>
+          <a href="https://creativecommons.org/licenses/by-sa/2.0">CC BY-SA 2.0</a>
+          <a href="https://www.wikidata.org/wiki/Q43278">Tọa độ</a> <a href="https://en.wikipedia.org/wiki/Victoria_Falls">Đọc thêm</a>
+        </nav>
+      </div>
+    </article>
+
+    <article id="table-mountain">
+      <img src="assets/places/table-mountain.webp" loading="lazy" alt="">
+      <div>
+        <h2>Núi Bàn</h2>
+        <p class="meta">Nam Phi · Châu Phi</p>
+        <p>Table Mountain DanieVDM.jpg <span>— Danie van der Merwe from Cape Town, South Africa</span></p>
+        <nav aria-label="Nguồn Núi Bàn">
+          <a href="https://commons.wikimedia.org/wiki/File:Table_Mountain_DanieVDM.jpg">Ảnh gốc</a>
+          <a href="https://creativecommons.org/licenses/by/2.0">CC BY 2.0</a>
+          <a href="https://www.wikidata.org/wiki/Q213360">Tọa độ</a> <a href="https://en.wikipedia.org/wiki/Table_Mountain">Đọc thêm</a>
+        </nav>
+      </div>
+    </article>
+
+    <article id="sossusvlei">
+      <img src="assets/places/sossusvlei.webp" loading="lazy" alt="">
+      <div>
+        <h2>Chảo đất sét Sossusvlei</h2>
+        <p class="meta">Namibia · Châu Phi</p>
+        <p>Sossusvlei Dune Namib Desert Namibia Luca Galuzzi 2004.JPG <span>— Luca Galuzzi ( Lucag )</span></p>
+        <nav aria-label="Nguồn Chảo đất sét Sossusvlei">
+          <a href="https://commons.wikimedia.org/wiki/File:Sossusvlei_Dune_Namib_Desert_Namibia_Luca_Galuzzi_2004.JPG">Ảnh gốc</a>
+          <a href="https://creativecommons.org/licenses/by-sa/2.5">CC BY-SA 2.5</a>
+          <a href="https://www.wikidata.org/wiki/Q1932730">Tọa độ</a> <a href="https://en.wikipedia.org/wiki/Sossusvlei">Đọc thêm</a>
+        </nav>
+      </div>
+    </article>
+
+    <article id="kilimanjaro">
+      <img src="assets/places/kilimanjaro.webp" loading="lazy" alt="">
+      <div>
+        <h2>Núi Kilimanjaro</h2>
+        <p class="meta">Tanzania · Châu Phi</p>
+        <p>Kilimanjaro from Amboseli.jpg <span>— © Sergey Pesterev / Wikimedia Commons</span></p>
+        <nav aria-label="Nguồn Núi Kilimanjaro">
+          <a href="https://commons.wikimedia.org/wiki/File:Kilimanjaro_from_Amboseli.jpg">Ảnh gốc</a>
+          <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>
+          <a href="https://www.wikidata.org/wiki/Q7296">Tọa độ</a> <a href="https://en.wikipedia.org/wiki/Mount_Kilimanjaro">Đọc thêm</a>
+        </nav>
+      </div>
+    </article>
+
+    <article id="lalibela">
+      <img src="assets/places/lalibela.webp" loading="lazy" alt="">
+      <div>
+        <h2>Nhà thờ Thánh George</h2>
+        <p class="meta">Ethiopia · Châu Phi</p>
+        <p>Lalibela, san giorgio, esterno 24.jpg <span>— Sailko</span></p>
+        <nav aria-label="Nguồn Nhà thờ Thánh George">
+          <a href="https://commons.wikimedia.org/wiki/File:Lalibela,_san_giorgio,_esterno_24.jpg">Ảnh gốc</a>
+          <a href="https://creativecommons.org/licenses/by/3.0">CC BY 3.0</a>
+          <a href="https://www.wikidata.org/wiki/Q7971367">Tọa độ</a> <a href="https://en.wikipedia.org/wiki/Church_of_Saint_George,_Lalibela">Đọc thêm</a>
+        </nav>
+      </div>
+    </article>
+
+    <article id="ait-benhaddou">
+      <img src="assets/places/ait-benhaddou.webp" loading="lazy" alt="">
+      <div>
+        <h2>Làng thành Aït Ben Haddou</h2>
+        <p class="meta">Maroc · Châu Phi</p>
+        <p>Ksar Aït Benhaddou, Marocco (أيت بن حدو، المغرب, ⴰⵢⵜ ⵃⴰⴷⴷⵓ).jpg <span>— Petar Milošević</span></p>
+        <nav aria-label="Nguồn Làng thành Aït Ben Haddou">
+          <a href="https://commons.wikimedia.org/wiki/File:Ksar_A%C3%AFt_Benhaddou,_Marocco_(%D8%A3%D9%8A%D8%AA_%D8%A8%D9%86_%D8%AD%D8%AF%D9%88%D8%8C_%D8%A7%D9%84%D9%85%D8%BA%D8%B1%D8%A8,_%E2%B4%B0%E2%B5%A2%E2%B5%9C_%E2%B5%83%E2%B4%B0%E2%B4%B7%E2%B4%B7%E2%B5%93).jpg">Ảnh gốc</a>
+          <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>
+          <a href="https://www.wikidata.org/wiki/Q309436">Tọa độ</a> <a href="https://en.wikipedia.org/wiki/A%C3%AFt_Benhaddou">Đọc thêm</a>
+        </nav>
+      </div>
+    </article>
+
+    <article id="avenue-baobabs">
+      <img src="assets/places/avenue-baobabs.webp" loading="lazy" alt="">
+      <div>
+        <h2>Đại lộ Bao báp</h2>
+        <p class="meta">Madagascar · Châu Phi</p>
+        <p>Adansonia grandidieri Pat Hooper.jpg <span>— Pat Hooper from Chicago, IL, USA</span></p>
+        <nav aria-label="Nguồn Đại lộ Bao báp">
+          <a href="https://commons.wikimedia.org/wiki/File:Adansonia_grandidieri_Pat_Hooper.jpg">Ảnh gốc</a>
+          <a href="https://creativecommons.org/licenses/by-sa/2.0">CC BY-SA 2.0</a>
+          <a href="https://www.wikidata.org/wiki/Q788084">Tọa độ</a> <a href="https://en.wikipedia.org/wiki/Avenue_of_the_Baobabs">Đọc thêm</a>
+        </nav>
+      </div>
+    </article>
+
+    <article id="mont-saint-michel">
+      <img src="assets/places/mont-saint-michel.webp" loading="lazy" alt="">
+      <div>
+        <h2>Mont-Saint-Michel</h2>
+        <p class="meta">Pháp · Châu Âu</p>
+        <p>Mont-Saint-Michel vu du ciel.jpg <span>— Amaustan</span></p>
+        <nav aria-label="Nguồn Mont-Saint-Michel">
+          <a href="https://commons.wikimedia.org/wiki/File:Mont-Saint-Michel_vu_du_ciel.jpg">Ảnh gốc</a>
+          <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>
+          <a href="https://www.wikidata.org/wiki/Q20892">Tọa độ</a> <a href="https://en.wikipedia.org/wiki/Mont-Saint-Michel">Đọc thêm</a>
+        </nav>
+      </div>
+    </article>
+
+    <article id="geirangerfjord">
+      <img src="assets/places/geirangerfjord.webp" loading="lazy" alt="">
+      <div>
+        <h2>Vịnh Geiranger</h2>
+        <p class="meta">Na Uy · Châu Âu</p>
+        <p>Geirangerfjord from Ørnesvingen, 2013 June.jpg <span>— Ximonic (Simo Räsänen)</span></p>
+        <nav aria-label="Nguồn Vịnh Geiranger">
+          <a href="https://commons.wikimedia.org/wiki/File:Geirangerfjord_from_%C3%98rnesvingen,_2013_June.jpg">Ảnh gốc</a>
+          <a href="https://creativecommons.org/licenses/by-sa/3.0">CC BY-SA 3.0</a>
+          <a href="https://www.wikidata.org/wiki/Q193989">Tọa độ</a> <a href="https://en.wikipedia.org/wiki/Geirangerfjord">Đọc thêm</a>
+        </nav>
+      </div>
+    </article>
+
+    <article id="meteora">
+      <img src="assets/places/meteora.webp" loading="lazy" alt="">
+      <div>
+        <h2>Tu viện Meteora</h2>
+        <p class="meta">Hy Lạp · Châu Âu</p>
+        <p>Meteora&#x27;s monastery 2.jpg <span>— Stathis floros</span></p>
+        <nav aria-label="Nguồn Tu viện Meteora">
+          <a href="https://commons.wikimedia.org/wiki/File:Meteora%27s_monastery_2.jpg">Ảnh gốc</a>
+          <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>
+          <a href="https://www.wikidata.org/wiki/Q3125051">Tọa độ</a> <a href="https://en.wikipedia.org/wiki/Meteora">Đọc thêm</a>
+        </nav>
+      </div>
+    </article>
+
+    <article id="matterhorn">
+      <img src="assets/places/matterhorn.webp" loading="lazy" alt="">
+      <div>
+        <h2>Đỉnh Matterhorn</h2>
+        <p class="meta">Thụy Sĩ / Ý · Châu Âu</p>
+        <p>Matterhorn from Domhütte - 2.jpg <span>— Photo: chil, on Camptocamp.org Derivative work: Zacharie Grossen</span></p>
+        <nav aria-label="Nguồn Đỉnh Matterhorn">
+          <a href="https://commons.wikimedia.org/wiki/File:Matterhorn_from_Domh%C3%BCtte_-_2.jpg">Ảnh gốc</a>
+          <a href="https://creativecommons.org/licenses/by-sa/3.0">CC BY-SA 3.0</a>
+          <a href="https://www.wikidata.org/wiki/Q1374">Tọa độ</a> <a href="https://en.wikipedia.org/wiki/Matterhorn">Đọc thêm</a>
+        </nav>
+      </div>
+    </article>
+
+    <article id="giants-causeway">
+      <img src="assets/places/giants-causeway.webp" loading="lazy" alt="">
+      <div>
+        <h2>Ghềnh đá Giant’s Causeway</h2>
+        <p class="meta">Vương quốc Anh · Châu Âu</p>
+        <p>Causeway-code poet-4.jpg <span>— code poet on flickr.</span></p>
+        <nav aria-label="Nguồn Ghềnh đá Giant’s Causeway">
+          <a href="https://commons.wikimedia.org/wiki/File:Causeway-code_poet-4.jpg">Ảnh gốc</a>
+          <a href="https://creativecommons.org/licenses/by-sa/2.0">CC BY-SA 2.0</a>
+          <a href="https://www.wikidata.org/wiki/Q106187">Tọa độ</a> <a href="https://en.wikipedia.org/wiki/Giant%27s_Causeway">Đọc thêm</a>
+        </nav>
+      </div>
+    </article>
+
+    <article id="gullfoss">
+      <img src="assets/places/gullfoss.webp" loading="lazy" alt="">
+      <div>
+        <h2>Thác Gullfoss</h2>
+        <p class="meta">Iceland · Châu Âu</p>
+        <p>Gullfoss from the Air (cropped).jpg <span>— Nickspix</span></p>
+        <nav aria-label="Nguồn Thác Gullfoss">
+          <a href="https://commons.wikimedia.org/wiki/File:Gullfoss_from_the_Air_(cropped).jpg">Ảnh gốc</a>
+          <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>
+          <a href="https://www.wikidata.org/wiki/Q38519">Tọa độ</a> <a href="https://en.wikipedia.org/wiki/Gullfoss">Đọc thêm</a>
+        </nav>
+      </div>
+    </article>
+
+    <article id="neuschwanstein">
+      <img src="assets/places/neuschwanstein.webp" loading="lazy" alt="">
+      <div>
+        <h2>Lâu đài Neuschwanstein</h2>
+        <p class="meta">Đức · Châu Âu</p>
+        <p>Schloss Neuschwanstein (45 mm).jpg <span>— AuHaidhausen</span></p>
+        <nav aria-label="Nguồn Lâu đài Neuschwanstein">
+          <a href="https://commons.wikimedia.org/wiki/File:Schloss_Neuschwanstein_(45_mm).jpg">Ảnh gốc</a>
+          <a href="https://creativecommons.org/licenses/by/4.0">CC BY 4.0</a>
+          <a href="https://www.wikidata.org/wiki/Q4152">Tọa độ</a> <a href="https://en.wikipedia.org/wiki/Neuschwanstein_Castle">Đọc thêm</a>
+        </nav>
+      </div>
+    </article>
+
+    <article id="plitvice">
+      <img src="assets/places/plitvice.webp" loading="lazy" alt="">
+      <div>
+        <h2>Hồ Plitvice</h2>
+        <p class="meta">Croatia · Châu Âu</p>
+        <p>Cascade of waterfalls in Plitvice Lakes National Park. Croatia.jpg <span>— Zysko serhii</span></p>
+        <nav aria-label="Nguồn Hồ Plitvice">
+          <a href="https://commons.wikimedia.org/wiki/File:Cascade_of_waterfalls_in_Plitvice_Lakes_National_Park._Croatia.jpg">Ảnh gốc</a>
+          <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>
+          <a href="https://www.wikidata.org/wiki/Q189849">Tọa độ</a> <a href="https://en.wikipedia.org/wiki/Plitvice_Lakes_National_Park">Đọc thêm</a>
+        </nav>
+      </div>
+    </article>
+
+    <article id="grand-canyon">
+      <img src="assets/places/grand-canyon.webp" loading="lazy" alt="">
+      <div>
+        <h2>Grand Canyon</h2>
+        <p class="meta">Hoa Kỳ · Bắc Mỹ</p>
+        <p>View from Mather Point.jpg <span>— Michael Quinn (National Park Service)</span></p>
+        <nav aria-label="Nguồn Grand Canyon">
+          <a href="https://commons.wikimedia.org/wiki/File:View_from_Mather_Point.jpg">Ảnh gốc</a>
+          <a href="https://commons.wikimedia.org/wiki/File:View_from_Mather_Point.jpg#Licensing">Public domain</a>
+          <a href="https://www.wikidata.org/wiki/Q118841">Tọa độ</a> <a href="https://en.wikipedia.org/wiki/Grand_Canyon">Đọc thêm</a>
+        </nav>
+      </div>
+    </article>
+
+    <article id="chichen-itza">
+      <img src="assets/places/chichen-itza.webp" loading="lazy" alt="">
+      <div>
+        <h2>Kim tự tháp Kukulcán</h2>
+        <p class="meta">Mexico · Bắc Mỹ</p>
+        <p>Chichen Itza 3.jpg <span>— Daniel Schwen</span></p>
+        <nav aria-label="Nguồn Kim tự tháp Kukulcán">
+          <a href="https://commons.wikimedia.org/wiki/File:Chichen_Itza_3.jpg">Ảnh gốc</a>
+          <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>
+          <a href="https://www.wikidata.org/wiki/Q1128327">Tọa độ</a> <a href="https://en.wikipedia.org/wiki/El_Castillo,_Chichen_Itza">Đọc thêm</a>
+        </nav>
+      </div>
+    </article>
+
+    <article id="moraine-lake">
+      <img src="assets/places/moraine-lake.webp" loading="lazy" alt="">
+      <div>
+        <h2>Hồ Moraine</h2>
+        <p class="meta">Canada · Bắc Mỹ</p>
+        <p>Moraine Lake 17092005.jpg <span>— Gorgo</span></p>
+        <nav aria-label="Nguồn Hồ Moraine">
+          <a href="https://commons.wikimedia.org/wiki/File:Moraine_Lake_17092005.jpg">Ảnh gốc</a>
+          <a href="https://commons.wikimedia.org/wiki/File:Moraine_Lake_17092005.jpg#Licensing">Public domain</a>
+          <a href="https://www.wikidata.org/wiki/Q1072342">Tọa độ</a> <a href="https://en.wikipedia.org/wiki/Moraine_Lake">Đọc thêm</a>
+        </nav>
+      </div>
+    </article>
+
+    <article id="niagara">
+      <img src="assets/places/niagara.webp" loading="lazy" alt="">
+      <div>
+        <h2>Thác Niagara</h2>
+        <p class="meta">Canada / Hoa Kỳ · Bắc Mỹ</p>
+        <p>3Falls Niagara.jpg <span>— Saffron Blaze</span></p>
+        <nav aria-label="Nguồn Thác Niagara">
+          <a href="https://commons.wikimedia.org/wiki/File:3Falls_Niagara.jpg">Ảnh gốc</a>
+          <a href="https://creativecommons.org/licenses/by-sa/3.0">CC BY-SA 3.0</a>
+          <a href="https://www.wikidata.org/wiki/Q34221">Tọa độ</a> <a href="https://en.wikipedia.org/wiki/Niagara_Falls">Đọc thêm</a>
+        </nav>
+      </div>
+    </article>
+
+    <article id="tikal">
+      <img src="assets/places/tikal.webp" loading="lazy" alt="">
+      <div>
+        <h2>Đền Báo Đốm tại Tikal</h2>
+        <p class="meta">Guatemala · Bắc Mỹ</p>
+        <p>Tikal Temple I, Funerary Pyramid of Hasaw Chan K&#x27;awil (9791284993).jpg <span>— Gary Todd from Xinzheng, China</span></p>
+        <nav aria-label="Nguồn Đền Báo Đốm tại Tikal">
+          <a href="https://commons.wikimedia.org/wiki/File:Tikal_Temple_I,_Funerary_Pyramid_of_Hasaw_Chan_K%27awil_(9791284993).jpg">Ảnh gốc</a>
+          <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.en">CC0</a>
+          <a href="https://www.wikidata.org/wiki/Q2185890">Tọa độ</a> <a href="https://en.wikipedia.org/wiki/Tikal_Temple_I">Đọc thêm</a>
+        </nav>
+      </div>
+    </article>
+
+    <article id="pitons">
+      <img src="assets/places/pitons.webp" loading="lazy" alt="">
+      <div>
+        <h2>Hai đỉnh Pitons</h2>
+        <p class="meta">Saint Lucia · Bắc Mỹ</p>
+        <p>Soufriere, St. Lucia Sunset 1.jpg <span>— Jim Vajda</span></p>
+        <nav aria-label="Nguồn Hai đỉnh Pitons">
+          <a href="https://commons.wikimedia.org/wiki/File:Soufriere,_St._Lucia_Sunset_1.jpg">Ảnh gốc</a>
+          <a href="https://creativecommons.org/licenses/by/2.0">CC BY 2.0</a>
+          <a href="https://www.wikidata.org/wiki/Q639487">Tọa độ</a> <a href="https://en.wikipedia.org/wiki/Pitons_(Saint_Lucia)">Đọc thêm</a>
+        </nav>
+      </div>
+    </article>
+
+    <article id="delicate-arch">
+      <img src="assets/places/delicate-arch.webp" loading="lazy" alt="">
+      <div>
+        <h2>Vòm đá Delicate Arch</h2>
+        <p class="meta">Hoa Kỳ · Bắc Mỹ</p>
+        <p>Delicate arch sunset.jpg <span>— Palacemusic</span></p>
+        <nav aria-label="Nguồn Vòm đá Delicate Arch">
+          <a href="https://commons.wikimedia.org/wiki/File:Delicate_arch_sunset.jpg">Ảnh gốc</a>
+          <a href="https://creativecommons.org/licenses/by-sa/3.0">CC BY-SA 3.0</a>
+          <a href="https://www.wikidata.org/wiki/Q2300616">Tọa độ</a> <a href="https://en.wikipedia.org/wiki/Delicate_Arch">Đọc thêm</a>
+        </nav>
+      </div>
+    </article>
+
+    <article id="machu-picchu">
+      <img src="assets/places/machu-picchu.webp" loading="lazy" alt="">
+      <div>
+        <h2>Machu Picchu</h2>
+        <p class="meta">Peru · Nam Mỹ</p>
+        <p>Machu Picchu, 2023 (012).jpg <span>— Draceane</span></p>
+        <nav aria-label="Nguồn Machu Picchu">
+          <a href="https://commons.wikimedia.org/wiki/File:Machu_Picchu,_2023_(012).jpg">Ảnh gốc</a>
+          <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>
+          <a href="https://www.wikidata.org/wiki/Q676203">Tọa độ</a> <a href="https://en.wikipedia.org/wiki/Machu_Picchu">Đọc thêm</a>
+        </nav>
+      </div>
+    </article>
+
+    <article id="iguazu">
+      <img src="assets/places/iguazu.webp" loading="lazy" alt="">
+      <div>
+        <h2>Thác Iguazú</h2>
+        <p class="meta">Argentina / Brazil · Nam Mỹ</p>
+        <p>Aerial Foz de Iguaçu 26 Nov 2005.jpg <span>— Mariordo (Mario Roberto Durán Ortiz)</span></p>
+        <nav aria-label="Nguồn Thác Iguazú">
+          <a href="https://commons.wikimedia.org/wiki/File:Aerial_Foz_de_Igua%C3%A7u_26_Nov_2005.jpg">Ảnh gốc</a>
+          <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>
+          <a href="https://www.wikidata.org/wiki/Q36332">Tọa độ</a> <a href="https://en.wikipedia.org/wiki/Iguazu_Falls">Đọc thêm</a>
+        </nav>
+      </div>
+    </article>
+
+    <article id="salar-uyuni">
+      <img src="assets/places/salar-uyuni.webp" loading="lazy" alt="">
+      <div>
+        <h2>Đồng muối Uyuni</h2>
+        <p class="meta">Bolivia · Nam Mỹ</p>
+        <p>Salar de Uyuni, Bolivia, 2016-02-04, DD 10-12 HDR.JPG <span>— Diego Delso</span></p>
+        <nav aria-label="Nguồn Đồng muối Uyuni">
+          <a href="https://commons.wikimedia.org/wiki/File:Salar_de_Uyuni,_Bolivia,_2016-02-04,_DD_10-12_HDR.JPG">Ảnh gốc</a>
+          <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>
+          <a href="https://www.wikidata.org/wiki/Q76122">Tọa độ</a> <a href="https://en.wikipedia.org/wiki/Salar_de_Uyuni">Đọc thêm</a>
+        </nav>
+      </div>
+    </article>
+
+    <article id="torres-paine">
+      <img src="assets/places/torres-paine.webp" loading="lazy" alt="">
+      <div>
+        <h2>Vườn quốc gia Torres del Paine</h2>
+        <p class="meta">Chile · Nam Mỹ</p>
+        <p>Cerro Paine Grande reflected in Grey Lake.jpg <span>— Stch2022</span></p>
+        <nav aria-label="Nguồn Vườn quốc gia Torres del Paine">
+          <a href="https://commons.wikimedia.org/wiki/File:Cerro_Paine_Grande_reflected_in_Grey_Lake.jpg">Ảnh gốc</a>
+          <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.en">CC0</a>
+          <a href="https://www.wikidata.org/wiki/Q901646">Tọa độ</a> <a href="https://en.wikipedia.org/wiki/Torres_del_Paine_National_Park">Đọc thêm</a>
+        </nav>
+      </div>
+    </article>
+
+    <article id="perito-moreno">
+      <img src="assets/places/perito-moreno.webp" loading="lazy" alt="">
+      <div>
+        <h2>Sông băng Perito Moreno</h2>
+        <p class="meta">Argentina · Nam Mỹ</p>
+        <p>Perito Moreno Glacier 2023.jpg <span>— Fernando</span></p>
+        <nav aria-label="Nguồn Sông băng Perito Moreno">
+          <a href="https://commons.wikimedia.org/wiki/File:Perito_Moreno_Glacier_2023.jpg">Ảnh gốc</a>
+          <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>
+          <a href="https://www.wikidata.org/wiki/Q367943">Tọa độ</a> <a href="https://en.wikipedia.org/wiki/Perito_Moreno_Glacier">Đọc thêm</a>
+        </nav>
+      </div>
+    </article>
+
+    <article id="rano-raraku">
+      <img src="assets/places/rano-raraku.webp" loading="lazy" alt="">
+      <div>
+        <h2>Miệng núi lửa Rano Raraku</h2>
+        <p class="meta">Chile · Châu Đại Dương</p>
+        <p>Rano-Raraku-Panorama-2013.jpg <span>— Bjørn Christian Tørrissen</span></p>
+        <nav aria-label="Nguồn Miệng núi lửa Rano Raraku">
+          <a href="https://commons.wikimedia.org/wiki/File:Rano-Raraku-Panorama-2013.jpg">Ảnh gốc</a>
+          <a href="https://creativecommons.org/licenses/by-sa/3.0">CC BY-SA 3.0</a>
+          <a href="https://www.wikidata.org/wiki/Q937167">Tọa độ</a> <a href="https://en.wikipedia.org/wiki/Rano_Raraku">Đọc thêm</a>
+        </nav>
+      </div>
+    </article>
+
+    <article id="uluru">
+      <img src="assets/places/uluru.webp" loading="lazy" alt="">
+      <div>
+        <h2>Khối đá Uluru</h2>
+        <p class="meta">Úc · Châu Đại Dương</p>
+        <p>ULURU.jpg <span>— Ek2030372672</span></p>
+        <nav aria-label="Nguồn Khối đá Uluru">
+          <a href="https://commons.wikimedia.org/wiki/File:ULURU.jpg">Ảnh gốc</a>
+          <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>
+          <a href="https://www.wikidata.org/wiki/Q33910">Tọa độ</a> <a href="https://en.wikipedia.org/wiki/Uluru">Đọc thêm</a>
+        </nav>
+      </div>
+    </article>
+
+    <article id="milford-sound">
+      <img src="assets/places/milford-sound.webp" loading="lazy" alt="">
+      <div>
+        <h2>Vịnh Milford Sound</h2>
+        <p class="meta">New Zealand · Châu Đại Dương</p>
+        <p>Milford Sound (New Zealand).JPG <span>— Maros M r a z (Maros)</span></p>
+        <nav aria-label="Nguồn Vịnh Milford Sound">
+          <a href="https://commons.wikimedia.org/wiki/File:Milford_Sound_(New_Zealand).JPG">Ảnh gốc</a>
+          <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>
+          <a href="https://www.wikidata.org/wiki/Q187197">Tọa độ</a> <a href="https://en.wikipedia.org/wiki/Milford_Sound">Đọc thêm</a>
+        </nav>
+      </div>
+    </article>
+
+    <article id="twelve-apostles">
+      <img src="assets/places/twelve-apostles.webp" loading="lazy" alt="">
+      <div>
+        <h2>Các trụ đá Mười Hai Tông Đồ</h2>
+        <p class="meta">Úc · Châu Đại Dương</p>
+        <p>The Twelve Apostles 2011.jpg <span>— Michael J Fromholtz</span></p>
+        <nav aria-label="Nguồn Các trụ đá Mười Hai Tông Đồ">
+          <a href="https://commons.wikimedia.org/wiki/File:The_Twelve_Apostles_2011.jpg">Ảnh gốc</a>
+          <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>
+          <a href="https://www.wikidata.org/wiki/Q475623">Tọa độ</a> <a href="https://en.wikipedia.org/wiki/The_Twelve_Apostles_(Victoria)">Đọc thêm</a>
+        </nav>
+      </div>
+    </article>
+
+    <article id="whitehaven">
+      <img src="assets/places/whitehaven.webp" loading="lazy" alt="">
+      <div>
+        <h2>Bãi biển Whitehaven</h2>
+        <p class="meta">Úc · Châu Đại Dương</p>
+        <p>Whitehaven Beach, Whitsunday Island, Queensland.jpg <span>— Slug69</span></p>
+        <nav aria-label="Nguồn Bãi biển Whitehaven">
+          <a href="https://commons.wikimedia.org/wiki/File:Whitehaven_Beach,_Whitsunday_Island,_Queensland.jpg">Ảnh gốc</a>
+          <a href="https://creativecommons.org/licenses/by-sa/2.0">CC BY-SA 2.0</a>
+          <a href="https://www.wikidata.org/wiki/Q2123432">Tọa độ</a> <a href="https://en.wikipedia.org/wiki/Whitehaven_Beach">Đọc thêm</a>
+        </nav>
+      </div>
+    </article>
+
+    <article id="bora-bora">
+      <img src="assets/places/bora-bora.webp" loading="lazy" alt="">
+      <div>
+        <h2>Đảo Bora Bora</h2>
+        <p class="meta">Polynésie thuộc Pháp · Châu Đại Dương</p>
+        <p>Bora Bora (16542797633).jpg <span>— The TerraMar Project</span></p>
+        <nav aria-label="Nguồn Đảo Bora Bora">
+          <a href="https://commons.wikimedia.org/wiki/File:Bora_Bora_(16542797633).jpg">Ảnh gốc</a>
+          <a href="https://creativecommons.org/licenses/by/2.0">CC BY 2.0</a>
+          <a href="https://www.wikidata.org/wiki/Q183113">Tọa độ</a> <a href="https://en.wikipedia.org/wiki/Bora_Bora">Đọc thêm</a>
+        </nav>
+      </div>
+    </article>
+
+    <article id="lemaire-channel">
+      <img src="assets/places/lemaire-channel.webp" loading="lazy" alt="">
+      <div>
+        <h2>Eo biển Lemaire</h2>
+        <p class="meta">Nam Cực · Nam Cực</p>
+        <p>00 2286 Lemaire Channel (Antarctic Peninsula) - Fesformation.jpg <span>— W. Bulach</span></p>
+        <nav aria-label="Nguồn Eo biển Lemaire">
+          <a href="https://commons.wikimedia.org/wiki/File:00_2286_Lemaire_Channel_(Antarctic_Peninsula)_-_Fesformation.jpg">Ảnh gốc</a>
+          <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>
+          <a href="https://www.wikidata.org/wiki/Q837233">Tọa độ</a> <a href="https://en.wikipedia.org/wiki/Lemaire_Channel">Đọc thêm</a>
+        </nav>
+      </div>
+    </article>
+
+    <article id="sella-pass">
+      <img src="assets/places/sella-pass.webp" loading="lazy" alt="">
+      <div>
+        <h2>Đèo Sella</h2>
+        <p class="meta">Ý · Châu Âu</p>
+        <p>SS242 road makes a bend on the way to Passo Sella, Trentino-Alto Adige, Italy, 2025 October.jpg <span>— Simo Räsänen</span></p>
+        <nav aria-label="Nguồn Đèo Sella">
+          <a href="https://commons.wikimedia.org/wiki/File:SS242_road_makes_a_bend_on_the_way_to_Passo_Sella,_Trentino-Alto_Adige,_Italy,_2025_October.jpg">Ảnh gốc</a>
+          <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>
+          <a href="https://www.wikidata.org/wiki/Q595382">Tọa độ</a> <a href="https://en.wikipedia.org/wiki/Sella_Pass">Đọc thêm</a>
+        </nav>
+      </div>
+    </article>
+
+    <article id="pano-taj-mahal">
+      <img src="assets/panoramas/taj-mahal.webp" loading="lazy" alt="">
+      <div>
+        <h2>Taj Mahal</h2>
+        <p class="meta">Ảnh toàn cảnh 360° × 180°</p>
+        <p>Taj Mahal 360° View.jpg <span>— Arul Prakasam T</span></p>
+        <nav aria-label="Nguồn Taj Mahal">
+          <a href="https://commons.wikimedia.org/wiki/File:Taj_Mahal_360%C2%B0_View.jpg">Ảnh gốc</a>
+          <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>
+          
+        </nav>
+      </div>
+    </article>
+
+    <article id="pano-great-wall">
+      <img src="assets/panoramas/great-wall.webp" loading="lazy" alt="">
+      <div>
+        <h2>Vạn Lý Trường Thành tại Mộ Điền Dục</h2>
+        <p class="meta">Ảnh toàn cảnh 360° × 180°</p>
+        <p>Mutianyu – Panorama (Greg Zaal via Poly Haven).jpg <span>— Greg Zaal</span></p>
+        <nav aria-label="Nguồn Vạn Lý Trường Thành tại Mộ Điền Dục">
+          <a href="https://commons.wikimedia.org/wiki/File:Mutianyu_%E2%80%93_Panorama_(Greg_Zaal_via_Poly_Haven).jpg">Ảnh gốc</a>
+          <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.en">CC0</a>
+          
+        </nav>
+      </div>
+    </article>
+
+    <article id="pano-table-mountain">
+      <img src="assets/panoramas/table-mountain.webp" loading="lazy" alt="">
+      <div>
+        <h2>Núi Bàn</h2>
+        <p class="meta">Ảnh toàn cảnh 360° × 180°</p>
+        <p>Table mountain 1 – Panorama (Greg Zaal and Rico Cilliers via Poly Haven).jpg <span>— Greg Zaal (Panorama) Rico Cilliers (Backplates)</span></p>
+        <nav aria-label="Nguồn Núi Bàn">
+          <a href="https://commons.wikimedia.org/wiki/File:Table_mountain_1_%E2%80%93_Panorama_(Greg_Zaal_and_Rico_Cilliers_via_Poly_Haven).jpg">Ảnh gốc</a>
+          <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.en">CC0</a>
+          
+        </nav>
+      </div>
+    </article>
+
+    <article id="pano-mont-saint-michel">
+      <img src="assets/panoramas/mont-saint-michel.webp" loading="lazy" alt="">
+      <div>
+        <h2>Mont-Saint-Michel</h2>
+        <p class="meta">Ảnh toàn cảnh 360° × 180°</p>
+        <p>Mapillary (770002790339202, 2bsoskkjhsfxuzzlmwyjbh) (c mobilite) 2020-09-29 17H48M27S000.jpg <span>— c_mobilite</span></p>
+        <nav aria-label="Nguồn Mont-Saint-Michel">
+          <a href="https://commons.wikimedia.org/wiki/File:Mapillary_(770002790339202,_2bsoskkjhsfxuzzlmwyjbh)_(c_mobilite)_2020-09-29_17H48M27S000.jpg">Ảnh gốc</a>
+          <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>
+          
+        </nav>
+      </div>
+    </article>
+
+    <article id="pano-gullfoss">
+      <img src="assets/panoramas/gullfoss.webp" loading="lazy" alt="">
+      <div>
+        <h2>Thác Gullfoss</h2>
+        <p class="meta">Ảnh toàn cảnh 360° × 180°</p>
+        <p>Gullfoss Waterfall Iceland 360 degree panorama 2026-02-06 09-25-21 1.jpg <span>— G. Edward Johnson</span></p>
+        <nav aria-label="Nguồn Thác Gullfoss">
+          <a href="https://commons.wikimedia.org/wiki/File:Gullfoss_Waterfall_Iceland_360_degree_panorama_2026-02-06_09-25-21_1.jpg">Ảnh gốc</a>
+          <a href="https://creativecommons.org/licenses/by/4.0">CC BY 4.0</a>
+          
+        </nav>
+      </div>
+    </article>
+
+    <article id="pano-neuschwanstein">
+      <img src="assets/panoramas/neuschwanstein.webp" loading="lazy" alt="">
+      <div>
+        <h2>Lâu đài Neuschwanstein</h2>
+        <p class="meta">Ảnh toàn cảnh 360° × 180°</p>
+        <p>Schwangau Panorama.jpg <span>— SimonWaldherr</span></p>
+        <nav aria-label="Nguồn Lâu đài Neuschwanstein">
+          <a href="https://commons.wikimedia.org/wiki/File:Schwangau_Panorama.jpg">Ảnh gốc</a>
+          <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>
+          
+        </nav>
+      </div>
+    </article>
+
+    <article id="pano-grand-canyon">
+      <img src="assets/panoramas/grand-canyon.webp" loading="lazy" alt="">
+      <div>
+        <h2>Grand Canyon</h2>
+        <p class="meta">Ảnh toàn cảnh 360° × 180°</p>
+        <p>Drag your cursor or use the controls at the bottom of the image to navigate this 360-degree photo. What clues help you identify (827f2a4b-47f8-4696-80ba-f480d2811565).JPG <span>— NPS Photo</span></p>
+        <nav aria-label="Nguồn Grand Canyon">
+          <a href="https://commons.wikimedia.org/wiki/File:Drag_your_cursor_or_use_the_controls_at_the_bottom_of_the_image_to_navigate_this_360-degree_photo._What_clues_help_you_identify_(827f2a4b-47f8-4696-80ba-f480d2811565).JPG">Ảnh gốc</a>
+          <a href="https://commons.wikimedia.org/wiki/File:Drag_your_cursor_or_use_the_controls_at_the_bottom_of_the_image_to_navigate_this_360-degree_photo._What_clues_help_you_identify_(827f2a4b-47f8-4696-80ba-f480d2811565).JPG#Licensing">Public domain</a>
+          
+        </nav>
+      </div>
+    </article>
+
+    <article id="pano-niagara">
+      <img src="assets/panoramas/niagara.webp" loading="lazy" alt="">
+      <div>
+        <h2>Thác Niagara</h2>
+        <p class="meta">Ảnh toàn cảnh 360° × 180°</p>
+        <p>360 photo American Falls from Observation Tower Niagara Falls NY 2025-09-06 15-06-06 1.jpg <span>— G. Edward Johnson</span></p>
+        <nav aria-label="Nguồn Thác Niagara">
+          <a href="https://commons.wikimedia.org/wiki/File:360_photo_American_Falls_from_Observation_Tower_Niagara_Falls_NY_2025-09-06_15-06-06_1.jpg">Ảnh gốc</a>
+          <a href="https://creativecommons.org/licenses/by/4.0">CC BY 4.0</a>
+          
+        </nav>
+      </div>
+    </article>
+
+    <article id="pano-machu-picchu">
+      <img src="assets/panoramas/machu-picchu.webp" loading="lazy" alt="">
+      <div>
+        <h2>Machu Picchu</h2>
+        <p class="meta">Ảnh toàn cảnh 360° × 180°</p>
+        <p>Mapillary (38thnbClp0kOZUc5WNDfYK) (jaderbavaresco) 2023-12-29 09H43M57S058 (1294565511353621 via GoPro GoPro Max).jpg <span>— jaderbavaresco</span></p>
+        <nav aria-label="Nguồn Machu Picchu">
+          <a href="https://commons.wikimedia.org/wiki/File:Mapillary_(38thnbClp0kOZUc5WNDfYK)_(jaderbavaresco)_2023-12-29_09H43M57S058_(1294565511353621_via_GoPro_GoPro_Max).jpg">Ảnh gốc</a>
+          <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>
+          
+        </nav>
+      </div>
+    </article>
+
+    <article id="pano-iguazu">
+      <img src="assets/panoramas/iguazu.webp" loading="lazy" alt="">
+      <div>
+        <h2>Thác Iguazú</h2>
+        <p class="meta">Ảnh toàn cảnh 360° × 180°</p>
+        <p>Cataratas do Iguaçu - Panorama 360.jpg <span>— Ricardo de Sampaio Dagnino</span></p>
+        <nav aria-label="Nguồn Thác Iguazú">
+          <a href="https://commons.wikimedia.org/wiki/File:Cataratas_do_Igua%C3%A7u_-_Panorama_360.jpg">Ảnh gốc</a>
+          <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>
+          
+        </nav>
+      </div>
+    </article>
+
+    <article id="pano-sella-pass">
+      <img src="assets/panoramas/sella-pass.webp" loading="lazy" alt="">
+      <div>
+        <h2>Đèo Sella</h2>
+        <p class="meta">Ảnh toàn cảnh 360° × 180°</p>
+        <p>Sellajoch (3D Südtirol).jpg <span>— Stiftung Südtiroler Sparkasse and 3D Pixel</span></p>
+        <nav aria-label="Nguồn Đèo Sella">
+          <a href="https://commons.wikimedia.org/wiki/File:Sellajoch_(3D_S%C3%BCdtirol).jpg">Ảnh gốc</a>
+          <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>
+          <a href="https://suedtirol3d.it/index.html?startscene=24">Vị trí máy ảnh</a>
+        </nav>
+      </div>
+    </article>
+
+    <article id="car">
+      <img src="assets/fleet/car.webp" loading="lazy" alt="">
+      <div>
+        <h2>Ô tô</h2>
+        <p class="meta">Phương tiện</p>
+        <p>Passo Giau and Croda da Lago, Veneto, Italy, 2025 September.jpg <span>— Simo Räsänen</span></p>
+        <nav aria-label="Nguồn Ô tô">
+          <a href="https://commons.wikimedia.org/wiki/File:Passo_Giau_and_Croda_da_Lago,_Veneto,_Italy,_2025_September.jpg">Ảnh gốc</a>
+          <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>
+          
+        </nav>
+      </div>
+    </article>
+
+    <article id="boat">
+      <img src="assets/fleet/boat.webp" loading="lazy" alt="">
+      <div>
+        <h2>Ca nô</h2>
+        <p class="meta">Phương tiện</p>
+        <p>Motorboat @ Cruise on the Lac d&#x27;Annecy Express @ Annecy (50444533383).jpg <span>— Guilhem Vellut from Annecy, France</span></p>
+        <nav aria-label="Nguồn Ca nô">
+          <a href="https://commons.wikimedia.org/wiki/File:Motorboat_@_Cruise_on_the_Lac_d%27Annecy_Express_@_Annecy_(50444533383).jpg">Ảnh gốc</a>
+          <a href="https://creativecommons.org/licenses/by/2.0">CC BY 2.0</a>
+          
+        </nav>
+      </div>
+    </article>
+
+    <article id="plane">
+      <img src="assets/fleet/plane.webp" loading="lazy" alt="">
+      <div>
+        <h2>Máy bay</h2>
+        <p class="meta">Phương tiện</p>
+        <p>Afghan Air Force C-208 in 2018.jpg <span>— Senior Airman Maygan Straight</span></p>
+        <nav aria-label="Nguồn Máy bay">
+          <a href="https://commons.wikimedia.org/wiki/File:Afghan_Air_Force_C-208_in_2018.jpg">Ảnh gốc</a>
+          <a href="https://commons.wikimedia.org/wiki/File:Afghan_Air_Force_C-208_in_2018.jpg#Licensing">Public domain</a>
+          
+        </nav>
+      </div>
+    </article>
+</main>
+</html>

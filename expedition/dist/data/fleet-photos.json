@@ -1,0 +1,62 @@
+[
+  {
+    "id": "car",
+    "name": "Ô tô",
+    "image": "assets/fleet/car.webp",
+    "crop": [
+      0,
+      0.37,
+      0.68,
+      0.99
+    ],
+    "photo": {
+      "title": "Passo Giau and Croda da Lago, Veneto, Italy, 2025 September.jpg",
+      "author": "Simo Räsänen",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Passo_Giau_and_Croda_da_Lago,_Veneto,_Italy,_2025_September.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/6/63/Passo_Giau_and_Croda_da_Lago%2C_Veneto%2C_Italy%2C_2025_September.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "changes": "Cắt khung và thu nhỏ thành ảnh WebP rộng 760 px."
+    }
+  },
+  {
+    "id": "boat",
+    "name": "Ca nô",
+    "image": "assets/fleet/boat.webp",
+    "crop": [
+      0.3,
+      0.47,
+      0.595,
+      0.75
+    ],
+    "photo": {
+      "title": "Motorboat @ Cruise on the Lac d'Annecy Express @ Annecy (50444533383).jpg",
+      "author": "Guilhem Vellut from Annecy, France",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Motorboat_@_Cruise_on_the_Lac_d%27Annecy_Express_@_Annecy_(50444533383).jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/3/3c/Motorboat_%40_Cruise_on_the_Lac_d%27Annecy_Express_%40_Annecy_%2850444533383%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "changes": "Cắt khung và thu nhỏ thành ảnh WebP rộng 760 px."
+    }
+  },
+  {
+    "id": "plane",
+    "name": "Máy bay",
+    "image": "assets/fleet/plane.webp",
+    "crop": [
+      0,
+      0,
+      1,
+      1
+    ],
+    "photo": {
+      "title": "Afghan Air Force C-208 in 2018.jpg",
+      "author": "Senior Airman Maygan Straight",
+      "license": "Public domain",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/File:Afghan_Air_Force_C-208_in_2018.jpg#Licensing",
+      "url": "https://commons.wikimedia.org/wiki/File:Afghan_Air_Force_C-208_in_2018.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/f/fb/Afghan_Air_Force_C-208_in_2018.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "changes": "Cắt khung và thu nhỏ thành ảnh WebP rộng 760 px."
+    }
+  }
+]

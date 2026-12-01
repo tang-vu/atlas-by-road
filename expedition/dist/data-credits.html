@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#111a19">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <title>Nguồn cảnh 3D · Atlas by Road</title>
+  <style>
+    *{box-sizing:border-box}html{color-scheme:dark;background:#111a19;color:#f0f2e9;font:100%/1.58 system-ui,sans-serif}
+    body{max-width:62rem;margin:auto;padding:2rem clamp(1.1rem,4vw,4rem) 6rem}nav,summary{font-weight:650}
+    nav{display:flex;gap:1.5rem;flex-wrap:wrap}a{color:#a7e4ce;text-underline-offset:.18em}a:hover{color:white}
+    a:focus-visible,summary:focus-visible{outline:2px solid #e2ec88;outline-offset:3px}
+    h1,h2,h3{line-height:1.13}h1{font-size:clamp(2.3rem,6.5vw,4.2rem);letter-spacing:-.045em;margin:3.8rem 0 1rem}
+    h2{font-size:1.65rem;margin:3rem 0 .8rem}h3{font-size:1.03rem;margin:1.25rem 0 .4rem}
+    p{margin:.5rem 0 .9rem}li{margin:.65rem 0}ul{padding-left:1.4rem}details{border-top:1px solid #40534b;padding:.85rem 0}
+    summary{cursor:pointer}details section{padding:.1rem .7rem}details p{color:#cedbd2}small{color:#bfcac4}
+  </style>
+</head>
+<body>
+  <nav><a href="./">Về game</a><a href="credits.html">Ảnh, địa danh và tọa độ</a></nav>
+  <main>
+    <h1>Nguồn cảnh 3D</h1>
+    <p>Các vùng chơi dùng ảnh chụp từ trên không và độ cao đo được. Cây, cỏ và vật liệu bề mặt được dựng thêm để tạo chiều sâu khi đến gần. Lớp phủ đất, độ dốc và màu trên ảnh quyết định nơi đặt cây.</p>
+    <h2>Địa hình, ảnh và đường đi</h2>
+    <ul>
+      <li>Độ cao dùng mô hình bề mặt Copernicus DEM. Dữ liệu được cắt theo vùng, lấy mẫu trên lưới và chuyển sang đơn vị mét. Ở Hạ Long, các ô thấp nằm trong phần mặt nước do WorldCover xác định được đưa về mực biển. <a href="https://registry.opendata.aws/copernicus-dem/">Copernicus DEM</a>.</li>
+      <li>Ảnh màu và lớp phủ đất sử dụng ESA WorldCover 2021. Một số vùng có thêm ảnh màu Sentinel-2 Level-2A. Hành lang Lemaire sử dụng ảnh Sentinel-2 chụp ngày 29/12/2023. <a href="https://esa-worldcover.org/en/data-access">ESA WorldCover</a> · <a href="https://doi.org/10.5281/zenodo.7254221">Zanaga và cộng sự, 2022</a>.</li>
+      <li>Ảnh hàng không cho đèo Sella do tỉnh tự trị Bolzano phát hành. Ở Grand Canyon và Delicate Arch, ảnh do chương trình NAIP của Hoa Kỳ cung cấp. Các ảnh đã được cắt, lấy mẫu lại và nén. <a href="https://data.civis.bz.it/dataset/ortofoto-2023">Ortofoto 2023</a> · <a href="https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer">USGS và USDA</a>.</li>
+      <li>Tuyến ô tô theo hình học đường bộ của © OpenStreetMap contributors, truy xuất qua OSRM. Những tuyến tàu và máy bay do nhóm thiết kế cho trò chơi. <a href="https://www.openstreetmap.org/copyright">Open Database License 1.0</a> · <a href="https://project-osrm.org/">OSRM</a>.</li>
+      <li>Đường biên trên bản đồ thế giới dùng dữ liệu Natural Earth ở tỷ lệ 1:110 triệu, lấy từ World Atlas. <a href="https://www.naturalearthdata.com/about/terms-of-use/">Natural Earth, phạm vi công cộng</a> · <a href="https://github.com/topojson/world-atlas">World Atlas</a>.</li>
+    </ul>
+    <h2>Phương tiện và vật liệu</h2>
+    <ul>
+      <li>Ferrari 458 Italia của vicent091036. Bản GLB được phân phối trong ví dụ xe của Three.js và được đặt lại tỷ lệ, màu vật liệu để dùng trong game. <a href="https://sketchfab.com/models/57bf6cc56931426e87494f554df1dab6">Mô hình gốc</a> · <a href="https://threejs.org/examples/webgl_materials_car">Bản Three.js</a> · <a href="https://github.com/mrdoob/three.js/issues/23089">Hồ sơ tác quyền</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</li>
+      <li>Ảnh toàn cảnh bầu trời của Greg Zaal và Jarod Guest. Vật liệu đá phủ địa y của Rico Cilliers. Bầu trời, đá, nhựa đường và gỗ được thu nhỏ cho trình duyệt. <a href="https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky">Bầu trời</a> · <a href="https://polyhaven.com/a/lichen_rock">Đá</a> · <a href="https://polyhaven.com/a/asphalt_04">Nhựa đường</a> · <a href="https://polyhaven.com/a/wood_planks">Ván gỗ</a> · <a href="https://polyhaven.com/license">Poly Haven CC0</a>.</li>
+      <li>Tán cây từ bộ Tree Sprites © 2026 của klamtii. Các góc nhìn đã được thu nhỏ và ghép thành một ảnh dùng chung. <a href="https://klamtii.itch.io/tree-sprites">Trang tác giả</a> · <a href="assets/terrain/tree-sprites-LICENSE.txt">Giấy phép tác giả</a>.</li>
+    </ul>
+    <h2>Phần mềm và chữ</h2>
+    <ul>
+      <li>Three.js và các mô-đun Water, GLTFLoader, DRACOLoader, BufferGeometryUtils. Draco giải mã mô hình 3D trong trình duyệt. <a href="vendor/three-LICENSE.txt">Three.js MIT</a> · <a href="vendor/draco/LICENSE.txt">Draco Apache 2.0</a>.</li>
+      <li>Phông chữ được đóng gói kèm giấy phép SIL Open Font License. <a href="assets/fonts/barlow-OFL.txt">Barlow Condensed</a> · <a href="assets/fonts/dm-OFL.txt">DM Sans</a> · <a href="assets/fonts/plex-OFL.txt">IBM Plex Mono</a>.</li>
+    </ul>
+    <h2>Nguồn theo địa danh</h2>
+    <p>Mở từng địa danh để xem tác giả, giấy phép và tệp dữ liệu gốc. <a href="assets/terrain/scenes.json">Tải danh mục nguồn</a>.</p>
+    <div id="scenes"></div>
+  </main>
+  <script type="module">
+    const node=(tag,text)=>{const el=document.createElement(tag);el.textContent=text;return el};
+    const link=(text,url)=>{const el=node('a',text);el.href=url;return el};
+    const list=document.querySelector('#scenes');
+    try {
+      const [places,scenes]=await Promise.all(['data/places.json','assets/terrain/scenes.json'].map(async path=>{
+        const response=await fetch(path);
+        if(!response.ok)throw Error();
+        return response.json();
+      }));
+      for(const place of places){
+        const scene=scenes[place.id];if(!scene)continue;
+        const details=document.createElement('details');
+        details.id=place.id;
+        details.open=location.hash==='#'+place.id;
+        details.append(node('summary',place.name+' · '+place.country));
+        for(const source of scene.sources){
+          const section=document.createElement('section'), heading=node('h3','');
+          heading.append(link(source.name,source.url));section.append(heading,node('p',source.credit));
+          section.append(link(source.license,source.licenseUrl));
+          (source.tiles||[]).forEach((url,i)=>section.append(' · ',link('Dữ liệu '+(i+1),url)));
+          details.append(section);
+        }
+        list.append(details);
+      }
+    } catch {
+      list.append(node('p','Bạn có thể mở danh mục nguồn ở liên kết phía trên.'));
+    }
+  </script>
+</body>
+</html>

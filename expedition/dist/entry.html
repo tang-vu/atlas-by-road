@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#111512" />
+    <title>Atlas by Road · TapeOut Accelerate</title>
+    <link rel="icon" href="assets/mark.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      .entry {
+        margin: auto;
+        max-width: 1080px;
+        padding: 40px max(20px, 4vw) 55px;
+      }
+      .entry h1 {
+        font-size: clamp(44px, 7vw, 82px);
+        letter-spacing: -0.06em;
+        line-height: 1.04;
+        margin: 12px 0;
+      }
+      .entry p,
+      .entry li {
+        line-height: 1.65;
+        color: #c6cec3;
+        max-width: 77ch;
+      }
+      .entry h2 {
+        font-size: 27px;
+        margin: 28px 0 6px;
+      }
+      .entry .primary,
+      .entry .outline {
+        display: inline-flex;
+        text-decoration: none;
+      }
+      .entry video {
+        display: block;
+        width: 100%;
+        border: 1px solid var(--edge);
+        border-radius: 10px;
+        margin: 25px 0 8px;
+        background: #020804;
+      }
+      .entry code {
+        overflow-wrap: anywhere;
+      }
+      .entry .modal-actions {
+        justify-content: start;
+      }
+      .entry .modal-actions a {
+        flex: 0 1 auto;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="entry">
+      <div class="eyebrow">
+        <img src="assets/mark.svg" alt="" width="28" height="30" />X LAYER ·
+        TAPEOUT ACCELERATE
+      </div>
+      <h1>Atlas by Road</h1>
+      <p>
+        Steer a boat through Hạ Long Bay, drive the Sella Pass switchbacks and
+        fly over the Grand Canyon. Explore 46 landmark routes across seven
+        continents in your browser.
+      </p>
+      <div class="modal-actions">
+        <a class="primary" href="./">Play the game</a
+        ><a class="outline" href="./?tour=daily">Open the daily tour</a>
+      </div>
+      <video
+        controls
+        playsinline
+        preload="metadata"
+        poster="assets/places/ha-long-bay.webp"
+      >
+        <source src="assets/demo.mp4" type="video/mp4" />
+        <track
+          kind="captions"
+          srclang="en"
+          label="English"
+          src="assets/demo-en.vtt"
+        /></video
+      ><small
+        >Gameplay recorded from the browser build. English narration and
+        captions.
+        <a href="assets/demo.mp4" download>Download the video</a></small
+      >
+      <h2>At the controls</h2>
+      <p>
+        Select <b>Bắt đầu hành trình</b> to depart. W/S controls speed and A/D
+        steers. R/F changes aircraft altitude. Drag to look around, press C for
+        the cockpit and P to keep a postcard. <b>Trợ lái</b> follows the route
+        while you look around. Touch controls are available on phones.
+      </p>
+      <p>
+        <b>Ngắm cảnh</b> opens real destination imagery. At selected stops you
+        can turn through a complete sphere. The two street-level routes use 146
+        georeferenced photographs taken along roads at Sella and Niagara.
+        Reaching the end of a route adds a stamp to the passport on your device.
+      </p>
+      <h2>How TapeOut decides the daily tour</h2>
+      <p>
+        The game reads the TapeOut factory on X Layer mainnet and checks the
+        registered FabX processor at index 323. Three calls to
+        <code>eval</code> on circuit 24 use the UTC date to choose an itinerary
+        across three continents. Players can inspect the block and processor
+        from the daily-tour screen. A labelled replay of the verified netlist
+        keeps the tour available if public RPCs are offline.
+      </p>
+      <p>
+        Factory
+        <a
+          href="https://www.oklink.com/x-layer/evm/address/0x1f09daefa827f02cbb40967cc91b259763760761"
+          ><code>0x1f09daefa827f02cbb40967cc91b259763760761</code></a
+        ><br />FabX processor
+        <a
+          href="https://www.oklink.com/x-layer/evm/address/0x87bfca3494aa228ff589ab9b642143a5e8c8f9a6"
+          ><code>0x87bfca3494aa228ff589ab9b642143a5e8c8f9a6</code></a
+        >
+      </p>
+      <h2>Who it serves</h2>
+      <p>
+        Armchair travellers can explore faraway places at their own pace. A
+        geography teacher or travel club can share one link and compare the same
+        daily itinerary. The unfinished passport and changing route give groups
+        a reason to return.
+      </p>
+      <p>
+        Our proposed business model keeps the open world free. Optional regional
+        tours would feature narration by local guides. Schools and museums could
+        license themed journeys with teaching materials.
+      </p>
+      <h2>Built during the event</h2>
+      <p>
+        The starting repository held a concept README. The 3D game, three
+        vehicle systems, open-data routes, photo drives, passport, postcard
+        capture and live FabX integration were built during TapeOut Accelerate.
+        The FabX circuit and the credited geographic datasets predate the
+        project.
+      </p>
+      <p>
+        Photographs, satellite imagery and elevation come with source records.
+        The rendered trees, boats, road furniture and sky add detail to the
+        terrain model. The demo recording is shared under
+        <a href="https://creativecommons.org/licenses/by-sa/4.0/"
+          >CC BY-SA 4.0</a
+        >. Its underlying media are credited in the
+        <a href="credits.html">photographic atlas</a>,
+        <a href="data-credits.html">3D data credits</a>,
+        <a href="roadview-credits.html">road photography</a> and
+        <a href="field-film.html">Hạ Long field film</a>.
+      </p>
+    </main>
+  </body>
+</html>

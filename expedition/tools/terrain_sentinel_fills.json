@@ -1,0 +1,14 @@
+{
+  "table-mountain": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/34/H/BH/2024/2/S2B_34HBH_20240219_0_L2A/TCI.tif",
+  "kilimanjaro": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/37/M/CS/2024/1/S2A_37MCS_20240123_0_L2A/TCI.tif",
+  "matterhorn": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/32/T/LS/2023/6/S2A_32TLS_20230625_0_L2A/TCI.tif",
+  "moraine-lake": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/11/U/NS/2023/8/S2A_11UNS_20230827_0_L2A/TCI.tif",
+  "salar-uyuni": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/19/K/FT/2024/1/S2B_19KFT_20240108_0_L2A/TCI.tif",
+  "torres-paine": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/18/F/XJ/2023/12/S2A_18FXJ_20231208_0_L2A/TCI.tif",
+  "perito-moreno": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/18/F/XK/2023/12/S2A_18FXK_20231208_0_L2A/TCI.tif",
+  "milford-sound": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/58/G/GR/2024/2/S2A_58GGR_20240220_0_L2A/TCI.tif",
+  "twelve-apostles": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/54/H/XC/2024/2/S2A_54HXC_20240204_0_L2A/TCI.tif",
+  "whitehaven": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/55/K/GT/2024/1/S2A_55KGT_20240105_0_L2A/TCI.tif",
+  "sella-pass": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/32/T/QS/2023/8/S2A_32TQS_20230811_0_L2A/TCI.tif",
+  "lemaire-channel": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/20/D/MN/2023/12/S2B_20DMN_20231229_0_L2A/TCI.tif"
+}

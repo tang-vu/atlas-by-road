@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#101310" />
+    <meta
+      name="description"
+      content="Cầm lái qua Vịnh Hạ Long, đèo Sella và những thắng cảnh thế giới trong game du lịch 3D Atlas by Road."
+    />
+    <title>Atlas by Road · Khởi hành</title>
+    <link rel="icon" href="assets/mark.svg" />
+    <link rel="preload" as="image" href="assets/places/ha-long-bay.webp" />
+    <link rel="stylesheet" href="style.css" />
+    <script type="importmap">
+      { "imports": { "three": "./vendor/three.module.min.js" } }
+    </script>
+  </head>
+  <body>
+    <header class="topbar">
+      <button
+        class="brand"
+        data-nav="home"
+        aria-label="Atlas by Road, về trang khởi hành"
+      >
+        <img src="assets/mark.svg" alt="" /><b>ATLAS<span>BY ROAD</span></b>
+      </button>
+      <nav aria-label="Điều hướng chính">
+        <button data-nav="home" class="active">
+          <i data-i="compass"></i>Khởi hành
+        </button>
+        <button data-nav="atlas"><i data-i="globe"></i>Bản đồ</button>
+        <button data-nav="passport"><i data-i="passport"></i>Hộ chiếu</button>
+      </nav>
+      <div class="header-right">
+        <button
+          class="sound icon-btn"
+          aria-label="Bật âm thanh"
+          title="Bật âm thanh"
+        >
+          <i data-i="mute"></i></button
+        ><button class="profile" data-nav="passport" title="Hộ chiếu của bạn">
+          <i data-i="user"></i><span>Nhà lữ hành</span>
+        </button>
+      </div>
+    </header>
+    <main id="home">
+      <section class="hero">
+        <img
+          id="hero-img"
+          class="hero-img"
+          src="assets/places/ha-long-bay.webp"
+          alt="Vịnh Hạ Long nhìn từ đảo Ti Tốp"
+        />
+        <div class="hero-shade"></div>
+        <div class="hero-top">
+          <span class="live-chip"><span></span>ĐIỂM KHỞI HÀNH</span
+          ><span id="hero-coords" class="coords"></span>
+        </div>
+        <div class="hero-content">
+          <div class="hero-loc">
+            <i data-i="pin"></i><span id="hero-loc">VIỆT NAM</span
+            ><span class="line"></span>
+          </div>
+          <h1 id="hero-title">Vịnh Hạ Long</h1>
+          <p id="hero-desc">
+            Lướt giữa những đảo đá vôi trên làn nước xanh của vịnh Bắc Bộ.
+          </p>
+          <div class="hero-actions">
+            <button id="depart" class="primary">
+              <i data-i="play"></i>Bắt đầu hành trình</button
+            ><button data-nav="atlas" class="ghost">
+              <i data-i="map"></i>Mở bản đồ
+            </button>
+          </div>
+        </div>
+        <button
+          class="route-preview"
+          id="route-preview"
+          title="Xem tuyến trên bản đồ"
+        >
+          <div>
+            <i data-i="route"></i><span>LỘ TRÌNH</span><b id="route-km"></b>
+          </div>
+          <canvas id="preview-map" width="400" height="175"></canvas>
+        </button>
+        <div class="hero-pager">
+          <span id="slide-index">01</span
+          ><span class="pager-track"><b></b></span><span>03</span
+          ><button id="slide-prev" aria-label="Điểm khởi hành trước">
+            <i data-i="left"></i></button
+          ><button id="slide-next" aria-label="Điểm khởi hành kế tiếp">
+            <i data-i="right"></i>
+          </button>
+        </div>
+      </section>
+      <section class="fleet section-pad">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow"><i></i>NHÀ XE</span>
+            <h2>Chọn phương tiện</h2>
+          </div>
+          <button class="text-btn" data-nav="atlas">
+            <i data-i="globe"></i><span id="total-places">Khám phá bản đồ</span>
+          </button>
+        </div>
+        <div id="fleet-cards" class="fleet-grid"></div>
+      </section>
+      <section class="daily section-pad">
+        <div class="daily-emblem"><i data-i="circuit"></i></div>
+        <div>
+          <div class="eyebrow">TAPEOUT · X LAYER</div>
+          <h2>Hành trình hôm nay</h2>
+          <p>
+            Ba điểm đến được chọn bằng mạch tính toán trên X Layer mỗi ngày.
+          </p>
+        </div>
+        <button class="outline" id="open-daily">Xem hành trình</button>
+      </section>
+    </main>
+    <main id="atlas" class="workspace" hidden>
+      <div class="workspace-head">
+        <div>
+          <span class="eyebrow"><i></i>ATLAS BY ROAD</span>
+          <h1>Bản đồ thế giới</h1>
+        </div>
+        <label class="search"
+          ><i data-i="search"></i
+          ><input
+            id="place-search"
+            type="search"
+            placeholder="Tìm địa danh, quốc gia"
+            aria-label="Tìm địa danh, quốc gia"
+        /></label>
+      </div>
+      <div id="world-map" aria-label="Bản đồ chọn điểm đến"></div>
+      <div id="atlas-filters" class="filters"></div>
+      <p id="atlas-count" class="muted"></p>
+      <div id="atlas-grid" class="place-grid"></div>
+    </main>
+    <main id="passport" class="workspace" hidden>
+      <div class="workspace-head">
+        <div>
+          <span class="eyebrow"><i></i>ATLAS BY ROAD</span>
+          <h1>Hộ chiếu của bạn</h1>
+        </div>
+        <i class="big-icon" data-i="passport"></i>
+      </div>
+      <div id="passport-content"></div>
+    </main>
+    <footer>
+      <span>ATLAS BY ROAD</span>
+      <div>
+        <a href="credits.html">Nguồn ảnh & địa danh</a
+        ><a href="data-credits.html">Dữ liệu 3D</a
+        ><a href="entry.html">Hackathon</a><button id="help">Cách chơi</button>
+      </div>
+    </footer>
+    <dialog id="dialog">
+      <button class="dialog-close icon-btn" aria-label="Đóng">
+        <i data-i="close"></i>
+      </button>
+      <div id="dialog-body"></div>
+    </dialog>
+    <section id="game" hidden aria-label="Buồng lái">
+      <div id="viewport"></div>
+      <div class="hud-top">
+        <button id="exit-game" class="dark-btn">
+          <i data-i="exit"></i><span>Rời buồng lái</span>
+        </button>
+        <div class="hud-location">
+          <strong id="game-title"></strong><span id="game-subtitle"></span>
+        </div>
+        <div class="hud-tools">
+          <button
+            id="snap"
+            class="dark-btn"
+            title="Chụp bưu thiếp (P)"
+            aria-label="Chụp bưu thiếp"
+          >
+            <i data-i="camera"></i></button
+          ><button
+            id="view-mode"
+            class="dark-btn"
+            title="Đổi góc nhìn (C)"
+            aria-label="Đổi góc nhìn"
+          >
+            <i data-i="eye"></i></button
+          ><button
+            class="sound dark-btn"
+            title="Âm thanh"
+            aria-label="Âm thanh"
+          >
+            <i data-i="mute"></i></button
+          ><button
+            id="pause"
+            class="dark-btn"
+            title="Tạm dừng (Esc)"
+            aria-label="Tạm dừng"
+          >
+            <i data-i="pause"></i>
+          </button>
+        </div>
+      </div>
+      <div id="bearing"><span>◂</span><b>000°</b><span>▸</span></div>
+      <div id="game-notice" role="status"></div>
+      <div class="hud-bottom">
+        <div class="instrument">
+          <i id="instrument-icon"></i>
+          <div><b id="speed">0</b><small>km/h</small></div>
+          <div class="meter"><span></span></div>
+          <label id="drive-state">Sẵn sàng</label>
+        </div>
+        <div class="game-controls">
+          <button id="cruise" class="dark-btn">
+            <i data-i="route"></i><span>Trợ lái</span></button
+          ><button id="lookout" class="dark-btn" title="Xem ảnh chụp thực địa">
+            <i data-i="pin"></i><span>Ngắm cảnh</span></button
+          ><button
+            id="game-help"
+            class="dark-btn"
+            title="Cách điều khiển"
+            aria-label="Cách điều khiển"
+          >
+            <i data-i="help"></i>
+          </button>
+        </div>
+        <div class="game-map">
+          <canvas width="320" height="160" id="radar"></canvas>
+          <div><span id="checkpoint">Chặng 1</span><b id="remaining"></b></div>
+        </div>
+      </div>
+      <div class="touch-drive">
+        <div>
+          <button data-key="KeyA" aria-label="Lái trái">◀</button
+          ><button data-key="KeyD" aria-label="Lái phải">▶</button>
+        </div>
+        <div>
+          <button class="alt-btn" data-key="KeyR" aria-label="Lên cao">
+            ＋</button
+          ><button class="alt-btn" data-key="KeyF" aria-label="Hạ thấp">
+            －</button
+          ><button data-key="KeyS" aria-label="Phanh">−</button
+          ><button data-key="KeyW" aria-label="Tăng tốc">＋</button>
+        </div>
+      </div>
+      <div id="loading">
+        <div class="spinner"></div>
+        <p>Đang mở buồng lái…</p>
+      </div>
+    </section>
+    <div id="toast" role="status"></div>
+    <script type="module" src="js/app.js"></script>
+  </body>
+</html>

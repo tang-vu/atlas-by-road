@@ -1,0 +1,745 @@
+import * as T from "three";
+import { landscape } from "./landscape.js";
+import { vehicleModel } from "./vehicles.js";
+import { drawRoute } from "./maps.js";
+import { addHaLongFleet } from "./harbour.js";
+
+const clamp = T.MathUtils.clamp,
+  rad = T.MathUtils.degToRad;
+const settings = {
+  boat: {
+    max: 20,
+    initial: 4.4,
+    acc: 3.8,
+    brake: 6,
+    yaw: 0.51,
+    eye: [0, 1.65, 0.33],
+    chase: [0, 3.8, 10.5],
+  },
+  car: {
+    max: 43,
+    initial: 2.4,
+    acc: 6.3,
+    brake: 15,
+    yaw: 0.94,
+    eye: [-0.31, 1.01, -0.1],
+    chase: [0, 2.65, 7.1],
+  },
+  plane: {
+    max: 125,
+    initial: 70,
+    acc: 13,
+    brake: 22,
+    yaw: 0.24,
+    eye: [0, 2.7, -1.74],
+    chase: [0, 5.3, 17.5],
+  },
+};
+const angleDelta = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
+function collectDistances(route) {
+  const lengths = [0];
+  for (let i = 1; i < route.length; i++)
+    lengths.push(lengths[i - 1] + route[i].distanceTo(route[i - 1]));
+  return lengths;
+}
+function closest(route, lengths, x, z, hint, maxReach = 18) {
+  let best = { distance: Infinity, index: hint },
+    start = Math.max(0, hint - maxReach),
+    end = Math.min(route.length - 2, hint + maxReach);
+  for (let i = start; i <= end; i++) {
+    const a = route[i],
+      b = route[i + 1],
+      dx = b.x - a.x,
+      dz = b.z - a.z,
+      len2 = dx * dx + dz * dz,
+      t = clamp(((x - a.x) * dx + (z - a.z) * dz) / (len2 || 1), 0, 1),
+      px = a.x + t * dx,
+      pz = a.z + t * dz,
+      d = Math.hypot(x - px, z - pz);
+    if (d < best.distance)
+      best = {
+        distance: d,
+        index: i,
+        along: lengths[i] + t * (lengths[i + 1] - lengths[i]),
+        x: px,
+        z: pz,
+      };
+  }
+  return best;
+}
+function trackPoint(route, lengths, d) {
+  let lo = 0,
+    hi = lengths.length - 1;
+  while (lo + 1 < hi) {
+    const m = (lo + hi) >> 1;
+    if (lengths[m] < d) lo = m;
+    else hi = m;
+  }
+  return route[lo]
+    .clone()
+    .lerp(
+      route[hi],
+      clamp((d - lengths[lo]) / (lengths[hi] - lengths[lo] || 1), 0, 1),
+    );
+}
+function engineAudio(mode) {
+  let ctx, gain, osc, filter, noise;
+  return {
+    async enable(on) {
+      if (!on) {
+        if (ctx) await ctx.suspend();
+        return;
+      }
+      if (!ctx) {
+        ctx = new AudioContext();
+        gain = ctx.createGain();
+        filter = ctx.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.value = 210;
+        gain.gain.value = 0.032;
+        osc = ctx.createOscillator();
+        osc.type = mode === "plane" ? "sawtooth" : "triangle";
+        osc.frequency.value = 42;
+        osc.connect(filter).connect(gain).connect(ctx.destination);
+        osc.start();
+        const buffer = ctx.createBuffer(1, ctx.sampleRate * 3, ctx.sampleRate),
+          samples = buffer.getChannelData(0);
+        let prev = 0;
+        for (let i = 0; i < samples.length; i++) {
+          prev = (prev + 0.08 * (Math.random() * 2 - 1)) / 0.103e1;
+          samples[i] = prev * 1.5;
+        }
+        noise = ctx.createBufferSource();
+        noise.buffer = buffer;
+        noise.loop = true;
+        const wind = ctx.createGain();
+        wind.gain.value = 0.14;
+        noise.connect(wind).connect(ctx.destination);
+        noise.start();
+      }
+      await ctx.resume();
+    },
+    tick(ratio) {
+      if (ctx?.state === "running") {
+        osc.frequency.setTargetAtTime(
+          32 + ratio * (mode === "plane" ? 82 : 110),
+          ctx.currentTime,
+          0.15,
+        );
+        filter.frequency.setTargetAtTime(
+          155 + 450 * ratio,
+          ctx.currentTime,
+          0.15,
+        );
+      }
+    },
+    stop() {
+      if (ctx && ctx.state !== "closed") ctx.close().catch(() => {});
+    },
+  };
+}
+export async function startDrive({ container, scene: spec, callbacks, sound }) {
+  const mode = spec.vehicle,
+    cfg = settings[mode];
+  let renderer;
+  try {
+    renderer = new T.WebGLRenderer({
+      antialias: true,
+      powerPreference: "high-performance",
+      preserveDrawingBuffer: true,
+    });
+  } catch {
+    throw new Error(
+      "Buồng lái cần WebGL 2. Hãy bật tăng tốc đồ họa trong trình duyệt và thử lại.",
+    );
+  }
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+  renderer.outputColorSpace = T.SRGBColorSpace;
+  renderer.toneMapping = T.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.0;
+  const scene = new T.Scene(),
+    camera = new T.PerspectiveCamera(58, 1, 0.12, 65000),
+    keys = new Set(),
+    audio = engineAudio(mode);
+  const resources = new Set();
+  let env, model;
+  try {
+    [env, model] = await Promise.all([
+      landscape(spec, renderer),
+      vehicleModel(mode),
+    ]);
+  } catch (err) {
+    renderer.dispose();
+    throw err;
+  }
+  scene.add(env.group);
+  scene.background = env.sky;
+  scene.environment = env.sky;
+  scene.backgroundIntensity = 1.03;
+  scene.environmentIntensity = 0.95;
+  const fogRange = Math.max(...spec.size);
+  scene.fog = new T.FogExp2(
+    env.haze,
+    mode === "plane" ? 0.65 / fogRange : 1.45 / fogRange,
+  );
+  scene.add(new T.HemisphereLight(0xe2f2ff, 0xa8a48f, 1.28));
+  const sun = new T.DirectionalLight(0xfff1d9, 1.25);
+  sun.position.set(-320, 650, -420);
+  scene.add(sun);
+  const harbour = spec.texture.includes("ha-long-bay")
+    ? addHaLongFleet(scene, env.route, env.ground)
+    : null;
+  const vehicle = new T.Group();
+  vehicle.add(model);
+  scene.add(vehicle);
+  const route = env.road || env.route,
+    lengths = collectDistances(route),
+    total = lengths.at(-1);
+  let x = route[0].x,
+    z = route[0].z,
+    track = closest(route, lengths, x, z, 0),
+    speed = cfg.initial,
+    heading = 0,
+    altitude = 0,
+    pitch = 0,
+    bank = 0,
+    paused = false,
+    guided = false,
+    cockpit = false,
+    ended = false,
+    disposed = false;
+  let frame = 0,
+    last = performance.now(),
+    elapsed = 0,
+    hudTime = 0,
+    camYaw = 0,
+    camPitch = 0,
+    lastWarn = 0,
+    travelled = 0,
+    lastSteer = 0;
+  const lookAhead = trackPoint(route, lengths, mode === "car" ? 4 : 24);
+  heading = Math.atan2(lookAhead.x - x, -(lookAhead.z - z));
+  altitude = env.ground(x, z) + spec.startAltitude;
+  let nextGate = Math.min(
+      total,
+      mode === "car" ? 160 : mode === "boat" ? 240 : 750,
+    ),
+    gateIndex = 1;
+  const gatesTotal = Math.ceil(total / nextGate),
+    gateStep = nextGate;
+  const gate = new T.Group(),
+    ring = new T.Mesh(
+      new T.TorusGeometry(
+        mode === "plane" ? 30 : mode === "boat" ? 4.5 : 2.8,
+        mode === "plane" ? 0.65 : 0.09,
+        6,
+        64,
+      ),
+      new T.MeshBasicMaterial({
+        color: 0xd9ff95,
+        transparent: true,
+        opacity: 0.67,
+        depthWrite: false,
+      }),
+    );
+  gate.add(ring);
+  scene.add(gate);
+  function gateAt() {
+    const p = trackPoint(route, lengths, nextGate);
+    const ahead = trackPoint(route, lengths, Math.min(total, nextGate + 8));
+    gate.position.set(
+      p.x,
+      mode === "plane"
+        ? Math.max(env.ground(p.x, p.z) + 90, altitude)
+        : mode === "boat"
+          ? 5.7
+          : env.ground(p.x, p.z) + 3.15,
+      p.z,
+    );
+    gate.rotation.y = Math.atan2(ahead.x - p.x, ahead.z - p.z);
+  }
+  gateAt();
+  const shadowCanvas = document.createElement("canvas");
+  shadowCanvas.width = shadowCanvas.height = 128;
+  const sc = shadowCanvas.getContext("2d"),
+    sg = sc.createRadialGradient(64, 64, 5, 64, 64, 64);
+  sg.addColorStop(0, "rgba(0,0,0,.7)");
+  sg.addColorStop(1, "transparent");
+  sc.fillStyle = sg;
+  sc.fillRect(0, 0, 128, 128);
+  let shadow, wake;
+  const wakeLength = 48,
+    wakeTrail = [];
+  if (mode === "car") {
+    shadow = new T.Mesh(
+      new T.PlaneGeometry(3.2, 5.5),
+      new T.MeshBasicMaterial({
+        map: new T.CanvasTexture(shadowCanvas),
+        transparent: true,
+        depthWrite: false,
+        polygonOffset: true,
+        polygonOffsetFactor: -2,
+      }),
+    );
+    shadow.rotation.x = -Math.PI / 2;
+    scene.add(shadow);
+  }
+  if (mode === "boat") {
+    const geom = new T.BufferGeometry(),
+      v = new Float32Array(wakeLength * 2 * 3),
+      uv = [],
+      indices = [];
+    for (let i = 0; i < wakeLength; i++) {
+      uv.push(0, i / (wakeLength - 1), 1, i / (wakeLength - 1));
+      if (i) {
+        const k = 2 * i;
+        indices.push(k - 2, k - 1, k, k, k - 1, k + 1);
+      }
+    }
+    geom.setAttribute(
+      "position",
+      new T.BufferAttribute(v, 3).setUsage(T.DynamicDrawUsage),
+    );
+    geom.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
+    geom.setIndex(indices);
+    const mat = new T.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      side: T.DoubleSide,
+      uniforms: { time: { value: 0 }, strength: { value: 1 } },
+      vertexShader:
+        "varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
+      fragmentShader:
+        "varying vec2 vUv;uniform float time;uniform float strength;void main(){float x=abs(vUv.x*2.-1.);float ripple=sin(vUv.y*126.+x*14.-time*3.)*.5+.5;float edge=exp(-pow((x-.74)*4.,2.));float a=(edge*.62+.28*ripple)*(1.-vUv.y)*(1.-smoothstep(.87,1.,x));gl_FragColor=vec4(.82,.95,.90,a*strength);}",
+    });
+    wake = new T.Mesh(geom, mat);
+    wake.frustumCulled = false;
+    scene.add(wake);
+  }
+  container.replaceChildren(renderer.domElement);
+  function resize() {
+    renderer.setSize(container.clientWidth, container.clientHeight, false);
+    camera.aspect = container.clientWidth / Math.max(1, container.clientHeight);
+    camera.updateProjectionMatrix();
+  }
+  const observer = new ResizeObserver(resize);
+  observer.observe(container);
+  resize();
+  const abort = new AbortController(),
+    events = { signal: abort.signal };
+  let drag = null;
+  renderer.domElement.addEventListener(
+    "pointerdown",
+    (e) => {
+      drag = { x: e.clientX, y: e.clientY };
+      renderer.domElement.setPointerCapture(e.pointerId);
+    },
+    events,
+  );
+  renderer.domElement.addEventListener(
+    "pointermove",
+    (e) => {
+      if (!drag) return;
+      camYaw -= (e.clientX - drag.x) * 0.006;
+      camPitch = clamp(camPitch + (e.clientY - drag.y) * 0.004, -0.65, 1.05);
+      drag = { x: e.clientX, y: e.clientY };
+    },
+    events,
+  );
+  renderer.domElement.addEventListener(
+    "pointerup",
+    () => (drag = null),
+    events,
+  );
+  renderer.domElement.addEventListener(
+    "pointercancel",
+    () => (drag = null),
+    events,
+  );
+  const norm = (k) =>
+    ({
+      ArrowUp: "KeyW",
+      ArrowDown: "KeyS",
+      ArrowLeft: "KeyA",
+      ArrowRight: "KeyD",
+    })[k] || k;
+  function input(code, on) {
+    const k = norm(code);
+    if (on) {
+      keys.add(k);
+      if (["KeyA", "KeyD", "KeyW", "KeyS"].includes(k) && guided) {
+        guided = false;
+        callbacks.guide(false);
+      }
+    } else keys.delete(k);
+  }
+  window.addEventListener(
+    "keydown",
+    (e) => {
+      if (paused || document.querySelector("dialog[open]")) return;
+      if (
+        [
+          "KeyW",
+          "KeyA",
+          "KeyS",
+          "KeyD",
+          "KeyF",
+          "KeyR",
+          "Space",
+          "ArrowUp",
+          "ArrowDown",
+          "ArrowLeft",
+          "ArrowRight",
+        ].includes(e.code)
+      ) {
+        e.preventDefault();
+        input(e.code, true);
+      }
+    },
+    events,
+  );
+  window.addEventListener("keyup", (e) => input(e.code, false), events);
+  window.addEventListener("blur", () => keys.clear(), events);
+  function guide(on) {
+    guided = on;
+    keys.clear();
+    callbacks.guide(on);
+  }
+  function resetToRoute() {
+    const p = trackPoint(route, lengths, track.along || 0),
+      t = trackPoint(route, lengths, Math.min(total, (track.along || 0) + 10));
+    x = p.x;
+    z = p.z;
+    heading = Math.atan2(t.x - x, -(t.z - z));
+    speed = cfg.initial;
+    if (mode === "plane") altitude = env.ground(x, z) + spec.startAltitude;
+    camYaw = camPitch = 0;
+    guide(true);
+  }
+  function advance(dt) {
+    let steering = (keys.has("KeyD") ? 1 : 0) - (keys.has("KeyA") ? 1 : 0);
+    const gas = keys.has("KeyW"),
+      brake = keys.has("KeyS") || keys.has("Space");
+    if (guided) {
+      const lead =
+        mode === "car"
+          ? clamp(speed * 0.76, 5, 19)
+          : mode === "boat"
+            ? 35 + speed * 2
+            : 200 + speed * 1.3;
+      const target = trackPoint(
+          route,
+          lengths,
+          Math.min(total, track.along + lead),
+        ),
+        desired = Math.atan2(target.x - x, -(target.z - z)),
+        err = angleDelta(desired, heading);
+      const desiredSpeed =
+        mode === "car"
+          ? clamp(24 - Math.abs(err) * 23, 5, 24)
+          : mode === "boat"
+            ? 16
+            : 105;
+      speed = T.MathUtils.damp(speed, desiredSpeed, 1.4, dt);
+      steering = clamp(err * (mode === "car" ? 3.6 : 2), -1, 1);
+      // Pursuit curvature scales with speed so hairpins remain driveable at high frame times.
+      const rate =
+        mode === "car"
+          ? Math.min(2.5, (2 * Math.max(speed, 5)) / lead)
+          : mode === "boat"
+            ? 1.2
+            : 0.72;
+      heading += clamp(err * rate, -cfg.yaw * 2.8, cfg.yaw * 2.8) * dt;
+    } else {
+      const dragLoss = gas || brake ? 0 : mode === "plane" ? 0.04 : 0.1;
+      speed = clamp(
+        speed + (gas ? cfg.acc : brake ? -cfg.brake : -dragLoss) * dt,
+        mode === "plane" ? 24 : 0,
+        cfg.max,
+      );
+      const turn =
+        cfg.yaw *
+        (mode === "car"
+          ? clamp(speed / 5, 0, 1) * clamp(12 / Math.max(12, speed), 0.38, 1)
+          : clamp(speed / 5, 0.05, 1));
+      heading += steering * turn * dt;
+    }
+    lastSteer = T.MathUtils.damp(lastSteer, steering, 5, dt);
+    let nx = x + Math.sin(heading) * speed * dt,
+      nz = z - Math.cos(heading) * speed * dt;
+    const bx = spec.size[0] * 0.485,
+      bz = spec.size[1] * 0.485;
+    const blocked =
+      Math.abs(nx) > bx ||
+      Math.abs(nz) > bz ||
+      (mode === "boat" && env.ground(nx, nz) > 2.5);
+    if (blocked) {
+      if (elapsed - lastWarn > 3) {
+        callbacks.notice(
+          "Đã tới bờ hoặc rìa bản đồ. Bật trợ lái để trở lại tuyến.",
+        );
+        lastWarn = elapsed;
+      }
+      speed = Math.min(speed, 2.6);
+      if (guided) {
+        resetToRoute();
+      } else {
+        nx = x;
+        nz = z;
+      }
+    } else {
+      x = nx;
+      z = nz;
+      travelled += speed * dt;
+    }
+    track = closest(
+      route,
+      lengths,
+      x,
+      z,
+      track.index,
+      mode === "car" ? 22 : Math.min(30, route.length),
+    );
+    const base = env.ground(x, z);
+    if (mode === "plane") {
+      const change = (keys.has("KeyR") ? 1 : 0) - (keys.has("KeyF") ? 1 : 0);
+      if (guided)
+        altitude = T.MathUtils.damp(
+          altitude,
+          Math.max(
+            base + spec.startAltitude,
+            env.ground(
+              x + Math.sin(heading) * 220,
+              z - Math.cos(heading) * 220,
+            ) + 130,
+          ),
+          0.65,
+          dt,
+        );
+      else
+        altitude = clamp(
+          altitude + change * 43 * dt,
+          base + 35,
+          Math.max(...spec.elevationRange) + 3800,
+        );
+      pitch = T.MathUtils.damp(pitch, change * 0.15, 2, dt);
+      bank = T.MathUtils.damp(bank, -lastSteer * 0.48, 2, dt);
+    }
+    if (mode === "car") {
+      const onRoad = track.distance < 4.5;
+      if (!onRoad && speed > 10) speed -= 8 * dt;
+      const dh =
+        env.ground(x + Math.sin(heading) * 2, z - Math.cos(heading) * 2) -
+        env.ground(x - Math.sin(heading) * 2, z + Math.cos(heading) * 2);
+      pitch = T.MathUtils.damp(pitch, Math.atan2(dh, 4), 8, dt);
+      altitude = onRoad ? env.ground(track.x, track.z) + 0.62 : base + 0.07;
+      bank = lastSteer * 0.025;
+    }
+    if (mode === "boat") {
+      altitude = 1.15 + 0.065 * Math.sin(elapsed * 1.7);
+      pitch = 0.011 * Math.sin(elapsed * 1.4) + speed * 0.0009;
+      bank = -lastSteer * 0.09 + 0.009 * Math.sin(elapsed * 1.1);
+    }
+    if (
+      track.along >= nextGate - Math.min(12, gateStep * 0.04) &&
+      track.distance < (mode === "plane" ? 280 : mode === "boat" ? 65 : 11)
+    ) {
+      if (nextGate >= total - 0.01 && !ended) {
+        ended = true;
+        paused = true;
+        callbacks.finish(travelled, elapsed);
+      } else {
+        gateIndex++;
+        nextGate = Math.min(total, nextGate + gateStep);
+        gateAt();
+      }
+    }
+  }
+  function visual(dt, first = false) {
+    harbour?.(elapsed);
+    vehicle.position.set(x, altitude, z);
+    vehicle.rotation.order = "YXZ";
+    vehicle.rotation.set(pitch, -heading, bank, "YXZ");
+    if (model.userData.prop)
+      model.userData.prop.rotation.z += dt * (25 + speed * 0.21);
+    if (shadow) {
+      shadow.position.set(x, altitude + 0.01, z);
+      shadow.rotation.order = "YXZ";
+      shadow.rotation.set(-Math.PI / 2 + pitch, -heading, 0, "YXZ");
+    }
+    if (env.water) env.water.material.uniforms.time.value = elapsed * 0.55;
+    if (wake) {
+      const back = new T.Vector3(0, 0, 3.3).applyAxisAngle(
+        new T.Vector3(0, 1, 0),
+        -heading,
+      );
+      const stern = [x + back.x, z + back.z, heading];
+      if (
+        !wakeTrail.length ||
+        Math.hypot(wakeTrail[0][0] - stern[0], wakeTrail[0][1] - stern[1]) >
+          0.48
+      ) {
+        wakeTrail.unshift(stern);
+        if (wakeTrail.length > wakeLength) wakeTrail.pop();
+      }
+      const a = wake.geometry.attributes.position;
+      for (let i = 0; i < wakeLength; i++) {
+        const [px, pz, hd] = wakeTrail[Math.min(i, wakeTrail.length - 1)],
+          w = 1 + i * 0.106;
+        for (let side = 0; side < 2; side++) {
+          const s = side * 2 - 1;
+          a.setXYZ(
+            2 * i + side,
+            px + Math.cos(hd) * s * w,
+            1.22,
+            pz + Math.sin(hd) * s * w,
+          );
+        }
+      }
+      a.needsUpdate = true;
+      wake.material.uniforms.time.value = elapsed;
+      wake.material.uniforms.strength.value = clamp(speed / 8, 0, 1);
+    }
+    const yaw = -heading + camYaw;
+    if (cockpit) {
+      const eye = new T.Vector3(...cfg.eye)
+        .applyEuler(vehicle.rotation)
+        .add(vehicle.position);
+      camera.position.copy(eye);
+      const direction = new T.Vector3(
+        0,
+        Math.sin(camPitch + pitch) * 10,
+        -Math.cos(camPitch + pitch) * 10,
+      ).applyAxisAngle(new T.Vector3(0, 1, 0), yaw);
+      camera.up.set(Math.sin(bank * 0.35), 1, 0).normalize();
+      camera.lookAt(eye.add(direction));
+    } else {
+      const range = cfg.chase[2],
+        angle = camPitch + 0.18;
+      const off = new T.Vector3(
+        0,
+        cfg.chase[1] + Math.sin(angle) * range * 0.75,
+        range * Math.cos(angle),
+      ).applyAxisAngle(new T.Vector3(0, 1, 0), yaw);
+      const target = vehicle.position.clone().add(off);
+      target.y = Math.max(target.y, env.ground(target.x, target.z) + 1.05);
+      camera.position.lerp(target, first ? 1 : 1 - Math.exp(-dt * 9));
+      camera.up.set(0, 1, 0);
+      const focus = new T.Vector3(
+        0,
+        mode === "plane" ? 1.4 : mode === "boat" ? 1.15 : 0.85,
+        -range * 0.55,
+      )
+        .applyAxisAngle(new T.Vector3(0, 1, 0), yaw)
+        .add(vehicle.position);
+      camera.lookAt(focus);
+    }
+    renderer.render(scene, camera);
+  }
+  function updateHud() {
+    callbacks.hud({
+      speed: Math.round(speed * 3.6),
+      ratio: speed / cfg.max,
+      heading: ((Math.round(T.MathUtils.radToDeg(heading)) % 360) + 360) % 360,
+      distance: Math.max(0, total - track.along),
+      gate: Math.min(gateIndex, gatesTotal),
+      gates: gatesTotal,
+      guided,
+      altitude,
+      mode,
+    });
+    drawRoute(document.getElementById("radar"), spec, {
+      u: x / spec.size[0] + 0.5,
+      v: z / spec.size[1] + 0.5,
+      heading,
+    });
+  }
+  function render(now) {
+    if (disposed) return;
+    frame = requestAnimationFrame(render);
+    const dt = Math.min((now - last) / 1000, 0.09);
+    last = now;
+    if (paused) return;
+    elapsed += dt;
+    let remaining = dt;
+    while (remaining > 0.00001 && !paused) {
+      const step = Math.min(remaining, 1 / 60);
+      advance(step);
+      remaining -= step;
+    }
+    visual(dt);
+    audio.tick(speed / cfg.max);
+    if (now - hudTime > 120) {
+      hudTime = now;
+      updateHud();
+    }
+  }
+  // Position the craft on its physical surface before drawing the first frame.
+  advance(0);
+  visual(0, true);
+  updateHud();
+  frame = requestAnimationFrame(render);
+  if (sound) audio.enable(true).catch(() => {});
+  return {
+    input,
+    get guided() {
+      return guided;
+    },
+    guide,
+    resetToRoute,
+    view() {
+      cockpit = !cockpit;
+      camYaw = camPitch = 0;
+      visual(0, true);
+      return cockpit;
+    },
+    sound: (on) => audio.enable(on).catch(() => {}),
+    pause(on) {
+      paused = on || ended;
+      keys.clear();
+      audio.enable(sound && !paused).catch(() => {});
+    },
+    setSound(on) {
+      sound = on;
+      audio.enable(on && !paused).catch(() => {});
+    },
+    photo() {
+      visual(0);
+      const c = document.createElement("canvas");
+      c.width = Math.min(1152, renderer.domElement.width);
+      c.height = Math.round(
+        (c.width * renderer.domElement.height) / renderer.domElement.width,
+      );
+      c.getContext("2d").drawImage(
+        renderer.domElement,
+        0,
+        0,
+        c.width,
+        c.height,
+      );
+      return c.toDataURL("image/jpeg", 0.79);
+    },
+    dispose() {
+      disposed = true;
+      cancelAnimationFrame(frame);
+      abort.abort();
+      observer.disconnect();
+      audio.stop();
+      scene.traverse((o) => {
+        if (o.geometry) resources.add(o.geometry);
+        if (o.material)
+          for (const m of [].concat(o.material)) {
+            resources.add(m);
+            for (const val of Object.values(m))
+              if (val?.isTexture) resources.add(val);
+          }
+      });
+      resources.add(env.sky);
+      if (env.normal) resources.add(env.normal);
+      for (const r of resources) r.dispose();
+      renderer.dispose();
+      renderer.forceContextLoss();
+      container.replaceChildren();
+    },
+  };
+}
