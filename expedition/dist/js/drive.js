@@ -469,14 +469,21 @@ export async function startDrive({ container, scene: spec, callbacks, sound }) {
       nz = z - Math.cos(heading) * speed * dt;
     const bx = spec.size[0] * 0.485,
       bz = spec.size[1] * 0.485;
+    const wall =
+      mode === "car" &&
+      env.structureTop &&
+      env.structureTop(nx, nz) > env.ground(nx, nz) + 0.7;
     const blocked =
       Math.abs(nx) > bx ||
       Math.abs(nz) > bz ||
+      wall ||
       (mode === "boat" && env.ground(nx, nz) > 2.5);
     if (blocked) {
       if (elapsed - lastWarn > 3) {
         callbacks.notice(
-          "Đã tới bờ hoặc rìa bản đồ. Bật trợ lái để trở lại tuyến.",
+          wall
+            ? "Phía trước là chân kim tự tháp. Bật trợ lái để về đường."
+            : "Đã tới bờ hoặc rìa bản đồ. Bật trợ lái để trở lại tuyến.",
         );
         lastWarn = elapsed;
       }
@@ -519,7 +526,7 @@ export async function startDrive({ container, scene: spec, callbacks, sound }) {
       else
         altitude = clamp(
           altitude + change * 43 * dt,
-          base + 35,
+          Math.max(base + 35, (env.structureTop?.(x, z) ?? -Infinity) + 4),
           Math.max(...spec.elevationRange) + 3800,
         );
       pitch = T.MathUtils.damp(pitch, change * 0.15, 2, dt);

@@ -34,6 +34,8 @@ The 12 road drives follow OpenStreetMap geometry. Six cruises traverse coastal o
 
 The daily three-stop itinerary is computed using FabX processor 323, circuit 24 on X Layer mainnet. The client shows its source block and verifies the returned circuit outputs against a captured netlist. The daily read also works in snapshot mode during an RPC outage. [Contract, netlist and verification details](expedition/docs/tapeout.md)
 
+At Giza the road passes the three principal pyramids. The Agra flight crosses the gardens and banks past the Taj Mahal. The building meshes use OpenStreetMap footprints and height tags, with representative limestone courses, marble facades and dome profiles. The downloadable source extracts include the OSM object IDs and versions. [Building data and attribution](expedition/dist/data-credits.html)
+
 ## Hackathon
 
 The game was developed for the 2026 X Layer TapeOut Accelerate event. The repository began with a concept README. The working renderer, input and vehicle systems, world dataset, road-photo experience, passport and circuit integration were added during the event. [Event](https://web3.okx.com/vi/xlayer/build-x-series) · [Submission copy](expedition/docs/submission.md)

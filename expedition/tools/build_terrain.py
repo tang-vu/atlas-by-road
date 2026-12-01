@@ -104,6 +104,13 @@ def set_route(slug, scene, road=None):
             response.raise_for_status()
             road = response.json()["routes"][0]["geometry"]["coordinates"]
         path = [pt for i,pt in enumerate(road) if i == 0 or pt != road[i-1]]
+        if slug == "pyramids":
+            # Join the eastbound plateau road with Khafre and Khufu already in view.
+            anchor = (31.12570, 29.97791)
+            start = min(range(len(path)), key=lambda i: math.dist(anchor, path[i]))
+            if start:
+                scene["roadApproach"] = path[max(0, start-6):start]
+            path = path[start:]
         if slug == "meteora":
             # Start in the upper, monastery-lined portion of the approach from Kalambaka.
             remaining = 0
@@ -120,6 +127,20 @@ def set_route(slug, scene, road=None):
     if slug in CRUISES:
         route = [[round(west+u*(east-west),7), round(north-v*(north-south),7)] for u,v in CRUISES[slug]]
         scene.update(vehicle="boat", startAltitude=3.2, route=route)
+    if slug == "taj-mahal":
+        scene.update(startAltitude=112, route=[
+            [78.04150,27.17140], [78.04295,27.17418], [78.04341,27.17582],
+            [78.04340,27.17910], [78.04192,27.18320], [78.03840,27.18720],
+            [78.03280,27.19060],
+        ])
+    if slug in {"pyramids", "taj-mahal"}:
+        scene["buildings"] = f"data/{slug}-buildings.json"
+        name = "OpenStreetMap · kiến trúc 3D"
+        scene["sources"] = [item for item in scene["sources"] if item["name"] != name]
+        scene["sources"].append(dict(name=name, url="https://www.openstreetmap.org/",
+            credit="Đường bao và chiều cao của © OpenStreetMap contributors. Các chi tiết bề mặt được dựng thêm.",
+            license="Open Database License 1.0", licenseUrl="https://www.openstreetmap.org/copyright",
+            tiles=[scene["buildings"]]))
     scene["distanceMeters"] = route_metres(scene["route"])
     return scene
 

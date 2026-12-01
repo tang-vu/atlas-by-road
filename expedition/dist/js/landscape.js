@@ -1,17 +1,23 @@
 import * as T from "three";
 import { Water } from "../vendor/Water.js";
 import { addRockDetail, addVegetation } from "./scenic-detail.js";
+import { installMonuments } from "./monuments.js";
 
 const clamp = T.MathUtils.clamp;
 export async function landscape(s, renderer) {
   const loader = new T.TextureLoader();
-  const [raw, texture, sky] = await Promise.all([
+  const [raw, texture, sky, buildings] = await Promise.all([
     fetch(s.heightmap).then((r) => {
       if (!r.ok) throw Error("Không tải được địa hình.");
       return r.arrayBuffer();
     }),
     loader.loadAsync(s.texture),
     loader.loadAsync("assets/sky.webp"),
+    s.buildings &&
+      fetch(s.buildings).then((response) => {
+        if (!response.ok) throw Error("Không tải được dữ liệu công trình.");
+        return response.json();
+      }),
   ]);
   const heights = new Int16Array(raw),
     [cols, rows] = s.grid,
@@ -41,6 +47,7 @@ export async function landscape(s, renderer) {
       fz,
     );
   }
+  const structureTop = installMonuments(group, s, buildings, heights, ground);
   const geom = new T.PlaneGeometry(width, depth, cols - 1, rows - 1);
   geom.rotateX(-Math.PI / 2);
   for (let i = 0; i < heights.length; i++)
@@ -53,14 +60,13 @@ export async function landscape(s, renderer) {
   });
   group.add(new T.Mesh(geom, mat));
   const [west, south, east, north] = s.bounds;
-  const route = s.route.map(
-    ([lon, lat]) =>
-      new T.Vector3(
-        ((lon - west) / (east - west) - 0.5) * width,
-        0,
-        ((north - lat) / (north - south) - 0.5) * depth,
-      ),
-  );
+  const project = ([lon, lat]) =>
+    new T.Vector3(
+      ((lon - west) / (east - west) - 0.5) * width,
+      0,
+      ((north - lat) / (north - south) - 0.5) * depth,
+    );
+  const route = s.route.map(project);
   let water;
   if (s.vehicle === "boat") {
     const n = 256,
@@ -112,7 +118,16 @@ export async function landscape(s, renderer) {
     group.add(water);
   }
   const road =
-    s.vehicle === "car" ? buildRoad(group, route, ground, geom, s) : null;
+    s.vehicle === "car"
+      ? buildRoad(
+          group,
+          route,
+          ground,
+          geom,
+          s,
+          (s.roadApproach || []).map(project),
+        )
+      : null;
   await Promise.all([
     addRockDetail(mat, loader, s),
     addVegetation(group, s, texture, loader, route, geom),
@@ -121,6 +136,7 @@ export async function landscape(s, renderer) {
   return {
     group,
     ground,
+    structureTop,
     route,
     road,
     sky,
@@ -227,10 +243,13 @@ function gradeRoadbed(group, terrain, spec, points, ground) {
   const material = group.children.find((o) => o.geometry === terrain).material;
   group.add(new T.Mesh(g, material));
 }
-function buildRoad(group, route, ground, terrain, spec) {
+function buildRoad(group, route, ground, terrain, spec, approach) {
   const edge = 4.25,
     pts = [];
+  route = [...approach, ...route];
+  let startIndex = 0;
   for (let i = 1; i < route.length; i++) {
+    if (i === approach.length + 1) startIndex = pts.length;
     const from = route[i - 1],
       to = route[i],
       len = from.distanceTo(to),
@@ -320,5 +339,5 @@ function buildRoad(group, route, ground, terrain, spec) {
   }
   markers(0.78, 0.13, 0.38, 0xedecdc);
   markers(0.21, 0.143, 0.55, 0x242925);
-  return pts;
+  return pts.slice(startIndex);
 }
