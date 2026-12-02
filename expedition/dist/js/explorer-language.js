@@ -90,6 +90,8 @@ export function languageLink() {
   link.hreflang = other;
   link.setAttribute("aria-label", en ? "Chơi bằng tiếng Việt" : "Play in English");
   syncLanguageLink();
+  const entryLink=document.querySelector('#entry-link');
+  if(entryLink)entryLink.href=en?'entry.html':'entry-vi.html';
   link.addEventListener("click", () => {
     syncLanguageLink();
     try { localStorage.setItem("atlas-display-language-v1",other); } catch { /* The URL keeps the choice. */ }

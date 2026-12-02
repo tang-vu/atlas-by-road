@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#101810" />
+    <meta name="description" content="Đoán địa danh trên bản đồ, thử vượt ba ghim trong phim hoặc tự cầm lái qua 46 điểm đến trên bảy châu lục." />
+    <title>Atlas by Road · Thử thách bản đồ mỗi ngày</title>
+    <link rel="icon" href="assets/mark.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="entry.css" />
+    <link rel="alternate" hreflang="en" href="entry.html" />
+  </head>
+  <body>
+    <main class="entry">
+      <header class="entry-bar">
+        <a class="entry-brand" href="./?lang=vi"><img src="assets/mark.svg" alt="" width="28" height="30" />Atlas by Road</a>
+        <nav aria-label="Atlas by Road"><a href="./?lang=vi#atlas">Mở bản đồ</a><a id="entry-language" href="entry.html" lang="en" hreflang="en">English</a></nav>
+      </header>
+
+      <section class="entry-hero" aria-labelledby="entry-title">
+        <div>
+          <h1 id="entry-title">Bạn sẽ đặt ghim ở đâu?</h1>
+          <p>Tìm một dấu hiệu trong bức ảnh rồi đánh dấu vị trí bạn đoán trên bản đồ. Ba lượt hôm nay đưa bạn qua ba châu lục. Nếu thích tự cầm lái, hãy chọn một hành trình.</p>
+          <div class="entry-actions">
+            <a class="primary" href="challenge.html?lang=vi">Chơi thử thách hôm nay</a>
+            <a class="outline" href="./?voyage=ice-and-water&amp;lang=vi">Theo dấu sông băng</a>
+          </div>
+        </div>
+        <figure>
+          <video id="demo" controls playsinline preload="none" poster="assets/places/twelve-apostles.webp" aria-label="Phim giới thiệu Atlas by Road, lời thoại tiếng Anh và phụ đề tiếng Việt">
+            <source src="assets/demo.mp4" type="video/mp4" />
+            <track kind="captions" srclang="en" label="English" src="assets/demo-en.vtt" />
+            <track kind="subtitles" srclang="vi" label="Tiếng Việt" src="assets/demo-vi.vtt" default />
+            <track id="chapter-track" kind="chapters" srclang="vi" label="Các cảnh trong phim" src="assets/demo-chapters-vi.vtt" />
+          </video>
+          <figcaption>
+            <div class="entry-caption"><span>1 phút 47 giây · Lời thoại tiếng Anh · Phụ đề Việt / Anh</span><a href="assets/demo.mp4" download>Tải video</a></div>
+            <div class="demo-action"><span id="scene-name" class="scene-name">Đặt ghim trên bản đồ thế giới</span><a id="scene-action" class="outline" href="challenge.html?date=2026-12-02&amp;lang=vi&amp;rival=ATYNqsL_xtcwANxOcABLurj__X9g_8zWWAAeeMg">Đấu với ba ghim trong phim</a></div>
+            <details id="chapter-menu" class="demo-chapters" hidden>
+              <summary>Chọn cảnh để xem hoặc chơi</summary>
+              <ol id="chapter-list" class="chapter-list"></ol>
+            </details>
+            <p id="chapter-status" role="status"></p>
+          </figcaption>
+        </figure>
+      </section>
+
+      <section class="entry-band" aria-labelledby="voyage-title">
+        <h2 id="voyage-title">Chọn một hành trình</h2>
+        <p class="entry-intro">Đi một chặng ngắn ở mỗi điểm đến rồi mở ảnh tại điểm quan sát. Hộ chiếu sẽ lưu hành trình bạn đã hoàn thành. Trong chuyến “Theo dấu sông băng”, bạn sẽ ghé một hồ ở dãy Rockies của Canada, một vịnh hẹp ở Na Uy và một sông băng ở Patagonia.</p>
+        <div class="voyage-cards">
+          <a href="./?voyage=ice-and-water&amp;lang=vi"><img src="assets/place-cards/moraine-lake.webp" alt="" loading="lazy"><span><strong>Theo dấu sông băng</strong>Từ dãy Rockies đến Patagonia</span></a>
+          <a href="./?voyage=cities-in-stone&amp;lang=vi"><img src="assets/place-cards/petra.webp" alt="" loading="lazy"><span><strong>Bàn tay người thợ đá</strong>Tìm dấu vết những người thợ xưa</span></a>
+          <a href="./?voyage=volcanic-silhouettes&amp;lang=vi"><img src="assets/place-cards/mount-fuji.webp" alt="" loading="lazy"><span><strong>Ba dáng hình của núi lửa</strong>Nhận ra núi lửa qua hình dáng</span></a>
+        </div>
+        <details id="glacier-postcard" class="postcard-preview"><summary>Xem bưu thiếp của hành trình sông băng</summary>
+          <img loading="lazy" src="assets/glacier-demo-vi.jpg" width="1440" height="890" alt="Bưu thiếp mẫu có ảnh hồ Moraine, vịnh Geiranger và sông băng Perito Moreno, kèm tọa độ và tên tác giả." />
+          <div class="entry-links"><a href="assets/glacier-demo-vi.jpg" download>Tải bưu thiếp mẫu</a><a href="credits.html">Nguồn ảnh</a></div>
+        </details>
+        <p class="entry-links"><span>Tư liệu về hành trình sông băng</span><a href="https://parks.canada.ca/pn-np/ab/banff/activ/randonnee-hiking">Parks Canada</a><a href="https://whc.unesco.org/en/list/1195/">Trung tâm Di sản thế giới UNESCO</a><a href="https://science.nasa.gov/earth/earth-observatory/an-ice-tongue-reaching-for-land-149111/">NASA Earth Observatory</a></p>
+      </section>
+
+      <section class="entry-band entry-split" aria-labelledby="drive-title">
+        <h2 id="drive-title">Bạn muốn cầm lái ở đâu?</h2>
+        <div class="entry-body">
+          <p>Lái Ferrari qua những khúc cua tay áo ở đèo Sella, lái tàu giữa các đảo đá vôi ở vịnh Hạ Long hoặc bay bằng Cessna trên Grand Canyon. Mỗi tuyến 3D dùng dữ liệu địa hình và ảnh của khu vực. Tại điểm quan sát, bạn có thể mở ảnh chụp ở địa danh đó.</p>
+          <div class="entry-links"><a href="./?place=sella-pass&amp;lang=vi">Lái xe ở Ý</a><a href="./?place=ha-long-bay&amp;lang=vi">Lái tàu ở Hạ Long</a><a href="./?place=grand-canyon&amp;lang=vi">Bay qua Grand Canyon</a></div>
+          <p>Bản đồ miễn phí có 46 điểm đến trên bảy châu lục. Bạn vẫn có thể đi theo tuyến trên bản đồ vệ tinh nếu thiết bị thiếu WebGL.</p>
+        </div>
+      </section>
+
+      <section class="entry-band entry-split" aria-labelledby="proof-title">
+        <h2 id="proof-title">Ba điểm đến hôm nay được chọn thế nào?</h2>
+        <div class="entry-body">
+          <p>Ngày tính theo UTC tạo ra ba đầu vào cho mạch FabX số 24 trên X Layer. Game dùng ba kết quả để chọn ba địa danh ở các châu lục khác nhau. Bạn bè mở cùng ngày sẽ gặp cùng bộ ảnh.</p>
+          <div class="proof-box">
+            <h3>Thử bộ ảnh ngày 2 tháng 12 năm 2026</h3>
+            <details><summary>Xem đáp án ba địa danh</summary><p>Lượt đọc đầu tiên gửi <code>0x37ab00</code> và nhận về <code>0xe200</code>. Ba địa danh là các trụ đá Mười Hai Tông Đồ ở Úc, Mont-Saint-Michel ở Pháp và Núi Bàn ở Nam Phi.</p></details>
+            <div class="entry-links"><a id="film-receipt" href="verify-course.html?lang=vi&amp;sample=1">Kiểm tra khối X Layer đã ghi bằng trình duyệt</a><a id="film-race" href="challenge.html?date=2026-12-02&amp;lang=vi&amp;rival=ATYNqsL_xtcwANxOcABLurj__X9g_8zWWAAeeMg">Thử vượt 2.739 điểm trong phim</a><a href="./?tour=2026-12-02&amp;receipt=v1.e200.b500.d400.twelve-apostles.mont-saint-michel.table-mountain&amp;lang=vi">Tính lại ba địa danh</a></div>
+            <p>Ba ghim được dựng lại từ tọa độ hiển thị đến hai chữ số thập phân trong phim. Chúng cho đúng số điểm đã ghi ở cả ba lượt.</p>
+            <details>
+              <summary>Kiểm tra khối đã lưu bằng Node.js</summary>
+              <p>Tải hai tệp vào cùng một thư mục. Chương trình sẽ đối chiếu bộ ảnh với bản ghi tại khối X Layer 77.452.048.</p>
+              <div class="entry-links"><a href="assets/verify-course.mjs" download>Tải chương trình kiểm chứng (.mjs)</a><a href="assets/daily-course-2026-12-02.json" download>Tải biên nhận bộ ảnh (.json)</a></div>
+              <p><code>node verify-course.mjs daily-course-2026-12-02.json</code></p>
+            </details>
+          </div>
+          <p>Khi đọc trực tiếp, game đối chiếu bộ xử lý đã đăng ký và kết quả của mạch tại cùng một khối. Nếu dịch vụ RPC gián đoạn, trình duyệt chạy bản mạch đã lưu và ghi nguồn trên biên nhận. Thiết bị của người chơi tự tính khoảng cách từ ghim đến địa danh.</p>
+          <div class="entry-links"><a href="https://www.oklink.com/x-layer/evm/address/0x87bfca3494aa228ff589ab9b642143a5e8c8f9a6">Bộ xử lý FabX số 323</a><a href="https://www.oklink.com/x-layer/evm/address/0x1f09daefa827f02cbb40967cc91b259763760761">Hợp đồng nhà máy TapeOut</a></div>
+        </div>
+      </section>
+
+      <section class="entry-band entry-split" aria-labelledby="return-title">
+        <h2 id="return-title">Sau một lượt chơi, bạn có thể làm gì?</h2>
+        <div class="entry-body">
+          <p>Bạn có thể dừng giữa lượt đoán. Đặt ghim, quay về hộ chiếu rồi mở lại bức ảnh để tiếp tục ở vị trí đang xem trên bản đồ. Khi chốt, bạn sẽ biết ghim của mình và của đối thủ cách đáp án bao xa.</p>
+          <p>Khi chơi xong, người nhận lời thách đấu có thể gửi lại bảng điểm. Cả hai cùng xem được điểm từng lượt, so sánh các ghim và lưu ba địa danh thành một hành trình.</p>
+          <p>Bạn cũng có thể tự chọn ba ảnh để thách bạn bè. Chọn những ghi chú sẽ dùng làm gợi ý rồi gửi liên kết hoặc in mã QR. Người nhận mở lời mời sẽ thấy ngay bức ảnh đầu tiên.</p>
+          <div class="entry-links"><a href="challenge.html?demo=waterlines&amp;lang=vi">Đấu thử với Atlas</a><a href="match.html?lang=vi&amp;sample=daily">So sáu ghim minh họa và kiểm tra bộ ảnh ngày 2/12</a><a href="hunt-studio.html?lang=vi">Tự chọn ảnh để thách đấu</a></div>
+          <p>Ở lượt đầu của bộ ảnh Thái Bình Dương, hãy phóng to để quan sát những đỉnh núi phía xa hoặc đọc phần mô tả ảnh. Bạn có thể kéo bản đồ qua đường đổi ngày để đặt ghim. Sau khi chốt, bản đồ hiện đường nối và hướng ban đầu từ ghim tới địa danh.</p>
+          <div class="entry-links"><a id="pacific-hunt" href="challenge.html?hunt=WzEsIkFjcm9zcyB0aGUgUGFjaWZpYyIsWyJtaWxmb3JkLXNvdW5kIiwiIl0sWyJib3JhLWJvcmEiLCIiXSxbInJhbm8tcmFyYWt1IiwiIl1d&amp;lang=vi">Chơi bộ ảnh Thái Bình Dương</a></div>
+          <p>Gửi cho bạn bè một bức ảnh bạn chụp khi cầm lái. Mã QR trên bưu thiếp dẫn về đúng góc chụp. Hãy thử với tấm bưu thiếp chụp ở Giza vào giờ vàng. Quét bằng điện thoại, hoặc lưu ảnh rồi chọn đọc bưu thiếp QR trong album.</p>
+          <div class="entry-links"><a id="giza-card-sample" href="assets/giza-postcard.jpg" download>Tải bưu thiếp Giza</a></div>
+          <div class="entry-links"><a id="giza-viewpoint" href="./?place=pyramids&amp;view=1.pyramids.route1-15l83hx.c.g.193998.424744.468938.1545898.876.knrefy.chase.-420000.-60000.1000000.-7321.2070.-3007.-27434.-830176.-41012.555313.-57327.0&amp;lang=vi">Đến đúng góc chụp ở Giza</a><a href="./?lang=vi#album">Mở album ảnh</a><a href="./?lang=vi#passport">Mở hộ chiếu</a></div>
+          <p>Trước khi khởi hành, bạn có thể xem địa hình của cả tuyến. Liên kết chia sẻ đưa bạn bè đến đúng điểm đang chọn trên bản đồ vệ tinh và biểu đồ độ cao. Tệp GPX gồm cả tuyến đường trong game và điểm đã chọn.</p>
+          <div class="entry-links"><a href="./?place=grand-canyon&amp;at=50&amp;lang=vi">Xem độ cao ở giữa tuyến Grand Canyon</a></div>
+          <p>Lên lịch trình qua Thái Bình Dương. Chọn từng chặng để xem khoảng cách và phương hướng, rồi chia sẻ tuyến cùng ghi chú trên tấm thẻ QR có thể in.</p>
+          <div class="entry-links"><a href="./?trip=mount-fuji,bora-bora,grand-canyon&amp;lang=vi">Mở lịch trình Thái Bình Dương</a></div>
+          <p>Nhóm đang tìm hiểu nhu cầu về các chuyến có thuyết minh theo vùng. Một bảo tàng hoặc hướng dẫn viên địa phương có thể nối ba địa danh bằng lời kể và hoạt động ở mỗi điểm. Trước khi định giá, nhóm muốn biết có bao nhiêu người đi hết chuyến, quay lại và muốn mua thêm hành trình.</p>
+        </div>
+      </section>
+
+      <section class="entry-band entry-split" aria-labelledby="build-title">
+        <h2 id="build-title">Atlas tại TapeOut Accelerate</h2>
+        <div class="entry-body">
+          <p>Dự án bắt đầu từ một bản mô tả ý tưởng trong README. Trong kỳ thi, nhóm đã xây game trên trình duyệt với ba loại phương tiện, 46 tuyến gắn tọa độ, tính năng chụp ảnh khi cầm lái, hộ chiếu, thử thách theo ngày và các nhiệm vụ thực địa. Game đọc mạch FabX qua RPC công khai của X Layer.</p>
+          <div class="entry-links"><a href="data-credits.html">Nguồn địa hình, mô hình và dữ liệu địa lý</a><a href="credits.html">Nguồn ảnh</a><a href="roadview-credits.html">Nguồn ảnh đường phố</a><a href="https://web3.okx.com/vi/xlayer/build-x-series">Trang sự kiện</a></div>
+          <p>Bản ghi trò chơi được chia sẻ theo giấy phép <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Giấy phép của từng tư liệu được ghi tại trang nguồn tương ứng.</p>
+        </div>
+      </section>
+      <footer class="entry-band entry-footer entry-links">
+        <a href="challenge.html?lang=vi">Chơi thử thách hôm nay</a>
+        <a href="./?classroom=1">Chuyến thực địa dành cho giáo viên</a>
+      </footer>
+    </main>
+    <script type="module" src="js/entry-film.js"></script>
+  </body>
+</html>

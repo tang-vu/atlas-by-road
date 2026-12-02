@@ -1,6 +1,6 @@
 # Atlas by Road
 
-Atlas by Road is a browser game for exploring real places. Sail among the towers of Hạ Long Bay, steer through the Dolomites or fly over the Grand Canyon. Its 46 routes span seven continents. The driving scenes use real terrain and imagery, and the lookout photographs carry their sources. [Play in Vietnamese](https://atlas-by-road-expeditions.tang-vu.chatgpt.site/) · [Play in English](https://atlas-by-road-expeditions.tang-vu.chatgpt.site/?lang=en) · [Judge walkthrough and film](https://atlas-by-road-expeditions.tang-vu.chatgpt.site/entry.html)
+Atlas by Road is a browser game for exploring real places. Sail among the towers of Hạ Long Bay, steer through the Dolomites or fly over the Grand Canyon. Its 46 routes span seven continents. The driving scenes use real terrain and imagery, and the lookout photographs carry their sources. [Play in Vietnamese](https://atlas-by-road-expeditions.tang-vu.chatgpt.site/) · [Play in English](https://atlas-by-road-expeditions.tang-vu.chatgpt.site/?lang=en) · [Judge walkthrough and film](https://atlas-by-road-expeditions.tang-vu.chatgpt.site/entry.html) · [Xem phim và chơi từng cảnh bằng tiếng Việt](https://atlas-by-road-expeditions.tang-vu.chatgpt.site/entry-vi.html)
 
 ## Where will you go?
 

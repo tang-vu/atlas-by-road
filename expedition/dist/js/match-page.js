@@ -1,4 +1,4 @@
-import {matchUrl,readMatch,rematchUrl} from './match-result.js';
+import {isFilmRace,matchUrl,readMatch,rematchUrl} from './match-result.js';
 import {courseSource} from './tapeout.js';
 import {pointsFor,watchUtcDay} from './challenge-week.js';
 import {resultTripUrl} from './challenge-finish.js';
@@ -28,9 +28,11 @@ async function read(path){
 }
 function render(match,translations,version,example){
   el('race').textContent=example?t('Thử vượt bộ ghim A','Race example A’s pins'):t('Mở lời thách đấu gốc','Open the original race');
-  const host=example?t('Bộ ghim A','Example A'):match.demo?'Atlas':t('Người ra thử thách','Challenger');
+  const film=!match.hunt&&isFilmRace(match.date,match.host);
+  const host=example?t('Bộ ghim A','Example A'):film?t('Ghim trong phim','Film pins'):match.demo?'Atlas':t('Người ra thử thách','Challenger');
   const guest=example?t('Bộ ghim B','Example B'):t('Người nhận thử thách','Invited player');
-  el('example-note').hidden=!example;
+  el('example-note').hidden=!example&&!film;
+  if(film)el('example-note').textContent=t('Ba ghim đối thủ khớp với tọa độ hiển thị đến hai chữ số thập phân trong phim Atlas.','The opponent’s three pins match the coordinates shown to two decimal places in the Atlas film.');
   if (example) el('example-note').textContent=t('Sáu ghim minh họa trên bộ ảnh ngày 02/12/2026. Biên nhận bộ ảnh được ghi tại khối X Layer hiển thị bên dưới.',
     'Six illustrative guesses on the December 2, 2026 course. The course receipt was captured at the X Layer block shown below.');
   const names=p=>en?translations[p.id]:p, ids=match.stops.map(p=>p.id);

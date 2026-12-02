@@ -8,68 +8,14 @@
     <title>Atlas by Road · Play the daily map challenge</title>
     <link rel="icon" href="assets/mark.svg" />
     <link rel="stylesheet" href="style.css" />
-    <style>
-      .entry { width: min(1250px, 100%); margin: auto; padding: 0 clamp(18px, 4.5vw, 66px) 42px; }
-      .entry a { color: var(--lime); text-underline-offset: .2em; }
-      .entry p { margin: .65rem 0 1rem; color: #c7d2c6; line-height: 1.6; }
-      .entry h1, .entry h2, .entry h3 { margin: 0; text-wrap: balance; }
-      .entry h1, .entry h2 { font-family: Barlow, Arial, sans-serif; }
-      .entry h1 { max-width: 13ch; font-size: clamp(3.3rem, 6vw, 5.55rem); line-height: .96; letter-spacing: -.03em; }
-      .entry h2 { font-size: clamp(2rem, 3.35vw, 3rem); line-height: 1.05; }
-      .entry h3 { font-size: 1.12rem; }
-      .entry-bar, .entry-brand, .entry-actions, .entry-caption, .entry-links {
-        display: flex; align-items: center; flex-wrap: wrap; gap: .65rem 1rem;
-      }
-      .entry-bar { justify-content: space-between; padding: 17px 0; border-bottom: 1px solid var(--edge); }
-      .entry-bar .entry-brand { text-decoration: none; text-transform: uppercase; color: #f6f9ed; font: 700 1.45rem Barlow, sans-serif; gap: .5rem; }
-      .entry-hero { display: grid; grid-template-columns: minmax(0,.93fr) minmax(0,1.12fr); align-items: center; gap: clamp(22px,3.5vw,54px); padding: clamp(33px,5vw,68px) 0; }
-      .entry-hero p { max-width: 46ch; font-size: 1.12rem; }
-      .entry .primary, .entry .outline { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: .65rem 1rem; text-decoration: none; text-align: center; }
-      .entry .primary { color: #182110; }
-      .entry .outline { color: #f0f5ea; }
-      .entry figure { margin: 0; min-width: 0; }
-      .entry video { width: 100%; display: block; border-radius: 10px; aspect-ratio:16/9; background: #090e0c; object-fit: cover; }
-      .entry-caption { justify-content: space-between; gap: .3rem .6rem; padding-top: .55rem; font-size: .9rem; color: #c6d2c6; }
-      .entry .demo-chapters { margin-top: .65rem; border: 1px solid var(--edge); border-radius: 8px; }
-      .entry summary { cursor: pointer; font-weight: 700; }
-      .entry summary:focus-visible { outline: 2px solid var(--lime); }
-      .demo-chapters summary { padding: .75rem 1rem; }
-      .chapter-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); padding: 0 .4rem .4rem; }
-      .chapter-list button { display: flex; align-items: baseline; gap: .55rem; padding: .65rem; min-height: 44px; border-radius: .3rem; text-align: left; line-height: 1.3; }
-      .chapter-list button:hover, .chapter-list button:focus-visible { background: #263128; }
-      .chapter-list time { color: var(--lime); font: .85rem var(--mono); }
-      .entry #chapter-status { font-size: .95rem; margin: .35rem 0 0; }
-      #chapter-status:empty { display:none; }
-      .entry-band { padding: clamp(28px,4vw,52px) 0; border-top: 1px solid var(--edge); }
-      .entry-intro { max-width: 68ch; }
-      .voyage-cards { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 15px; margin-top: 1.35rem; }
-      .voyage-cards a { position: relative; display: flex; align-items: end; min-height: clamp(175px,19vw,230px); overflow: hidden; isolation: isolate; border: 1px solid #40503d; border-radius: 9px; color: #fff; text-decoration: none; }
-      .voyage-cards img { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; object-fit: cover; }
-      .voyage-cards a::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg,#07150cfa 0%,#07130db0 32%,transparent 80%); }
-      .voyage-cards a:hover, .voyage-cards a:focus-visible { border-color: var(--lime); }
-      .voyage-cards span { display: block; padding: 14px 16px; font-size: .9rem; color: #e3ecdf; }
-      .voyage-cards strong { display: block; margin-bottom: .12rem; color: #fff; font: 700 1.85rem/1.1 Barlow, sans-serif; }
-      .entry-split { display: grid; grid-template-columns: minmax(0,.7fr) minmax(0,1.3fr); gap: clamp(22px,4.5vw,68px); align-items: start; }
-      .entry-split .entry-body > :first-child { margin-top: 0; }
-      .entry-links { row-gap: .35rem; }
-      .proof-box { border-left: 2px solid #607c45; padding-left: 1rem; }
-      .proof-box code { overflow-wrap: anywhere; color: #e5f3d1; }
-      .proof-box p { margin: .6rem 0; }
-      .entry-footer { align-items: center; justify-content: space-between; }
-      @media (max-width:760px) {
-        .entry-hero,.entry-split { grid-template-columns:minmax(0,1fr); }
-        .entry-hero { gap: 24px; }
-        .voyage-cards { grid-template-columns:minmax(0,1fr); gap: 10px; }
-        .voyage-cards a { min-height: 145px; }
-      }
-      @media (max-width:450px) { .chapter-list { grid-template-columns:1fr; } }
-    </style>
+    <link rel="stylesheet" href="entry.css" />
+    <link rel="alternate" hreflang="vi" href="entry-vi.html" />
   </head>
   <body>
     <main class="entry">
       <header class="entry-bar">
         <a class="entry-brand" href="./?lang=en"><img src="assets/mark.svg" alt="" width="28" height="30" />Atlas by Road</a>
-        <a href="./?lang=en#atlas">Explore the atlas</a>
+        <nav aria-label="Atlas by Road"><a href="./?lang=en#atlas">Explore the atlas</a><a id="entry-language" href="entry-vi.html" lang="vi" hreflang="vi">Tiếng Việt</a></nav>
       </header>
 
       <section class="entry-hero" aria-labelledby="entry-title">
@@ -85,13 +31,15 @@
           <video id="demo" controls playsinline preload="none" poster="assets/places/twelve-apostles.webp" aria-label="Atlas by Road gameplay demo with English narration">
             <source src="assets/demo.mp4" type="video/mp4" />
             <track kind="captions" srclang="en" label="English" src="assets/demo-en.vtt" />
+            <track kind="subtitles" srclang="vi" label="Tiếng Việt" src="assets/demo-vi.vtt" />
             <track id="chapter-track" kind="chapters" srclang="en" label="Gameplay chapters" src="assets/demo-chapters.vtt" />
           </video>
           <figcaption>
-            <div class="entry-caption"><span>1 min 47 sec · English audio and captions</span><a href="assets/demo.mp4" download>Download video</a></div>
+            <div class="entry-caption"><span>1 min 47 sec · English audio · EN / VI subtitles</span><a href="assets/demo.mp4" download>Download video</a></div>
+            <div class="demo-action"><span id="scene-name" class="scene-name">Place a pin on the world map</span><a id="scene-action" class="outline" href="challenge.html?date=2026-12-02&amp;lang=en&amp;rival=ATYNqsL_xtcwANxOcABLurj__X9g_8zWWAAeeMg">Race the film’s three pins</a></div>
             <details id="chapter-menu" class="demo-chapters" hidden>
-              <summary>Jump to a scene</summary>
-              <div id="chapter-list" class="chapter-list"></div>
+              <summary>Watch or try a scene</summary>
+              <ol id="chapter-list" class="chapter-list"></ol>
             </details>
             <p id="chapter-status" role="status"></p>
           </figcaption>
@@ -106,6 +54,10 @@
           <a href="./?voyage=cities-in-stone&amp;lang=en"><img src="assets/place-cards/petra.webp" alt="" loading="lazy"><span><strong>In the Hands of Stoneworkers</strong>Look for traces of their builders</span></a>
           <a href="./?voyage=volcanic-silhouettes&amp;lang=en"><img src="assets/place-cards/mount-fuji.webp" alt="" loading="lazy"><span><strong>Volcanoes in Profile</strong>Read the shape of a volcano</span></a>
         </div>
+        <details id="glacier-postcard" class="postcard-preview"><summary>See the glacier voyage postcard</summary>
+          <img loading="lazy" src="assets/glacier-demo-en.jpg" width="1440" height="890" alt="Sample voyage postcard showing Moraine Lake, Geirangerfjord and Perito Moreno with coordinates and photo credits." />
+          <div class="entry-links"><a href="assets/glacier-demo-en.jpg" download>Download the sample postcard</a><a href="credits.html">Photo credits</a></div>
+        </details>
         <p class="entry-links"><span>Glacier voyage field notes</span><a href="https://parks.canada.ca/pn-np/ab/banff/activ/randonnee-hiking">Parks Canada</a><a href="https://whc.unesco.org/en/list/1195/">UNESCO World Heritage Centre</a><a href="https://science.nasa.gov/earth/earth-observatory/an-ice-tongue-reaching-for-land-149111/">NASA Earth Observatory</a></p>
       </section>
 
@@ -124,8 +76,9 @@
           <p>The UTC date supplies three inputs to FabX circuit 24 on X Layer. The game uses its outputs to pick three destinations from different continents. Everyone opening the same date can reproduce the route.</p>
           <div class="proof-box">
             <h3>Try the 2 December 2026 example</h3>
-            <p>The first call sends <code>0x37ab00</code> and returns <code>0xe200</code>. The three stops are the Twelve Apostles in Australia, Mont-Saint-Michel in France and Table Mountain in South Africa.</p>
-            <div class="entry-links"><a href="verify-course.html?lang=en&amp;sample=1">Verify the recorded X Layer block in your browser</a><a href="challenge.html?date=2026-12-02&amp;lang=en&amp;target=2739">Beat the demo’s 2,739 points</a><a href="./?tour=2026-12-02&amp;receipt=v1.e200.b500.d400.twelve-apostles.mont-saint-michel.table-mountain&amp;lang=en">Recompute the three stops</a></div>
+            <details><summary>Reveal the three destinations</summary><p>The first call sends <code>0x37ab00</code> and returns <code>0xe200</code>. The three stops are the Twelve Apostles in Australia, Mont-Saint-Michel in France and Table Mountain in South Africa.</p></details>
+            <div class="entry-links"><a id="film-receipt" href="verify-course.html?lang=en&amp;sample=1">Verify the recorded X Layer block in your browser</a><a id="film-race" href="challenge.html?date=2026-12-02&amp;lang=en&amp;rival=ATYNqsL_xtcwANxOcABLurj__X9g_8zWWAAeeMg">Race the film’s 2,739 points</a><a href="./?tour=2026-12-02&amp;receipt=v1.e200.b500.d400.twelve-apostles.mont-saint-michel.table-mountain&amp;lang=en">Recompute the three stops</a></div>
+            <p>The three film pins were reconstructed from the coordinates shown to two decimal places. They reproduce all three recorded round scores.</p>
             <details>
               <summary>Verify the saved block with Node.js</summary>
               <p>Download both files into the same folder. The verifier checks the course recorded at X Layer block 77,452,048.</p>
@@ -171,103 +124,6 @@
         <a href="./?classroom=1">Teacher field trips (Vietnamese)</a>
       </footer>
     </main>
-    <script type="module">
-      const video = document.querySelector("#demo");
-      const track = document.querySelector("#chapter-track");
-      const list = document.querySelector("#chapter-list");
-      const status = document.querySelector("#chapter-status");
-      const movie = video.querySelector("source").src;
-      let selected = 0;
-      let bufferedMovie;
-
-      function metadata() {
-        if (video.readyState >= HTMLMediaElement.HAVE_METADATA) return Promise.resolve();
-        if (video.error) return Promise.reject(video.error);
-        return new Promise((resolve, reject) => {
-          const events = new AbortController();
-          video.addEventListener("loadedmetadata", () => { events.abort(); resolve(); }, { signal: events.signal });
-          video.addEventListener("error", () => { events.abort(); reject(video.error); }, { signal: events.signal });
-        });
-      }
-
-      function seekable(time) {
-        for (let i = 0; i < video.seekable.length; i++) {
-          if (time >= video.seekable.start(i) && time <= video.seekable.end(i)) return true;
-        }
-        return false;
-      }
-
-      async function bufferForSeeking() {
-        // A static host can return the whole MP4 to range requests. Such streams
-        // play from the beginning but expose no seekable range in some browsers.
-        const response = await fetch(movie);
-        if (!response.ok) throw new Error("Video unavailable");
-        const url = URL.createObjectURL(await response.blob());
-        video.src = url;
-        video.load();
-        try {
-          await metadata();
-        } catch (error) {
-          video.removeAttribute("src");
-          video.load();
-          URL.revokeObjectURL(url);
-          throw error;
-        }
-      }
-
-      async function playScene(cue) {
-        const request = ++selected;
-        video.pause();
-        document.querySelector("#chapter-menu").open = false;
-        video.focus({ preventScroll: true });
-        video.scrollIntoView({ block: "nearest" });
-        status.textContent = "Opening " + cue.text + "…";
-        try {
-          // preload="none" leaves a fresh player with no seekable ranges.
-          // Ask the native player to inspect the HTTP source before testing it.
-          if (cue.startTime > 0 && !bufferedMovie && video.readyState === HTMLMediaElement.HAVE_NOTHING) {
-            video.preload = "auto";
-            video.load();
-            await metadata();
-            if (request !== selected) return;
-          }
-          if (bufferedMovie || (cue.startTime > 0 && !seekable(cue.startTime))) {
-            status.textContent = "Loading the video for chapter playback…";
-            bufferedMovie ??= bufferForSeeking().catch(error => { bufferedMovie = null; throw error; });
-            await bufferedMovie;
-          }
-          if (request !== selected) return;
-          video.currentTime = cue.startTime;
-          try {
-            await video.play();
-            if (request === selected) status.textContent = "";
-          } catch {
-            if (request === selected) status.textContent = "Scene selected. Press Play in the video.";
-          }
-        } catch {
-          if (request === selected) status.textContent = "Couldn’t open this scene. Try again or download the video.";
-        }
-      }
-
-      function showChapters() {
-        if (list.children.length || !track.track.cues?.length) return;
-        for (const cue of track.track.cues) {
-          const button = document.createElement("button");
-          const time = document.createElement("time");
-          const seconds = Math.round(cue.startTime);
-          time.dateTime = "PT" + cue.startTime + "S";
-          time.textContent = Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
-          button.type = "button";
-          button.setAttribute("aria-label", "Play at " + time.textContent + " · " + cue.text);
-          button.append(time, document.createTextNode(cue.text));
-          button.addEventListener("click", () => playScene(cue));
-          list.append(button);
-        }
-        document.querySelector("#chapter-menu").hidden = false;
-      }
-      track.addEventListener("load", showChapters);
-      track.track.mode = "hidden";
-      showChapters();
-    </script>
+    <script type="module" src="js/entry-film.js"></script>
   </body>
 </html>

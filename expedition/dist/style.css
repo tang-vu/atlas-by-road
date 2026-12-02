@@ -2272,7 +2272,7 @@ body.playing {
 .offline-atlas [role="status"]:empty {
   display: none;
 }
-.offline-travel a[href="entry.html"] {
+.offline-travel #entry-link {
   display: none;
 }
 @media (max-width: 700px) {

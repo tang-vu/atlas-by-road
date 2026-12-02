@@ -2,10 +2,14 @@ import {decodeHunt,decodeRival,encodeHunt,encodeRival} from './hunt-codec.js';
 import {courseRecord,courseSource,getDailyTour,readCourseSource,snapshotDailyStops,validTourDate} from './tapeout.js';
 import {distanceKm} from './itinerary-geo.js';
 import {pointsFor} from './challenge-week.js';
+import {samePins} from './challenge-finish.js';
 
 export const atlasHunt = encodeHunt({title:'Atlas · H₂O',
   stops:['ha-long-bay','iguazu','lemaire-channel'].map(id=>({id}))});
 export const atlasPins = [[20,108],[-28,-52],[-60,-62]];
+// Coordinates visible in the demo, rounded to two decimals by the recording UI.
+export const filmPins = [[-37.46,144.38],[49.63,-1.64],[-33.53,19.97]];
+export const isFilmRace = (date,pins) => date==='2026-12-02' && samePins(pins,filmPins);
 export const raceKey = (hunt,date,ids) => hunt ? 'hunt.'+hunt : date+'.'+ids.join('.');
 
 // Both seats always retain their order, including when a spectator opens the link.
