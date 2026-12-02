@@ -5,7 +5,8 @@ const PROCESSOR = '0x87bfca3494aa228ff589ab9b642143a5e8c8f9a6';
 const PROCESSOR_INDEX = 323;
 const CIRCUIT = 24;
 const EXPLORER = 'https://www.oklink.com/x-layer/evm';
-const ENDPOINTS = ['https://rpc.xlayer.tech', 'https://xlayer.drpc.org'];
+const sourceModes = {r0:'https://rpc.xlayer.tech', r1:'https://xlayer.drpc.org'};
+const ENDPOINTS = Object.values(sourceModes);
 const hexByte = n => n.toString(16).padStart(2, '0');
 const abiWord = n => BigInt(n).toString(16).padStart(64, '0');
 
@@ -95,7 +96,9 @@ async function readCircuit(url, inputs, expected, signal, chip) {
     if (answer.toLowerCase() !== encoded) throw new Error('FabX circuit result differs from snapshot');
     return answer.slice(130, 130 + expected[index].length).toLowerCase();
   });
-  return { outputs, block: Number(BigInt(head.number)), blockHash: head.hash, mode: 'live', rpc: url };
+  const block=Number(BigInt(head.number));
+  if (!Number.isSafeInteger(block) || block<1) throw new Error('Invalid X Layer block number');
+  return { outputs, block, blockHash: head.hash.toLowerCase(), mode: 'live', rpc: url };
 }
 
 function outputNumber(hex) {
@@ -103,7 +106,7 @@ function outputNumber(hex) {
 }
 
 // Release 1 uses these stable continent groups. Future catalog additions and
-// translated place names must not change the itinerary in a teacher's link.
+// translated place names must preserve the itinerary in a shared link.
 const releaseGroups = [
   'angkor-wat bagan borobudur bromo great-wall ha-long-bay mount-fuji petra sigiriya taj-mahal',
   'ait-benhaddou avenue-baobabs kilimanjaro lalibela pyramids sossusvlei table-mountain victoria-falls',
@@ -152,6 +155,27 @@ export function tourReceipt(tour) {
 
 export function courseRecord(tour) {
   return {version:1,date:tour.date,stops:tour.stops.map(place=>place.id),receipt:tourReceipt(tour),proof:tour.proof};
+}
+
+// Stable wire codes for the two original RPC labels. Readers only use locally
+// configured network destinations. The source is a claim until checked at its block.
+export function readCourseSource(value) {
+  if (typeof value !== 'string') return null;
+  const parts = /^(s|r0|r1)\.([1-9]\d{0,15})\.([0-9a-f]{64})$/.exec(value);
+  if (!parts) return null;
+  const [,code,height,hash] = parts, block = Number(height), blockHash = '0x'+hash;
+  if (!Number.isSafeInteger(block)) return null;
+  if (code === 's' && (block !== circuitSnapshot.block || blockHash !== circuitSnapshot.blockHash)) return null;
+  return {mode:code==='s'?'snapshot':'live',rpc:sourceModes[code] || null,block,blockHash,
+    blockUrl:EXPLORER+'/block/'+block};
+}
+export function courseSource(proof) {
+  const code = proof?.mode==='snapshot' && proof.rpc===null ? 's' :
+    proof?.mode==='live' ? Object.keys(sourceModes).find(key=>sourceModes[key]===proof.rpc) : null;
+  if (!code || !/^0x[0-9a-f]{64}$/i.test(proof.blockHash)) throw TypeError('Invalid course source');
+  const value = code+'.'+proof.block+'.'+proof.blockHash.slice(2).toLowerCase();
+  if (!readCourseSource(value)) throw TypeError('Invalid course block');
+  return value;
 }
 
 async function evaluateInputs(inputs, chip = adder, snapshotOnly = false) {

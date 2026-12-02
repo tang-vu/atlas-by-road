@@ -1,4 +1,5 @@
-import {readMatch,rematchUrl} from './match-result.js';
+import {matchUrl,readMatch,rematchUrl} from './match-result.js';
+import {courseSource} from './tapeout.js';
 import {pointsFor,watchUtcDay} from './challenge-week.js';
 import {resultTripUrl} from './challenge-finish.js';
 
@@ -14,20 +15,24 @@ el('language').lang=en?'vi':'en';el('language').textContent=en?'Tiếng Việt':
 el('daily').href='challenge.html?lang='+lang;el('daily').textContent=t('Mở thử thách hôm nay','Open today’s challenge');
 el('retry').textContent=t('Tải lại kết quả','Retry loading result');
 el('solo').textContent=t('Tự đoán bộ ảnh này','Play this course solo');
-el('race').textContent=t('Mở lời thách đấu gốc','Open the original race');
 el('rounds-title').textContent=t('Điểm từng lượt','Points by round');
 el('rounds-hint').textContent=t('Chọn một lượt để mở đáp án và xem các ghim trên bản đồ.','Choose a round to reveal the destination and compare the pins on a map.');
 el('round-label').textContent=t('Lượt','Round');
-el('score-rule').textContent=t('Điểm được tính lại từ sáu ghim trong liên kết. Mỗi bên có thể đạt 3.000 điểm.',
-  'Scores are calculated from the six shared pins. Each side can earn up to 3,000 points.');
+el('score-rule').textContent=t('Thiết bị tính điểm từ sáu ghim trong liên kết. Đoán đúng vị trí được 1.000 điểm. Cách 1.600 km được '+pointsFor(1600)+' điểm.',
+  'This device scores the six shared pins. An exact guess earns 1,000 points. A guess 1,600 km away earns '+pointsFor(1600)+'.');
 const pinsDialog=el('pin-review');
-let revision=0, catalog, courseDate, today;
+let revision=0, catalog, courseDate, today, sourceController;
 watchUtcDay(day=>{today=day;el('today').hidden=day===courseDate;});
 async function read(path){
   const r=await fetch(path);if(!r.ok)throw Error(path);return r.json();
 }
-function render(match,translations,version){
-  const host=match.demo?'Atlas':t('Người ra thử thách','Challenger'), guest=t('Người nhận thử thách','Invited player');
+function render(match,translations,version,example){
+  el('race').textContent=example?t('Thử vượt bộ ghim A','Race example A’s pins'):t('Mở lời thách đấu gốc','Open the original race');
+  const host=example?t('Bộ ghim A','Example A'):match.demo?'Atlas':t('Người ra thử thách','Challenger');
+  const guest=example?t('Bộ ghim B','Example B'):t('Người nhận thử thách','Invited player');
+  el('example-note').hidden=!example;
+  if (example) el('example-note').textContent=t('Sáu ghim minh họa trên bộ ảnh ngày 02/12/2026. Biên nhận bộ ảnh được ghi tại khối X Layer hiển thị bên dưới.',
+    'Six illustrative guesses on the December 2, 2026 course. The course receipt was captured at the X Layer block shown below.');
   const names=p=>en?translations[p.id]:p, ids=match.stops.map(p=>p.id);
   if(match.date){
     el('match-course').textContent=new Intl.DateTimeFormat(lang,{timeZone:'UTC',dateStyle:'long'}).format(new Date(match.date+'T00:00:00Z'))+' · UTC';
@@ -39,12 +44,13 @@ function render(match,translations,version){
   el('guest-score').textContent=number.format(match.guestTotal);
   const diff=match.hostTotal-match.guestTotal, winner=diff>0?host:guest;
   const margin=number.format(Math.abs(diff));
-  const englishWinner=winner==='Atlas'?'Atlas':'The '+winner.toLowerCase();
+  const englishWinner=example || winner==='Atlas'?winner:'The '+winner.toLowerCase();
   el('outcome').textContent=diff ? t(winner+' thắng cách biệt '+margin+' điểm.',englishWinner+' won by '+margin+(Math.abs(diff)===1?' point.':' points.')):
     t('Hai bên hòa điểm.','The match ended in a tie.');
   const race=rematchUrl(match,en,location.href);el('race').href=race.href;
   const solo=new URL('challenge.html',location.href);solo.searchParams.set('lang',lang);
   if(match.hunt)solo.searchParams.set('hunt',match.hunt);else solo.searchParams.set('date',match.date);
+  if(match.source)solo.searchParams.set('draw',courseSource(match.source));
   el('solo').href=solo.href;
   el('today').textContent=t('Chơi bộ ảnh hôm nay','Play today’s course');
   el('today').href='challenge.html?lang='+lang;
@@ -76,6 +82,10 @@ function render(match,translations,version){
 }
 async function open(){
   const version=++revision;
+  sourceController?.abort();
+  sourceController=new AbortController();
+  const {signal}=sourceController;
+  el('match-source').hidden=true;
   if(pinsDialog.open)pinsDialog.close();
   const other=new URL(location.href);other.searchParams.set('lang',en?'vi':'en');el('language').href=other.href;
   el('match').hidden=el('match-course').hidden=el('unavailable').hidden=el('retry').hidden=true;
@@ -85,13 +95,29 @@ async function open(){
     catalog ??= Promise.all([read('data/places.json'),en?read('data/challenge-en.json'):null]);
     const [places,translations]=await catalog;
     if(version!==revision)return;
-    const match=readMatch(location.hash,places);
+    const example=!location.hash && new URL(location.href).searchParams.get('sample')==='daily';
+    let hash=location.hash;
+    if (example) {
+      const receipt=await read('assets/daily-course-2026-12-02.json');
+      if (version!==revision) return;
+      hash=matchUrl({date:receipt.date,ids:receipt.stops,proof:receipt.proof,en,
+        host:[[-38,143],[49,-1],[-34,18]],guest:[[-37.5,143.3],[48.65,-1.53],[-33.93,18.42]]},location.href).hash;
+    }
+    const match=readMatch(hash,places);
     if(!match){
       el('load-status').textContent=t('Liên kết kết quả chưa đầy đủ hoặc không khớp với bộ ảnh. Hãy mở lại toàn bộ liên kết đã nhận.',
         'This result link is incomplete or does not match the course. Reopen the complete link you received.');
       el('unavailable').hidden=false;return;
     }
-    render(match,translations,version);
+    render(match,translations,version,example);
+    if (match.date) {
+      try {
+        const {showMatchSource}=await import('./match-source.js');
+        if (!signal.aborted) await showMatchSource(match,places,en,signal);
+      } catch {
+        if (!signal.aborted) el('review-status').textContent=t('Chưa mở được nguồn bộ ảnh. Hãy tải lại để thử lại.','Could not load the course source. Reload to try again.');
+      }
+    }
   }catch{
     if(version!==revision)return;
     catalog=null;el('load-status').textContent=t('Chưa tải được dữ liệu bộ ảnh.','Could not load the course data.');

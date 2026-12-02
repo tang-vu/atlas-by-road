@@ -1,5 +1,6 @@
 import { reconstruct, checkHistoricBlock, Inconclusive } from "../assets/verify-course.mjs";
 import { receiptUrl } from "./course-receipt-link.js";
+import { courseSource } from "./tapeout.js";
 
 const $ = id => document.getElementById(id);
 const labels = {
@@ -106,7 +107,11 @@ function paint() {
   $("block-number").href = proof.blockUrl; $("block-hash").textContent = proof.blockHash;
   $("processor").href = proof.explorerUrl; $("processor").textContent = proof.processor;
   $("factory").href = new URL(proof.factory,proof.explorerUrl).href; $("factory").textContent = proof.factory;
-  $("play-course").textContent = t("play"); $("play-course").href = "challenge.html?date="+data.date+"&lang="+(en?"en":"vi");
+  const play = new URL("challenge.html", location.href);
+  play.searchParams.set("date", data.date);
+  play.searchParams.set("lang", en ? "en" : "vi");
+  play.searchParams.set("draw", courseSource(proof));
+  $("play-course").textContent = t("play"); $("play-course").href = play.href;
   $("download").href = "data:application/json;charset=utf-8,"+encodeURIComponent(JSON.stringify(data,null,2));
   $("download").download = "atlas-tour-"+data.date+".json";
   $("share-url").setAttribute("aria-label",t("share"));

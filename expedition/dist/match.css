@@ -16,3 +16,8 @@
 .match-shell tbody button { padding-inline:.55rem;white-space:nowrap }
 .match-shell .inline-links { margin-top:1.2rem }
 .match-shell #load-status { color:var(--muted);margin:1rem 0 }
+#match-source { border-top:1px solid var(--edge);margin-top:1.6rem;padding-top:.5rem }
+#match-source .inline-links { margin-top:.5rem }
+#match-source p { max-width:68ch }
+#source-status:empty,#source-providers:empty { display:none }
+#source-providers { padding-inline-start:1.15rem;overflow-wrap:anywhere }

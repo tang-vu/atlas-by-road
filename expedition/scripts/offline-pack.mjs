@@ -65,6 +65,7 @@ const files = new Set([
     "world-challenge",
     "match-result",
     "match-page",
+    "match-source",
     "challenge-map-view",
     "map-place-finder",
     "challenge-photo",

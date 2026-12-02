@@ -1,5 +1,5 @@
 import {decodeHunt,decodeRival,encodeHunt,encodeRival} from './hunt-codec.js';
-import {snapshotDailyStops,validTourDate} from './tapeout.js';
+import {courseRecord,courseSource,getDailyTour,readCourseSource,snapshotDailyStops,validTourDate} from './tapeout.js';
 import {distanceKm} from './itinerary-geo.js';
 import {pointsFor} from './challenge-week.js';
 
@@ -9,16 +9,18 @@ export const atlasPins = [[20,108],[-28,-52],[-60,-62]];
 export const raceKey = (hunt,date,ids) => hunt ? 'hunt.'+hunt : date+'.'+ids.join('.');
 
 // Both seats always retain their order, including when a spectator opens the link.
-export function matchUrl({hunt,date,demo,ids,host,guest,en}, base) {
+export function matchUrl({hunt,date,demo,ids,host,guest,en,proof}, base) {
   const key = raceKey(hunt,date,ids);
   const link = new URL('match.html',base);
   link.searchParams.set('lang',en?'en':'vi');
-  const data = new URLSearchParams({v:'1'});
+  const datedProof=!hunt && !demo && proof;
+  const data = new URLSearchParams({v:datedProof?'2':'1'});
   if (demo) data.set('demo','waterlines');
   else if (hunt) data.set('hunt',hunt);
   else data.set('date',date);
   data.set('host',encodeRival(key,host));
   data.set('guest',encodeRival(key,guest));
+  if (datedProof) data.set('draw',courseSource(proof));
   link.hash = data.toString();
   return link;
 }
@@ -26,7 +28,10 @@ export function matchUrl({hunt,date,demo,ids,host,guest,en}, base) {
 export function readMatch(hash,places) {
   if (!hash || hash.length>3300) return null;
   const data = new URLSearchParams(hash.replace(/^#/,''));
-  if (data.size!==4 || data.get('v')!=='1') return null;
+  const version=data.get('v'), source=version==='2'?readCourseSource(data.get('draw')):null;
+  if (version==='2') {
+    if (data.size!==5 || !source || !validTourDate(data.get('date'))) return null;
+  } else if (version!=='1' || data.size!==4) return null;
   const demo=data.get('demo')==='waterlines', date=data.get('date');
   const hunt=demo ? atlasHunt : data.get('hunt');
   let stops;
@@ -47,7 +52,15 @@ export function readMatch(hash,places) {
   };
   const rounds=stops.map((p,i)=>({host:measure(host[i],p),guest:measure(guest[i],p)}));
   const total=seat=>rounds.reduce((sum,r)=>sum+r[seat].points,0);
-  return {hunt,date,demo,stops,host,guest,rounds,hostTotal:total('host'),guestTotal:total('guest')};
+  return {hunt,date,demo,source,stops,host,guest,rounds,hostTotal:total('host'),guestTotal:total('guest')};
+}
+
+export async function matchCourseRecord(match,places) {
+  if (!match.date) return null;
+  const tour=await getDailyTour(places,match.date,{snapshotOnly:true});
+  if (!tour.stops.every((p,i)=>p.id===match.stops[i].id)) throw Error('Different daily course');
+  if (match.source) Object.assign(tour.proof,match.source);
+  return courseRecord(tour);
 }
 
 export function rematchUrl(match,en,base) {
@@ -57,6 +70,7 @@ export function rematchUrl(match,en,base) {
   else {
     if (match.hunt) url.searchParams.set('hunt',match.hunt);
     else url.searchParams.set('date',match.date);
+    if (match.source) url.searchParams.set('draw',courseSource(match.source));
     const key=raceKey(match.hunt,match.date,match.stops.map(p=>p.id));
     url.searchParams.set('rival',encodeRival(key,match.host));
   }

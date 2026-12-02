@@ -19,6 +19,7 @@
     <p id="load-status" role="status">Đang mở kết quả…</p>
     <div id="unavailable" hidden><button type="button" id="retry" hidden></button> <a id="daily" class="action" href="challenge.html"></a></div>
     <section id="match" hidden aria-labelledby="match-title">
+      <p id="example-note" class="hint" hidden></p>
       <p id="outcome"></p>
       <dl class="match-totals"><div><dt id="host-name"></dt><dd id="host-score"></dd></div><div><dt id="guest-name"></dt><dd id="guest-score"></dd></div></dl>
       <p id="score-rule" class="hint"></p>
@@ -26,6 +27,12 @@
         <table aria-labelledby="rounds-title" aria-describedby="rounds-hint"><thead><tr><th scope="col" id="round-label"></th><th scope="col" id="host-col"></th><th scope="col" id="guest-col"></th></tr></thead>
           <tbody id="rounds"></tbody></table>
         <p id="review-status" role="status"></p>
+      </section>
+      <section id="match-source" hidden aria-labelledby="source-title">
+        <h2 id="source-title"></h2><p id="source-detail"></p>
+        <p id="source-block-line" hidden><a id="source-block" target="_blank" rel="noopener"></a></p>
+        <div class="inline-links"><button id="source-check" type="button" hidden></button><a id="source-receipt" hidden></a></div>
+        <p id="source-status" role="status"></p><ul id="source-providers"></ul>
       </section>
       <div class="inline-links"><a id="solo" class="action"></a><a id="race"></a><a id="today" hidden></a></div>
     </section>

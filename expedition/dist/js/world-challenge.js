@@ -3,7 +3,7 @@ import {installPlaceFinder} from './map-place-finder.js';
 import {installPhotoInspection} from './challenge-photo.js';
 import {createDraftStore,validDraftView,withRoundLock} from './challenge-draft.js';
 import {worldMap} from './maps.js';
-import {getDailyTour, tourReceipt, validTourDate, courseRecord} from './tapeout.js';
+import {getDailyTour, tourReceipt, validTourDate, courseRecord, courseSource, readCourseSource} from './tapeout.js';
 import {receiptUrl as exactReceiptUrl} from './course-receipt-link.js';
 import {decodeHunt, decodeRival, encodeRival, validPin} from './hunt-codec.js';
 import {atlasHunt,atlasPins,matchUrl,raceKey} from './match-result.js';
@@ -305,6 +305,12 @@ async function play() {
   if (huntCode === null && (!validTourDate(theDay) || params.getAll('date').length > 1)) {
     failure(tr.invalid,tr.today,'challenge.html?lang='+lang); return;
   }
+  const sharedSource=readCourseSource(params.get('draw'));
+  if (params.has('draw') && (!sharedSource || params.getAll('draw').length!==1 ||
+      huntCode!==null || params.getAll('date').length!==1)) {
+    failure(english?'The shared course source could not be read. Reopen the complete invitation.':
+      'Chưa đọc được nguồn bộ ảnh. Hãy mở lại toàn bộ liên kết mời.',tr.today,'challenge.html?lang='+lang);return;
+  }
   write('loading',tr.loading);
   let places, tour, names;
   let descriptions={};
@@ -333,11 +339,15 @@ async function play() {
     failure(tr.failed,tr.retry,location.href); return;
   }
   const ids = tour.stops.map(p => p.id);
+  let activeProof=hunt?null:{...tour.proof,...sharedSource};
   const course = raceKey(huntCode,tour.date,ids);
   const courseUrl = (pins = null, score = null) => {
     const url = new URL('challenge.html',location.href);
     if (hunt) url.searchParams.set('hunt',huntCode);
-    else url.searchParams.set('date',tour.date);
+    else {
+      url.searchParams.set('date',tour.date);
+      url.searchParams.set('draw',courseSource(activeProof));
+    }
     if (english) url.searchParams.set('lang','en');
     if (pins) {
       url.searchParams.set('rival',encodeRival(course,pins));
@@ -604,14 +614,17 @@ async function play() {
   function resumeTab(){carried=readCarried();syncFromDisk();paintBest();}
   window.addEventListener('pageshow',event=>{if(event.persisted)resumeTab();});
   document.addEventListener('visibilitychange',()=>{if(document.hidden)flushView();else resumeTab();});
+  function updateResultLinks() {
+    byId('invite').href = courseUrl(state.guesses,total(state.guesses));
+    if (rival) byId('match-view').href=matchUrl({hunt:huntCode,date:tour.date,demo:sample,ids,
+      host:rival,guest:state.guesses,en:english,proof:activeProof},location.href).href;
+  }
   function results() {
     const score = total(state.guesses);
     write('final-score',fmt.format(score) + ' / ' + fmt.format(3000));
-    byId('invite').href = courseUrl(state.guesses,score);
+    updateResultLinks();
     show('match-share',!!rival);
     if(rival){
-      byId('match-view').href=matchUrl({hunt:huntCode,date:tour.date,demo:sample,ids,
-        host:rival,guest:state.guesses,en:english},location.href).href;
       write('match-view',english?'View match result':'Xem kết quả đối đầu');
       write('match-copy',typeof navigator.share==='function'?(english?'Share match result':'Gửi kết quả đối đầu'):
         (english?'Copy match result':'Chép liên kết kết quả'));
@@ -890,18 +903,26 @@ async function play() {
     if (english) receiptUrl.searchParams.set('lang','en');
     byId('receipt').href = receiptUrl.href;
     function displayProof(proof, status) {
+      activeProof=proof;
+      if (state.step===3) updateResultLinks();
       byId('exact-block').href = exactReceiptUrl(courseRecord({...tour,proof}),english).href;
       write('provenance',status + ' ' + tr.raw + ' · ' + proof.rounds.map(r => r.output).join(' / '));
       byId('block').href = proof.blockUrl;
       write('block',(proof.mode === 'live' ? tr.readBlock : tr.savedBlock) + ' ' + fmt.format(proof.block));
     }
-    displayProof(tour.proof,tr.checking);
-    getDailyTour(places,at).then(checked => {
-      if (checked.date !== tour.date || tourReceipt(checked) !== expectedReceipt)
-        displayProof(tour.proof,tr.unconfirmed);
-      else if (checked.proof.mode === 'live') displayProof(checked.proof,tr.live);
-      else displayProof(tour.proof,tr.snapshot);
-    }).catch(() => displayProof(tour.proof,tr.unconfirmed));
+    if (sharedSource) {
+      displayProof(activeProof, sharedSource.mode==='live'
+        ? (english?'The shared course records a live X Layer read at the block below.':'Bộ ảnh được chia sẻ ghi nhận lượt đọc trực tiếp tại khối X Layer bên dưới.')
+        : (english?'The shared course uses the saved circuit at its capture block.':'Bộ ảnh được chia sẻ dùng bản mạch đã lưu tại khối chụp.'));
+    } else {
+      displayProof(tour.proof,tr.checking);
+      getDailyTour(places,at).then(checked => {
+        if (checked.date !== tour.date || tourReceipt(checked) !== expectedReceipt)
+          displayProof(tour.proof,tr.unconfirmed);
+        else if (checked.proof.mode === 'live') displayProof(checked.proof,tr.live);
+        else displayProof(tour.proof,tr.snapshot);
+      }).catch(() => displayProof(tour.proof,tr.unconfirmed));
+    }
   }
   save();
   const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
