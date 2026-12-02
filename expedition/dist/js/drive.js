@@ -98,6 +98,7 @@ export async function startDrive({
   signal,
   light = "day",
   checkpoint,
+  survey,
 }) {
   const mode = spec.vehicle,
     cfg = settings[mode];
@@ -141,8 +142,8 @@ export async function startDrive({
   }
   try {
     const [terrain, vehicle] = await Promise.allSettled([
-      landscape(spec, renderer, light),
-      vehicleModel(mode),
+      landscape(spec, renderer, light, signal),
+      vehicleModel(mode, signal),
     ]);
     if (terrain.status === "fulfilled") {
       env = terrain.value;
@@ -246,7 +247,7 @@ export async function startDrive({
     (mode !== 'boat' || env.ground(pose.x,pose.z) <= 2.5) &&
     (mode !== 'car' || !(env.structureTop?.(pose.x,pose.z) > env.ground(pose.x,pose.z)+0.7));
   const savedAlong = checkpoint ? total*checkpoint.fraction : defaultStart;
-  const startDistance = checkpoint && !onSurface
+  const startDistance = checkpoint && !onSurface && savedAlong >= nextGate
     ? Math.max(0,Math.min(savedAlong,nextGate-Math.min(12,gateStep*0.04)-0.1)) : savedAlong;
   const start = trackPoint(route, lengths, startDistance);
   let x = onSurface ? pose.x : start.x,
@@ -272,9 +273,9 @@ export async function startDrive({
     zoom = view?.zoom ?? 1,
     lastWarn = 0,
     travelled = checkpoint?.travelled ?? 0,
-    surveyFrontier = startDistance,
-    surveyMeters = 0,
-    manualSurveyMeters = 0,
+    surveyFrontier = Math.max(startDistance, (survey?.frontier ?? 0) * total),
+    surveyMeters = survey?.meters ?? 0,
+    manualSurveyMeters = survey?.manual ?? 0,
     lastSteer = 0;
   const lookAhead = trackPoint(
     route,
@@ -857,6 +858,7 @@ export async function startDrive({
   frame = requestAnimationFrame(render);
   if (sound) audio.enable(true).catch(() => {});
   return {
+    survey() { return {frontier:surveyFrontier/total, meters:surveyMeters, manual:manualSurveyMeters}; },
     checkpoint() {
       return {engine:'3d',fraction:clamp(track.along/total,0,1),gate:gateIndex,travelled,elapsed,
         pose:{x,z,heading,altitude,surface:env.revision,camera:cockpit?'cockpit':mounted?'mount':'chase',yaw:camYaw,pitch:camPitch,zoom}};

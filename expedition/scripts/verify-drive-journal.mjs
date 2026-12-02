@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { checkpointPrefix, createDriveJournal, gateSpacing, sceneSignature } from '../dist/js/drive-journal.js';
+import { checkpointPrefix, createDriveJournal, gateSpacing, sceneSignature, tripCheckpoint } from '../dist/js/drive-journal.js';
 import { routeMeters } from '../dist/js/maps.js';
 const scenes=JSON.parse(await readFile(new URL('../dist/assets/terrain/scenes.json',import.meta.url)));
 const records=new Map();
@@ -31,6 +31,17 @@ assert.equal(records.has(key),false);
 assert.equal(resumed.save(later),null);
 
 const pose={x:20,z:80,heading:-1,altitude:150,surface:'a12',camera:'mount',yaw:.6,pitch:.15,zoom:1.25};
+const cockpit={engine:'3d',pose,gate:2,fraction:.25,travelled:220,elapsed:15};
+const stationary=tripCheckpoint({...state,elapsed:17},cockpit,'golden','map');
+assert.deepEqual(stationary,{...cockpit,overview:true,elapsed:17,light:'golden',preferredEngine:'map'});
+const travelled=tripCheckpoint(later,stationary,'golden','map');
+assert.equal(travelled.engine,'map');assert.equal(travelled.fraction,later.fraction);
+assert.deepEqual(travelled.view,{camera:'mount',yaw:.6,pitch:.15,zoom:1.25});
+assert.ok(!('pose' in travelled));
+const roundTrip=tripCheckpoint({...cockpit,travelled:later.travelled,elapsed:later.elapsed+1},travelled,'golden','3d');
+assert.equal(roundTrip.overview,true);assert.equal(roundTrip.preferredEngine,'3d');
+assert.equal(roundTrip.fraction,later.fraction);assert.equal(roundTrip.gate,later.gate);
+assert.deepEqual(roundTrip.view,travelled.view);
 const flight={...later,engine:'3d',pose};
 const plane=journal.begin('grand-canyon',scenes['grand-canyon']);
 assert.equal(plane.save(flight),true);

@@ -47,6 +47,11 @@ const labels = {
   "ĐÃ NHẬN DẤU HỘ CHIẾU":"PASSPORT STAMP COLLECTED","Quãng đường đã lái":"Distance travelled","Thời gian cầm lái":"Driving time",
   "Tải biên nhận JSON":"Download JSON receipt","Hủy khởi hành":"Cancel departure","Thử lại":"Try again",
   "Đi bằng bản đồ vệ tinh 2D":"Use the 2D satellite map","Rời hành trình":"Leave journey",
+  "Theo phương tiện":"Chase view","Toàn tuyến":"Route overview","Góc nhìn buồng lái":"Cockpit view","Góc nhìn phía sau":"Chase view",
+  "Camera trên nắp ca-pô":"Bonnet camera","Camera ở mũi ca nô":"Bow camera","Camera trên cánh phải":"Right wing camera",
+  "Trợ lái đang theo tuyến vệ tinh.":"Cruise is following the satellite route.","Trợ lái đang theo tuyến. Kéo màn hình để ngắm cảnh.":"Cruise is following the route. Drag to look around.",
+  "Bạn đã tiếp quản tay lái.":"You have the controls.","Chưa tải được mô hình phương tiện.":"The vehicle model could not load.",
+  "Buồng lái cần WebGL 2. Hãy bật tăng tốc đồ họa trong trình duyệt và thử lại.":"The cockpit requires WebGL 2. Enable graphics acceleration in your browser and try again.",
 };
 function translated(value) {
   return labels[value.trim().replace(/\s+/g," ")] || null;

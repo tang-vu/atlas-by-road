@@ -951,6 +951,9 @@ kbd {
   display: block;
   touch-action: none;
 }
+#viewport { position:relative }
+.drive-surface { position:absolute;inset:0 }
+#switch-drive-mode { display:block;margin-top:10px }
 .hud-top,
 .hud-bottom {
   position: absolute;

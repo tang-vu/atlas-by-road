@@ -49,6 +49,7 @@ export async function startMapDrive({
   signal,
   place,
   checkpoint,
+  survey,
 }) {
   const track = surveyTrack(scene);
   const max = topSpeed[scene.vehicle], gate = gateSpacing[scene.vehicle];
@@ -89,7 +90,9 @@ export async function startMapDrive({
     ? Math.max(0, gateAhead-Math.min(12,gate*0.04)-0.1) : savedDistance;
   let distance = Math.min(startDistance,track.total-0.1),
     travelled = checkpoint?.travelled ?? 0,
-    manual = 0,
+    surveyed = survey?.meters ?? 0,
+    frontier = Math.max(distance, (survey?.frontier ?? 0) * track.total),
+    manual = survey?.manual ?? 0,
     speed = 0,
     elapsed = checkpoint?.elapsed ?? 0;
   let guided = false,
@@ -265,7 +268,7 @@ export async function startMapDrive({
       heading: (Math.round((heading * 180) / Math.PI) + 360) % 360,
       distance: track.total - distance,
       total: track.total,
-      surveyMeters: distance,
+      surveyMeters: surveyed,
       manualSurveyMeters: manual,
       gate: Math.min(
         Math.ceil(track.total / gate),
@@ -290,7 +293,10 @@ export async function startMapDrive({
     const step = Math.min(track.total - distance, speed * dt);
     distance += step;
     travelled += step;
-    if (!guided && (gas || brake)) manual += step;
+    const newlyCovered = Math.max(0, Math.min(step, distance - frontier));
+    frontier = Math.max(frontier, distance);
+    surveyed += newlyCovered;
+    if (!guided && (gas || brake)) manual += newlyCovered;
     if (step) paint();
     audio.tick(speed, max, gas || guided ? 1 : 0, false);
     if (now - lastHud >= 120 || speed === 0 || distance >= track.total) {
@@ -321,6 +327,7 @@ export async function startMapDrive({
   updateHud();
   pause(false);
   return {
+    survey() { return {frontier:frontier/track.total, meters:surveyed, manual}; },
     checkpoint() {
       return {engine:'map',fraction:distance/track.total,travelled,elapsed,overview,
         gate:Math.min(finalGate,Math.floor(distance/gate)+1)};

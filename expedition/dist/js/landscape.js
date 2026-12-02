@@ -12,7 +12,7 @@ function surfaceRevision(raster, buildings) {
   for (let i=0; i<features.length; i++) hash = Math.imul(hash ^ features.charCodeAt(i),16777619);
   return (hash >>> 0).toString(36);
 }
-export async function landscape(s, renderer, light = "day") {
+export async function landscape(s, renderer, light = "day", signal) {
   const loader = new T.TextureLoader();
   let golden = light === "golden";
   const skyTexture = golden
@@ -22,14 +22,14 @@ export async function landscape(s, renderer, light = "day") {
       })
     : loader.loadAsync("assets/sky.webp");
   const [raw, texture, sky, buildings] = await Promise.all([
-    fetch(s.heightmap).then((r) => {
+    fetch(s.heightmap,{signal}).then((r) => {
       if (!r.ok) throw Error("Không tải được địa hình.");
       return r.arrayBuffer();
     }),
     loader.loadAsync(s.texture),
     skyTexture,
     s.buildings &&
-      fetch(s.buildings).then((response) => {
+      fetch(s.buildings,{signal}).then((response) => {
         if (!response.ok) throw Error("Không tải được dữ liệu công trình.");
         return response.json();
       }),

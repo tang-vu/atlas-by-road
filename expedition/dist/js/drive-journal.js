@@ -22,6 +22,19 @@ function validView(view) {
     Number.isFinite(view.yaw) && finiteBetween(view.pitch,-0.65,1.05) && finiteBetween(view.zoom,0.64,1.8);
 }
 
+// Camera orientation crosses engines. A parked cockpit's exact pose survives a stationary map visit.
+export function tripCheckpoint(current, origin, light, preferredEngine) {
+  const stationary = origin && current.engine !== origin.engine && current.travelled === origin.travelled;
+  const result = {...(stationary ? origin : current), elapsed:current.elapsed, light, preferredEngine};
+  const overview = current.overview ?? origin?.overview;
+  if (typeof overview === 'boolean') result.overview = overview;
+  if (result.engine === 'map') {
+    const view = current.pose ?? origin?.pose ?? origin?.view;
+    if (view) result.view = {camera:view.camera, yaw:view.yaw, pitch:view.pitch, zoom:view.zoom};
+  }
+  return result;
+}
+
 function validState(s, scene) {
   if (!s || !['map','3d'].includes(s.engine) || !finiteBetween(s.fraction,0,1) ||
       !finiteBetween(s.elapsed,0,Number.MAX_SAFE_INTEGER) || !finiteBetween(s.travelled,3,Number.MAX_SAFE_INTEGER) ||
