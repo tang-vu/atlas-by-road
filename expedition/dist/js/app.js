@@ -8,6 +8,7 @@ import { createVoyages } from "./voyages.js";
 import { en, tr, localize, continentName, languageLink } from "./explorer-language.js";
 import { offlineAtlas } from "./offline.js";
 import { passportLog } from "./passport-log.js";
+import { draftPrefix } from "./challenge-draft.js";
 import { createPassportDesk } from "./passport-desk.js";
 import { createCameraAlbum } from "./camera-album.js";
 import { checkpointPrefix, createDriveJournal, tripCheckpoint } from "./drive-journal.js";
@@ -1498,7 +1499,14 @@ try {
       mergeProfile(event.newValue);
       if(!drive) {paintSound();syncEngine();}
     }
-    if(currentPage==="passport" && (event.key===null || event.key==="atlas-road-v1" || event.key.startsWith("atlas.passport.v1/") || event.key.startsWith("atlas-voyage-v1/")))passport();
+    if(event.key?.startsWith(draftPrefix) && event.oldValue && event.newValue){
+      try{
+        const previousEdit=JSON.parse(event.oldValue)?.edit;
+        if(previousEdit && previousEdit===JSON.parse(event.newValue)?.edit)return;
+      }catch{}
+    }
+    if(currentPage==="passport" && (event.key===null || event.key==="atlas-road-v1" || event.key.startsWith("atlas.passport.v1/") || event.key.startsWith("atlas-voyage-v1/") ||
+      event.key.startsWith("atlas.world-challenge.v1.")||event.key.startsWith(draftPrefix)))passport();
   });
   scenes = rawScenes; panos = rawPanos; photoRoutes = rawPhotos;
   localize(document.body);

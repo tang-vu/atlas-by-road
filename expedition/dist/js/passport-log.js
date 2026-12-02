@@ -1,5 +1,6 @@
 import {validPin,decodeHunt,decodeRival} from './hunt-codec.js';
 import {validTourDate} from './tapeout.js';
+import {draftPrefix,validDraft} from './challenge-draft.js';
 
 const prefix = 'atlas.passport.v1/';
 const importKey = prefix + 'import';
@@ -69,10 +70,13 @@ export function createPassportLog(storage) {
   function unfinished(places,language) {
     const games=[];
     const stem='atlas.world-challenge.v1.';
-    for (const key of keys()) {
+    const gameKeys=new Set(keys().map(key=>key.startsWith(draftPrefix)?key.slice(draftPrefix.length):key));
+    for (const key of gameKeys) {
       if (!key.startsWith(stem) || key.includes('.best.')) continue;
-      const state=read(key);
-      if (!state || !Array.isArray(state.guesses) || !state.guesses.length || state.guesses.length>3 ||
+      const saved=read(key),draft=read(draftPrefix+key);
+      const state=saved??{course:draft?.course,step:0,guesses:[]};
+      const hasDraft=validDraft(draft,state);
+      if (!Array.isArray(state.guesses) || (!state.guesses.length&&!hasDraft) || state.guesses.length>3 ||
         !state.guesses.every(validPin) || !Number.isInteger(state.step) || state.step<0 || state.step>=3 ||
         state.step>state.guesses.length || state.guesses.length-state.step>1 ||
         !Array.isArray(state.course) || state.course.length!==3 || new Set(state.course).size!==3 || !state.course.every(id=>places.some(p=>p.id===id))) continue;
@@ -91,12 +95,16 @@ export function createPassportLog(storage) {
       if (race!==undefined) {
         if(!decodeRival(title?base:day+'.'+state.course.join('.'),race))continue;
         params.set('rival',race);
-        if(state.atlasReference===true && title==='Atlas · H₂O') {
+        if((state.atlasReference===true || (hasDraft&&draft.atlasReference===true)) && title==='Atlas · H₂O') {
           params.delete('hunt');params.delete('rival');params.set('demo','waterlines');
         }
-      } else if(day && Number.isInteger(state.resumeTarget) && state.resumeTarget>=0 && state.resumeTarget<=3000) params.set('target',String(state.resumeTarget));
+      } else if(day) {
+        const target=(hasDraft?draft.resumeTarget:undefined)??state.resumeTarget;
+        if(Number.isInteger(target)&&target>=0&&target<=3000)params.set('target',String(target));
+      }
       games.push({url:'challenge.html?'+params.toString(),day,title,round:state.step+1,
-        at:Number.isSafeInteger(state.lastPlayed)?state.lastPlayed:Date.parse(day)||0,locked:state.guesses.length>state.step});
+        at:hasDraft?draft.at:Number.isSafeInteger(state.lastPlayed)?state.lastPlayed:Date.parse(day)||0,
+        draft:hasDraft,locked:state.guesses.length>state.step});
     }
     return games.sort((a,b)=>b.at-a.at).slice(0,3);
   }

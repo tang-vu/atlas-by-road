@@ -35,6 +35,7 @@
     <p id="invalid-rival" class="hint" role="status" hidden></p>
     <p id="loading" role="status">Đang mở thử thách…</p>
     <a id="restart-load" class="action" href="challenge.html" hidden></a>
+    <p id="challenge-update" class="hint" role="status"></p>
     <section id="play" hidden aria-label="Challenge">
       <figure class="photo-panel">
         <div class="photo-wrap">
@@ -63,6 +64,8 @@
           <span class="zoom-level" id="scale">1×</span>
         </div>
         <p class="selection" id="selection" role="status"></p>
+        <div id="round-draft" hidden><p id="draft-note" class="hint"></p><div class="inline-links">
+          <a id="draft-passport" href="./#passport"></a><button type="button" id="draft-clear"></button></div></div>
         <p id="distance" class="distance" role="status" hidden></p>
         <p id="rival-round" hidden></p>
         <button type="button" class="primary" id="confirm" disabled data-t="confirm">Chốt vị trí</button>

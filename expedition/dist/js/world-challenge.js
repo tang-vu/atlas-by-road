@@ -1,4 +1,5 @@
 import {installMapView} from './challenge-map-view.js';
+import {createDraftStore,validDraftView,withRoundLock} from './challenge-draft.js';
 import {worldMap} from './maps.js';
 import {getDailyTour, tourReceipt, validTourDate, courseRecord} from './tapeout.js';
 import {receiptUrl as exactReceiptUrl} from './course-receipt-link.js';
@@ -31,7 +32,10 @@ export function restoreProgress(raw, ids) {
   if (!Array.isArray(raw.guesses) || raw.guesses.length > ids.length ||
       !raw.guesses.every(validPin) || !Number.isInteger(raw.step) || raw.step < 0 ||
       raw.step > raw.guesses.length || raw.guesses.length - raw.step > 1) return fresh;
-  return {...fresh, step: raw.step, guesses: raw.guesses};
+  const state={...fresh,step:raw.step,guesses:raw.guesses};
+  if(typeof raw.attempt==='string'&&/^[a-zA-Z0-9-]{1,64}$/.test(raw.attempt))state.attempt=raw.attempt;
+  if(Number.isSafeInteger(raw.lastPlayed))state.lastPlayed=raw.lastPlayed;
+  return state;
 }
 
 // Different scores use different keys, so concurrent writers cannot replace a
@@ -152,7 +156,7 @@ const byId = id => document.getElementById(id);
 const xy = ([lat, lon]) => [(lon + 180) * 2, (82 - lat) * 2];
 const actual = p => [p.lat, p.lon];
 
-function markerMap(svg, tr, choose, getPin, isLocked) {
+function markerMap(svg, tr, choose, getPin, isLocked, onNavigate) {
   let unitsPerPixel = 1;
   const shape = (tag, attrs) => {
     const node = document.createElementNS(svg.namespaceURI, tag);
@@ -214,7 +218,7 @@ function markerMap(svg, tr, choose, getPin, isLocked) {
       pins.append(shape('path',{class:'rival-pin',d:'M'+rx+' '+(ry-r)+'l'+r+' '+(r*1.8)+'h'+(-2*r)+'Z'}));
     }
   }
-  const view = installMapView(svg,{choose,getPin,isLocked,boundsChanged(bounds){
+  const view = installMapView(svg,{choose,getPin,isLocked,onNavigate,boundsChanged(bounds){
     ['x','y','width','height'].forEach((key,i)=>viewRect.setAttribute(key,bounds[i]));
   },resolutionChanged(value) {
     unitsPerPixel = value;
@@ -257,6 +261,9 @@ async function play() {
   const home = english ? './?lang=en' : './';
   byId('open-passport').href = home+'#passport';
   byId('summary-passport').href = home+'#passport';
+  byId('draft-passport').href=home+'#passport';
+  write('draft-passport',english?'Return to passport':'Về hộ chiếu');
+  write('draft-clear',english?'Clear unconfirmed pin':'Bỏ ghim chưa chốt');
   const theDay = params.has('date') ? params.get('date') : new Date().toISOString().slice(0,10);
   const huntCode = sample ? encodeHunt({title:'Atlas · H₂O',stops:['ha-long-bay','iguazu','lemaire-channel'].map(id=>({id}))}) : params.get('hunt');
   let hunt = null, rival = null;
@@ -339,20 +346,25 @@ async function play() {
   const baseKey = 'atlas.world-challenge.v1.' + (hunt ? course : tour.date);
   const key = rival ? baseKey + '.race.' + encodeRival(course,rival) : baseKey;
   const bestPrefix = baseKey + '.best.' + ids.join('.') + '.';
-  let stored = null, storageOK = true;
+  let storage=null, savedRaw=null, storageOK=true;
   try {
-    const saved = localStorage.getItem(key);
-    if (saved) { try { stored = JSON.parse(saved); } catch { /* Start a fresh course. */ } }
+    storage=window.localStorage;savedRaw=storage.getItem(key);
   } catch { storageOK = false; }
-  const historyStore=lastFinish(storageOK?window.localStorage:null,key,ids);
+  const historyStore=lastFinish(storage,key,ids);
+  let drafts=createDraftStore(storageOK?storage:null,key);
   const tripHref=()=>resultTripUrl(ids,hunt?.title || 'Atlas · '+tour.date,english).href;
-  let state = restoreProgress(stored,ids);
-  if (Number.isSafeInteger(stored?.lastPlayed)) state.lastPlayed=stored.lastPlayed;
-  if (sample) state.atlasReference=true;
-  if (!rival && target!==null) state.resumeTarget=target;
-  let pending = null, map = null, mapStatus = 'loading', hintRound = -1;
+  function readRun(raw) {
+    let stored=null;
+    try{stored=JSON.parse(raw);}catch{}
+    const run=restoreProgress(stored,ids);
+    if(sample)run.atlasReference=true;
+    if(!rival&&target!==null)run.resumeTarget=target;
+    return run;
+  }
+  let state=readRun(savedRaw),draft=drafts.read(state);
+  let map=null,mapStatus='loading',hintRound=-1,viewTimer=null,busy=false;
   const locked = () => state.step >= 3 || state.guesses.length > state.step;
-  const currentPin = () => state.guesses[state.step] || pending;
+  const currentPin = () => state.guesses[state.step] || draft?.pin;
   const delta = (pin,i) => distanceKm(pin,actual(tour.stops[i]));
   const total = pins => pins.reduce((sum,pin,i) => sum + pointsFor(delta(pin,i)),0);
   async function showWeek() {
@@ -389,12 +401,16 @@ async function play() {
     if (storageOK) {
       try {
         state.best = mergeDailyBest(localStorage,bestPrefix,state.best,total,interacted);
-        if(interacted) localStorage.setItem(key,JSON.stringify(state));
+        if(interacted) {
+          const next=JSON.stringify(state);
+          storage.setItem(key,next);savedRaw=next;
+        }
       } catch { storageOK = false; }
     }
     write('store-note',storageOK ? hunt ? tr.customStore : tr.store : tr.noStore);
   }
   window.addEventListener('storage',event => {
+    if(event.key===key||event.key===drafts.key||event.key===null)syncFromDisk();
     if (event.key === null || event.key.startsWith('atlas.world-challenge.v1.')) showWeek();
     if (event.key===null || event.key===historyStore.key) updateHistory();
     if (!storageOK || !event.key?.startsWith(bestPrefix) || !event.newValue) return;
@@ -442,15 +458,74 @@ async function play() {
   });
   window.addEventListener('hashchange',reviewFromLink);
   const shortScore = (pin,i) => fmt.format(Math.round(delta(pin,i))) + ' ' + tr.away + ' · +' + fmt.format(pointsFor(delta(pin,i))) + ' ' + tr.points;
-  function select(pin) {
-    if (locked() || !validPin(pin)) return;
-    pending = pin.map(n => Number(n.toFixed(5)));
-    byId('lat').value = pending[0];
-    byId('lon').value = pending[1];
-    byId('confirm').disabled = false;
-    write('selection',tr.yourPin + ' · ' + coords(pending));
-    map?.draw(pending);
+  function stopViewTimer(){clearTimeout(viewTimer);viewTimer=null;}
+  function flushView() {
+    if(viewTimer===null)return;
+    stopViewTimer();
+    if(draft&&map&&!locked()){
+      const wasTemporary=drafts.isTemporary();
+      draft=drafts.updateView(state,draft,map.snapshot())??draft;
+      if(wasTemporary!==drafts.isTemporary())showDraftLocation();
+    }
   }
+  function movedMap(){
+    if(!draft||locked())return;
+    stopViewTimer();viewTimer=setTimeout(flushView,160);
+  }
+  function showDraftLocation() {
+    const temporary=drafts.isTemporary();
+    show('draft-passport',!temporary);
+    write('draft-note',temporary?(english?'Unconfirmed pin kept in this tab only. Lock it before leaving.':'Ghim chỉ lưu trong thẻ này. Hãy chốt trước khi rời trang.'):
+      (english?'Unconfirmed pin saved on this device.':'Đã lưu ghim chưa chốt trên thiết bị này.'));
+  }
+  function paintDraft(restoreView) {
+    const pending=draft?.pin;
+    byId('lat').value=pending?pending[0]:'';
+    byId('lon').value=pending?pending[1]:'';
+    byId('confirm').disabled=!pending;
+    write('selection',pending?tr.yourPin+' · '+coords(pending):tr.emptyPin);
+    show('round-draft',!!draft);
+    if(draft)showDraftLocation();
+    map?.draw(pending);
+    if(restoreView&&validDraftView(draft?.view))map?.restore(draft.view);
+  }
+  function syncFromDisk() {
+    let raw=savedRaw;
+    if(storageOK)try{raw=storage.getItem(key);}catch{storageOK=false;}
+    if(raw!==savedRaw){
+      stopViewTimer();savedRaw=raw;state=readRun(raw);draft=drafts.read(state);
+      closeMap(false);save();render();
+      write('challenge-update',english?'This game was updated in another tab.':'Lượt chơi đã được cập nhật từ thẻ khác.');
+      return true;
+    }
+    const next=drafts.read(state);
+    if(draft?.edit!==next?.edit){
+      stopViewTimer();draft=next;
+      if(!locked()){
+        paintDraft(true);
+        write('challenge-update',draft?(english?'Another tab moved the unconfirmed pin.':'Ghim chưa chốt vừa được di chuyển ở thẻ khác.'):
+          (english?'Another tab cleared the unconfirmed pin.':'Ghim chưa chốt đã được bỏ ở thẻ khác.'));
+      }
+    }else if(next&&JSON.stringify(next.view)!==JSON.stringify(draft.view)){
+      stopViewTimer();draft=next;
+    }
+    return false;
+  }
+  function select(pin) {
+    if (busy||syncFromDisk()||locked()||!validPin(pin))return false;
+    stopViewTimer();write('challenge-update','');
+    draft=drafts.place(state,pin.map(n=>Number(n.toFixed(5))),map?.snapshot());
+    paintDraft(false);return true;
+  }
+  byId('draft-clear').onclick=()=>{
+    const expected=draft?.edit;
+    if(busy||syncFromDisk()||locked()||!expected||draft?.edit!==expected)return;
+    stopViewTimer();drafts.clear(state,draft);draft=null;
+    paintDraft(false);byId('map').querySelector('svg')?.focus();
+  };
+  window.addEventListener('pagehide',flushView);
+  window.addEventListener('pageshow',event=>{if(event.persisted)syncFromDisk();});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)flushView();else syncFromDisk();});
   function results() {
     const score = total(state.guesses);
     write('final-score',fmt.format(score) + ' / ' + fmt.format(3000));
@@ -514,7 +589,9 @@ async function play() {
     byId('confirm').disabled = !pin;
     write('map-title',revealed ? tr.resultTitle : tr.mapTitle);
     describeMap();
+    map?.reset();
     if (revealed) {
+      show('round-draft',false);
       const wanted=passportLog.wanted(p.id);
       write('wish-place',wanted?tr.wished:tr.wish);byId('wish-place').setAttribute('aria-pressed',String(wanted));
       write('country',info.country); write('landmark',info.name); write('fact',info.fact);
@@ -527,12 +604,8 @@ async function play() {
         write('rival-round',tr.friendPin + ' · ' + coords(rival[i]) + ' · ' + shortScore(rival[i],i) + '. ' + (Math.abs(gap)<1e-8 ? tr.same : gap<0 ? tr.closer : tr.farther));
       }
       byId('next').setAttribute('aria-describedby',rival ? 'distance rival-round' : 'distance');
-    } else {
-      byId('lat').value = pin ? pin[0] : ''; byId('lon').value = pin ? pin[1] : '';
-      write('selection',pin ? tr.yourPin + ' · ' + coords(pin) : tr.emptyPin);
-    }
-    map?.reset(); map?.draw(pin,revealed ? actual(p) : null,revealed && rival ? rival[i] : null);
-    if(revealed)map?.fitResult();
+      map?.draw(pin,actual(p),rival?.[i]);map?.fitResult();
+    }else paintDraft(true);
   }
   const playArea = byId('play'), enlarged = byId('expanded-map'), expand = byId('expand-map');
   const inlinePosition = document.createComment('challenge play area');
@@ -573,17 +646,42 @@ async function play() {
   byId('coord-form').onsubmit = event => {
     event.preventDefault();
     const pin = [byId('lat').valueAsNumber,byId('lon').valueAsNumber];
-    select(pin);
-    if (validPin(pin)) { map?.center(pin); byId('confirm').focus(); }
+    if (select(pin)) { map?.center(pin); byId('confirm').focus(); }
   };
-  byId('confirm').onclick = () => {
+  async function changeRound(commit,checkDraft=false) {
+    if(busy)return;
+    busy=true;
+    const expectedRun=savedRaw,expectedDraft=draft?.edit;
+    let acquired=false;
+    function apply(){
+      acquired=true;
+      if(syncFromDisk()||expectedRun!==savedRaw)return;
+      if(checkDraft&&expectedDraft!==draft?.edit){
+        write('challenge-update',english?'The pin changed in another tab. Check it before locking.':'Ghim vừa thay đổi ở thẻ khác. Hãy xem lại trước khi chốt.');
+        return;
+      }
+      stopViewTimer();write('challenge-update','');commit();
+    }
+    try{
+      if(storageOK)await withRoundLock(key,apply);else apply();
+    }catch{
+      if(!acquired){storageOK=false;apply();}
+      else write('challenge-update',english?'Could not save this turn. Please try again.':'Chưa lưu được lượt này. Hãy thử lại.');
+    }finally{busy=false;}
+  }
+  byId('confirm').onclick = () => changeRound(()=>{
+    const pending=draft?.pin;
     if (locked() || !validPin(pending)) return;
+    const previous=state,oldDraft=draft;
     closeMap(false);
     passportLog.discover(tour.stops[state.step].id);
-    state.guesses.push(pending); pending = null;
+    state={...state,guesses:[...state.guesses,pending]};draft=null;
     if (state.guesses.length === 3 && (!state.best || total(state.guesses) > total(state.best))) state.best = [...state.guesses];
-    save(true); render(); byId('next').focus();
-  };
+    save(true);
+    if(storageOK)drafts.clear(previous,oldDraft);
+    else drafts=createDraftStore(null,key);
+    render(); byId('next').focus();
+  },true);
   byId('wish-place').onclick = () => {
     if(state.step>=3 || !locked())return;
     const id=tour.stops[state.step].id, wanted=!passportLog.wanted(id);
@@ -591,22 +689,23 @@ async function play() {
     write('wish-place',wanted?tr.wished:tr.wish);byId('wish-place').setAttribute('aria-pressed',String(wanted));
     if(!stored)write('store-note',tr.sessionWish);
   };
-  byId('next').onclick = () => {
+  byId('next').onclick = () => changeRound(()=>{
     if (state.step >= 3 || !locked()) return;
     closeMap(false);
-    state.step++; pending = null;
+    state.step++;draft=null;
     if(state.step===3)historyStore.remember(state.guesses);
     save(true); render();
     if (state.step === 3) byId('finish-title').focus();
     else focusPhoto();
-  };
+  });
   byId('round').tabIndex = -1;
-  byId('replay').onclick = () => {
+  byId('replay').onclick = () => changeRound(()=>{
+    if(state.step!==3)return;
     historyStore.remember(state.guesses,true);
-    state = {...state,step:0,guesses:[]}; pending = null;
+    state = {...state,step:0,guesses:[],attempt:globalThis.crypto?.randomUUID?.()??Math.random().toString(36).slice(2)};draft=null;
     show('share-url',false); write('share-note',''); write('postcard-note',''); byId('postcard-reveal').checked = false;
     save(true); render(); focusPhoto();
-  };
+  });
   async function copyLink(url, message) {
     try { await navigator.clipboard.writeText(url); show('share-url',false); write('share-note',message); }
     catch {
@@ -663,7 +762,7 @@ async function play() {
   save();
   const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
   byId('map').replaceChildren(svg);
-  map = markerMap(svg,tr,select,currentPin,locked);
+  map = markerMap(svg,tr,select,currentPin,locked,movedMap);
   show('loading',false); show('scoreboard',true); show('tools',true); render();reviewFromLink();
   const geography = document.createElement('div');
   worldMap(geography,[],() => {}).then(() => {

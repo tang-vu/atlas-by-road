@@ -96,6 +96,9 @@ details summary { width:fit-content; cursor:pointer; font-weight:650 }
 #coord-form label { flex:1; min-width:105px; color:var(--muted); font-size:.87rem }
 input { display:block; width:100%; margin-top:3px; min-height:38px; background:var(--bg); border:1px solid var(--edge); border-radius:6px; padding:6px 9px; color:var(--ink) }
 .selection,.distance { margin:12px 0 6px }
+#challenge-update:empty {display:none}
+#round-draft {margin:4px 0 12px}
+#round-draft .hint {margin:0 0 4px}
 .distance { color:var(--lime); font-weight:750; font-size:1.15rem }
 .selection { color:var(--amber); min-height:1.3em }
 .primary { width:100%; background:var(--lime); color:#152210; border:0 }

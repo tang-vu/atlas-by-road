@@ -26,7 +26,7 @@ export function comparisonFrame(size,points) {
   return {zoom,center:[wrapX(seam+(left+right)/2),(top+bottom)/2]};
 }
 
-export function installMapView(svg, {choose, getPin, isLocked, resolutionChanged, boundsChanged}) {
+export function installMapView(svg, {choose, getPin, isLocked, resolutionChanged, boundsChanged, onNavigate}) {
   const byId = id => document.getElementById(id);
   const zoomIn = byId('in'), zoomOut = byId('out'), label = byId('scale');
   const format = new Intl.NumberFormat(document.documentElement.lang, {maximumFractionDigits:1});
@@ -45,7 +45,7 @@ export function installMapView(svg, {choose, getPin, isLocked, resolutionChanged
     const delta = offset(point, dimensions());
     return center.map((value, i) => value + delta[i] * frame.units);
   }
-  function show(value, focus = center) {
+  function show(value, focus = center, navigated=false) {
     const previousUnits = frame?.units;
     zoom = clamp(value, 1, maxZoom);
     frame = mapFrame(dimensions(), zoom, focus);
@@ -57,18 +57,19 @@ export function installMapView(svg, {choose, getPin, isLocked, resolutionChanged
     zoomIn.disabled = zoom >= maxZoom;
     label.textContent = format.format(zoom) + '×';
     if (previousUnits !== frame.units) resolutionChanged(frame.units);
+    if(navigated)onNavigate();
   }
   function zoomButton(factor) {
     fittedPoints=null;
     const pin = followPin && getPin();
-    show(zoom * factor, pin ? project(pin) : center);
+    show(zoom * factor, pin ? project(pin) : center,true);
   }
   zoomIn.onclick = () => zoomButton(2);
   zoomOut.onclick = () => zoomButton(.5);
   function zoomAt(point,anchor,value) {
     const rect=dimensions(), delta=offset(point,rect);
     const {units}=mapFrame(rect,value);
-    show(value,anchor.map((coordinate,i)=>coordinate-delta[i]*units));
+    show(value,anchor.map((coordinate,i)=>coordinate-delta[i]*units),true);
   }
   svg.addEventListener('wheel',event=>{
     if(!svg.closest('dialog[open]')||event.ctrlKey||event.metaKey||pointers.size||!event.deltaY)return;
@@ -137,17 +138,17 @@ export function installMapView(svg, {choose, getPin, isLocked, resolutionChanged
       const [dy,dx] = axes[event.key];
       if (isLocked() || event.altKey) {
         followPin = false;
-        show(zoom,[center[0] + dx * frame.bounds[2] / 4, center[1] - dy * frame.bounds[3] / 4]);
+        show(zoom,[center[0] + dx * frame.bounds[2] / 4, center[1] - dy * frame.bounds[3] / 4],true);
       } else {
         const [lat,lon] = getPin() || coordinates(center), step = (event.shiftKey ? .5 : 5)/zoom;
         const pin = [clamp(lat + dy * step,-90,90), ((lon + dx * step + 540) % 360) - 180];
-        followPin = true; choose(pin);
-        if (zoom > 1) show(zoom,project(pin));
+        followPin = true;
+        if(choose(pin) && zoom > 1) show(zoom,project(pin),true);
       }
     } else if (['+','=','-','Home','Enter'].includes(event.key)) {
       event.preventDefault();
       if (event.key === 'Enter') { if (!isLocked() && getPin()) byId('confirm').click(); }
-      else if (event.key === 'Home') { fittedPoints=null;show(1,worldCenter); }
+      else if (event.key === 'Home') { fittedPoints=null;show(1,worldCenter,true); }
       else zoomButton(event.key === '-' ? .5 : 2);
     }
   });
@@ -161,7 +162,9 @@ export function installMapView(svg, {choose, getPin, isLocked, resolutionChanged
   show(1);
   return {
     reset(){ pointers.clear(); gesture = null; followPin = true; fittedPoints=null; show(1,worldCenter); },
-    center(pin){ followPin = true; show(zoom,project(pin)); },
+    center(pin){ followPin = true; show(zoom,project(pin),true); },
+    snapshot(){return {zoom,center:[...center],followPin};},
+    restore(view){fittedPoints=null;followPin=view.followPin;show(view.zoom,view.center);},
     fit(points){ if(points.length){fittedPoints=points;followPin=false;resize();} },
     resize
   };

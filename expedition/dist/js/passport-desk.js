@@ -51,7 +51,7 @@ export function createPassportDesk({places,voyages,en,safe,openPlace,legacy,moda
       list.filter(r=>r.visited>0).length+'/7 '+t('châu lục có dấu. Hoàn thành một tuyến để đóng dấu nơi bạn đến.','continents stamped. Complete a route to collect its stamp.')+
       '</p></div><button id="passport-sheet" class="outline">'+t('Tải trang hộ chiếu PNG','Download passport PNG')+'</button></header>'+
       (pending.length?'<section class="journal-resume"><h3>'+t('Chơi tiếp','Continue playing')+'</h3>'+pending.map(g=>'<a href="'+safe(g.url)+'"><b>'+
-        safe(g.title||g.day+' · UTC')+'</b><span>'+t('Ảnh ','Photo ')+g.round+'/3 · '+(g.locked?t('Xem kết quả lượt này','See this round’s result'):t('Đặt ghim','Place your pin'))+'</span></a>').join('')+'</section>':'')+
+        safe(g.title||g.day+' · UTC')+'</b><span>'+t('Ảnh ','Photo ')+g.round+'/3 · '+(g.draft?t('Tiếp tục chỉnh ghim','Continue your unconfirmed pin'):g.locked?t('Xem kết quả lượt này','See this round’s result'):t('Đặt ghim','Place your pin'))+'</span></a>').join('')+'</section>':'')+
       '<div class="region-tabs" role="group" aria-label="'+t('Châu lục','Continents')+'">'+list.map(r=>'<button data-continent="'+safe(r.continent)+'" aria-pressed="'+(r===region)+'">'+
         safe(r.name)+'<small>'+r.visited+'/'+r.total+'</small></button>').join('')+'</div><div id="region-feature">'+card(region)+'</div>'+
       '<section class="journal-places"><h3>'+kinds.wishlist+' <small>'+record.wishlist.length+'</small></h3>'+
