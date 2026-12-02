@@ -52,6 +52,8 @@ const files = new Set([
   "data/world.json",
   ...[
     "app",
+    "departure-shell",
+    "copy-link",
     "explorer-language",
     "voyages",
     "voyage-postcard",

@@ -19,7 +19,9 @@
     <link rel="icon" href="assets/mark.svg" />
     <link rel="preload" as="fetch" href="data/places.json" crossorigin="anonymous" />
     <link rel="preload" as="fetch" href="assets/terrain/scenes.json" crossorigin="anonymous" />
-    <link rel="preload" as="image" href="assets/places/ha-long-bay.webp" />
+    <link rel="preload" as="image" href="assets/places/ha-long-bay.webp" imagesrcset="assets/place-cards/ha-long-bay.webp 480w, assets/places/ha-long-bay.webp 1920w" imagesizes="100vw" fetchpriority="high" />
+    <link rel="modulepreload" href="js/departure-shell.js" />
+    <link rel="modulepreload" href="js/explorer-language.js" />
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="itinerary.css" />
     <link rel="stylesheet" href="itinerary-shelf.css" />
@@ -63,6 +65,8 @@
           id="hero-img"
           class="hero-img"
           src="assets/places/ha-long-bay.webp"
+          srcset="assets/place-cards/ha-long-bay.webp 480w, assets/places/ha-long-bay.webp 1920w"
+          sizes="100vw" fetchpriority="high"
           alt="Vịnh Hạ Long nhìn từ đảo Ti Tốp"
         />
         <div class="hero-shade"></div>
@@ -362,6 +366,55 @@
       </div>
     </section>
     <div id="toast" role="status"></div>
-    <script type="module" src="js/app.js"></script>
+    <div id="departure-wait" hidden><p role="status"></p><button type="button" id="departure-retry" hidden>Tải lại</button></div>
+    <script>
+      // Capture taps as soon as the HTML is visible, even if the module graph is still in flight.
+      (() => {
+        const panel=document.getElementById("departure-wait");
+        const settings=new Map();
+        let intent=null, slides=0, failed=false;
+        function reset(){intent=null;slides=0;if(!failed)panel.hidden=true;}
+        function hold(event){
+          const control=event.target.closest("button,select");
+          if(!control && event.type==="click" && event.target.closest("a[href]") &&
+             !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey){reset();return;}
+          if(!control || !control.closest("body > header,body > main,body > footer") || control.closest("#offline-atlas"))return;
+          if(event.type==="change" && control.matches("select"))settings.set(control,control.value);
+          else if(event.type==="click" && control.matches("button")){
+            if(control.dataset.nav==="home" && location.hash==="#offline"){
+              event.stopImmediatePropagation();reset();location.hash="home";return;
+            }
+            if(control.id==="slide-prev" || control.id==="slide-next"){
+              slides=(slides+(control.id==="slide-next"?1:2))%3;intent=null;
+            }else intent=control;
+          }else return;
+          event.stopImmediatePropagation();
+          panel.hidden=false;
+          if(!failed)panel.firstElementChild.textContent=document.documentElement.lang==="en"?"Preparing your trip…":"Đang chuẩn bị hành trình…";
+        }
+        document.addEventListener("click",hold,true);
+        document.addEventListener("change",hold,true);
+        window.addEventListener("hashchange",reset);
+        window.addEventListener("pagehide",reset);
+        import("./js/departure-shell.js").then(shell=>shell.start()).then(()=>{
+          document.removeEventListener("click",hold,true);document.removeEventListener("change",hold,true);
+          window.removeEventListener("hashchange",reset);
+          window.removeEventListener("pagehide",reset);
+          panel.hidden=true;
+          for(const [control,value] of settings){
+            if(control.isConnected&&!control.disabled){control.value=value;control.dispatchEvent(new Event("change",{bubbles:true}));}
+          }
+          if(!document.querySelector("dialog[open]") && document.getElementById("game").hidden){
+            while(slides>0){document.getElementById("slide-next").click();slides--;}
+            if(intent?.isConnected && !intent.closest("[hidden]"))intent.click();
+          }
+        }).catch(()=>{
+          failed=true;panel.hidden=false;
+          const en=document.documentElement.lang==="en";
+          panel.firstElementChild.textContent=en?"Could not load the driving routes. Check your connection and retry.":"Chưa tải được các tuyến lái. Hãy kiểm tra kết nối rồi thử lại.";
+          const retry=document.getElementById("departure-retry");retry.hidden=false;retry.textContent=en?"Retry":"Thử lại";retry.onclick=()=>location.reload();
+        });
+      })();
+    </script>
   </body>
 </html>

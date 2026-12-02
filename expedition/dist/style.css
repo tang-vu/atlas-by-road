@@ -2291,3 +2291,8 @@ body.playing {
     font-size: 14px;
   }
 }
+#departure-wait:not([hidden]) { position:fixed;z-index:30;inset:auto 12px max(12px,env(safe-area-inset-bottom)) auto;max-width:min(25rem,calc(100vw - 24px));display:flex;align-items:center;gap:10px;padding:10px 14px;background:#18211b;color:#f0f3e8;border:1px solid #768578;border-radius:8px;box-shadow:0 4px 18px #10171066 }
+#departure-wait { pointer-events:none }
+#departure-wait p { margin:0 }
+#departure-wait button { pointer-events:auto }
+#departure-retry { padding:6px 10px;color:inherit;background:#29392c;border:1px solid #9aaa99;border-radius:6px }

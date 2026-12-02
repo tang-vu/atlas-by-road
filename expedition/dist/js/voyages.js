@@ -27,7 +27,7 @@ export function createVoyages({ catalog, getPlace, scenes, en, safe, modal, laun
   function card(v) {
     const first = getPlace(v.stops[0].place);
     return '<a class="voyage-card" href="' + safe(href(v).href) + '"><img loading="lazy" alt="" src="' +
-      safe(first.image) + '"><div><h3>' + safe(title(v)) + '</h3><p>' +
+      'assets/place-cards/'+safe(first.id)+'.webp"><div><h3>' + safe(title(v)) + '</h3><p>' +
       v.stops.map(s => safe(name(s))).join(" · ") + '</p></div></a>';
   }
   function gallery() {

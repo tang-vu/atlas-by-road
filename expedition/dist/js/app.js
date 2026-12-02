@@ -2,14 +2,11 @@ import { icon, decorate } from "./icons.js";
 import { drawRoute, routeMeters, worldMap } from "./maps.js";
 import { getDailyTour, validTourDate, tourReceipt, courseRecord } from "./tapeout.js";
 import { receiptUrl } from "./course-receipt-link.js";
-import { createFieldDesk, wireCopy } from "./field.js";
+import { wireCopy } from "./copy-link.js";
 import { createPlanner } from "./planner.js";
-import { createVoyages } from "./voyages.js";
-import { en, tr, localize, continentName, languageLink } from "./explorer-language.js";
-import { offlineAtlas } from "./offline.js";
+import { en, tr, localize, continentName } from "./explorer-language.js";
 import { passportLog } from "./passport-log.js";
 import { draftPrefix } from "./challenge-draft.js";
-import { createPassportDesk } from "./passport-desk.js";
 import { createCameraAlbum } from "./camera-album.js";
 import { checkpointPrefix, createDriveJournal, tripCheckpoint } from "./drive-journal.js";
 import {capturePhotoView,photoViewUrl,readPhotoView} from "./photo-view.js";
@@ -77,8 +74,9 @@ let places = [],
   toastTimer,
   dayRun = null,
   dialogAfter = null;
-let fieldDesk;
+let fieldDesk,fieldRequest,coreReady=false;
 let voyages, sourcePlaces, passportDesk, cameraAlbum, detachSurvey, voyageCatalog=[];
+let voyageRequest,passportRequest,photoIndex,panoIndex;
 let tripRun;
 const driveJournal=createDriveJournal((()=>{try{return window.localStorage}catch{return null}})());
 const usingOfflinePack = () =>
@@ -245,29 +243,29 @@ function openURL(scroll = true) {
   photoController?.abort();
   if (drive || !$("#game").hidden) leave();
   closeModal();
-  if (fieldDesk?.openReportHash()) return;
+  if (/^#(?:decision|report)=/.test(location.hash)) {openField(desk=>desk.openReportHash());return;}
   page(location.hash.slice(1), scroll);
-  if (location.hash || !fieldDesk) return;
+  if (location.hash) return;
   const query = new URLSearchParams(location.search);
   if (query.has("view")) {
     const p=query.getAll("place").length===1?getPlace(query.get("place")):null;
     openPhotoLocation(p,query.getAll("view").length===1?query.get("view"):null);
   }
-  else if (query.has("voyage")) voyages.open(query.get("voyage"));
+  else if (query.has("voyage")) openVoyage(query.get("voyage"));
   else if (query.has("field"))
-    fieldDesk.brief(query.get("field"), query.get("group"));
-  else if (query.get("classroom") === "sample") fieldDesk.sample();
+    openField(desk=>desk.brief(query.get("field"), query.get("group")));
+  else if (query.get("classroom") === "sample") openField(desk=>desk.sample());
   else if (query.has("classroom") && query.has("pilot"))
-    fieldDesk.openPilotGroup(query.get("pilot"));
+    openField(desk=>desk.openPilotGroup(query.get("pilot")));
   else if (query.has("classroom") && query.has("ledger"))
-    fieldDesk.ledger(query.get("ledger"));
-  else if (query.has("classroom")) fieldDesk.teacher(getPlace(query.get("place"))?.id);
+    openField(desk=>desk.ledger(query.get("ledger")));
+  else if (query.has("classroom")) openField(desk=>desk.teacher(getPlace(query.get("place"))?.id));
   else if (query.has("trip")) planner.open(query.get("trip"), query.get("story"),query.get("leg"));
   else if (query.has("tour")) daily(query.get("tour"), query.get("receipt"));
   else if (getPlace(query.get("place"))) detail(getPlace(query.get("place")),query);
 }
 window.addEventListener("popstate", () => {
-  if (fieldDesk) openURL();
+  if (coreReady) openURL();
 });
 document.addEventListener("click", (e) => {
   if (e.target.closest("[data-plan-open]")) planner?.open();
@@ -281,7 +279,9 @@ function showSlide(n) {
   slide = (n + slides.length) % slides.length;
   const p = getPlace(slides[slide]),
     s = scenes[p.id];
-  $("#hero-img").src = p.image;
+  const hero=$("#hero-img");
+  hero.srcset="assets/place-cards/"+p.id+".webp 480w, "+p.image+" "+(p.id==="ha-long-bay"?1920:1280)+"w";
+  hero.src = p.image;
   $("#hero-img").alt = p.name + " · " + p.country;
   $("#hero-loc").textContent =
     p.country.toLocaleUpperCase("vi") +
@@ -306,7 +306,7 @@ function fleet() {
       (m) =>
         '<button class="fleet-card" data-mode="' +
         m +
-        '"><img src="assets/fleet/ingame-' +
+        '"><img loading="lazy" src="assets/fleet/ingame-' +
         m +
         '.webp" alt=""><span class="mode-tag">' +
         icon(m) +
@@ -488,21 +488,22 @@ function addExperiences(p) {
   group.className = "experience-actions";
   go.replaceWith(group);
   group.append(go);
+  const end=document.createComment("end of photo controls");group.append(end);
   function add(label, fn) {
     const b = document.createElement("button");
     b.className = "outline";
     b.textContent = label;
     b.onclick = fn;
-    group.append(b);
+    group.insertBefore(b,end);
   }
   if (usingOfflinePack()) {
     add("Ngắm ảnh thực địa", () => lookout(p));
     return;
   }
-  if (photoRoutes[p.id]) add(tr("Lái qua ảnh thực địa","Follow the street photography"), () => photoRoad(p.id));
+  photoIndex.then(()=>{if(group.isConnected && photoRoutes[p.id])add(tr("Lái qua ảnh thực địa","Follow the street photography"), () => photoRoad(p.id));});
   if (p.id === "ha-long-bay") add(tr("Xem hải trình từ boong tàu","Watch from the boat deck"), cruiseFilm);
-  if (panos.some((v) => v.placeId === p.id))
-    add(tr("Ngắm ảnh toàn cảnh 360°","Open the 360° panorama"), () => lookout(p));
+  panoIndex.then(()=>{if(group.isConnected && panos.some(v=>v.placeId===p.id))
+    add(tr("Ngắm ảnh toàn cảnh 360°","Open the 360° panorama"), () => lookout(p));});
 }
 async function photoRoad(id) {
   const p = getPlace(id);
@@ -747,6 +748,11 @@ $("#place-search").oninput = renderAtlas;
 $("#atlas-vehicle").onchange = renderAtlas;
 placeClicks($("#atlas-grid"));
 function passport() {
+  if(!passportDesk){
+    $("#passport-content").textContent=tr("Đang mở nhật ký hành trình…","Opening the travel journal…");
+    if(voyages)loadPassport();else if(!voyageRequest)loadVoyages();
+    cameraAlbum?.refresh();return;
+  }
   const log=passportLog.capture(places,voyageCatalog,saved);
   const stamps=new Set(log.stamps.map(s=>s.id));
   const visited = places.filter((p) => stamps.has(p.id));
@@ -777,7 +783,7 @@ function passport() {
 function paintSound() {
   all(".sound").forEach((b) => {
     b.innerHTML = icon(saved.sound ? "sound" : "mute");
-    b.setAttribute("aria-label", saved.sound ? "Tắt âm thanh" : "Bật âm thanh");
+    b.setAttribute("aria-label", saved.sound ? tr("Tắt âm thanh","Mute sound") : tr("Bật âm thanh","Enable sound"));
     b.setAttribute("aria-pressed", String(saved.sound));
     b.title = saved.sound ? "Tắt âm thanh" : "Bật âm thanh";
   });
@@ -1468,11 +1474,6 @@ $("#slide-next").onclick = () => showSlide(slide + 1);
 $("#route-preview").onclick = () => detail(getPlace(slides[slide]));
 $("#depart").onclick = () => launch(getPlace(slides[slide]));
 decorate();
-const pageControls = all("body > header, body > main, body > footer");
-pageControls.forEach((el) => {
-  el.inert = true;
-});
-offlineAtlas($("#offline-atlas"));
 $("#departure-light").value = saved.light === "golden" ? "golden" : "day";
 syncEngine();
 paintSound();
@@ -1481,19 +1482,80 @@ async function readJSON(url) {
   if (!res.ok) throw Error("Chưa tải được dữ liệu hành trình.");
   return res.json();
 }
-try {
-  const [rawPlaces, rawScenes, rawPanos, rawPhotos, stories, englishPlaces] = await Promise.all([
+function loadVoyages(){
+  if(voyageRequest)return voyageRequest;
+  const grid=$("#voyage-grid");
+  grid.textContent=tr("Đang mở các chuyến thám hiểm…","Loading expeditions…");
+  voyageRequest=Promise.all([readJSON("data/voyages.json"),import("./voyages.js")])
+    .then(([stories,{createVoyages}])=>{
+      if(!Array.isArray(stories)||!stories.length)throw Error("Voyages unavailable");
+      voyageCatalog=stories;
+      voyages=createVoyages({catalog:stories,getPlace,scenes,en,safe,modal,lightChoice,toast,
+        launch:p=>launch(p,{kind:"voyage"}),leave,pause:value=>drive?.pause(value)});
+      voyages.gallery();
+      if(currentPage==="passport")loadPassport();
+      return true;
+    }).catch(()=>{
+      voyageRequest=null;
+      for(const target of [grid,...(currentPage==="passport"?[$("#passport-content")]:[])]){
+        retrySection(target,tr("Chưa tải được bộ hành trình.","The expedition catalog could not load."),loadVoyages);
+      }
+      return false;
+    });
+  return voyageRequest;
+}
+function retrySection(target,message,action){
+  const retry=document.createElement("button");retry.type="button";retry.className="text-btn";
+  retry.textContent=tr("Thử lại","Retry");retry.onclick=action;
+  target.replaceChildren(document.createTextNode(message+" "),retry);
+}
+function loadPassport(){
+  if(passportRequest)return;
+  passportRequest=import("./passport-desk.js").then(({createPassportDesk})=>{
+    passportDesk=createPassportDesk({places,voyages:voyageCatalog,en,safe,openPlace:detail,legacy:()=>saved,modal,closeModal,refresh:passport,toast});
+    if(currentPage==="passport"){
+      passport();
+      if(location.hash==="#journal-transfer" && !$("#dialog").open)page("journal-transfer",false);
+    }
+  }).catch(()=>{
+    passportRequest=null;
+    retrySection($("#passport-content"),tr("Chưa mở được hộ chiếu.","Could not open the passport."),loadPassport);
+  });
+}
+async function deferredDialog(message,request,proceed){
+  modal('<div class="modal-content"><p role="status">'+safe(message)+'</p></div>');
+  const status=$("#dialog-body p");
+  let ready=false;
+  try{ready=await request();}catch{}
+  if(!status.isConnected || !$("#dialog").open)return;
+  if(ready){proceed();return;}
+  status.textContent=tr("Chưa tải được nội dung. Bạn có thể thử lại.","This content could not load. Please try again.");
+  const retry=document.createElement("button");retry.type="button";retry.className="outline";
+  retry.textContent=tr("Thử lại","Retry");retry.onclick=()=>deferredDialog(message,request,proceed);status.after(retry);
+}
+function openVoyage(id){
+  if(voyages){voyages.open(id);return;}
+  deferredDialog(tr("Đang mở chuyến thám hiểm…","Opening expedition…"),loadVoyages,()=>voyages.open(id));
+}
+function openField(action){
+  if(fieldDesk){action(fieldDesk);return;}
+  deferredDialog(tr("Đang mở chuyến thực địa…","Opening field trip…"),()=>{
+    fieldRequest??=import("./field.js").then(({createFieldDesk})=>{
+      fieldDesk=createFieldDesk({places,scenes,modes,safe,modal,toast,launch:p=>launch(p,{kind:"field"}),leave,
+        lightChoice,pause:value=>drive?.pause(value)});
+      return true;
+    }).catch(()=>{fieldRequest=null;return false;});
+    return fieldRequest;
+  },()=>action(fieldDesk));
+}
+{
+  const [rawPlaces, rawScenes, englishPlaces] = await Promise.all([
     readJSON("data/places.json"),
     readJSON("assets/terrain/scenes.json"),
-    readJSON("data/panoramas.json").catch(() => []),
-    readJSON("data/roadview-index.json").catch(() => ({})),
-    readJSON("data/voyages.json").catch(() => []),
     en ? readJSON("data/challenge-en.json").catch(() => ({})) : {},
   ]);
   sourcePlaces = rawPlaces;
   places = en ? rawPlaces.map(p => ({...p, ...englishPlaces[p.id]})) : rawPlaces;
-  voyageCatalog=stories;
-  passportDesk=createPassportDesk({places,voyages:stories,en,safe,openPlace:detail,legacy:()=>saved,modal,closeModal,refresh:passport,toast});
   cameraAlbum=createCameraAlbum({places,en,safe,legacy:()=>saved.photos,modal,closeModal,view:postcard,toast});
   if(saved.photos.length)cameraAlbum.migrate();
   $("#continent-passport").setAttribute("aria-label",tr("Hộ chiếu bảy châu lục","Seven-continent passport"));
@@ -1512,12 +1574,7 @@ try {
     if(currentPage==="passport" && (event.key===null || event.key==="atlas-road-v1" || event.key.startsWith("atlas.passport.v1/") || event.key.startsWith("atlas-voyage-v1/") ||
       event.key.startsWith("atlas.world-challenge.v1.")||event.key.startsWith(draftPrefix)))passport();
   });
-  scenes = rawScenes; panos = rawPanos; photoRoutes = rawPhotos;
-  localize(document.body);
-  languageLink();
-  voyages = createVoyages({ catalog: stories, getPlace, scenes, en, safe, modal, lightChoice, toast,
-    launch: p => launch(p, {kind:"voyage"}), leave, pause: value => drive?.pause(value) });
-  voyages.gallery();
+  scenes = rawScenes;
   function planBadges() {
     all("[data-plan-count]").forEach((el) => {
       el.textContent = planner.count();
@@ -1534,13 +1591,9 @@ try {
     launch: (p,itinerary) => launch(p, { kind: "plan",itinerary }),
   });
   planBadges();
-  pageControls.forEach((el) => {
-    el.inert = false;
-  });
   atlasFilters();
   showSlide(0);
   fleet();
-  photoAtlas();
   const updateConnection = () => {
     const section = $(".photo-dispatch");
     if (section) section.hidden = usingOfflinePack();
@@ -1555,22 +1608,12 @@ try {
   });
   window.addEventListener("offline", updateConnection);
   $("#total-places").textContent = places.length + tr(" điểm đến"," destinations");
-  fieldDesk = createFieldDesk({
-    places,
-    scenes,
-    modes,
-    safe,
-    modal,
-    toast,
-    launch: (p) => launch(p, { kind: "field" }),
-    leave,
-    lightChoice,
-    pause: (value) => drive?.pause(value),
-  });
+  photoIndex=readJSON("data/roadview-index.json").then(data=>{
+    photoRoutes=data;photoAtlas();
+    const gallery=$(".photo-dispatch");if(gallery)gallery.hidden=usingOfflinePack();
+  }).catch(()=>{});
+  panoIndex=readJSON("data/panoramas.json").then(data=>{panos=data;}).catch(()=>{});
+  loadVoyages();
+  coreReady=true;
   openURL(false);
-} catch {
-  modal(
-    '<div class="modal-content"><h2>Không tải được bản đồ</h2><p>Mở trò chơi bằng máy chủ HTTP rồi tải lại trang.</p><button class="primary" id="reload">Tải lại</button></div>',
-  );
-  $("#reload").onclick = () => location.reload();
 }

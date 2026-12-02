@@ -1,4 +1,6 @@
 import { evaluateFieldScore } from "./tapeout.js";
+import {wireCopy} from "./copy-link.js";
+export {wireCopy};
 import { openPilot } from "./field-pilot.js";
 import { displayReportQR, scanReports } from "./field-qr.js";
 import { decisionFragment, parseDecision, viewDecision } from "./field-decision.js";
@@ -54,21 +56,6 @@ function put(key, value) {
   } catch {
     return false;
   }
-}
-
-export function wireCopy(selector, value, toast) {
-  const input = $(selector);
-  input.value = value;
-  input.nextElementSibling.onclick = async () => {
-    try {
-      await navigator.clipboard.writeText(value);
-      toast("Đã sao chép liên kết.");
-    } catch {
-      input.focus();
-      input.select();
-      toast("Liên kết đã được chọn. Bạn có thể sao chép từ ô này.");
-    }
-  };
 }
 
 export function createFieldDesk({
