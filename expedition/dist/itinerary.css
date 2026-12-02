@@ -1,0 +1,27 @@
+.trip-overview { min-width:0; margin:18px 0; }
+.trip-overview h3 { font-size:1.15rem; line-height:1.25; margin:0 0 8px; }
+.trip-overview [data-itinerary-map] { width:100%; min-width:0; }
+.trip-overview [data-itinerary-map] svg { display:block; width:100%; height:auto; }
+.trip-overview [data-itinerary-total] { font-size:1rem; font-weight:bold; margin:8px 0 14px; }
+.trip-overview label { display:grid; gap:4px; font-size:.875rem; }
+.trip-overview select { width:100%; min-width:0; max-width:100%; padding:8px 30px 8px 12px; font:inherit; color:inherit; border:1px solid #667b6a; background-color:var(--panel,#fff); border-radius:6px; }
+.trip-overview output { display:block; margin-top:6px; font-size:.9375rem; }
+.trip-overview .leg-names { display:none; }
+@media screen and (max-width:540px) {
+  .trip-overview .leg-names { display:block; font-weight:600; overflow-wrap:anywhere; }
+}
+.trip-overview [data-longest-leg] { margin-top:6px; padding:4px 0; height:auto; text-align:left; color:var(--lime,#225335); border:0; background:none; text-decoration:underline; text-underline-offset:3px; }
+.plan-thumb { flex:none; position:relative; }
+.plan-thumb img { display:block; }
+.plan-thumb i { position:absolute; left:3px; bottom:3px; min-width:19px; line-height:19px; text-align:center; color:white; background:#183527; border:1px solid #bbd6b4; border-radius:50%; font:600 .8rem/18px DM,sans-serif; }
+.order-preview-list { padding-left:2em; }
+.order-preview-list li { margin:7px 0; }
+.order-preview-list small { display:block; color:var(--muted); }
+.order-distance b { font-size:1.15rem; }
+#plan-order-status:empty { display:none; }
+@media print {
+  .trip-overview { break-inside:avoid; margin:0; }
+  .trip-overview h3 { font-size:10pt; margin:0 0 3px; }
+  .trip-overview [data-itinerary-total] { font-size:9pt; margin:4px 0 0; }
+  .trip-overview label,.trip-overview output,.trip-overview [data-longest-leg] { display:none; }
+}

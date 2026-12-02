@@ -2,6 +2,7 @@
 <html lang="vi">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer"><title>Atlas by Road · Thẻ hành trình</title>
+<link rel="stylesheet" href="itinerary.css">
 <style>
   @font-face{font-family:DM;src:url(assets/fonts/dm.ttf)}*{box-sizing:border-box}
   body{margin:0;background:#e4eae1;color:#14271d;font:17px/1.5 DM,system-ui,sans-serif}
@@ -15,16 +16,21 @@
   footer{flex-wrap:nowrap;justify-content:start;break-inside:avoid}footer canvas{width:clamp(99px,26vw,168px);height:auto;flex:none;image-rendering:pixelated}
   button{font:inherit;padding:7px 13px;cursor:pointer;border:1px solid #244f3b;border-radius:4px;background:white;color:#244f3b}
   [hidden]{display:none!important}@page{size:A4;margin:14mm}@media print{body,main{background:white}main{margin:0;padding:0;max-width:none}
-  nav{display:none}h1{margin-top:14px}figure img{height:42mm}footer canvas{width:44mm}a{color:inherit}}
+  body{font-size:11pt;line-height:1.32}nav{display:none}h1{font-size:25pt;margin:4mm 0}figure img{height:32mm}figcaption{font-size:8.5pt}
+  ol{margin:3mm 0}li{padding:2mm 0 2mm 1mm}li b{font-size:12pt}li small{font-size:9pt}li p{margin-top:1mm}
+  footer canvas{width:40mm}a{color:inherit}
+  .route-figures{display:grid;grid-template-columns:minmax(0,0.8fr) minmax(0,1.2fr);gap:5mm;align-items:center;break-inside:avoid}}
 </style>
 <main>
   <header><div class="brand"><img src="assets/mark.svg" alt="">ATLAS BY ROAD</div><nav><a id="open" href="./">Mở trong Atlas</a><button id="print" disabled>In thẻ</button></nav></header>
   <h1 id="title">Thẻ hành trình</h1><p id="status" role="status">Đang mở hành trình…</p>
-  <figure hidden><img id="photo" alt=""><figcaption><a id="credit"></a></figcaption></figure>
+  <div class="route-figures"><figure hidden><img id="photo" alt=""><figcaption><a id="credit"></a></figcaption></figure>
+  <section class="trip-overview"></section></div>
   <ol id="stops"></ol><footer id="code"></footer>
 </main>
 <script type="module">
   import {decodeStory} from "./js/planner.js";
+  import {endpointsTitle,legText,linkedLeg,setLinkedLeg,showTripOverview} from "./js/itinerary-overview.js";
   import {qrCanvas} from "./js/field-qr.js";
   const $ = s => document.querySelector(s), params = new URLSearchParams(location.search);
   const en = params.get("lang") === "en", t = (vi,eng) => en ? eng : vi;
@@ -45,7 +51,8 @@
     if (params.has("story")) url.searchParams.set("story",params.get("story"));
     if (en) url.searchParams.set("lang","en");
     $("#open").href = url.href;
-    const title = story.title || t("Hành trình của tôi","My itinerary");
+    const localized=places.map(p=>({...p,...names[p.id]}));
+    const title = story.title || endpointsTitle(localized);
     $("#title").textContent = title;
     document.title = title + " · Atlas by Road";
     const first = places[0];
@@ -53,27 +60,54 @@
     $("#credit").href = "credits.html#" + first.id;
     $("#credit").textContent = first.photo.author + " · " + first.photo.license;
     $("figure").hidden = false;
-    for (const place of places) {
+    let revision=0;
+    const overview=showTripOverview($(".trip-overview"),localized,en,{
+      initial:linkedLeg(params.get("leg"),ids.length),
+      onChange(index){
+        history.replaceState(history.state,"",setLinkedLeg(new URL(location.href),index));
+        updateCode(index).catch(()=>{
+          $("#status").hidden=false;
+          $("#status").textContent=t("Chưa tạo được mã QR cho chặng này.","Could not create a QR code for this leg.");
+        });
+      }
+    });
+    for (const [i,place] of places.entries()) {
       const li = document.createElement("li"), heading = document.createElement("b"), location = document.createElement("small");
       heading.textContent = names[place.id]?.name || place.name;
       location.textContent = names[place.id]?.country || place.country;
       li.append(heading,location);
+      if(i>0) {
+        const leg=overview.legs[i-1],arrival=document.createElement("small");
+        arrival.dataset.arrivalLeg="";
+        arrival.textContent=t("Từ ","From ")+leg.from.name+" · "+legText(leg,en);
+        li.append(arrival);
+      }
       if (story.notes[place.id]) { const note = document.createElement("p"); note.textContent = story.notes[place.id]; li.append(note); }
       $("#stops").append(li);
     }
-    const label = t("Mã QR mở hành trình","QR code to open itinerary");
-    let qr, full = true;
-    try { qr = await qrCanvas(url.href,label); }
-    catch {
-      url.searchParams.delete("story");
-      qr = await qrCanvas(url.href,label); full = false;
+    async function updateCode(index) {
+      const request=++revision;
+      const target=setLinkedLeg(new URL(url),index);
+      $("#open").href=target.href;
+      $("#print").disabled=true;
+      $("#code").hidden=true;
+      const label=t("Mã QR mở hành trình","QR code to open itinerary");
+      let qr,full=true;
+      try { qr=await qrCanvas(target.href,label); }
+      catch {
+        target.searchParams.delete("story");
+        qr=await qrCanvas(target.href,label);full=false;
+      }
+      await overview.ready;
+      if(request!==revision)return;
+      const caption=document.createElement("p");
+      caption.textContent=full ? t("Quét để mở các chặng và ghi chú trên thiết bị của bạn.","Scan to open these stops and notes on your device.") :
+        t("Quét để mở các điểm dừng. Ghi chú dài nằm trên thẻ in này.","Scan to open the stops. The longer notes are printed on this card.");
+      $("#code").replaceChildren(qr,caption);
+      $("#code").hidden=false;$("#status").hidden=true;$("#print").disabled=false;
     }
-    const caption = document.createElement("p");
-    caption.textContent = full ? t("Quét để mở các chặng và ghi chú trên thiết bị của bạn.","Scan to open these stops and notes on your device.") :
-      t("Quét để mở các điểm dừng. Ghi chú dài nằm trên thẻ in này.","Scan to open the stops. The longer notes are printed on this card.");
-    $("#code").append(qr,caption);
-    $("#status").hidden = true;
-    $("#print").disabled = false; $("#print").onclick = () => window.print();
+    $("#print").onclick=()=>window.print();
+    await updateCode(overview.selected);
   } catch {
     $("#title").textContent = t("Chưa mở được hành trình","Could not open this itinerary");
     $("#status").textContent = t("Kiểm tra lại liên kết hoặc mở Atlas để chọn điểm dừng.","Check the link or open Atlas to choose stops.");

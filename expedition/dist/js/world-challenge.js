@@ -4,15 +4,8 @@ import {decodeHunt, decodeRival, encodeHunt, encodeRival, validPin} from './hunt
 import {weekResults} from './challenge-week.js';
 import {passportLog} from './passport-log.js';
 export {validPin} from './hunt-codec.js';
-
-export function distanceKm(pin, target) {
-  if (!validPin(pin) || !validPin(target)) throw new RangeError('Invalid coordinates');
-  const rad = Math.PI / 180;
-  const a = Math.sin((target[0] - pin[0]) * rad / 2) ** 2 +
-    Math.cos(pin[0] * rad) * Math.cos(target[0] * rad) *
-    Math.sin((target[1] - pin[1]) * rad / 2) ** 2;
-  return 12742.0176 * Math.asin(Math.sqrt(Math.max(0, Math.min(1, a))));
-}
+import {distanceKm} from './itinerary-geo.js';
+export {distanceKm} from './itinerary-geo.js';
 
 export function pointsFor(km) {
   return Math.round(1000 * Math.exp(-km / 1600));

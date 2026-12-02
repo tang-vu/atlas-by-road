@@ -246,7 +246,7 @@ function openURL(scroll = true) {
   else if (query.has("classroom") && query.has("ledger"))
     fieldDesk.ledger(query.get("ledger"));
   else if (query.has("classroom")) fieldDesk.teacher(getPlace(query.get("place"))?.id);
-  else if (query.has("trip")) planner.open(query.get("trip"), query.get("story"));
+  else if (query.has("trip")) planner.open(query.get("trip"), query.get("story"),query.get("leg"));
   else if (query.has("tour")) daily(query.get("tour"), query.get("receipt"));
   else if (getPlace(query.get("place"))) detail(getPlace(query.get("place")),query);
 }

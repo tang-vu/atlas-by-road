@@ -1,4 +1,6 @@
 import { icon } from "./icons.js";
+import { shorterOrder } from "./itinerary-geo.js";
+import { endpointsTitle, kmText, linkedLeg, setLinkedLeg, showTripOverview } from "./itinerary-overview.js";
 
 const key = "atlas-itinerary-v1";
 const titleLimit = 72;
@@ -53,6 +55,7 @@ export function createPlanner({ places, modal, safe, toast, launch, navigate, ch
   const valid = ids => Array.isArray(ids) ? [...new Set(ids.filter(id => catalog.has(id)))] : [];
   const empty = () => ({ stops: [], done: [], title: "", notes: {} });
   let state = empty();
+  let focusedPair=[];
 
   function read() {
     try {
@@ -91,6 +94,45 @@ export function createPlanner({ places, modal, safe, toast, launch, navigate, ch
   function samePlan(stops, story) {
     return stops.length === state.stops.length && story.title === state.title &&
       stops.every((id, i) => id === state.stops[i] && (story.notes[id] || "") === (state.notes[id] || ""));
+  }
+  function storedPlan() {
+    try { return localStorage.getItem(key); } catch { return undefined; }
+  }
+  function reviewOrder() {
+    const snapshot=state, initialDisk=storedPlan();
+    const suggestion=shorterOrder(snapshot.stops.map(id=>catalog.get(id)),snapshot.done);
+    if(!suggestion) {
+      document.querySelector("#plan-order-status").textContent=t(
+        "Không tìm được thứ tự nào rút ngắn ít nhất 1 km khi giữ các điểm cố định.",
+        "No order found saves at least 1 km with these stops fixed.");
+      return;
+    }
+    const proposed=suggestion.places.map(place=>place.id);
+    const rows=suggestion.places.map((place,index)=>{
+      const from=snapshot.stops.indexOf(place.id);
+      let label=from===index ? "" : t("Trước đây là điểm ","Previously stop ")+(from+1);
+      if(snapshot.done.includes(place.id))label=t("Đã hoàn thành","Completed");
+      return '<li><b>'+safe(place.name)+'</b>'+(label?'<small>'+label+'</small>':'')+'</li>';
+    }).join("");
+    modal('<div class="modal-content plan-panel" id="plan-order-preview"><h2>'+t("Xem thứ tự đề xuất","Review suggested order")+
+      '</h2><p>'+t("Giữ nguyên điểm đầu, điểm cuối và vị trí các điểm đã hoàn thành.",
+        "The first, last and completed stops keep their positions.")+
+      '</p><p class="order-distance"><b>'+kmText(suggestion.before,en)+' → '+kmText(suggestion.after,en)+'</b><br>'+
+      t("Rút ngắn ","Saves ")+kmText(suggestion.before-suggestion.after,en)+t(" đường chim bay."," in great-circle distance.")+
+      '</p><section class="trip-overview"></section><ol class="order-preview-list">'+rows+
+      '</ol><div class="plan-actions"><button class="primary" id="plan-order-apply">'+t("Dùng thứ tự này","Use this order")+
+      '</button><button class="outline" id="plan-order-cancel">'+t("Giữ thứ tự cũ","Keep current order")+'</button></div></div>');
+    showTripOverview(document.querySelector("#plan-order-preview .trip-overview"),suggestion.places,en);
+    document.querySelector("#plan-order-cancel").onclick=()=>{open();document.querySelector("#plan-shorten")?.focus()};
+    document.querySelector("#plan-order-apply").onclick=()=>{
+      if(storedPlan()!==initialDisk)read();
+      const matches=samePlan(snapshot.stops,snapshot) && state.done.length===snapshot.done.length &&
+        snapshot.done.every(id=>state.done.includes(id));
+      if(matches)save(proposed,state.done);
+      open();
+      if(!matches)toast(t("Lịch trình đã đổi. Hãy xem lại thứ tự mới.","Your itinerary changed. Review its latest order."));
+      document.querySelector("#plan-shorten")?.focus();
+    };
   }
   function edit() {
     const snapshot = state;
@@ -139,7 +181,7 @@ export function createPlanner({ places, modal, safe, toast, launch, navigate, ch
     };
     title.focus();
   }
-  function open(shared, payload) {
+  function open(shared, payload, legParam) {
     const preview = shared != null;
     let stops, story;
     try {
@@ -164,8 +206,8 @@ export function createPlanner({ places, modal, safe, toast, launch, navigate, ch
         button("up", t("Xếp sớm hơn", "Move up"), "↑", i === 0) +
         button("down", t("Xếp muộn hơn", "Move down"), "↓", i === stops.length - 1) +
         button("remove", t("Bỏ điểm", "Remove"), icon("close")) + "</div>";
-      return '<li data-stop="' + safe(id) + '"><img src="assets/place-cards/' + safe(id) +
-        '.webp" alt=""><span><b>' + safe(p.name) + "</b><small>" + safe(p.country) +
+      return '<li data-stop="' + safe(id) + '"><div class="plan-thumb"><img src="assets/place-cards/' + safe(id) +
+        '.webp" alt=""><i aria-hidden="true">'+(i+1)+'</i></div><span><b>' + safe(p.name) + "</b><small>" + safe(p.country) +
         (!preview && state.done.includes(id) ? t(" · Đã hoàn thành", " · Completed") : "") +
         '</small><small data-plan-note style="overflow-wrap:anywhere" hidden></small></span>' + controls + "</li>";
     }).join("");
@@ -173,18 +215,22 @@ export function createPlanner({ places, modal, safe, toast, launch, navigate, ch
     const launchLabel = state.done.length ? allDone ? t("Đi lại từ đầu", "Start again") :
       t("Tiếp tục lịch trình", "Continue itinerary") : t("Khởi hành", "Set off");
     const different = preview && !samePlan(stops, story);
-    const defaultTitle = preview ? t("Lịch trình được chia sẻ", "Shared itinerary") : t("Lịch trình của tôi", "My itinerary");
+    const canShorten=!preview && stops.slice(1,-1).filter(id=>!state.done.includes(id)).length>=2;
+    const displayedPlaces=stops.map(id=>catalog.get(id));
+    const defaultTitle = preview ? endpointsTitle(displayedPlaces) : t("Lịch trình của tôi", "My itinerary");
     const continents = new Set(stops.map(id => catalog.get(id).continent)).size;
     const summary = preview
       ? continents + t(" châu lục", continents === 1 ? " continent" : " continents")
       : state.done.length + t(" chặng đã hoàn thành", state.done.length === 1 ? " stop completed" : " stops completed");
     modal('<div class="modal-content plan-panel" data-plan-mode="' + (preview ? "preview" : "local") +
       '"><span class="eyebrow">' + (preview ? t("LỊCH TRÌNH ĐƯỢC CHIA SẺ", "SHARED ITINERARY") : t("SỔ HÀNH TRÌNH", "TRAVEL JOURNAL")) +
-      '</span><h2 id="plan-heading" style="overflow-wrap:anywhere">' + defaultTitle + '</h2>' +
+      '</span><h2 id="plan-heading" style="overflow-wrap:anywhere">' + safe(defaultTitle) + '</h2>' +
       (stops.length ? "<p>" + stops.length + t(" điểm đến · ", stops.length === 1 ? " destination · " : " destinations · ") + summary +
-        '</p><ol class="plan-list">' + rows + "</ol>" :
+        '</p><section class="trip-overview"></section><ol class="plan-list">' + rows + "</ol>" :
         "<p>" + t("Chọn một địa danh trên bản đồ rồi nhấn “Thêm vào lịch trình”. Các chặng sẽ được lưu trên trình duyệt này.",
-          "Open a place on the map and add it to your itinerary. Your stops are saved in this browser.") + "</p>") +
+          "Open a place on the map and add it to your itinerary. Your stops are saved in this browser.") +
+          '</p><p><a href="./?trip=mount-fuji,bora-bora,grand-canyon&amp;lang='+(en?"en":"vi")+'">'+
+          t("Xem thử lịch trình xuyên Thái Bình Dương","Preview a Pacific itinerary")+'</a></p>') +
       (different && state.stops.length ? "<p>" + t("Dùng lịch trình này sẽ thay thế các chặng và ghi chú trên thiết bị, rồi bắt đầu lại tiến độ.",
         "Using this itinerary will replace the stops and notes on this device and start its progress from zero.") + "</p>" : "") +
       '<div class="plan-actions">' + (stops.length ? '<button class="primary" id="plan-start">' +
@@ -192,8 +238,26 @@ export function createPlanner({ places, modal, safe, toast, launch, navigate, ch
           t("Mở lịch trình của tôi", "Open my itinerary") : launchLabel) + "</button>" : "") +
       (!preview ? '<button class="outline" data-nav="atlas">' + t("Chọn điểm đến", "Choose a destination") + "</button>" +
         (stops.length ? '<button class="outline" id="plan-edit">' + t("Sửa tên và ghi chú", "Edit title and notes") +
-          '</button><button class="outline" id="plan-share">' + t("Chia sẻ liên kết", "Share link") + "</button>" : "") : "") +
-      '</div><div id="plan-link"></div></div>');
+          '</button><button class="outline" id="plan-share">' + t("Chia sẻ liên kết", "Share link") + "</button>" : "") +
+        (canShorten?'<button class="outline" id="plan-shorten">'+t("Tìm thứ tự ngắn hơn","Find a shorter order")+'</button>':"") : "") +
+      '</div><p id="plan-order-status" role="status"></p><div id="plan-link"></div></div>');
+    let overview;
+    if(stops.length) {
+      const initial=preview ? linkedLeg(legParam,stops.length) :
+        Math.max(0,stops.findIndex((id,i)=>id===focusedPair[0] && stops[i+1]===focusedPair[1]));
+      overview=showTripOverview(document.querySelector(".plan-panel .trip-overview"),displayedPlaces,en,{
+        initial,onChange(index){
+          if(preview)history.replaceState(history.state,"",setLinkedLeg(new URL(location.href),index));
+          else {
+            focusedPair=stops.slice(index,index+2);
+            const input=document.querySelector("#plan-link input"),print=document.querySelector("#plan-link a");
+            if(input)input.value=setLinkedLeg(new URL(input.value),index).href;
+            if(print)print.href=setLinkedLeg(new URL(print.href),index).href;
+          }
+        }
+      });
+    }
+    document.querySelector("#plan-shorten")?.addEventListener("click",reviewOrder);
     // Render the author's words verbatim after the app localizes the surrounding interface.
     if (story.title) {
       document.querySelector("#plan-heading").textContent = story.title;
@@ -227,6 +291,7 @@ export function createPlanner({ places, modal, safe, toast, launch, navigate, ch
     const start = document.querySelector("#plan-start");
     if (start) start.onclick = () => {
       if (preview) {
+        focusedPair=stops.slice(overview.selected,overview.selected+2);
         if (!samePlan(stops, story)) save(stops, [], story);
         const url = new URL("./", location.href);
         if (en) url.searchParams.set("lang", "en");
@@ -243,6 +308,7 @@ export function createPlanner({ places, modal, safe, toast, launch, navigate, ch
     if (share) share.onclick = async () => {
       const url = new URL("./", location.href);
       url.searchParams.set("trip", stops.join(","));
+      setLinkedLeg(url,overview.selected);
       let encoded;
       try { encoded = encodeStory(storyFor(stops, state.title, state.notes)); } catch {
         toast(t("Hãy rút ngắn ghi chú trước khi chia sẻ.", "Shorten your notes before sharing."));
@@ -279,7 +345,7 @@ export function createPlanner({ places, modal, safe, toast, launch, navigate, ch
     if (document.querySelector('#dialog[open] [data-plan-mode="local"]')) open();
     else if (document.querySelector('#dialog[open] [data-plan-mode="preview"]')) {
       const params = new URLSearchParams(location.search);
-      if (params.has("trip")) open(params.get("trip"), params.get("story"));
+      if (params.has("trip")) open(params.get("trip"), params.get("story"),params.get("leg"));
     }
   });
   return {
