@@ -60,7 +60,8 @@ export function attachRouteBook({map,scene,place,en,initial=null}) {
     point=surveyPosition(scene,track,fraction,samples);
     const progress=Number(slider.value).toLocaleString(lang)+'% · '+fmt(point.distance)+' / '+fmt(track.total)+' m';
     const position=progress+' · '+point.lat.toFixed(5)+'°, '+point.lon.toFixed(5)+'° · '+t('Hướng ','Bearing ')+point.bearing+'°';
-    slider.setAttribute('aria-valuetext',position+(point.height===null?'':' · '+t('độ cao địa hình ','terrain elevation ')+fmt(point.height)+' m'));
+    const surface=scene.vehicle==='boat'?t('mặt nước mô phỏng','modelled water surface'):t('độ cao địa hình','terrain elevation');
+    slider.setAttribute('aria-valuetext',position+(point.height===null?'':' · '+surface+' '+fmt(point.height)+' m'));
     q('output').textContent=position;
     drawRoute(map,scene,point);
     const url=new URL('./',location.href);url.searchParams.set('place',place.id);url.searchParams.set('at',slider.value);url.searchParams.set('lang',lang);q('#survey-share').href=url;
@@ -68,10 +69,11 @@ export function attachRouteBook({map,scene,place,en,initial=null}) {
     if (!samples) return;
     drawRouteProfile(canvas,samples,fraction,{en,water:scene.vehicle==='boat'});
     const range=fmt(Math.min(...samples))+'–'+fmt(Math.max(...samples))+' m';
-    const label=t('Độ cao địa hình tại điểm chọn','Terrain elevation at this point')+' · '+fmt(point.height)+' m';
+    const label=(scene.vehicle==='boat'?t('Mặt nước mô phỏng của tuyến','Modelled water surface along the route'):
+      t('Độ cao địa hình tại điểm chọn','Terrain elevation at this point'))+' · '+fmt(point.height)+' m';
     canvas.setAttribute('aria-label',label+' · '+range);
     q('#survey-ground').textContent=scene.vehicle==='boat'
-      ? t('Mặt nước mô phỏng của tuyến','Modelled water surface along the route')+' · '+fmt(point.height)+' m'
+      ? label
       : label+' · '+t('Khoảng độ cao dọc tuyến','Sampled route range')+' '+range+
         (scene.vehicle==='plane'?t('. Đồ thị mô tả mặt đất bên dưới đường bay.','. The profile follows the ground beneath the flight path.'):'');
     q('#survey-extremes').hidden=Math.min(...samples)===Math.max(...samples);
