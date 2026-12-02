@@ -1,0 +1,16 @@
+Bowrider © vinish.dev
+Source model https://vinish.dev/free-3d-models/motorboats
+Original GLB https://vinish-models.pages.dev/motorboats/bowrider.glb
+Licensed under Creative Commons Attribution 4.0 International.
+Licence https://creativecommons.org/licenses/by/4.0/
+
+Atlas by Road uses the original hull, bow and stern seating, windscreen, hardware and
+propulsion assembly. This adaptation replaces the forward cushions and static helm with
+sculpted bucket seats, molded consoles, working nautical gauges, compass, throttle and
+steering. The game adds a fitted cockpit sole, boarding platform, taffrail hardware and
+aft cushions. It adjusts surface materials and uses the measured hull profile at the
+simulated waterline.
+
+Cockpit timber uses Wood Planks by Poly Haven, resized and mapped to the boat.
+https://polyhaven.com/a/wood_planks
+https://creativecommons.org/publicdomain/zero/1.0/

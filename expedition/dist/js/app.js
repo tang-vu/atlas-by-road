@@ -19,6 +19,11 @@ const safe = (s) => escapeHTML(s),
       .replace(/đ/gi, "d")
       .toLowerCase();
 const modes = { car: "Ô tô", boat: "Tàu thủy", plane: "Máy bay" },
+  vehicleNames = {
+    car: "Ferrari 458 Italia",
+    boat: "Ca nô Bowrider",
+    plane: "Cessna 172P",
+  },
   region = {
     "ha-long-bay": "Hạ Long, Việt Nam",
     "sella-pass": "Dolomites, Ý",
@@ -195,12 +200,12 @@ function fleet() {
       (m) =>
         '<button class="fleet-card" data-mode="' +
         m +
-        '"><img src="assets/fleet/' +
+        '"><img src="assets/fleet/ingame-' +
         m +
         '.webp" alt=""><span class="mode-tag">' +
         icon(m) +
         '</span><span class="card-text"><span><b>' +
-        modes[m] +
+        vehicleNames[m] +
         "</b><small>" +
         region[flagship[m]] +
         '</small></span><i class="launch">' +
@@ -229,7 +234,7 @@ function detail(p) {
       "</h2><p>" +
       safe(p.fact) +
       '</p><div class="control-row"><span>Phương tiện</span><b>' +
-      modes[spec.vehicle] +
+      vehicleNames[spec.vehicle] +
       '</b></div><div class="control-row"><span>Chiều dài lộ trình</span><b>' +
       dist(routeMeters(spec)) +
       '</b></div><p class="links"><a href="credits.html#' +
@@ -561,7 +566,7 @@ async function launch(p, keepDay = false) {
     '<div class="spinner"></div><p>Đang mở buồng lái…</p>';
   $("#game-title").textContent = p.name;
   $("#game-subtitle").textContent =
-    p.country + " · " + modes[scenes[p.id].vehicle];
+    p.country + " · " + vehicleNames[scenes[p.id].vehicle];
   $("#instrument-icon").innerHTML = icon(scenes[p.id].vehicle);
   all(".alt-btn").forEach((b) => (b.hidden = scenes[p.id].vehicle !== "plane"));
   $("#game-notice").textContent = "";
@@ -642,6 +647,7 @@ function controls() {
         ["Rẽ trái / phải", "A / D"],
         ["Thay đổi độ cao khi bay", "R / F"],
         ["Nhìn quanh", "Kéo màn hình"],
+        ["Thu gần / lùi xa ở góc ngoài", "Cuộn chuột / chụm hai ngón"],
         ["Đổi góc nhìn", "C"],
         ["Chụp bưu thiếp", "P"],
         ["Tạm dừng", "Esc"],

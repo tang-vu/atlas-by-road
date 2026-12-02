@@ -1,4 +1,5 @@
 import * as T from "three";
+import { mergeGeometries } from "../vendor/BufferGeometryUtils.js";
 
 // Decorative sightseeing junks are positioned on navigable water near the route.
 export function addHaLongFleet(scene, route, ground) {
@@ -10,7 +11,7 @@ export function addHaLongFleet(scene, route, ground) {
     cream = finish(0xe5d6ab),
     slats = finish(0x815332),
     glass = finish(0x253b3c, 0.23),
-    canvas = finish(0xa64621),
+    canvas = finish(0xa05a35),
     ropes = finish(0x6c6045);
   function mesh(g, m, x, y, z) {
     const o = new T.Mesh(g, m);
@@ -33,6 +34,13 @@ export function addHaLongFleet(scene, route, ground) {
     );
     o.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), v.normalize());
   }
+  const wood = new T.TextureLoader().load("assets/materials/wood.jpg");
+  wood.colorSpace = T.SRGBColorSpace;
+  wood.wrapS = wood.wrapT = T.RepeatWrapping;
+  wood.repeat.set(1.8, 0.7);
+  timber.map = wood;
+  hull.map = wood;
+  hull.color.setHex(0x8f6b50);
   const xyz = [],
     idx = [];
   const stations = [
@@ -61,6 +69,10 @@ export function addHaLongFleet(scene, route, ground) {
   }
   const shape = new T.BufferGeometry();
   shape.setAttribute("position", new T.Float32BufferAttribute(xyz, 3));
+  const hullUv = [];
+  for (let i = 0; i < xyz.length; i += 3)
+    hullUv.push(xyz[i + 2] * 0.24, (xyz[i] + xyz[i + 1]) * 0.48);
+  shape.setAttribute("uv", new T.Float32BufferAttribute(hullUv, 2));
   shape.setIndex(idx);
   shape.computeVertexNormals();
   mesh(shape, hull, 0, 0, 0);
@@ -68,16 +80,30 @@ export function addHaLongFleet(scene, route, ground) {
   box(0, 2.57, 2.76, 4.5, 0.22, 8.68, timber);
   box(0, 2.96, 4, 3.17, 0.67, 3.9, cream);
   box(0, 3.37, 4, 3.58, 0.18, 4.32, timber);
+  for (const z of [2.37, 3.08, 3.79, 4.5, 5.21]) {
+    for (const side of [-1, 1])
+      box(side * 1.592, 2.98, z, 0.04, 0.41, 0.53, glass);
+  }
+  for (const x of [-1.05, -0.36, 0.36, 1.05]) {
+    box(x, 2.96, 2.035, 0.56, 0.43, 0.04, glass);
+    box(x, 1.82, -1.34, 0.56, 0.81, 0.05, glass);
+  }
   for (const side of [-1, 1]) {
     for (let z = -0.6; z < 6.66; z += 1.05) {
       box(side * 1.959, 1.81, z, 0.05, 0.88, 0.69, glass);
       box(side * 1.998, 1.82, z, 0.05, 0.06, 0.71, slats);
     }
     pole([side * 2.13, 1.36, -6.5], [side * 2.13, 1.37, 0.3], 0.04, cream);
+    for (let z = -6.45; z < 0.6; z += 1.08)
+      pole([side * 2.13, 0.92, z], [side * 2.13, 1.42, z], 0.033, timber);
+    for (let z = -1.3; z < 7.01; z += 1.05)
+      pole([side * 2.11, 2.62, z], [side * 2.11, 3.14, z], 0.025, timber);
+    pole([side * 2.11, 3.14, -1.3], [side * 2.11, 3.14, 7], 0.034, timber);
   }
   function sail(mastZ, base, height, length) {
     pole([0, 1.04, mastZ], [0, height + base + 0.22, mastZ], 0.106, timber);
     const vertices = [],
+      colors = [],
       tri = [];
     const bands = 8,
       slices = 10;
@@ -88,29 +114,77 @@ export function addHaLongFleet(scene, route, ground) {
         endZ = mastZ + width;
       for (let j = 0; j <= slices; j++) {
         const u = j / slices;
+        const belly =
+          0.27 + Math.sin(u * Math.PI) * (0.62 + 0.18 * Math.sin(t * Math.PI));
         vertices.push(
-          0.27 +
-            Math.sin(u * Math.PI) * (0.62 + 0.25 * Math.sin((i * Math.PI) / 2)),
+          belly,
           y - u * (1 - t) * 0.62 + Math.sin(u * Math.PI) * 0.14,
           mastZ + (endZ - mastZ) * u,
         );
+        const weather = 0.76 + 0.12 * Math.cos(t * 49) + 0.16 * u;
+        colors.push(weather, weather * 0.98, weather * 0.91);
+        if (j > 0 && j % 2 === 0) {
+          const v = vertices.length;
+          pole(
+            vertices
+              .slice(v - 9, v - 6)
+              .map((p, k) => p + (k === 0 ? 0.036 : 0)),
+            [belly + 0.036, vertices[v - 2], vertices[v - 1]],
+            0.034,
+            slats,
+          );
+        }
         if (i && j) {
           const k = i * (slices + 1) + j;
           tri.push(k - 12, k - 11, k, k - 12, k, k - 1);
         }
       }
-      pole([0.27, y, mastZ], [0.27, y - (1 - t) * 0.62, endZ], 0.04, slats);
       if (i === bands)
         pole([0.27, y, endZ], [0, 2.2, mastZ + length * 0.6], 0.021, ropes);
     }
     const g = new T.BufferGeometry();
     g.setAttribute("position", new T.Float32BufferAttribute(vertices, 3));
+    g.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
     g.setIndex(tri);
     g.computeVertexNormals();
     mesh(g, canvas, 0, 0, 0);
+    for (const side of [-1, 1]) {
+      pole(
+        [0, base + height - 0.35, mastZ],
+        [side * 2.05, 1.1, mastZ + 2.2],
+        0.025,
+        ropes,
+      );
+      pole(
+        [0, base + height - 0.35, mastZ],
+        [side * 1.65, 1.16, mastZ - 1.65],
+        0.023,
+        ropes,
+      );
+    }
   }
+  canvas.vertexColors = true;
   sail(-6.2, 2.1, 8.9, 5.8);
   sail(-0.72, 3.0, 11.6, 7.1);
+  // These boats share their hulls, spars and glazing. Batch each finish once
+  // before cloning so the extra joinery costs only a handful of draw calls.
+  const batches = new Map();
+  for (const piece of master.children) {
+    piece.updateMatrix();
+    const geo = piece.geometry.index
+      ? piece.geometry.toNonIndexed()
+      : piece.geometry.clone();
+    geo.applyMatrix4(piece.matrix);
+    if (!piece.material.map) geo.deleteAttribute("uv");
+    if (!batches.has(piece.material)) batches.set(piece.material, []);
+    batches.get(piece.material).push(geo);
+    piece.geometry.dispose();
+  }
+  master.clear();
+  for (const [material, pieces] of batches) {
+    master.add(new T.Mesh(mergeGeometries(pieces), material));
+    pieces.forEach((part) => part.dispose());
+  }
   const start = route[0],
     end = route[1],
     forward = end.clone().sub(start).normalize(),

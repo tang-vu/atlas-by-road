@@ -1,6 +1,8 @@
 import * as T from "three";
 import { landscape } from "./landscape.js";
 import { vehicleModel } from "./vehicles.js";
+import { lightVehicle } from "./vehicle-lighting.js";
+import { wakeFragment, displaceWater } from "./water-surface.js";
 import { drawRoute } from "./maps.js";
 import { addHaLongFleet } from "./harbour.js";
 
@@ -26,11 +28,11 @@ const settings = {
     chase: [0, 2.65, 7.1],
   },
   plane: {
-    max: 125,
-    initial: 70,
-    acc: 13,
-    brake: 22,
-    yaw: 0.24,
+    max: 66,
+    initial: 49,
+    acc: 2.5,
+    brake: 3.8,
+    yaw: 0.14,
     eye: [0, 2.7, -1.74],
     chase: [0, 5.3, 17.5],
   },
@@ -158,7 +160,7 @@ export async function startDrive({ container, scene: spec, callbacks, sound }) {
   renderer.toneMapping = T.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.0;
   const scene = new T.Scene(),
-    camera = new T.PerspectiveCamera(58, 1, 0.12, 65000),
+    camera = new T.PerspectiveCamera(58, 1, 0.075, 36000),
     keys = new Set(),
     audio = engineAudio(mode);
   const resources = new Set();
@@ -192,11 +194,26 @@ export async function startDrive({ container, scene: spec, callbacks, sound }) {
   const vehicle = new T.Group();
   vehicle.add(model);
   scene.add(vehicle);
+  const rig = model.userData.camera ?? cfg;
+  const dimensions = new T.Box3().setFromObject(model).getSize(new T.Vector3());
+  const hull = model.userData.waterline;
+  const waterMask = displaceWater(env.water, vehicle, hull);
+  const sternZ = hull?.at(-1)[0] ?? 3.3;
+  const seat = new T.Vector3(...rig.eye);
+  const headRotation = new T.Euler(0, 0, 0, "YXZ");
+  const headQuaternion = new T.Quaternion();
+  const worldUp = new T.Vector3(0, 1, 0);
   const route = env.road || env.route,
     lengths = collectDistances(route),
     total = lengths.at(-1);
-  let x = route[0].x,
-    z = route[0].z,
+  // Leave camera room on the measured asphalt behind the starting car.
+  const startDistance =
+    mode === "car" && !spec.roadApproach?.length
+      ? Math.min(14, total * 0.03)
+      : 0;
+  const start = trackPoint(route, lengths, startDistance);
+  let x = start.x,
+    z = start.z,
     track = closest(route, lengths, x, z, 0),
     speed = cfg.initial,
     heading = 0,
@@ -214,12 +231,26 @@ export async function startDrive({ container, scene: spec, callbacks, sound }) {
     hudTime = 0,
     camYaw = 0,
     camPitch = 0,
+    zoom = 1,
     lastWarn = 0,
     travelled = 0,
     lastSteer = 0;
-  const lookAhead = trackPoint(route, lengths, mode === "car" ? 4 : 24);
+  const lookAhead = trackPoint(
+    route,
+    lengths,
+    startDistance + (mode === "car" ? 4 : 24),
+  );
   heading = Math.atan2(lookAhead.x - x, -(lookAhead.z - z));
   altitude = env.ground(x, z) + spec.startAltitude;
+  const lighting = lightVehicle(
+    renderer,
+    scene,
+    model,
+    env,
+    sun,
+    new T.Vector3(x, altitude, z),
+    mode,
+  );
   let nextGate = Math.min(
       total,
       mode === "car" ? 160 : mode === "boat" ? 240 : 750,
@@ -308,9 +339,8 @@ export async function startDrive({ container, scene: spec, callbacks, sound }) {
       side: T.DoubleSide,
       uniforms: { time: { value: 0 }, strength: { value: 1 } },
       vertexShader:
-        "varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
-      fragmentShader:
-        "varying vec2 vUv;uniform float time;uniform float strength;void main(){float x=abs(vUv.x*2.-1.);float ripple=sin(vUv.y*126.+x*14.-time*3.)*.5+.5;float edge=exp(-pow((x-.74)*4.,2.));float a=(edge*.62+.28*ripple)*(1.-vUv.y)*(1.-smoothstep(.87,1.,x));gl_FragColor=vec4(.82,.95,.90,a*strength);}",
+        "varying vec2 vUv; varying vec2 seaPoint; void main(){vUv=uv;seaPoint=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
+      fragmentShader: wakeFragment,
     });
     wake = new T.Mesh(geom, mat);
     wake.frustumCulled = false;
@@ -327,11 +357,18 @@ export async function startDrive({ container, scene: spec, callbacks, sound }) {
   resize();
   const abort = new AbortController(),
     events = { signal: abort.signal };
-  let drag = null;
+  const pointers = new Map();
+  const pinchDistance = () => {
+    const [a, b] = pointers.values();
+    return Math.hypot(a.x - b.x, a.y - b.y);
+  };
+  function zoomBy(factor) {
+    if (!cockpit) zoom = clamp(zoom * factor, 0.64, 1.8);
+  }
   renderer.domElement.addEventListener(
     "pointerdown",
     (e) => {
-      drag = { x: e.clientX, y: e.clientY };
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       renderer.domElement.setPointerCapture(e.pointerId);
     },
     events,
@@ -339,22 +376,48 @@ export async function startDrive({ container, scene: spec, callbacks, sound }) {
   renderer.domElement.addEventListener(
     "pointermove",
     (e) => {
-      if (!drag) return;
-      camYaw -= (e.clientX - drag.x) * 0.006;
-      camPitch = clamp(camPitch + (e.clientY - drag.y) * 0.004, -0.65, 1.05);
-      drag = { x: e.clientX, y: e.clientY };
+      const previous = pointers.get(e.pointerId);
+      if (!previous) return;
+      const span = pointers.size === 2 ? pinchDistance() : 0;
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (span) {
+        zoomBy(span / Math.max(1, pinchDistance()));
+      } else if (pointers.size === 1) {
+        camYaw -= (e.clientX - previous.x) * 0.006;
+        camPitch = clamp(
+          camPitch + (e.clientY - previous.y) * 0.004,
+          -0.65,
+          1.05,
+        );
+      }
     },
     events,
   );
   renderer.domElement.addEventListener(
     "pointerup",
-    () => (drag = null),
+    (e) => pointers.delete(e.pointerId),
     events,
   );
   renderer.domElement.addEventListener(
     "pointercancel",
-    () => (drag = null),
+    (e) => pointers.delete(e.pointerId),
     events,
+  );
+  renderer.domElement.addEventListener(
+    "wheel",
+    (e) => {
+      if (cockpit) return;
+      e.preventDefault();
+      const pixels =
+        e.deltaY *
+        (e.deltaMode === 1
+          ? 16
+          : e.deltaMode === 2
+            ? container.clientHeight
+            : 1);
+      zoomBy(Math.exp(clamp(pixels, -600, 600) * 0.0009));
+    },
+    { ...events, passive: false },
   );
   const norm = (k) =>
     ({
@@ -439,7 +502,7 @@ export async function startDrive({ container, scene: spec, callbacks, sound }) {
           ? clamp(24 - Math.abs(err) * 23, 5, 24)
           : mode === "boat"
             ? 16
-            : 105;
+            : 53;
       speed = T.MathUtils.damp(speed, desiredSpeed, 1.4, dt);
       steering = clamp(err * (mode === "car" ? 3.6 : 2), -1, 1);
       // Pursuit curvature scales with speed so hairpins remain driveable at high frame times.
@@ -525,11 +588,16 @@ export async function startDrive({ container, scene: spec, callbacks, sound }) {
         );
       else
         altitude = clamp(
-          altitude + change * 43 * dt,
+          altitude + change * (change > 0 ? 3.6 : 6.5) * dt,
           Math.max(base + 35, (env.structureTop?.(x, z) ?? -Infinity) + 4),
           Math.max(...spec.elevationRange) + 3800,
         );
-      pitch = T.MathUtils.damp(pitch, change * 0.15, 2, dt);
+      pitch = T.MathUtils.damp(
+        pitch,
+        Math.atan2(change * (change > 0 ? 3.6 : 6.5), speed),
+        2,
+        dt,
+      );
       bank = T.MathUtils.damp(bank, -lastSteer * 0.48, 2, dt);
     }
     if (mode === "car") {
@@ -543,9 +611,17 @@ export async function startDrive({ container, scene: spec, callbacks, sound }) {
       bank = lastSteer * 0.025;
     }
     if (mode === "boat") {
-      altitude = 1.15 + 0.065 * Math.sin(elapsed * 1.7);
-      pitch = 0.011 * Math.sin(elapsed * 1.4) + speed * 0.0009;
-      bank = -lastSteer * 0.09 + 0.009 * Math.sin(elapsed * 1.1);
+      const phase = x * 0.068 + z * 0.093 - elapsed * 1.42;
+      const cross = x * 0.13 - z * 0.07 - elapsed * 0.92;
+      const planing = T.MathUtils.smoothstep(speed, 2, 12);
+      altitude =
+        1.15 +
+        0.054 * Math.sin(phase) +
+        0.031 * Math.sin(cross) +
+        0.085 * planing;
+      pitch =
+        0.014 * Math.cos(phase) + 0.007 * Math.cos(cross) + 0.042 * planing;
+      bank = -lastSteer * 0.105 * planing + 0.013 * Math.sin(cross);
     }
     if (
       track.along >= nextGate - Math.min(12, gateStep * 0.04) &&
@@ -567,8 +643,21 @@ export async function startDrive({ container, scene: spec, callbacks, sound }) {
     vehicle.position.set(x, altitude, z);
     vehicle.rotation.order = "YXZ";
     vehicle.rotation.set(pitch, -heading, bank, "YXZ");
-    if (model.userData.prop)
-      model.userData.prop.rotation.z += dt * (25 + speed * 0.21);
+    waterMask?.();
+    model.userData.updateVisual?.({
+      dt,
+      elapsed,
+      speed,
+      maxSpeed: cfg.max,
+      steering: lastSteer,
+      pitch,
+      bank,
+      altitude,
+      heading,
+      braking: keys.has("KeyS") || keys.has("Space"),
+      cockpit,
+    });
+    lighting.follow();
     if (shadow) {
       shadow.position.set(x, altitude + 0.01, z);
       shadow.rotation.order = "YXZ";
@@ -576,7 +665,7 @@ export async function startDrive({ container, scene: spec, callbacks, sound }) {
     }
     if (env.water) env.water.material.uniforms.time.value = elapsed * 0.55;
     if (wake) {
-      const back = new T.Vector3(0, 0, 3.3).applyAxisAngle(
+      const back = new T.Vector3(0, 0, sternZ).applyAxisAngle(
         new T.Vector3(0, 1, 0),
         -heading,
       );
@@ -609,35 +698,56 @@ export async function startDrive({ container, scene: spec, callbacks, sound }) {
     }
     const yaw = -heading + camYaw;
     if (cockpit) {
-      const eye = new T.Vector3(...cfg.eye)
-        .applyEuler(vehicle.rotation)
+      camera.position
+        .copy(seat)
+        .applyQuaternion(vehicle.quaternion)
         .add(vehicle.position);
-      camera.position.copy(eye);
-      const direction = new T.Vector3(
-        0,
-        Math.sin(camPitch + pitch) * 10,
-        -Math.cos(camPitch + pitch) * 10,
-      ).applyAxisAngle(new T.Vector3(0, 1, 0), yaw);
-      camera.up.set(Math.sin(bank * 0.35), 1, 0).normalize();
-      camera.lookAt(eye.add(direction));
+      headRotation.set(camPitch + (rig.tilt ?? 0), camYaw, 0, "YXZ");
+      camera.quaternion
+        .copy(vehicle.quaternion)
+        .multiply(headQuaternion.setFromEuler(headRotation));
     } else {
-      const range = cfg.chase[2],
+      const horizontalSpan =
+        dimensions.x * Math.abs(Math.cos(camYaw)) +
+        dimensions.z * Math.abs(Math.sin(camYaw));
+      const framingDistance =
+        horizontalSpan /
+        (2 * Math.tan(rad(camera.fov) * 0.5) * camera.aspect * 0.88);
+      const range = Math.max(rig.chase[2], framingDistance) * zoom,
         angle = camPitch + 0.18;
       const off = new T.Vector3(
-        0,
-        cfg.chase[1] + Math.sin(angle) * range * 0.75,
+        rig.chase[0] * zoom,
+        rig.chase[1] * zoom + Math.sin(angle) * range * 0.75,
         range * Math.cos(angle),
-      ).applyAxisAngle(new T.Vector3(0, 1, 0), yaw);
+      ).applyAxisAngle(worldUp, yaw);
       const target = vehicle.position.clone().add(off);
       target.y = Math.max(target.y, env.ground(target.x, target.z) + 1.05);
       camera.position.lerp(target, first ? 1 : 1 - Math.exp(-dt * 9));
+      if (mode === "car") {
+        const shoulder = altitude + 0.95;
+        // At a hairpin the camera may cross a road cut between the smoothed
+        // eye and the car. Clear the whole sightline after interpolation.
+        for (let i = 1; i <= 8; i++) {
+          const t = i / 8;
+          const groundHeight =
+            env.ground(
+              T.MathUtils.lerp(x, camera.position.x, t),
+              T.MathUtils.lerp(z, camera.position.z, t),
+            ) + 0.65;
+          camera.position.y = Math.max(
+            camera.position.y,
+            shoulder + (groundHeight - shoulder) / t,
+          );
+        }
+      }
       camera.up.set(0, 1, 0);
       const focus = new T.Vector3(
         0,
-        mode === "plane" ? 1.4 : mode === "boat" ? 1.15 : 0.85,
+        rig.focusHeight ??
+          (mode === "plane" ? 1.4 : mode === "boat" ? 1.15 : 0.85),
         -range * 0.55,
       )
-        .applyAxisAngle(new T.Vector3(0, 1, 0), yaw)
+        .applyAxisAngle(worldUp, yaw)
         .add(vehicle.position);
       camera.lookAt(focus);
     }
@@ -732,6 +842,8 @@ export async function startDrive({ container, scene: spec, callbacks, sound }) {
       abort.abort();
       observer.disconnect();
       audio.stop();
+      lighting.dispose();
+      model.userData.dispose?.();
       scene.traverse((o) => {
         if (o.geometry) resources.add(o.geometry);
         if (o.material)

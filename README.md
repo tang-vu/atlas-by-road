@@ -2,7 +2,7 @@
 
 *Pick a place on the globe. Take the scenic route.*
 
-Atlas by Road is a Vietnamese-language browser travel game. Drive a sports car through real mountain switchbacks, helm a wooden runabout between limestone islands or fly a light aircraft over the Grand Canyon. All 46 destinations have local elevation, imagery, photographs and a route. The world map covers seven continents, including the Antarctic Peninsula.
+Atlas by Road is a Vietnamese-language browser travel game. Drive a Ferrari 458 through the Dolomites, steer a bowrider between Hạ Long’s limestone islands or fly a Cessna 172P over the Grand Canyon. All 46 destinations have local elevation, imagery, photographs and a route. The world map covers seven continents, including the Antarctic Peninsula.
 
 ## Play locally
 
@@ -22,6 +22,7 @@ Open [the local game](http://127.0.0.1:4179). The game client is buildless. The 
 | Steer | A / D or left / right |
 | Climb or descend in the aircraft | R / F |
 | Look around | Drag the scene |
+| Zoom the exterior camera | Mouse wheel or pinch |
 | Toggle cockpit and chase views | C |
 | Save a postcard | P |
 | Pause, recover the route or leave | Esc |

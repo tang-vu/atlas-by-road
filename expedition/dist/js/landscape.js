@@ -1,5 +1,6 @@
 import * as T from "three";
 import { Water } from "../vendor/Water.js";
+import { rippleNormals, surfaceNoise } from "./water-surface.js";
 import { addRockDetail, addVegetation } from "./scenic-detail.js";
 import { installMonuments } from "./monuments.js";
 
@@ -69,44 +70,21 @@ export async function landscape(s, renderer) {
   const route = s.route.map(project);
   let water;
   if (s.vehicle === "boat") {
-    const n = 256,
-      data = new Uint8Array(n * n * 4);
-    for (let j = 0; j < n; j++)
-      for (let i = 0; i < n; i++) {
-        const x = (i / n) * Math.PI * 2,
-          y = (j / n) * Math.PI * 2,
-          idx = (j * n + i) * 4;
-        const a =
-            Math.sin(11 * x + 9 * y + 2 * Math.sin(3 * y - 2 * x)) * 0.25 +
-            Math.sin(25 * x - 17 * y + Math.sin(8 * y + 3 * x)) * 0.14 +
-            Math.sin(49 * x + 32 * y) * 0.065,
-          b =
-            Math.cos(7 * x + 13 * y + 2 * Math.sin(2 * x + 5 * y)) * 0.26 +
-            Math.sin(19 * y - 24 * x + Math.sin(3 * x)) * 0.12;
-        data[idx] = 128 + a * 190;
-        data[idx + 1] = 128 + b * 190;
-        data[idx + 2] = 244;
-        data[idx + 3] = 255;
-      }
-    const normal = new T.DataTexture(data, n, n);
-    normal.wrapS = normal.wrapT = T.RepeatWrapping;
-    normal.magFilter = T.LinearFilter;
-    normal.minFilter = T.LinearMipmapLinearFilter;
-    normal.generateMipmaps = true;
-    normal.needsUpdate = true;
+    const normal = rippleNormals();
     water = new Water(new T.PlaneGeometry(width * 1.35, depth * 1.35), {
       textureWidth: 768,
       textureHeight: 512,
       waterNormals: normal,
       sunDirection: new T.Vector3(-0.5, 0.65, -0.4).normalize(),
       sunColor: 0xffeac3,
-      waterColor: 0x286e61,
-      distortionScale: 0.73,
+      waterColor: 0x376959,
+      distortionScale: 1.05,
       alpha: 1,
       fog: true,
     });
     // Fresnel reflectivity for water at normal incidence is approximately 0.02.
     water.material.fragmentShader = water.material.fragmentShader
+      .replace(/vec4 getNoise\([\s\S]*?(?=void sunLight)/, surfaceNoise)
       .replace("float rf0 = 0.3;", "float rf0 = 0.022;")
       .replace(
         "vec3 outgoingLight = albedo;",
@@ -114,7 +92,7 @@ export async function landscape(s, renderer) {
       );
     water.rotation.x = -Math.PI / 2;
     water.position.y = 1.15;
-    water.material.uniforms.size.value = 2.25;
+    water.material.uniforms.size.value = 1;
     group.add(water);
   }
   const road =
