@@ -1,4 +1,4 @@
-import {isFilmRace,matchUrl,readMatch,rematchUrl} from './match-result.js';
+import {exampleMatch,exampleSide,isFilmRace,matchUrl,readMatch,rematchUrl,sideName} from './match-result.js';
 import {courseSource} from './tapeout.js';
 import {pointsFor,watchUtcDay} from './challenge-week.js';
 import {resultTripUrl} from './challenge-finish.js';
@@ -27,11 +27,14 @@ async function read(path){
   const r=await fetch(path);if(!r.ok)throw Error(path);return r.json();
 }
 function render(match,translations,version,example){
-  el('race').textContent=example?t('Thử vượt bộ ghim A','Race example A’s pins'):t('Mở lời thách đấu gốc','Open the original race');
   const film=!match.hunt&&isFilmRace(match.date,match.host);
-  const host=example?t('Bộ ghim A','Example A'):film?t('Ghim trong phim','Film pins'):match.demo?'Atlas':t('Người ra thử thách','Challenger');
-  const guest=example?t('Bộ ghim B','Example B'):t('Người nhận thử thách','Invited player');
-  el('example-note').hidden=!example&&!film;
+  const refs=new URL(location.href).searchParams.getAll('ref');
+  const hostRef=example?'a':refs.length===1?exampleSide(refs[0],match.date,match.host):null;
+  const host=film?t('Ghim trong phim','Film pins'):match.demo?'Atlas':sideName(hostRef??'host',en);
+  const guest=sideName(example?'b':'guest',en);
+  el('example-note').hidden=!example&&!film&&!hostRef;
+  if(hostRef&&!example)el('example-note').textContent=t('Trận này dùng bộ ghim '+hostRef.toUpperCase()+' của bảng điểm minh họa ngày 02/12/2026.',
+    'This race uses the '+hostRef.toUpperCase()+' pins from the December 2, 2026 example match.');
   if(film)el('example-note').textContent=t('Ba ghim đối thủ khớp với tọa độ hiển thị đến hai chữ số thập phân trong phim Atlas.','The opponent’s three pins match the coordinates shown to two decimal places in the Atlas film.');
   if (example) el('example-note').textContent=t('Sáu ghim minh họa trên bộ ảnh ngày 02/12/2026. Biên nhận bộ ảnh được ghi tại khối X Layer hiển thị bên dưới.',
     'Six illustrative guesses on the December 2, 2026 course. The course receipt was captured at the X Layer block shown below.');
@@ -40,16 +43,20 @@ function render(match,translations,version,example){
     el('match-course').textContent=new Intl.DateTimeFormat(lang,{timeZone:'UTC',dateStyle:'long'}).format(new Date(match.date+'T00:00:00Z'))+' · UTC';
   }else el('match-course').textContent=match.demo?t('Đấu thử với Atlas','Atlas reference race'):t('Bộ ảnh tự chọn','Custom photo hunt');
   el('match-course').hidden=false;
-  el('host-name').textContent=el('host-col').textContent=host;
-  el('guest-name').textContent=el('guest-col').textContent=guest;
-  el('host-score').textContent=number.format(match.hostTotal);
-  el('guest-score').textContent=number.format(match.guestTotal);
+  for(const [seat,name,link,total] of [['host',host,el('race'),match.hostTotal],['guest',guest,el('race-guest'),match.guestTotal]]){
+    const score=number.format(total),action=t('Đấu với bộ ghim này','Race these pins');
+    el(seat+'-name').textContent=el(seat+'-col').textContent=name;
+    el(seat+'-score').textContent=score;
+    link.querySelector('.seat-action').textContent=action;
+    link.setAttribute('aria-label',name+' · '+score+t(' điểm',total===1?' point':' points')+' · '+action);
+    link.href=rematchUrl(match,en,location.href,seat,seat==='host'?hostRef:example?'b':null).href;
+  }
   const diff=match.hostTotal-match.guestTotal, winner=diff>0?host:guest;
   const margin=number.format(Math.abs(diff));
-  const englishWinner=example || winner==='Atlas'?winner:'The '+winner.toLowerCase();
+  const englishWinner=example || (winner===host && hostRef) || winner==='Atlas'?winner:'The '+winner.toLowerCase();
   el('outcome').textContent=diff ? t(winner+' thắng cách biệt '+margin+' điểm.',englishWinner+' won by '+margin+(Math.abs(diff)===1?' point.':' points.')):
-    t('Hai bên hòa điểm.','The match ended in a tie.');
-  const race=rematchUrl(match,en,location.href);el('race').href=race.href;
+    match.sharedPins?t('Hai bên hòa điểm và đặt trùng cả ba ghim.','The match ended in a tie. Both players placed the same three pins.'):
+      t('Hai bên hòa điểm.','The match ended in a tie.');
   const solo=new URL('challenge.html',location.href);solo.searchParams.set('lang',lang);
   if(match.hunt)solo.searchParams.set('hunt',match.hunt);else solo.searchParams.set('date',match.date);
   if(match.source)solo.searchParams.set('draw',courseSource(match.source));
@@ -102,8 +109,7 @@ async function open(){
     if (example) {
       const receipt=await read('assets/daily-course-2026-12-02.json');
       if (version!==revision) return;
-      hash=matchUrl({date:receipt.date,ids:receipt.stops,proof:receipt.proof,en,
-        host:[[-38,143],[49,-1],[-34,18]],guest:[[-37.5,143.3],[48.65,-1.53],[-33.93,18.42]]},location.href).hash;
+      hash=matchUrl({...exampleMatch,date:receipt.date,ids:receipt.stops,proof:receipt.proof,en},location.href).hash;
     }
     const match=readMatch(hash,places);
     if(!match){

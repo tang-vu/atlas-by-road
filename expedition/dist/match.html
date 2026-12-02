@@ -21,7 +21,10 @@
     <section id="match" hidden aria-labelledby="match-title">
       <p id="example-note" class="hint" hidden></p>
       <p id="outcome"></p>
-      <dl class="match-totals"><div><dt id="host-name"></dt><dd id="host-score"></dd></div><div><dt id="guest-name"></dt><dd id="guest-score"></dd></div></dl>
+      <div class="match-totals">
+        <a id="race"><span id="host-name"></span><strong id="host-score"></strong><span class="seat-action"></span></a>
+        <a id="race-guest"><span id="guest-name"></span><strong id="guest-score"></strong><span class="seat-action"></span></a>
+      </div>
       <p id="score-rule" class="hint"></p>
       <section aria-labelledby="rounds-title"><h2 id="rounds-title"></h2><p id="rounds-hint" class="hint"></p>
         <table aria-labelledby="rounds-title" aria-describedby="rounds-hint"><thead><tr><th scope="col" id="round-label"></th><th scope="col" id="host-col"></th><th scope="col" id="guest-col"></th></tr></thead>
@@ -34,7 +37,7 @@
         <div class="inline-links"><button id="source-check" type="button" hidden></button><a id="source-receipt" hidden></a></div>
         <p id="source-status" role="status"></p><ul id="source-providers"></ul>
       </section>
-      <div class="inline-links"><a id="solo" class="action"></a><a id="race"></a><a id="today" hidden></a></div>
+      <div class="inline-links"><a id="solo" class="action"></a><a id="today" hidden></a></div>
     </section>
     <dialog id="pin-review"></dialog><noscript>Hãy bật JavaScript để mở bảng điểm. Enable JavaScript to view the match.</noscript>
   </main>

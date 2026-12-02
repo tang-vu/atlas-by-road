@@ -3,10 +3,12 @@
 #outcome { color:var(--muted);font-size:1.15rem }
 .match-totals { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(.6rem,2vw,1.3rem);margin:1.4rem 0 .5rem }
 #score-rule { margin:0 0 1.6rem }
-.match-totals div { border:1px solid var(--edge);border-top:3px solid var(--amber);border-radius:8px;background:var(--panel);padding:clamp(.65rem,2.5vw,1.4rem) }
-.match-totals div:last-child { border-top-color:#99e2ff }
-.match-totals dt { color:var(--muted);font-weight:600 }
-.match-totals dd { font:700 clamp(2rem,7vw,3.8rem)/1.2 Barlow,system-ui,sans-serif;font-variant-numeric:tabular-nums }
+.match-totals a { display:flex;flex-direction:column;align-items:flex-start;color:inherit;text-decoration:none;border:1px solid var(--edge);border-top:3px solid var(--seat);border-radius:8px;background:var(--panel);padding:clamp(.65rem,2.5vw,1.4rem);--seat:var(--amber) }
+.match-totals a:last-child { --seat:#99e2ff }
+.match-totals a:hover,.match-totals a:focus-visible { border-color:var(--seat) }
+.match-totals a>span:first-child { color:var(--muted);font-weight:600 }
+.match-totals strong { font:700 clamp(2rem,7vw,3.8rem)/1.2 Barlow,system-ui,sans-serif;font-variant-numeric:tabular-nums }
+.match-totals .seat-action { margin-top:auto;padding-top:.7rem;color:var(--seat);font-weight:600;text-decoration:underline;text-underline-offset:.2em }
 .match-shell h2 { font:700 1.55rem/1.2 Barlow,system-ui,sans-serif }
 .match-shell table { border-collapse:collapse;width:100%;margin:1rem 0;table-layout:fixed }
 .match-shell th,.match-shell td { padding:.6rem .35rem;text-align:end;border-bottom:1px solid var(--edge);font-variant-numeric:tabular-nums;overflow-wrap:anywhere }

@@ -9,7 +9,7 @@ const node=(tag,text)=>{
   return el;
 };
 
-export function openPinReview({dialog,en,stops,names,latest,best,rival,atlas,finished,source,index,pointsFor,tripUrl,placeUrl,returnTo,participants}) {
+export function openPinReview({dialog,en,stops,names,latest,best,rival,atlas,rivalName,finished,source,index,pointsFor,tripUrl,placeUrl,returnTo,participants}) {
   if (dialog.open || (!fullRun(latest) && !fullRun(best))) return false;
   const t=(vi,english)=>en?english:vi;
   const runs={};
@@ -19,7 +19,7 @@ export function openPinReview({dialog,en,stops,names,latest,best,rival,atlas,fin
   let round=Number.isInteger(index)&&index>=0&&index<3?index:0, chart;
   const pts=new Intl.NumberFormat(en?"en":"vi"), coord=new Intl.NumberFormat(en?"en":"vi",{maximumFractionDigits:5});
   const label={run:participants?.host || (finished?t("Lượt vừa chơi","This run"):t("Lượt hoàn tất gần nhất","Last finish")),
-    best:t("Kỷ lục cá nhân","Personal best"),rival:participants?.guest || (atlas?"Atlas":t("Người gửi lời thách đấu","Challenger")),none:t("Không so sánh","None")};
+    best:t("Kỷ lục cá nhân","Personal best"),rival:participants?.guest || rivalName || (atlas?"Atlas":t("Người gửi lời thách đấu","Challenger")),none:t("Không so sánh","None")};
   const btn=(text,click)=>{const b=node("button",text);b.type="button";b.onclick=click;return b;};
   const close=btn(t("Đóng","Close"),()=>dialog.close()); close.id="review-close";
   const title=node("h2",participants?t("Ghim hai bên","Both sets of pins"):t("Xem lại các ghim","Review your pins"));title.id="review-title";

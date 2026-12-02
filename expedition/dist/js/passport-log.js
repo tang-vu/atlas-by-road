@@ -2,7 +2,7 @@ import {validPin,decodeHunt,decodeRival} from './hunt-codec.js';
 import {readCourseSource,validTourDate} from './tapeout.js';
 import {draftPrefix,validDraft,withRoundLock} from './challenge-draft.js';
 import {dailyBestRecords,passportImportKey,scoreGuess,validateDailyBests} from './challenge-week.js';
-import {atlasHunt,atlasPins,isFilmRace} from './match-result.js';
+import {atlasHunt,atlasPins,isFilmRace,scorecardSide} from './match-result.js';
 import {samePins} from './challenge-finish.js';
 
 const prefix = 'atlas.passport.v1/';
@@ -117,12 +117,14 @@ export function createPassportLog(storage) {
       if (race!==undefined) {
         const pins=decodeRival(title?base:day+'.'+state.course.join('.'),race);
         if(!pins)continue;
-        opponent=isFilmRace(day,pins)?'film':'friend';
+        const side=scorecardSide(hasDraft?draft.against:state.against,day,pins);
+        opponent=side??(isFilmRace(day,pins)?'film':'friend');
+        if(side)params.set('against',side);
         target=pins.reduce((sum,pin,i)=>sum+scoreGuess(pin,places.find(p=>p.id===state.course[i])),0);
         params.set('rival',race);
         if((state.atlasReference===true || (hasDraft&&draft.atlasReference===true)) && base==='hunt.'+atlasHunt && samePins(pins,atlasPins)) {
           opponent='atlas';
-          params.delete('hunt');params.delete('rival');params.set('demo','waterlines');
+          params.delete('hunt');params.delete('rival');params.delete('against');params.set('demo','waterlines');
         }
       } else if(day) {
         const savedTarget=(hasDraft?draft.resumeTarget:undefined)??state.resumeTarget;

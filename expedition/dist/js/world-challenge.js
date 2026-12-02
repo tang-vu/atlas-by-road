@@ -6,7 +6,7 @@ import {worldMap} from './maps.js';
 import {getDailyTour, tourReceipt, validTourDate, courseRecord, courseSource, readCourseSource} from './tapeout.js';
 import {receiptUrl as exactReceiptUrl} from './course-receipt-link.js';
 import {decodeHunt, decodeRival, encodeRival, validPin} from './hunt-codec.js';
-import {atlasHunt,atlasPins,isFilmRace,matchUrl,raceKey} from './match-result.js';
+import {atlasHunt,atlasPins,isFilmRace,matchUrl,raceKey,scorecardSide,sideName} from './match-result.js';
 import {importedDailyBest,passportImportKey,pointsFor,watchUtcDay,weekResults} from './challenge-week.js';
 export {pointsFor} from './challenge-week.js';
 import {passportLog} from './passport-log.js';
@@ -365,7 +365,18 @@ async function play() {
   } else if (!hunt) {
     target = readFriendTarget(params);
   }
-  const filmRace=!hunt && isFilmRace(tour.date,rival);
+  const against=!sample && params.getAll('against').length===1 ? scorecardSide(params.get('against'),tour.date,rival) : null;
+  const rivalName=sideName(against,english);
+  const filmRace=!against && !hunt && isFilmRace(tour.date,rival);
+  if(rivalName)Object.assign(tr,{
+    ghostScore:n=>rivalName+' · '+n+(english?' / 3,000':' / 3.000'),
+    friendPin:rivalName,other:rivalName,
+    farther:english?'The opposing pin was closer.':'Ghim đối thủ gần hơn.',
+    rivalLegend:english?'The blue triangle marks the opposing pin.':'Hình tam giác xanh lam đánh dấu ghim đối thủ.',
+    compare:(diff,n)=>diff===0?(english?'The scores are tied.':'Hai bên hòa điểm.') :
+      (english?'You finished '+n+(Math.abs(diff)===1?' point ':' points ')+(diff>0?'ahead.':'behind.'):
+        'Bạn '+(diff>0?'thắng ':'thua ')+n+' điểm.'),
+  });
   if(filmRace)Object.assign(tr,english ? {
     ghostScore:n=>'Film challenge · '+n+' / 3,000',friendPin:'Film pin',other:'Film',
     ghostNote:'The three Atlas pins reproduce the coordinates shown to two decimal places in the film. Lock each guess to compare.',
@@ -392,6 +403,7 @@ async function play() {
     try{stored=JSON.parse(raw);}catch{}
     const run=restoreProgress(stored,ids);
     if(sample)run.atlasReference=true;
+    if(against)run.against=against;
     if(!rival&&target!==null)run.resumeTarget=target;
     return run;
   }
@@ -531,7 +543,7 @@ async function play() {
       if(request!==reviewRequest || state.step!==step || !returnTo?.isConnected)return false;
       show('history-note',false);
       return openPinReview({dialog:byId('pin-review'),en:english,stops:tour.stops,names,latest,best,rival,
-        atlas:sample||filmRace,finished,source,index,pointsFor,tripUrl:tripHref(),placeUrl,returnTo});
+        atlas:sample||filmRace,rivalName,finished,source,index,pointsFor,tripUrl:tripHref(),placeUrl,returnTo});
     } catch {
       if(request===reviewRequest) {
         write('history-note',english?'Could not open the review map. Try again.':'Chưa mở được bản đồ ghim. Hãy thử lại.');
@@ -640,7 +652,7 @@ async function play() {
   function updateResultLinks() {
     byId('invite').href = courseUrl(state.guesses,total(state.guesses));
     if (rival) byId('match-view').href=matchUrl({hunt:huntCode,date:tour.date,demo:sample,ids,
-      host:rival,guest:state.guesses,en:english,proof:activeProof},location.href).href;
+      host:rival,guest:state.guesses,en:english,proof:activeProof,reference:against},location.href).href;
   }
   function results() {
     const score = total(state.guesses);
@@ -927,7 +939,7 @@ async function play() {
         name:names(p).name,actual:actual(p),pin:state.guesses[i],km:delta(state.guesses[i],i),points:pointsFor(delta(state.guesses[i],i)),
         ...(rival ? {friendPin:rival[i],friendKm:delta(rival[i],i),friendPoints:pointsFor(delta(rival[i],i))} : {})
       }));
-      const {blob,alt} = await challengePostcard({en:english,date:tour.date,title:hunt?.title,rounds,friendTarget:target,atlasOpponent:sample||filmRace,reveal:byId('postcard-reveal').checked});
+      const {blob,alt} = await challengePostcard({en:english,date:tour.date,title:hunt?.title,rounds,friendTarget:target,atlasOpponent:sample||filmRace,rivalName,reveal:byId('postcard-reveal').checked});
       const url = URL.createObjectURL(blob), a = document.createElement('a');
       a.href = url; a.download = 'atlas-'+(tour.date || 'hunt')+'-results.png'; a.click();
       setTimeout(() => URL.revokeObjectURL(url),60000);

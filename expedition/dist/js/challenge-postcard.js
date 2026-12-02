@@ -138,9 +138,11 @@ function progressPlot(ctx, box, round, format, en) {
 }
 
 // All coordinates use [latitude, longitude]. The game supplies its awarded scores and great-circle distances.
-export async function challengePostcard({ en = false, date = "", title = "", rounds, reveal = false, friendTarget = null, atlasOpponent = false }) {
+export async function challengePostcard({ en = false, date = "", title = "", rounds, reveal = false, friendTarget = null, atlasOpponent = false, rivalName }) {
   const t = (vi, english) => en ? english : vi;
-  const rival = atlasOpponent ? {
+  const rival = rivalName ? {
+    name:rivalName,score:rivalName,pin:rivalName,benchmark:rivalName,offBy:rivalName+t(" đoán cách đáp án ", " missed by "),
+  } : atlasOpponent ? {
     name: "Atlas", score: t("Điểm mẫu Atlas", "Atlas reference score"), pin: t("Ghim mẫu Atlas", "Atlas reference pin"),
     benchmark: t("Mốc điểm Atlas", "Atlas target"), offBy: t("Ghim mẫu Atlas cách đáp án ", "The Atlas reference pin was off by "),
   } : {

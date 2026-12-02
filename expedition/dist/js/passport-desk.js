@@ -1,5 +1,6 @@
 import {passportLog, validateRecord} from './passport-log.js';
 import {continentName} from './explorer-language.js';
+import {sideName} from './match-result.js';
 
 export function createPassportDesk({places,voyages,en,safe,openPlace,legacy,modal,closeModal,refresh,toast}) {
   const t=(vi,english)=>en?english:vi;
@@ -45,7 +46,7 @@ export function createPassportDesk({places,voyages,en,safe,openPlace,legacy,moda
   function resumeRow(game) {
     const modes={film:t('Đấu với phim','Film challenge'),atlas:t('Đấu với Atlas','Race Atlas'),
       friend:t('Đấu với bạn','Race a friend'),target:t('Mốc điểm của bạn chơi','Friend’s target')};
-    const mode=modes[game.opponent];
+    const mode=sideName(game.opponent,en)||modes[game.opponent];
     const label=mode?mode+' · '+numbers.format(game.target)+t(' điểm',game.target===1?' point':' points'):
       t('Chơi một mình','Solo');
     const action=game.draft?t('Tiếp tục chỉnh ghim','Continue your unconfirmed pin'):
