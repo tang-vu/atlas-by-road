@@ -2006,6 +2006,19 @@ body.playing {
   border-radius: 8px;
   border: 1px solid var(--edge);
 }
+#route-book { margin:8px 0 16px; border-bottom:1px solid var(--edge); padding-bottom:10px }
+#route-book summary { width:fit-content; min-height:32px; cursor:pointer; color:var(--lime); font-weight:650 }
+.route-book-body { padding:10px 0 }
+.route-book-body label,.route-book-body output { display:block }
+.route-book-body label { font-weight:650 }
+#survey-position { display:block; width:100%; accent-color:var(--lime); min-height:36px }
+#survey-readout { font:.95rem/1.5 DM,system-ui,sans-serif; font-variant-numeric:tabular-nums; overflow-wrap:anywhere }
+#survey-profile { display:block; width:100%; height:140px; margin:8px 0; border-radius:6px; background:#17231e }
+#survey-profile[hidden],#survey-url[hidden],#survey-extremes[hidden] { display:none }
+#survey-extremes { display:flex; gap:8px; flex-wrap:wrap; margin:8px 0 }
+#survey-ground,#survey-message { color:var(--muted); font-size:.92rem }
+#survey-message:empty { display:none }
+#survey-url { display:block; max-width:100%; width:100%; margin-top:8px; font:inherit }
 .atlas-tools {
   justify-content: space-between;
   margin: 15px 0;

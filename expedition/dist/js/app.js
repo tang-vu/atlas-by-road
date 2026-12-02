@@ -73,7 +73,7 @@ let places = [],
   dayRun = null,
   dialogAfter = null;
 let fieldDesk;
-let voyages, sourcePlaces, passportDesk, voyageCatalog=[];
+let voyages, sourcePlaces, passportDesk, detachSurvey, voyageCatalog=[];
 const usingOfflinePack = () =>
   document.documentElement.hasAttribute("data-offline") ||
   (!navigator.onLine && !!navigator.serviceWorker?.controller);
@@ -143,6 +143,7 @@ function coords(p) {
 const getPlace = (id) => places.find((p) => p.id === id);
 function modal(html, after = null) {
   const d = $("#dialog");
+  detachSurvey?.();detachSurvey=null;
   d._request = null;
   $("#dialog-body").innerHTML = html;
   localize($("#dialog-body"));
@@ -160,6 +161,7 @@ function closeModal() {
 }
 $("#dialog").addEventListener("close", () => {
   if ($("#dialog").open) return;
+  detachSurvey?.();detachSurvey=null;
   $("#dialog").classList.remove("lookout-wide");
   const fn = dialogAfter;
   dialogAfter = null;
@@ -244,7 +246,7 @@ function openURL(scroll = true) {
   else if (query.has("classroom")) fieldDesk.teacher(getPlace(query.get("place"))?.id);
   else if (query.has("trip")) planner.open(query.get("trip"), query.get("story"));
   else if (query.has("tour")) daily(query.get("tour"), query.get("receipt"));
-  else if (getPlace(query.get("place"))) detail(getPlace(query.get("place")));
+  else if (getPlace(query.get("place"))) detail(getPlace(query.get("place")),query);
 }
 window.addEventListener("popstate", () => {
   if (fieldDesk) openURL();
@@ -304,7 +306,7 @@ function fleet() {
     if (card) detail(getPlace(flagship[card.dataset.mode]));
   };
 }
-function detail(p) {
+function detail(p, routeQuery=null) {
   const spec = scenes[p.id];
   modal(
     '<img class="modal-img" src="' +
@@ -337,7 +339,12 @@ function detail(p) {
       "Cầm lái</button></div>",
   );
   $("#detail-go").onclick = () => launch(p);
-  drawRoute($(".detail-route"), spec);
+  const routeMap=$(".detail-route");
+  drawRoute(routeMap, spec);
+  import("./route-book.js").then(({attachRouteBook,surveyParam})=>{
+    if(routeMap.isConnected && $("#dialog").open)
+      detachSurvey=attachRouteBook({map:routeMap,scene:spec,place:p,en,initial:routeQuery ? surveyParam(routeQuery) : null});
+  }).catch(()=>{if(routeMap.isConnected && $("#dialog").open)toast(tr("Chưa tải được khảo sát tuyến.","The route survey could not load."));});
   addExperiences(p);
   const group = $("#detail-go").parentElement;
   const save = document.createElement("button");

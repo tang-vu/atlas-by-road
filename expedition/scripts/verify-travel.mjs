@@ -3,6 +3,7 @@ import { readFile, stat } from "node:fs/promises";
 import { runInNewContext } from "node:vm";
 import { surveyTrack } from "../dist/js/map-drive.js";
 import { routeMeters } from "../dist/js/maps.js";
+import {surveyPosition,surveyParam,routeGpx} from "../dist/js/route-book.js";
 
 const root = new URL("../dist/", import.meta.url);
 const load = async (path) =>
@@ -14,6 +15,11 @@ const index = await load("data/roadview-index.json");
 const pack = await load("data/offline-pack.json");
 const cached = new Set(pack.files);
 const voyages = await load("data/voyages.json");
+const profiles = await load("data/route-profiles.json");
+for (const percent of [0,0.25,12.5,42.75,50,99.75,100])
+  assert.equal(surveyParam(new URLSearchParams({at:percent})),percent);
+for (const query of ['','at=','at=100.5','at=25.01','at=2&at=3','at=-0.25','at=1e1','at=09'])
+  assert.equal(surveyParam(new URLSearchParams(query)),null);
 const catalog = new Set(places.map(p => p.id));
 assert.equal(new Set(voyages.map(v => v.id)).size, voyages.length);
 assert.ok(voyages.length >= 3);
@@ -28,6 +34,7 @@ for (const voyage of voyages) {
   }
 }
 for (const file of ["challenge.html", "hunt-studio.html", "hunt-studio.css", "js/hunt-studio.js", "js/hunt-codec.js", "js/challenge-week.js", "js/challenge-postcard.js", "trail-card.html", "data/voyages.json", "data/challenge-en.json",
+  "data/continent-guide.json","js/passport-log.js","js/passport-page.js","js/passport-desk.js","js/route-book.js","js/route-profile.js","data/route-profiles.json",
   "js/voyage-postcard.js", "js/world-challenge.js", "assets/verify-course.mjs"]) assert.ok(cached.has(file),file);
 
 // Sites serves clean URLs. Cached HTML fetched through its redirect must be
@@ -63,6 +70,22 @@ for (const [path,file] of [["?voyage=ice-and-water","index.html"], ["challenge?d
 for (const p of places) {
   const scene = scenes[p.id],
     trace = surveyTrack(scene);
+  const row=profiles[p.id];
+  assert.equal(row.length,81);
+  for (let i=0;i<=80;i++) {
+    const mark=surveyPosition(scene,trace,i/80,row);
+    assert.equal(mark.height,row[i]);
+    assert.ok(mark.lat>=scene.bounds[1]-1e-6 && mark.lat<=scene.bounds[3]+1e-6);
+    assert.ok(mark.lon>=scene.bounds[0]-1e-6 && mark.lon<=scene.bounds[2]+1e-6);
+    if(i===0 || i===80) {
+      const coord=i?scene.route.at(-1):scene.route[0];
+      assert.ok(Math.abs(mark.lon-coord[0])+Math.abs(mark.lat-coord[1])<1e-7);
+    }
+  }
+  const gpx=routeGpx(scene,p,surveyPosition(scene,trace,0.5,row),'en');
+  assert.equal([...gpx.matchAll(/<trkpt /g)].length,scene.route.length);
+  assert.equal(gpx.includes('OpenStreetMap contributors'),scene.vehicle==='car');
+  assert.ok(!gpx.includes('<ele>'));
   assert.ok(Math.abs(trace.total - routeMeters(scene)) < 0.0001, p.id);
   for (const point of trace.points) {
     const at = trace.at(point.meters);
