@@ -6,6 +6,8 @@ Atlas by Road is a Vietnamese-language browser travel game. Drive a Ferrari 458 
 
 Teachers can [create a field trip](https://atlas-by-road-expeditions.tang-vu.chatgpt.site/?classroom=1) at any destination. Learners drive a short transect and answer a sourced geography question. Their shareable result opens independently on the teacher's device, where it can be added to a class ledger and exported as CSV. The FabX adder recomputes the score from browser-reported observations. [Printable lesson](https://atlas-by-road-expeditions.tang-vu.chatgpt.site/field-guide.html)
 
+In the [class ledger](https://atlas-by-road-expeditions.tang-vu.chatgpt.site/?classroom=1&ledger=), choose **Nhập nhiều phiếu** to paste the class's report links together. The preview counts new and duplicate reports and identifies lines with conflicting records or a different trip. Save the new reports once to see the mean score and answer counts for each geography question. **Xuất liên kết (.txt)** saves the selected reports for import on another device. The same workflow works with the offline atlas.
+
 ## Plan a trip and take it offline
 
 Open **Bản đồ**, filter by continent or vehicle, then select a destination and choose **Thêm vào lịch trình**. In **Lịch trình của tôi**, reorder the stops, start driving, or share the itinerary by link. Travellers can preview it before adopting it. Completed stages are saved on the device so the next visit can start at the next stop.

@@ -1,11 +1,16 @@
 import { evaluateFieldScore } from "./tapeout.js";
+import {
+  groupPattern,
+  groupPrefix,
+  parseReport,
+  reportPrefix,
+  reviewReports,
+  saveReports,
+  summarizeReports,
+  surveyTarget,
+} from "./field-ledger.js";
 
 const $ = (selector) => document.querySelector(selector);
-const targets = { car: 55, boat: 70, plane: 230 };
-const groupPattern = /^[A-Z0-9]{4,12}$/;
-const reportPrefix = "atlas-field-report-v1-";
-const groupPrefix = "atlas-field-group-v1-";
-
 function newCode() {
   return Array.from(crypto.getRandomValues(new Uint8Array(5)), (n) =>
     n.toString(16).padStart(2, "0"),
@@ -97,7 +102,7 @@ export function createFieldDesk({
     '" alt="' +
     safe(p.name) +
     '">';
-  const target = (p) => targets[scenes[p.id].vehicle];
+  const target = (p) => surveyTarget(scenes[p.id]);
   const source = (note) =>
     '<a href="' +
     safe(note.source) +
@@ -116,31 +121,7 @@ export function createFieldDesk({
     return notesRequest;
   }
 
-  function parse(raw) {
-    if (typeof raw !== "string" || raw.length > 120) return null;
-    const parts = raw.split(".");
-    const [version, place, group, id, meters, answer] = parts;
-    const p = byId.get(place);
-    if (
-      parts.length !== 6 ||
-      version !== "1" ||
-      !p ||
-      !groupPattern.test(group) ||
-      !/^[0-9A-F]{10}$/.test(id) ||
-      !/^(0|[1-9]\d{0,2})$/.test(meters) ||
-      Number(meters) > target(p) ||
-      !/^[012]$/.test(answer)
-    )
-      return null;
-    return {
-      raw,
-      p,
-      group,
-      id,
-      manual: Number(meters),
-      answer: Number(answer),
-    };
-  }
+  const parse = (raw) => parseReport(raw, byId, scenes);
 
   function points(r, n) {
     return {
@@ -416,19 +397,21 @@ export function createFieldDesk({
           '<button class="text-btn" id="field-again">Khảo sát lại</button></div></div>',
       );
       wireCopy("#field-report-url", shareUrl(raw), toast);
-      $("#field-save").onclick = () => {
-        const key = reportPrefix + r.group + "-" + r.id;
-        const prior = readEntries(reportPrefix)
-          .map(parse)
-          .find((v) => v?.group === r.group && v?.id === r.id);
-        if (prior && prior.raw !== raw) {
-          toast("Mã phiếu đã có dữ liệu khác trong sổ.");
-          return;
+      $("#field-save").onclick = async (e) => {
+        const button = e.currentTarget;
+        button.disabled = true;
+        try {
+          const result = await saveReports(shareUrl(raw), parse, localStorage);
+          if (result.issues.length) toast(result.issues[0].reason);
+          else if (!result.pending) {
+            button.textContent = "Đã lưu vào sổ";
+            return;
+          } else
+            toast("Bộ nhớ thiết bị chưa lưu được phiếu. Hãy giữ liên kết.");
+        } catch {
+          toast("Chưa đọc được sổ trên thiết bị. Hãy giữ liên kết.");
         }
-        if (put(key, raw)) {
-          $("#field-save").textContent = "Đã lưu vào sổ";
-          $("#field-save").disabled = true;
-        } else toast("Bộ nhớ thiết bị chưa lưu được phiếu. Hãy giữ liên kết.");
+        button.disabled = false;
       };
       $("#field-ledger").onclick = () => ledger(r.group);
       $("#field-again").onclick = () => brief(r.p.id, r.group);
@@ -440,6 +423,166 @@ export function createFieldDesk({
     }
   }
 
+  function importPanel(filter) {
+    modal(
+      title("SỔ KẾT QUẢ", "Nhập nhiều phiếu") +
+        "<p>" +
+        (filter
+          ? "Chỉ nhập phiếu của chuyến <b>" + safe(filter) + "</b>."
+          : "Phiếu sẽ được xếp theo mã chuyến.") +
+        " Dán các liên kết học sinh gửi hoặc mở tệp liên kết đã xuất từ sổ.</p>" +
+        '<label class="field-label" for="batch-text">Liên kết kết quả</label>' +
+        '<textarea id="batch-text" rows="5" spellcheck="false" placeholder="Dán danh sách liên kết vào đây"></textarea>' +
+        '<label class="field-label" for="batch-file">Thêm từ tệp văn bản</label><input id="batch-file" type="file" accept=".txt,text/plain">' +
+        '<div id="batch-preview" aria-live="polite"></div><div id="batch-issues"></div>' +
+        '<div class="field-links"><button class="primary" id="batch-save" disabled>Lưu phiếu mới</button>' +
+        '<button class="text-btn" id="batch-back">Về sổ kết quả</button></div><p role="status" id="batch-status"></p></div>',
+    );
+    const input = $("#batch-text"),
+      file = $("#batch-file"),
+      button = $("#batch-save");
+    const status = $("#batch-status"),
+      preview = $("#batch-preview"),
+      issues = $("#batch-issues");
+    let writing = false;
+    function refresh() {
+      if (writing || !input.isConnected) return;
+      try {
+        const result = reviewReports(input.value, parse, localStorage, filter);
+        preview.textContent = input.value.trim()
+          ? result.ready.length +
+            " phiếu mới · " +
+            result.duplicates +
+            " trùng · " +
+            result.issues.length +
+            " cần kiểm tra"
+          : "";
+        issues.innerHTML = result.issues.length
+          ? "<details><summary>Xem dòng cần kiểm tra</summary><ul>" +
+            result.issues
+              .map(
+                (i) => "<li>Dòng " + i.line + " · " + safe(i.reason) + "</li>",
+              )
+              .join("") +
+            "</ul></details>"
+          : "";
+        button.disabled = !result.ready.length;
+        button.textContent = result.ready.length
+          ? "Lưu " + result.ready.length + " phiếu mới"
+          : "Lưu phiếu mới";
+      } catch {
+        preview.textContent = "Chưa truy cập được bộ nhớ của trình duyệt.";
+        button.disabled = true;
+      }
+    }
+    input.oninput = () => {
+      status.textContent = "";
+      refresh();
+    };
+    file.onchange = async () => {
+      const selected = file.files[0];
+      if (!selected) return;
+      file.disabled = input.disabled = button.disabled = true;
+      try {
+        const content = await selected.text();
+        input.value += (input.value.trim() ? "\n" : "") + content;
+        status.textContent = "";
+      } catch {
+        status.textContent =
+          "Chưa đọc được tệp. Bạn có thể dán liên kết vào ô trên.";
+      } finally {
+        file.value = "";
+        file.disabled = input.disabled = false;
+        refresh();
+      }
+    };
+    button.onclick = async () => {
+      writing = true;
+      button.disabled = file.disabled = input.disabled = true;
+      try {
+        const result = await saveReports(
+          input.value,
+          parse,
+          localStorage,
+          filter,
+        );
+        status.textContent =
+          "Đã lưu " +
+          result.saved +
+          " phiếu mới." +
+          (result.pending
+            ? " Còn " +
+              result.pending +
+              " phiếu chưa lưu. Kiểm tra dung lượng rồi thử lại."
+            : "");
+      } catch {
+        status.textContent =
+          "Chưa lưu được phiếu. Danh sách liên kết vẫn ở trong ô nhập.";
+      } finally {
+        writing = false;
+        input.disabled = file.disabled = false;
+        refresh();
+      }
+    };
+    $("#batch-back").onclick = () => ledger(filter);
+    input.focus();
+  }
+
+  function summaryHTML(rows, bank) {
+    const { count, correct, average, questions } = summarizeReports(
+      rows,
+      bank,
+      points,
+    );
+    const metric = (label, value) =>
+      "<div><dt>" + label + "</dt><dd>" + value + "</dd></div>";
+    return (
+      '<dl class="ledger-metrics">' +
+      metric("Phiếu đã nhận", count) +
+      metric("Quan sát đúng", correct + "/" + count) +
+      metric("Điểm trung bình", average.toLocaleString("vi") + "/100") +
+      "</dl>" +
+      '<details class="ledger-questions"><summary>Câu trả lời theo địa danh</summary>' +
+      questions
+        .map(
+          ({ place, note, votes, misses }) =>
+            "<section><h3>" +
+            safe(place.name) +
+            "</h3><p>" +
+            safe(note.question) +
+            "</p>" +
+            "<ul>" +
+            note.options
+              .map(
+                (option, i) =>
+                  "<li><span>" +
+                  safe(option) +
+                  (i === note.answer ? " <strong>· Đáp án đúng</strong>" : "") +
+                  "</span><b>" +
+                  votes[i] +
+                  " phiếu</b></li>",
+              )
+              .join("") +
+            "</ul><small>" +
+            (misses
+              ? misses + " phiếu chọn đáp án khác"
+              : "Tất cả phiếu đều trả lời đúng") +
+            "</small></section>",
+        )
+        .join("") +
+      "</details>"
+    );
+  }
+
+  function download(content, mime, name) {
+    const url = URL.createObjectURL(new Blob([content], { type: mime }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
   async function ledger(filter = "") {
     if (filter && !groupPattern.test(filter)) {
       invalid();
@@ -449,13 +592,22 @@ export function createFieldDesk({
     u.searchParams.set("ledger", filter);
     history.replaceState(null, "", u);
     const reports = readEntries(reportPrefix).map(parse).filter(Boolean);
-    const groups = [...new Set([filter, ...reports.map((r) => r.group)])]
+    const assignedGroups = readEntries(groupPrefix)
+      .map((raw) => raw?.split("."))
+      .filter(
+        (pair) =>
+          pair?.length === 2 && byId.has(pair[0]) && groupPattern.test(pair[1]),
+      )
+      .map((pair) => pair[1]);
+    const groups = [
+      ...new Set([filter, ...assignedGroups, ...reports.map((r) => r.group)]),
+    ]
       .filter(Boolean)
       .sort();
     const rows = reports.filter((r) => !filter || r.group === filter);
     modal(
       title("BÀN GIÁO VIÊN", "Sổ kết quả") +
-        "<p>Mở liên kết kết quả do học sinh gửi rồi chọn lưu vào sổ. Sổ nằm trên trình duyệt này.</p>" +
+        "<p>Sổ lưu phiếu trên trình duyệt này. Bạn có thể nhập các liên kết học sinh gửi trong một lượt.</p>" +
         '<label class="field-label" for="field-filter">Chuyến thực địa</label><select id="field-filter"><option value="">Tất cả các chuyến</option>' +
         groups
           .map(
@@ -467,8 +619,9 @@ export function createFieldDesk({
               "</option>",
           )
           .join("") +
-        '</select><div id="field-rows"></div><div class="field-links"><button class="text-btn" id="field-teacher">Bàn giáo viên</button></div></div>',
+        '</select><button class="primary" id="field-import">Nhập nhiều phiếu</button><div id="field-rows"></div><div class="field-links"><button class="text-btn" id="field-teacher">Bàn giáo viên</button></div></div>',
     );
+    $("#field-import").onclick = () => importPanel(filter);
     $("#field-filter").onchange = (e) => ledger(e.target.value);
     $("#field-teacher").onclick = () => teacher();
     const container = $("#field-rows");
@@ -493,7 +646,13 @@ export function createFieldDesk({
         ];
       });
       container.innerHTML =
-        '<div class="field-list">' +
+        summaryHTML(rows, bank) +
+        '<div class="field-links"><button class="outline" id="field-csv">Tải ' +
+        rows.length +
+        ' phiếu (CSV)</button><button class="text-btn" id="field-export-links">Xuất liên kết (.txt)</button></div>' +
+        "<details><summary>Danh sách phiếu (" +
+        rows.length +
+        ')</summary><div class="field-list">' +
         rows
           .map(
             (r, i) =>
@@ -510,9 +669,14 @@ export function createFieldDesk({
               "/100</b></button>",
           )
           .join("") +
-        '</div><button class="outline" id="field-csv">Tải ' +
-        rows.length +
-        " phiếu (CSV)</button>";
+        "</div></details>";
+      const filename = "atlas-thuc-dia-" + (filter || "tat-ca");
+      $("#field-export-links").onclick = () =>
+        download(
+          rows.map((r) => shareUrl(r.raw)).join("\r\n") + "\r\n",
+          "text/plain;charset=utf-8",
+          filename + ".txt",
+        );
       container.querySelectorAll("[data-row]").forEach((b) => {
         b.onclick = () => showReport(rows[Number(b.dataset.row)].raw);
       });
@@ -536,14 +700,7 @@ export function createFieldDesk({
               .join(","),
           )
           .join("\r\n");
-        const u = URL.createObjectURL(
-          new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" }),
-        );
-        const a = document.createElement("a");
-        a.href = u;
-        a.download = "atlas-thuc-dia-" + (filter || "tat-ca") + ".csv";
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(u), 1000);
+        download("\uFEFF" + csv, "text/csv;charset=utf-8", filename + ".csv");
       };
     } catch {
       container.innerHTML =

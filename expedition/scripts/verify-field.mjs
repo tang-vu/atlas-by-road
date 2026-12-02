@@ -1,11 +1,23 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { evaluateFieldScore, getDailyTour } from "../dist/js/tapeout.js";
+import {
+  groupPrefix,
+  parseReport,
+  reportPrefix,
+  reviewReports,
+  saveReports,
+  surveyTarget,
+  summarizeReports,
+} from "../dist/js/field-ledger.js";
 
 const json = async (path) =>
   JSON.parse(await readFile(new URL(path, import.meta.url), "utf8"));
 const places = await json("../dist/data/places.json");
 const notes = await json("../dist/data/field-notes.json");
+const scenes = await json("../dist/assets/terrain/scenes.json");
+const catalog = new Map(places.map((p) => [p.id, p]));
+const parse = (raw) => parseReport(raw, catalog, scenes);
 assert.deepEqual(Object.keys(notes).sort(), places.map((p) => p.id).sort());
 for (const place of places) {
   const note = notes[place.id];
@@ -41,6 +53,89 @@ await assert.rejects(evaluateFieldScore(0, -1), RangeError);
 const tour = await getDailyTour(places, "2026-12-02T00:00:00Z");
 assert.equal(tour.proof.mode, "snapshot");
 assert.equal(new Set(tour.stops.map((p) => p.continent)).size, 3);
+
+// Reports from a class chat include repeated links and sometimes conflicting
+// submissions. A partial write must be safe to retry with the original text.
+const stored = new Map([[groupPrefix + "LOP7", "ha-long-bay.LOP7"]]);
+let remaining = 60;
+const storage = {
+  getItem: (key) => stored.get(key) ?? null,
+  setItem(key, value) {
+    if (!remaining) throw Error("Full test storage");
+    remaining--;
+    stored.set(key, value);
+  },
+};
+const raws = Array.from(
+  { length: 100 },
+  (_, i) =>
+    "1.ha-long-bay.LOP7." +
+    i.toString(16).toUpperCase().padStart(10, "0") +
+    ".70." +
+    (i % 3),
+);
+const link = (raw) => "https://example.test/atlas/#report=" + raw;
+const links = raws.map(link).join("\r\n");
+assert.equal(reviewReports(links, parse, storage, "LOP7").ready.length, 100);
+const mixed = [
+  links,
+  link(raws[0]),
+  link(raws[1].replace(".70.", ".69.")),
+  link(raws[2].replace("LOP7", "LOP8")),
+  link(raws[3].replace("ha-long-bay", "sella-pass").replace(".70.", ".30.")),
+  "not a link",
+  link(raws[0].replace(".70.", ".71.")),
+].join("\n");
+const review = reviewReports(mixed, parse, storage, "LOP7");
+assert.equal(review.ready.length, 98);
+assert.equal(review.duplicates, 1);
+assert.equal(review.issues.length, 7);
+const first = await saveReports(links, parse, storage);
+assert.equal(first.saved, 60);
+assert.equal(first.pending, 40);
+remaining = 100;
+const second = await saveReports(links, parse, storage);
+assert.deepEqual(
+  [second.saved, second.duplicates, second.pending],
+  [40, 60, 0],
+);
+assert.equal((await saveReports(mixed, parse, storage, "LOP7")).saved, 0);
+assert.equal(storage.getItem(reportPrefix + "LOP7-0000000001"), raws[1]);
+assert.equal(
+  (
+    await saveReports(
+      link(
+        raws[0]
+          .replace("ha-long-bay", "grand-canyon")
+          .replace("0000000000", "FFFFFFFFFF"),
+      ),
+      parse,
+      storage,
+      "LOP7",
+    )
+  ).issues.length,
+  1,
+);
+for (const p of places) {
+  const meters = surveyTarget(scenes[p.id]);
+  assert.equal(
+    parse("1." + p.id + ".LOP7.ABCDEF1234." + meters + ".0").manual,
+    meters,
+  );
+  assert.equal(
+    parse("1." + p.id + ".LOP7.ABCDEF1234." + (meters + 1) + ".0"),
+    null,
+  );
+}
+const summary = summarizeReports(raws.map(parse), notes, (r, n) => ({
+  navigation: 60,
+  observation: r.answer === n.answer ? 40 : 0,
+}));
+assert.deepEqual(
+  [summary.count, summary.average, summary.correct],
+  [100, 73.2, 33],
+);
+assert.deepEqual(summary.questions[0].votes, [34, 33, 33]);
 console.log(
-  `Verified ${places.length} field notes, 2,501 scores and a three-continent tour.`,
+  `Verified ${places.length} field notes, 2,501 scores, a three-continent tour and a 100-report ledger import.`,
 );

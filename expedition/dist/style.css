@@ -1608,6 +1608,96 @@ body.playing {
   width: 100%;
   color: #edf2e8;
 }
+#batch-text {
+  width: 100%;
+  resize: vertical;
+  padding: 12px;
+  border: 1px solid #586350;
+  border-radius: 6px;
+  background: #111912;
+  color: inherit;
+  font:
+    0.94rem/1.55 DM,
+    sans-serif;
+}
+#batch-file {
+  max-width: 100%;
+  color: var(--muted);
+}
+#batch-preview:not(:empty),
+#batch-status:not(:empty) {
+  margin-top: 14px;
+}
+#batch-issues ul {
+  padding-left: 22px;
+}
+.ledger-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 20px 0 12px;
+}
+.ledger-metrics div {
+  padding: 10px;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  background: #142018;
+}
+.ledger-metrics dt,
+.ledger-questions small {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.ledger-metrics dd {
+  margin: 5px 0 0;
+  color: var(--lime);
+  font-weight: bold;
+  font-size: 1.2rem;
+  overflow-wrap: anywhere;
+}
+.ledger-questions section {
+  padding: 12px 0;
+  border-top: 1px solid var(--edge);
+}
+.ledger-questions h3 {
+  margin: 0;
+}
+.ledger-questions ul {
+  list-style: none;
+  padding: 0;
+}
+.ledger-questions li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 7px 0;
+}
+.ledger-questions li b {
+  white-space: nowrap;
+}
+.ledger-questions li strong {
+  color: var(--lime);
+}
+@media (max-width: 420px) {
+  .ledger-metrics {
+    grid-template-columns: 1fr;
+    gap: 0;
+    padding: 2px 12px;
+    border: 1px solid var(--edge);
+    border-radius: 6px;
+    background: #142018;
+  }
+  .ledger-metrics div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 0;
+    border: 0;
+  }
+  .ledger-metrics div + div { border-top: 1px solid var(--edge); border-radius: 0; }
+  .ledger-metrics dd { margin: 0; }
+}
 .field-panel .light-bar select {
   width: auto;
 }
