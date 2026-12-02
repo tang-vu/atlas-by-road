@@ -66,7 +66,7 @@ let places = [],
   photoController,
   photoData,
   planner,
-  planRun = false,
+  planRun = null,
   launchFocus,
   launchToken = 0,
   noticeTimer,
@@ -183,6 +183,8 @@ function page(which, scroll = true) {
   const offline = which === "offline";
   const album = which === "album";
   const browseVoyages = which === "voyages";
+  const library = which === "library";
+  if(library)which="atlas";
   if (offline || album) which = "passport";
   if (!["home", "atlas", "passport"].includes(which)) which = "home";
   currentPage = which;
@@ -214,6 +216,7 @@ function page(which, scroll = true) {
     }
   }
   if (which === "passport") passport();
+  if(library)planner?.shelf();
   if (offline) {
     $("#offline-atlas").focus({ preventScroll: true });
     $("#offline-atlas").scrollIntoView({ block: "center" });
@@ -372,6 +375,12 @@ function detail(p, routeQuery=null) {
   };
   update();
   group.append(save);
+  if(planner.hasOtherTrips()){
+    const picker=document.createElement("button");picker.type="button";picker.id="detail-trip-picker";picker.className="text-btn";
+    picker.textContent=tr("Thêm vào lịch trình khác","Add to another trip");
+    picker.onclick=()=>planner.placePicker(p,()=>{detail(p,routeQuery);$("#detail-trip-picker")?.focus()});
+    group.append(picker);
+  }
   const wish=document.createElement("button");wish.className="outline";wish.id="detail-wish";
   function paintWish() {
     const wanted=passportLog.wanted(p.id);
@@ -835,7 +844,7 @@ function hud(v) {
     tripRun.lastSave=performance.now();saveDriveProgress();
   }
 }
-async function launch(p, { kind = "free", engine = preferredEngine(kind), checkpoint = null } = {}) {
+async function launch(p, { kind = "free", engine = preferredEngine(kind), checkpoint = null, itinerary = null } = {}) {
   if (!p) return;
   saveDriveProgress();
   const light=checkpoint?.light ?? (saved.light==="golden"?"golden":"day");
@@ -849,7 +858,7 @@ async function launch(p, { kind = "free", engine = preferredEngine(kind), checkp
   if (kind !== "field") fieldDesk?.reset();
   if (kind !== "voyage") voyages?.reset();
   $("#game").classList.toggle("in-voyage", kind === "voyage");
-  planRun = kind === "plan";
+  planRun = kind === "plan" ? itinerary : null;
   mapMode = engine === "map" || usingOfflinePack();
   drive?.dispose();
   drive = null;
@@ -940,9 +949,9 @@ async function launch(p, { kind = "free", engine = preferredEngine(kind), checkp
         saved.engine = "map";
         syncEngine();
         persist("engine");
-        launch(p, { kind, engine: "map", checkpoint });
+        launch(p, { kind, engine: "map", checkpoint, itinerary });
       };
-    $("#retry").onclick = () => launch(p, { kind, engine, checkpoint });
+    $("#retry").onclick = () => launch(p, { kind, engine, checkpoint, itinerary });
     $("#fail-exit").onclick = leave;
     ($("#use-map") || $("#retry")).focus();
   }
@@ -957,7 +966,7 @@ function leave() {
   drive?.dispose();
   drive = null;
   dayRun = null;
-  planRun = false;
+  planRun = null;
   dialogAfter = null;
   closeModal();
   $("#game").hidden = true;
@@ -1074,7 +1083,8 @@ function finished(distance, seconds) {
   drive?.pause(true);
   if (fieldDesk?.atFinish()) return;
   if (voyages?.finish()) return;
-  const next = planRun ? planner.complete(p.id) : dayRun?.stops[dayRun.i + 1];
+  if(planRun && !planner.runIncludes(planRun,p.id))planRun=null;
+  const next = planRun ? planner.complete(p.id,planRun) : dayRun?.stops[dayRun.i + 1];
   modal(
     '<img class="modal-img" src="' +
       safe(p.image) +
@@ -1104,17 +1114,18 @@ function finished(distance, seconds) {
       navigate("passport");
     },
   );
-  if (planRun && planner.noteFor(p.id)) {
+  if (planRun && planner.noteFor(p.id,planRun)) {
     const paragraph = document.createElement("p");
     paragraph.className = "paired-results";
-    paragraph.textContent = planner.noteFor(p.id);
+    paragraph.textContent = planner.noteFor(p.id,planRun);
     $("#after-finish").before(paragraph);
   }
   $("#after-finish").onclick = () => {
     dialogAfter = null;
-    if (next) {
+    const following=planRun?planner.nextFor(planRun):next;
+    if (following) {
       if (dayRun) dayRun.i++;
-      launch(next, { kind: planRun ? "plan" : "daily" });
+      launch(following, { kind: planRun ? "plan" : "daily",itinerary:planRun });
     } else {
       leave();
       navigate("passport");
@@ -1314,7 +1325,7 @@ try {
     toast,
     changed: planBadges,
     navigate,
-    launch: (p) => launch(p, { kind: "plan" }),
+    launch: (p,itinerary) => launch(p, { kind: "plan",itinerary }),
   });
   planBadges();
   pageControls.forEach((el) => {

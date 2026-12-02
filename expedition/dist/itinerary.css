@@ -19,6 +19,11 @@
 .order-preview-list small { display:block; color:var(--muted); }
 .order-distance b { font-size:1.15rem; }
 #plan-order-status:empty { display:none; }
+.trip-picker-rows { display:grid; gap:8px; margin:12px 0 16px }
+.trip-picker-rows > div { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:8px 0; border-bottom:1px solid var(--edge) }
+.trip-picker-rows b { min-width:0; overflow-wrap:anywhere }
+.trip-picker-rows button { flex:none }
+#plan-library { min-height:36px; text-decoration:underline; text-underline-offset:3px }
 @media print {
   .trip-overview { break-inside:avoid; margin:0; }
   .trip-overview h3 { font-size:10pt; margin:0 0 3px; }

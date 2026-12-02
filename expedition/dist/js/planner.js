@@ -1,8 +1,9 @@
 import { icon } from "./icons.js";
 import { shorterOrder } from "./itinerary-geo.js";
 import { endpointsTitle, kmText, linkedLeg, setLinkedLeg, showTripOverview } from "./itinerary-overview.js";
+import { createItineraryLibrary } from "./itinerary-library.js";
+import { showItineraryShelf } from "./itinerary-shelf-view.js";
 
-const key = "atlas-itinerary-v1";
 const titleLimit = 72;
 const noteLimit = 200;
 const byteLimit = 4000;
@@ -54,52 +55,97 @@ export function createPlanner({ places, modal, safe, toast, launch, navigate, ch
   const maxTripLength = places.reduce((length, p) => length + p.id.length + 1, 0);
   const valid = ids => Array.isArray(ids) ? [...new Set(ids.filter(id => catalog.has(id)))] : [];
   const empty = () => ({ stops: [], done: [], title: "", notes: {} });
-  let state = empty();
-  let focusedPair=[];
-
-  function read() {
-    try {
-      const data = JSON.parse(localStorage.getItem(key) || "{}") || {};
-      const stops = valid(data.stops);
-      state = {
-        stops, done: valid(data.done).filter(id => stops.includes(id)),
-        ...storyFor(stops, data.title, data.notes),
-      };
-    } catch {
-      /* The current in-memory plan remains usable with restricted storage. */
-    }
+  const storageFor=name=>{try{return globalThis[name]}catch{return null}};
+  const library=createItineraryLibrary({storage:storageFor("localStorage"),session:storageFor("sessionStorage"),normalize(data){
+    const stops=valid(data.stops);
+    return {stops,done:valid(data.done).filter(id=>stops.includes(id)),...storyFor(stops,data.title,data.notes)};
+  }});
+  let state=library.current(), driving=null;
+  function read(){state=library.current()}
+  function warnSession() {
+    toast(t("Lịch trình chỉ được giữ trong lần mở này. Bạn có thể sao chép liên kết.",
+      "This itinerary will last for this visit. Copy the link to keep it."));
   }
-  read();
-  function save(stops, done, story = state) {
-    state = {
+  function save(stops, done, story = state, id=library.id) {
+    const updated = {
       stops, done: done.filter(id => stops.includes(id)),
       ...storyFor(stops, stops.length ? story.title : "", story.notes),
     };
-    try {
-      localStorage.setItem(key, JSON.stringify(state));
-    } catch {
-      toast(t("Lịch trình chỉ được giữ trong lần mở này. Bạn có thể sao chép liên kết.",
-        "This itinerary will last for this visit. Copy the link to keep it."));
-    }
+    if(!library.save(id,updated))warnSession();
+    if(id===library.id)state=updated;
     changed();
   }
   function toggle(id) {
     if (!catalog.has(id)) return;
+    read();
     const { stops, done } = state;
     save(stops.includes(id) ? stops.filter(s => s !== id) : [...stops, id], done);
   }
-  function next() {
-    return catalog.get(state.stops.find(id => !state.done.includes(id)));
+  function next(plan=state) {
+    return catalog.get(plan.stops.find(id => !plan.done.includes(id)));
   }
-  function samePlan(stops, story) {
-    return stops.length === state.stops.length && story.title === state.title &&
-      stops.every((id, i) => id === state.stops[i] && (story.notes[id] || "") === (state.notes[id] || ""));
+  function samePlan(stops, story, plan=state) {
+    return stops.length === plan.stops.length && story.title === plan.title &&
+      stops.every((id, i) => id === plan.stops[i] && (story.notes[id] || "") === (plan.notes[id] || ""));
   }
-  function storedPlan() {
-    try { return localStorage.getItem(key); } catch { return undefined; }
+  function matching(stops,story) {
+    const entries=library.entries();
+    return entries.find(entry=>entry.id===library.id && samePlan(stops,story,entry.plan)) ??
+      entries.find(entry=>samePlan(stops,story,entry.plan));
+  }
+  function placePicker(place,back) {
+    const rows=library.entries().filter(entry=>entry.id!==library.id);
+    modal('<div id="trip-place-picker" class="modal-content"><h2>'+t("Thêm vào lịch trình khác","Add to another trip")+
+      '</h2><p></p><div class="trip-picker-rows"></div><button id="trip-picker-back" class="outline">'+
+      t("Trở về địa danh","Back to place")+'</button><div role="status"></div></div>');
+    const panel=document.querySelector("#trip-place-picker");
+    panel.querySelector("p").textContent=place.name;
+    for(const {id,plan} of rows) {
+      const line=document.createElement("div"),name=document.createElement("b"),button=document.createElement("button");
+      name.textContent=plan.title || endpointsTitle(plan.stops.map(s=>catalog.get(s))) || t("Lịch trình mới","New itinerary");
+      button.type="button";button.className="outline";button.dataset.addToTrip=id;
+      function paint(contains){
+        button.disabled=contains;
+        button.textContent=contains?t("Đã có","Added"):t("Thêm","Add");
+        button.setAttribute("aria-label",button.textContent+" · "+name.textContent);
+      }
+      paint(plan.stops.includes(place.id));
+      button.onclick=()=>{
+        const latest=library.get(id);
+        if(!latest){line.remove();panel.querySelector('[role="status"]').textContent=t("Lịch trình này đã được xóa.","This trip has been removed.");return;}
+        if(!latest.stops.includes(place.id))save([...latest.stops,place.id],latest.done,latest,id);
+        paint(true);
+        panel.querySelector('[role="status"]').textContent=t("Đã thêm vào ","Added to ")+name.textContent;
+      };
+      line.append(name,button);panel.querySelector(".trip-picker-rows").append(line);
+    }
+    panel.querySelector("#trip-picker-back").onclick=back;
+  }
+  function shelf() {
+    read();
+    showItineraryShelf({modal,en,places,entries:library.entries(),activeId:library.id,
+      onOpen(id){
+        if(!library.select(id)){shelf();return;}
+        read();changed();open();
+      },
+      onNew(){
+        const blank=library.entries().find(entry=>!entry.plan.stops.length);
+        if(blank)library.select(blank.id);
+        else if(!library.create(empty()).durable)warnSession();
+        read();changed();open();
+      },
+      onRemove(id,expected){
+        const result=library.remove(id,expected);
+        if(result.removed && driving?.id===id)driving=null;
+        read();changed();shelf();
+        if(!result.removed)toast(result.durable===false ?
+          t("Trình duyệt chưa xóa được lịch trình.","The browser could not remove this itinerary.") :
+          t("Lịch trình đã thay đổi. Hãy xem lại trước khi xóa.","The itinerary changed. Review it before removing it."));
+      }, onBack:()=>open()
+    });
   }
   function reviewOrder() {
-    const snapshot=state, initialDisk=storedPlan();
+    const snapshot=state, originalId=library.id;
     const suggestion=shorterOrder(snapshot.stops.map(id=>catalog.get(id)),snapshot.done);
     if(!suggestion) {
       document.querySelector("#plan-order-status").textContent=t(
@@ -125,8 +171,8 @@ export function createPlanner({ places, modal, safe, toast, launch, navigate, ch
     showTripOverview(document.querySelector("#plan-order-preview .trip-overview"),suggestion.places,en);
     document.querySelector("#plan-order-cancel").onclick=()=>{open();document.querySelector("#plan-shorten")?.focus()};
     document.querySelector("#plan-order-apply").onclick=()=>{
-      if(storedPlan()!==initialDisk)read();
-      const matches=samePlan(snapshot.stops,snapshot) && state.done.length===snapshot.done.length &&
+      read();
+      const matches=library.id===originalId && samePlan(snapshot.stops,snapshot) && state.done.length===snapshot.done.length &&
         snapshot.done.every(id=>state.done.includes(id));
       if(matches)save(proposed,state.done);
       open();
@@ -136,6 +182,7 @@ export function createPlanner({ places, modal, safe, toast, launch, navigate, ch
   }
   function edit() {
     const snapshot = state;
+    const originalId=library.id;
     const rows = snapshot.stops.map(id =>
       '<label>' + safe(catalog.get(id).name) + '<textarea rows="2" maxlength="' + noteLimit +
       '" data-story-stop="' + safe(id) + '"></textarea></label>').join("");
@@ -159,7 +206,8 @@ export function createPlanner({ places, modal, safe, toast, launch, navigate, ch
     editor.onsubmit = event => {
       event.preventDefault();
       const error = editor.querySelector("#plan-error");
-      if (!samePlan(snapshot.stops, snapshot)) {
+      read();
+      if (library.id!==originalId || !samePlan(snapshot.stops, snapshot)) {
         error.textContent = t("Lịch trình đã đổi ở một thẻ khác. Hãy quay lại để mở bản mới.",
           "Your itinerary changed in another tab. Go back to open the latest version.");
         return;
@@ -182,6 +230,8 @@ export function createPlanner({ places, modal, safe, toast, launch, navigate, ch
     title.focus();
   }
   function open(shared, payload, legParam) {
+    read();
+    const originalId=library.id;
     const preview = shared != null;
     let stops, story;
     try {
@@ -214,7 +264,7 @@ export function createPlanner({ places, modal, safe, toast, launch, navigate, ch
     const allDone = stops.length && !next();
     const launchLabel = state.done.length ? allDone ? t("Đi lại từ đầu", "Start again") :
       t("Tiếp tục lịch trình", "Continue itinerary") : t("Khởi hành", "Set off");
-    const different = preview && !samePlan(stops, story);
+    const existing=preview && matching(stops,story);
     const canShorten=!preview && stops.slice(1,-1).filter(id=>!state.done.includes(id)).length>=2;
     const displayedPlaces=stops.map(id=>catalog.get(id));
     const defaultTitle = preview ? endpointsTitle(displayedPlaces) : t("Lịch trình của tôi", "My itinerary");
@@ -231,25 +281,29 @@ export function createPlanner({ places, modal, safe, toast, launch, navigate, ch
           "Open a place on the map and add it to your itinerary. Your stops are saved in this browser.") +
           '</p><p><a href="./?trip=mount-fuji,bora-bora,grand-canyon&amp;lang='+(en?"en":"vi")+'">'+
           t("Xem thử lịch trình xuyên Thái Bình Dương","Preview a Pacific itinerary")+'</a></p>') +
-      (different && state.stops.length ? "<p>" + t("Dùng lịch trình này sẽ thay thế các chặng và ghi chú trên thiết bị, rồi bắt đầu lại tiến độ.",
-        "Using this itinerary will replace the stops and notes on this device and start its progress from zero.") + "</p>" : "") +
       '<div class="plan-actions">' + (stops.length ? '<button class="primary" id="plan-start">' +
-        icon(preview ? "passport" : "play") + (preview ? different ? t("Dùng lịch trình này", "Use this itinerary") :
-          t("Mở lịch trình của tôi", "Open my itinerary") : launchLabel) + "</button>" : "") +
+        icon(preview ? "passport" : "play") + (preview ? existing ? t("Mở bản đã lưu", "Open saved itinerary") :
+          t("Lưu vào bộ sưu tập", "Save to my trips") : launchLabel) + "</button>" : "") +
       (!preview ? '<button class="outline" data-nav="atlas">' + t("Chọn điểm đến", "Choose a destination") + "</button>" +
         (stops.length ? '<button class="outline" id="plan-edit">' + t("Sửa tên và ghi chú", "Edit title and notes") +
           '</button><button class="outline" id="plan-share">' + t("Chia sẻ liên kết", "Share link") + "</button>" : "") +
         (canShorten?'<button class="outline" id="plan-shorten">'+t("Tìm thứ tự ngắn hơn","Find a shorter order")+'</button>':"") : "") +
       '</div><p id="plan-order-status" role="status"></p><div id="plan-link"></div></div>');
+    const libraryButton=document.createElement("button");
+    libraryButton.type="button";libraryButton.id="plan-library";libraryButton.className="text-btn";
+    libraryButton.textContent=t("Bộ sưu tập lịch trình","My saved trips");
+    libraryButton.onclick=shelf;
+    document.querySelector("#plan-heading").after(libraryButton);
     let overview;
     if(stops.length) {
+      const focusedPair=library.pair(originalId);
       const initial=preview ? linkedLeg(legParam,stops.length) :
         Math.max(0,stops.findIndex((id,i)=>id===focusedPair[0] && stops[i+1]===focusedPair[1]));
       overview=showTripOverview(document.querySelector(".plan-panel .trip-overview"),displayedPlaces,en,{
         initial,onChange(index){
           if(preview)history.replaceState(history.state,"",setLinkedLeg(new URL(location.href),index));
           else {
-            focusedPair=stops.slice(index,index+2);
+            library.setPair(originalId,stops.slice(index,index+2));
             const input=document.querySelector("#plan-link input"),print=document.querySelector("#plan-link a");
             if(input)input.value=setLinkedLeg(new URL(input.value),index).href;
             if(print)print.href=setLinkedLeg(new URL(print.href),index).href;
@@ -271,6 +325,8 @@ export function createPlanner({ places, modal, safe, toast, launch, navigate, ch
     document.querySelector(".plan-list")?.addEventListener("click", event => {
       const btn = event.target.closest("[data-plan-action]");
       if (!btn) return;
+      read();
+      if(library.id!==originalId || !samePlan(stops,story)){open();return;}
       const id = btn.closest("[data-stop]").dataset.stop;
       const order = [...state.stops], i = order.indexOf(id);
       if (i < 0) return;
@@ -289,10 +345,22 @@ export function createPlanner({ places, modal, safe, toast, launch, navigate, ch
         remaining?.querySelector("button:enabled") || document.querySelector(".plan-actions button"))?.focus();
     });
     const start = document.querySelector("#plan-start");
-    if (start) start.onclick = () => {
+    if (start) start.onclick = async () => {
       if (preview) {
-        focusedPair=stops.slice(overview.selected,overview.selected+2);
-        if (!samePlan(stops, story)) save(stops, [], story);
+        const adopt=()=>{
+          if(!start.isConnected || !document.querySelector("#dialog")?.open)return false;
+          const stored=matching(stops,story);
+          if(stored)library.select(stored.id);
+          else if(!library.create({stops:[...stops],done:[],...story}).durable)warnSession();
+          library.setPair(library.id,stops.slice(overview.selected,overview.selected+2));
+          return true;
+        };
+        start.disabled=true;
+        let applied;
+        try{applied=navigator.locks ? await navigator.locks.request("atlas-itinerary-adoption",adopt) : adopt();}
+        catch{applied=adopt();}
+        if(!applied){start.disabled=false;return;}
+        read();changed();
         const url = new URL("./", location.href);
         if (en) url.searchParams.set("lang", "en");
         url.hash = "atlas";
@@ -301,8 +369,11 @@ export function createPlanner({ places, modal, safe, toast, launch, navigate, ch
         open();
         return;
       }
+      read();
+      if(library.id!==originalId || !samePlan(stops,story)){open();return;}
       if (!next()) save(stops, []);
-      launch(next());
+      driving={id:library.id};
+      launch(next(),driving);
     };
     const share = document.querySelector("#plan-share");
     if (share) share.onclick = async () => {
@@ -310,7 +381,7 @@ export function createPlanner({ places, modal, safe, toast, launch, navigate, ch
       url.searchParams.set("trip", stops.join(","));
       setLinkedLeg(url,overview.selected);
       let encoded;
-      try { encoded = encodeStory(storyFor(stops, state.title, state.notes)); } catch {
+      try { encoded = encodeStory(storyFor(stops, story.title, story.notes)); } catch {
         toast(t("Hãy rút ngắn ghi chú trước khi chia sẻ.", "Shorten your notes before sharing."));
         return;
       }
@@ -339,24 +410,39 @@ export function createPlanner({ places, modal, safe, toast, launch, navigate, ch
     };
   }
   window.addEventListener("storage", event => {
-    if (event.key !== key && event.key !== null) return;
+    if(!library.acceptsEvent(event.key))return;
+    if(event.newValue===null && (event.key===null || library.deletedTrip(event.key)===driving?.id))driving=null;
+    if(event.newValue===null && library.deletedTrip(event.key)===library.id)library.select(library.entries()[0]?.id ?? "original");
     read();
     changed();
-    if (document.querySelector('#dialog[open] [data-plan-mode="local"]')) open();
+    if (document.querySelector('#dialog[open] #itinerary-library') && !document.querySelector('#library-confirm-remove'))shelf();
+    else if (document.querySelector('#dialog[open] [data-plan-mode="local"]')) open();
     else if (document.querySelector('#dialog[open] [data-plan-mode="preview"]')) {
       const params = new URLSearchParams(location.search);
       if (params.has("trip")) open(params.get("trip"), params.get("story"),params.get("leg"));
     }
   });
   return {
-    open, toggle, next,
+    open, shelf, toggle, next, placePicker,
+    hasOtherTrips:()=>library.entries().some(entry=>entry.id!==library.id),
+    runIncludes:(run,id)=>run===driving && !!library.get(run.id)?.stops.includes(id),
+    nextFor:run=>{const plan=run===driving && library.get(run.id);return plan?next(plan):undefined},
     count: () => state.stops.length,
     has: id => state.stops.includes(id),
     title: () => state.title,
-    noteFor: id => Object.hasOwn(state.notes, id) ? state.notes[id] : "",
-    complete(id) {
-      if (state.stops.includes(id) && !state.done.includes(id)) save(state.stops, [...state.done, id]);
-      return next();
+    noteFor(id,run) {
+      const plan=run ? (run===driving && library.get(run.id)) : state;
+      return plan?.notes?.[id] || "";
+    },
+    complete(id,run) {
+      if(run && run!==driving)return;
+      const target=run?.id ?? library.id, plan=library.get(target);
+      if(!plan || !plan.stops.includes(id))return;
+      if(!plan.done.includes(id)) {
+        plan.done=[...plan.done,id];
+        save(plan.stops,plan.done,plan,target);
+      }
+      return next(plan);
     },
   };
 }

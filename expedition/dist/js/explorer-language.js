@@ -11,6 +11,7 @@ const continents = {"Tất cả":"All","Châu Á":"Asia","Châu Âu":"Europe","C
 export const continentName = c => en ? continents[c] || c : c;
 const labels = {
   "Album máy ảnh":"Camera album",
+  "Bộ sưu tập lịch trình":"My saved trips",
   "Khởi hành":"Departures","Bản đồ":"Atlas","Hộ chiếu":"Passport","Nhà lữ hành":"Explorer",
   "46 ĐỊA DANH · 7 CHÂU LỤC":"46 PLACES · 7 CONTINENTS","Bắt đầu hành trình":"Take the controls",
   "Thử thách bản đồ":"Daily map challenge","LỘ TRÌNH":"ROUTE","Xem tuyến trên bản đồ":"See the route",
