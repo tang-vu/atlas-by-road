@@ -90,6 +90,10 @@ async function readCircuit(url, inputs, expected, signal) {
   return { outputs, block: Number(BigInt(head.number)), blockHash: head.hash, mode: 'live', rpc: url };
 }
 
+function outputNumber(hex) {
+  return parseInt(hex.slice(0, 2), 16) + 256 * parseInt(hex.slice(2), 16);
+}
+
 function selectStops(places, outputs) {
   // Machine ordering on stable IDs also works when two players use different browser locales.
   const pool = [...places].sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
@@ -99,7 +103,7 @@ function selectStops(places, outputs) {
     if (!pool.length) break;
     const newContinents = pool.filter(place => !usedContinents.has(place.continent));
     const candidates = newContinents.length ? newContinents : pool;
-    const number = parseInt(hex.slice(0, 2), 16) + 256 * parseInt(hex.slice(2), 16);
+    const number = outputNumber(hex);
     const stop = candidates[number % candidates.length];
     usedContinents.add(stop.continent);
     stops.push(stop);
@@ -108,13 +112,7 @@ function selectStops(places, outputs) {
   return stops;
 }
 
-/**
- * Three stops selected by FabX circuit #24. Pass the full release catalog.
- * The date argument is a Date, a timestamp or an ISO date. All players use UTC.
- */
-export async function getDailyTour(places, at = new Date()) {
-  const date = new Date(at).toISOString().slice(0, 10);
-  const inputs = calendarInputs(date);
+async function evaluateInputs(inputs) {
   const expected = inputs.map(replay);
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 4800);
@@ -138,6 +136,39 @@ export async function getDailyTour(places, at = new Date()) {
     output: '0x' + result.outputs[i],
     calldata: evalCall(input).data
   }));
+  return { ...result, rounds, blockUrl: EXPLORER + '/block/' + result.block };
+}
+
+/**
+ * Add the two awarded components through FabX circuit #24 with carry-in zero.
+ * The block identifies the live read or, in snapshot mode, the saved netlist.
+ */
+export async function evaluateFieldScore(navigation, observation) {
+  if (!Number.isInteger(navigation) || navigation < 0 || navigation > 60 ||
+      !Number.isInteger(observation) || observation < 0 || observation > 40) {
+    throw new RangeError('Field points must be integers: navigation 0–60, observation 0–40.');
+  }
+  const result = await evaluateInputs([hexByte(navigation) + hexByte(observation) + '00']);
+  return {
+    total: outputNumber(result.outputs[0]),
+    mode: result.mode,
+    blockNumber: result.block,
+    blockHash: result.blockHash,
+    blockUrl: result.blockUrl,
+    rpc: result.rpc,
+    contract: PROCESSOR,
+    ...result.rounds[0]
+  };
+}
+
+/**
+ * Three stops selected by FabX circuit #24. Pass the full release catalog.
+ * The date argument is a Date, a timestamp or an ISO date. All players use UTC.
+ */
+export async function getDailyTour(places, at = new Date()) {
+  const date = new Date(at).toISOString().slice(0, 10);
+  const result = await evaluateInputs(calendarInputs(date));
+  const { rounds } = result;
   return {
     date,
     stops: selectStops(places, result.outputs),
@@ -156,7 +187,7 @@ export async function getDailyTour(places, at = new Date()) {
       output: rounds.map(round => round.output).join(', '),
       rounds,
       explorerUrl: EXPLORER + '/address/' + PROCESSOR,
-      blockUrl: EXPLORER + '/block/' + result.block,
+      blockUrl: result.blockUrl,
       snapshotTime: circuitSnapshot.blockTime
     }
   };

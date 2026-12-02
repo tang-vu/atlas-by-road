@@ -10,7 +10,9 @@ export function lightVehicle(renderer, scene, model, env, sun, origin, mode) {
   const water = env.water;
   const waterMaterial = water?.material,
     mirror = water?.onBeforeRender;
-  const waterColor = water && new T.MeshBasicMaterial({ color: 0x36736e });
+  const waterColor = water && new T.MeshBasicMaterial({
+    color: env.golden ? waterMaterial.uniforms.waterColor.value : 0x36736e,
+  });
   let reflection;
   vehicle.visible = false;
   try {

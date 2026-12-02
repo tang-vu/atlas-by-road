@@ -48,6 +48,51 @@ function wovenMaterial() {
   });
 }
 
+// A very shallow, millimetre-scale ripple breaks up the clear lacquer's highlight.
+// Bake the slopes once so the hood costs a single mipmapped lookup per pixel.
+function lacquerNormal() {
+  const size = 64, data = new Uint8Array(size * size * 4);
+  const noise = new Float32Array(size * size), smooth = new Float32Array(noise.length);
+  const at = (x, y) => ((x + size) % size) + size * ((y + size) % size);
+  let seed = 5487;
+  for (let i = 0; i < noise.length; i++) {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    noise[i] = seed / 4294967296;
+  }
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    smooth[at(x, y)] = (4 * noise[at(x, y)] + noise[at(x - 1, y)] +
+      noise[at(x + 1, y)] + noise[at(x, y - 1)] + noise[at(x, y + 1)]) / 8;
+  }
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    const dx = smooth[at(x - 1, y)] - smooth[at(x + 1, y)];
+    const dy = smooth[at(x, y - 1)] - smooth[at(x, y + 1)];
+    const inv = 1 / Math.hypot(dx, dy, 1), i = at(x, y) * 4;
+    data.set([127.5 * (1 + dx * inv), 127.5 * (1 + dy * inv), 127.5 * (1 + inv), 255], i);
+  }
+  const map = new T.DataTexture(data, size, size);
+  map.channel = 1;
+  map.wrapS = map.wrapT = T.RepeatWrapping;
+  map.generateMipmaps = true;
+  map.magFilter = T.LinearFilter;
+  map.minFilter = T.LinearMipmapLinearFilter;
+  map.anisotropy = 4;
+  map.needsUpdate = true;
+  return map;
+}
+
+function paintCoordinates(geometry) {
+  const { position, normal } = geometry.attributes, uv = [];
+  for (let i = 0; i < position.count; i++) {
+    const x = Math.abs(normal.getX(i)), y = Math.abs(normal.getY(i)), z = Math.abs(normal.getZ(i));
+    // The source paint has constant UVs. Project each panel in local metres onto
+    // its most face-on plane and give the clearcoat its own UV channel.
+    if (x >= y && x >= z) uv.push(position.getZ(i), position.getY(i));
+    else if (y > z) uv.push(position.getX(i), position.getZ(i));
+    else uv.push(position.getX(i), position.getY(i));
+  }
+  geometry.setAttribute("uv1", new T.Float32BufferAttribute(uv.map(v => v / 0.105), 2));
+}
+
 function materials() {
   const lens = new T.MeshPhysicalMaterial({
     color: 0xb9d0d5,
@@ -81,6 +126,8 @@ function materials() {
       metalness: 0.48,
       clearcoat: 1,
       clearcoatRoughness: 0.07,
+      clearcoatNormalMap: lacquerNormal(),
+      clearcoatNormalScale: new T.Vector2(0.038, 0.038),
       envMapIntensity: 1.14,
     }),
     Leather_red: standard(0x955637, 0.02, 0.7),
@@ -125,6 +172,7 @@ function refinish(root, palette) {
   root.traverse((mesh) => {
     if (!mesh.isMesh) return;
     let finish = palette[mesh.material.name];
+    if (finish === palette.Body_Color) paintCoordinates(mesh.geometry);
     if (mesh.name.startsWith("rim_")) finish = palette.rim;
     if (/^wheel(?:_\d+)?$/.test(mesh.name)) finish = palette.wheelBarrel;
     if (/^brake(?:_\d+)?$/.test(mesh.name)) finish = palette.rotor;

@@ -1,6 +1,7 @@
 import { icon, decorate } from "./icons.js";
 import { drawRoute, routeMeters, worldMap } from "./maps.js";
 import { getDailyTour } from "./tapeout.js";
+import { createFieldDesk } from "./field.js";
 const $ = (s) => document.querySelector(s),
   all = (s) => [...document.querySelectorAll(s)];
 const escapeHTML = (s) =>
@@ -57,6 +58,7 @@ let places = [],
   toastTimer,
   dayRun = null,
   dialogAfter = null;
+let fieldDesk;
 let saved = { stamps: {}, photos: [], tours: {}, sound: false };
 try {
   Object.assign(
@@ -105,6 +107,7 @@ function coords(p) {
 const getPlace = (id) => places.find((p) => p.id === id);
 function modal(html, after = null) {
   const d = $("#dialog");
+  d._request = null;
   $("#dialog-body").innerHTML = html;
   dialogAfter = after;
   if (!d.open) d.showModal();
@@ -166,6 +169,7 @@ function navigate(which) {
 }
 window.addEventListener("hashchange", () => {
   if (drive || !$("#game").hidden) leave();
+  if (fieldDesk?.openReportHash()) return;
   page(location.hash.slice(1));
 });
 document.addEventListener("click", (e) => {
@@ -237,7 +241,9 @@ function detail(p) {
       vehicleNames[spec.vehicle] +
       '</b></div><div class="control-row"><span>Chiều dài lộ trình</span><b>' +
       dist(routeMeters(spec)) +
-      '</b></div><p class="links"><a href="credits.html#' +
+      "</b></div>" +
+      lightChoice() +
+      '<p class="links"><a href="credits.html#' +
       p.id +
       '" target="_blank" rel="noopener">Ảnh và nguồn địa danh</a> · <a href="data-credits.html#' +
       p.id +
@@ -248,6 +254,21 @@ function detail(p) {
   $("#detail-go").onclick = () => launch(p);
   addExperiences(p);
 }
+function lightChoice() {
+  return (
+    '<label class="light-bar">Ánh sáng khởi hành<select data-light><option value="day">Ban ngày</option><option value="golden"' +
+    (saved.light === "golden" ? " selected" : "") +
+    ">Hoàng hôn</option></select></label>"
+  );
+}
+document.addEventListener("change", (event) => {
+  if (!event.target.matches("[data-light]")) return;
+  saved.light = event.target.value === "golden" ? "golden" : "day";
+  all("[data-light]").forEach((s) => {
+    s.value = saved.light;
+  });
+  persist();
+});
 function tile(p) {
   return (
     '<button class="place-card" data-place="' +
@@ -541,6 +562,7 @@ function guideLabel(on) {
   $("#cruise span").textContent = on ? "Đang trợ lái" : "Trợ lái";
 }
 function hud(v) {
+  fieldDesk?.progress(v);
   $("#speed").textContent = v.speed;
   $(".meter span").style.width = v.ratio * 100 + "%";
   $("#bearing b").textContent = String(v.heading).padStart(3, "0") + "°";
@@ -551,9 +573,10 @@ function hud(v) {
   $("#checkpoint").textContent = "Mốc " + v.gate + "/" + v.gates;
   $("#remaining").textContent = dist(v.distance);
 }
-async function launch(p, keepDay = false) {
+async function launch(p, keepDay = false, keepField = false) {
   const token = ++launchToken;
   if (!keepDay) dayRun = null;
+  if (!keepField) fieldDesk?.reset();
   drive?.dispose();
   drive = null;
   dialogAfter = null;
@@ -578,6 +601,7 @@ async function launch(p, keepDay = false) {
       container: $("#viewport"),
       scene: scenes[p.id],
       sound: saved.sound,
+      light: saved.light === "golden" ? "golden" : "day",
       callbacks: { hud, guide: guideLabel, notice, finish: finished },
     });
     if (token !== launchToken) {
@@ -598,12 +622,13 @@ async function launch(p, keepDay = false) {
       "<p>" +
       safe(e.message) +
       '</p><button id="retry" class="primary">Thử lại</button><button id="fail-exit" class="outline">Về điểm khởi hành</button>';
-    $("#retry").onclick = () => launch(p, !!dayRun);
+    $("#retry").onclick = () => launch(p, !!dayRun, keepField);
     $("#fail-exit").onclick = leave;
   }
 }
 function leave() {
   ++launchToken;
+  fieldDesk?.reset();
   drive?.dispose();
   drive = null;
   dayRun = null;
@@ -648,7 +673,7 @@ function controls() {
         ["Thay đổi độ cao khi bay", "R / F"],
         ["Nhìn quanh", "Kéo màn hình"],
         ["Thu gần / lùi xa ở góc ngoài", "Cuộn chuột / chụm hai ngón"],
-        ["Đổi góc nhìn", "C"],
+        ["Góc sau / buồng lái / camera gắn ngoài", "C"],
         ["Chụp bưu thiếp", "P"],
         ["Tạm dừng", "Esc"],
       ]
@@ -702,6 +727,7 @@ function finished(distance, seconds) {
   if (dayRun && dayRun.i === 2) saved.tours[dayRun.date] = true;
   persist();
   drive?.pause(true);
+  if (fieldDesk?.atFinish()) return;
   const next = dayRun?.stops[dayRun.i + 1];
   modal(
     '<img class="modal-img" src="' +
@@ -743,10 +769,10 @@ function finished(distance, seconds) {
 }
 async function daily() {
   const tag = Symbol();
-  $("#dialog")._request = tag;
   modal(
     '<div class="modal-content"><span class="eyebrow">TAPEOUT · X LAYER</span><h2>Hành trình hôm nay</h2><p>Đang đọc mạch FabX số 24…</p></div>',
   );
+  $("#dialog")._request = tag;
   const tour = await getDailyTour(places);
   if (!$("#dialog").open || $("#dialog")._request !== tag) return;
   const pf = tour.proof;
@@ -794,7 +820,7 @@ $("#pause").onclick = pauseMenu;
 $("#exit-game").onclick = pauseMenu;
 $("#snap").onclick = snap;
 $("#view-mode").onclick = () => {
-  if (drive) notice(drive.view() ? "Góc nhìn buồng lái" : "Góc nhìn phía sau");
+  if (drive) notice(drive.view());
 };
 $("#cruise").onclick = () => {
   if (drive) {
@@ -834,6 +860,7 @@ $("#slide-next").onclick = () => showSlide(slide + 1);
 $("#route-preview").onclick = () => detail(getPlace(slides[slide]));
 $("#depart").onclick = () => launch(getPlace(slides[slide]));
 decorate();
+$("#departure-light").value = saved.light === "golden" ? "golden" : "day";
 paintSound();
 try {
   [places, scenes, panos, photoRoutes] = await Promise.all(
@@ -859,7 +886,27 @@ try {
   $("#total-places").textContent = places.length + " điểm đến";
   page(location.hash.slice(1), false);
   const query = new URLSearchParams(location.search);
-  if (query.get("tour") === "daily") daily();
+  fieldDesk = createFieldDesk({
+    places,
+    scenes,
+    modes,
+    safe,
+    modal,
+    toast,
+    launch: (p) => launch(p, false, true),
+    leave,
+    lightChoice,
+    pause: (value) => drive?.pause(value),
+  });
+  $("#open-field").onclick = () => fieldDesk.teacher();
+  if (fieldDesk.openReportHash()) {
+    /* the report owns the dialog */
+  } else if (query.has("field"))
+    fieldDesk.brief(query.get("field"), query.get("group"));
+  else if (query.has("classroom") && query.has("ledger"))
+    fieldDesk.ledger(query.get("ledger"));
+  else if (query.has("classroom")) fieldDesk.teacher();
+  else if (query.get("tour") === "daily") daily();
   else if (getPlace(query.get("place"))) detail(getPlace(query.get("place")));
 } catch {
   modal(

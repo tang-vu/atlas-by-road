@@ -1502,6 +1502,224 @@ body.playing {
 .film-rates button {
   min-height: 32px;
 }
+.light-bar,
+.field-links,
+.field-copy,
+.field-score,
+.field-facts,
+.field-list button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.light-bar {
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 0.87rem;
+}
+.fleet > .light-bar {
+  justify-content: flex-end;
+  margin-bottom: 14px;
+}
+.light-bar select,
+.field-panel select,
+.field-copy input {
+  font: inherit;
+  color: inherit;
+  background: #111912;
+  border: 1px solid #586350;
+  border-radius: 6px;
+  padding: 9px 12px;
+  min-height: 42px;
+}
+.field-banner {
+  display: grid;
+  grid-template-columns: minmax(180px, 0.8fr) 1.3fr;
+  align-items: center;
+  gap: clamp(20px, 4vw, 64px);
+  background: #1c261e;
+  border-block: 1px solid var(--edge);
+}
+.field-banner img {
+  width: 100%;
+  max-height: 220px;
+  aspect-ratio: 2.2;
+  object-fit: cover;
+  border-radius: 8px;
+}
+.field-banner h2 {
+  font-size: clamp(26px, 3vw, 42px);
+  line-height: 1.12;
+  margin: 10px 0;
+}
+.field-banner p {
+  color: #c0cbbb;
+  margin: 0 0 15px;
+}
+.field-photo {
+  display: block;
+  width: 100%;
+  height: clamp(110px, 21vh, 190px);
+  object-fit: cover;
+}
+#field-image-view {
+  display: block;
+  position: relative;
+  width: 100%;
+  padding: 0;
+  background: #0c100e;
+}
+#field-image-view span {
+  position: absolute;
+  bottom: 8px;
+  left: 12px;
+  border-radius: 4px;
+  padding: 4px 8px;
+  background: #0b130ded;
+  color: #f4f7eb;
+  font-size: 0.78rem;
+}
+#field-image-view[aria-expanded="true"] img {
+  height: auto;
+  max-height: 58dvh;
+  object-fit: contain;
+}
+.field-panel .eyebrow {
+  padding-right: 30px;
+}
+.field-panel .field-label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 650;
+  margin: 16px 0 5px;
+}
+.field-panel select {
+  width: 100%;
+  color: #edf2e8;
+}
+.field-panel .light-bar select {
+  width: auto;
+}
+.field-copy {
+  gap: 6px;
+}
+.field-copy input {
+  min-width: 0;
+  flex: 1;
+  font: 12px var(--mono);
+}
+.field-panel details {
+  margin: 12px 0;
+}
+.field-panel summary {
+  cursor: pointer;
+  color: var(--lime);
+  padding: 7px 0;
+}
+.field-links {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+.field-panel a,
+.field-links a {
+  color: var(--lime);
+  font-size: 0.9em;
+}
+.field-facts,
+.field-score {
+  border-block: 1px solid var(--edge);
+  justify-content: space-between;
+  padding: 12px 0;
+}
+.field-facts span,
+.field-list small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.field-facts b {
+  display: block;
+  font-size: 1.15rem;
+  color: #f2f4ec;
+}
+.field-score > strong {
+  font: 600 3rem var(--mono);
+  color: var(--lime);
+}
+.field-score small {
+  color: var(--muted);
+  font-size: 1rem;
+}
+.field-score span {
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+.field-answers,
+.field-list {
+  display: grid;
+  gap: 7px;
+}
+.field-answers button,
+.field-list button {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  text-align: left;
+  background: #101912;
+}
+.field-answers button:hover,
+.field-list button:hover {
+  border-color: var(--lime);
+}
+.field-answers b {
+  margin-right: 10px;
+  font-family: var(--mono);
+  color: var(--lime);
+}
+.field-list {
+  margin: 12px 0;
+}
+.field-list button {
+  justify-content: space-between;
+}
+#field-observe {
+  position: absolute;
+  left: 16px;
+  top: 74px;
+  background: #203420ed;
+  border-color: #b4d786;
+  font-weight: 650;
+  color: #dcffad;
+  z-index: 2;
+}
+#field-observe:disabled {
+  opacity: 1;
+  background: #152119df;
+  color: #ecf5e5;
+  border-color: #73846c;
+}
+@media (max-width: 650px) {
+  .field-banner {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+  .field-banner img {
+    max-height: 150px;
+  }
+  .fleet > .light-bar {
+    justify-content: space-between;
+  }
+  #field-observe {
+    top: 64px;
+    left: 9px;
+    font-size: 12px;
+  }
+  #game:has(#field-observe:not([hidden])) #game-notice {
+    top: 112px;
+  }
+}
 .film-rates [aria-pressed="true"] {
   background: #3b4b30;
   color: var(--lime);

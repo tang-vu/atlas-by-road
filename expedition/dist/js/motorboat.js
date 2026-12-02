@@ -714,6 +714,34 @@ function trimMaterials(scene) {
               diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.65,.52,.33),stripe*clamp(shell,0.,1.)*exterior);`,
             );
         };
+      } else if (m.name === "Lamp_Red" || m.name === "Lamp_Green") {
+        // Source geometry faces +Z and rotates 180° in-game. Exchange the
+        // original lens positions so red is to port and green to starboard.
+        node.position.x += m.name === "Lamp_Red" ? 0.20 : -0.20;
+        m.emissiveIntensity = 0.48;
+      } else if (m.name === "Deck") {
+        // A recessed, diamond-moulded foothold on the existing foredeck. The
+        // deck tapers forward in the source mesh's +Z direction.
+        m.onBeforeCompile = (shader) => {
+          shader.vertexShader = "varying vec3 deckPoint; varying float deckUp;\n" +
+            shader.vertexShader.replace("#include <begin_vertex>",
+              "#include <begin_vertex>\ndeckPoint=position; deckUp=normal.y;");
+          shader.fragmentShader = "varying vec3 deckPoint; varying float deckUp;\n" +
+            shader.fragmentShader.replace("#include <map_fragment>", `#include <map_fragment>
+              float z = deckPoint.z;
+              float halfBeam = mix(.39, .125, smoothstep(2.84, 3.38, z));
+              float border = max(abs(deckPoint.x)-halfBeam, max(2.84-z, z-3.38));
+              float tread = (1.-smoothstep(-.002,.002,border))*smoothstep(.8,.95,deckUp);
+              vec2 lattice = vec2(deckPoint.x*86.+z*56., deckPoint.x*86.-z*56.);
+              vec2 ridge = abs(fract(lattice)-.5);
+              float groove = 1.-smoothstep(.04,.21,min(ridge.x,ridge.y));
+              float visible = 1.-smoothstep(.18,.65,max(fwidth(lattice.x),fwidth(lattice.y)));
+              diffuseColor.rgb *= 1.-tread*(.14+.19*groove*visible);
+              float rim = (1.-smoothstep(.002,.005,abs(border+.009)))*tread;
+              diffuseColor.rgb *= 1.-.33*rim;`)
+            .replace("#include <roughnessmap_fragment>",
+              "#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.78,tread);");
+        };
       } else if (m.name === "Gelcoat_Navy" || m.name === "Gelcoat_Teal") {
         m.color.setHex(m.name === "Gelcoat_Navy" ? 0x102c3a : 0x2f6866);
         m.roughness = 0.18;

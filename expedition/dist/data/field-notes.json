@@ -1,0 +1,504 @@
+{
+  "ha-long-bay": {
+    "question": "Những tháp đá dựng đứng giữa mặt nước vịnh Hạ Long chủ yếu cấu tạo từ loại đá nào?",
+    "options": ["Đá bazan", "Đá vôi", "Đá granit"],
+    "answer": 1,
+    "explanation": "Đá vôi bị nước hòa tan dần theo các khe nứt. Các khối đá còn lại nhô lên thành những tháp và đảo đặc trưng của vịnh.",
+    "source": "https://whc.unesco.org/en/list/672/"
+  },
+  "angkor-wat": {
+    "question": "Ngoài những ngôi đền, dấu tích nào cho thấy người Khmer xưa đã điều tiết nước trên cả vùng Angkor?",
+    "options": [
+      "Các ruộng muối ven biển",
+      "Các giếng phun nước nóng",
+      "Các hồ chứa, đê và kênh đào"
+    ],
+    "answer": 2,
+    "explanation": "Các hồ chứa và kênh đào phân bố giữa những khu đền. Chúng là dấu tích của mạng lưới quản lý nước của đô thị Khmer.",
+    "source": "https://whc.unesco.org/en/list/668/"
+  },
+  "mount-fuji": {
+    "question": "Dáng nón gần như đối xứng của Phú Sĩ gợi ra nguồn gốc địa chất nào?",
+    "options": [
+      "Một núi lửa tầng",
+      "Một khối núi do băng bào mòn",
+      "Một vòm muối bị đẩy lên"
+    ],
+    "answer": 0,
+    "explanation": "Phú Sĩ là núi lửa tầng. Những lần phun trào nối tiếp nhau đã tích lũy vật liệu núi lửa quanh tâm phun, tạo nên sườn núi cao và đều.",
+    "source": "https://whc.unesco.org/en/list/1418/"
+  },
+  "taj-mahal": {
+    "question": "Vật liệu nào tạo nên màu trắng đặc trưng của khối lăng chính Taj Mahal?",
+    "options": [
+      "Đá sa thạch phủ vôi",
+      "Đá cẩm thạch trắng",
+      "Gạch tráng men trắng"
+    ],
+    "answer": 1,
+    "explanation": "Thợ xây dùng đá cẩm thạch trắng cho lăng chính. Tại cùng quần thể, màu trắng ấy nổi bật bên những công trình xây bằng sa thạch đỏ.",
+    "source": "https://whc.unesco.org/en/list/252/"
+  },
+  "petra": {
+    "question": "Mặt tiền Al-Khazneh ở Petra liền với sườn núi. Nghệ nhân đã tạo ra công trình bằng cách nào?",
+    "options": [
+      "Chồng từng khối đá rồi ghép vào sườn núi",
+      "Đắp đất lên khung gỗ rồi trát mặt ngoài",
+      "Đục trực tiếp vào vách sa thạch"
+    ],
+    "answer": 2,
+    "explanation": "Ở Petra, người Nabataea tạc nhiều mặt tiền vào sa thạch nguyên khối. Phía sau hàng cột của Al-Khazneh vẫn là khối núi ban đầu.",
+    "source": "https://whc.unesco.org/en/list/326/"
+  },
+  "bagan": {
+    "question": "Khi nhìn ra đồng bằng Bagan, những công trình nào tạo nên phần lớn các ngọn tháp trên đường chân trời?",
+    "options": [
+      "Đền và bảo tháp Phật giáo",
+      "Tháp canh dọc thành quân sự",
+      "Cối xay gió dùng để bơm nước"
+    ],
+    "answer": 0,
+    "explanation": "Bagan từng là kinh đô bên sông Ayeyarwady. Các thế kỷ XI–XIII để lại trên đồng bằng nhiều đền, bảo tháp và tu viện Phật giáo.",
+    "source": "https://whc.unesco.org/en/list/1588/"
+  },
+  "borobudur": {
+    "question": "Nếu đi từ chân lên gần đỉnh Borobudur, hình dạng các tầng nền thay đổi thế nào?",
+    "options": [
+      "Từ tròn sang hình tam giác",
+      "Từ bậc vuông sang bệ tròn",
+      "Từ bệ tròn sang bậc vuông"
+    ],
+    "answer": 1,
+    "explanation": "Các tầng bên dưới có đường bao hình vuông. Gần đỉnh, ba bệ tròn mang các bảo tháp nhỏ xếp quanh bảo tháp trung tâm.",
+    "source": "https://whc.unesco.org/en/list/592/"
+  },
+  "great-wall": {
+    "question": "Trên sống núi ở Mộ Điền Dục, dải tường và những tháp nối tiếp nhau từng phục vụ mục đích gì?",
+    "options": [
+      "Dẫn nước tự chảy qua các thung lũng",
+      "Chia ruộng bậc thang theo độ cao",
+      "Quan sát và phòng thủ dọc biên giới"
+    ],
+    "answer": 2,
+    "explanation": "Trường Thành nối các đoạn tường và công trình quân sự thành một tuyến phòng thủ. Vị trí cao của những tháp giúp người canh quan sát xa.",
+    "source": "https://whc.unesco.org/en/list/438/"
+  },
+  "sigiriya": {
+    "question": "Cổng trên đường leo lên Sigiriya xưa mang hình con vật nào?",
+    "options": [
+      "Sư tử",
+      "Voi",
+      "Rắn hổ mang"
+    ],
+    "answer": 0,
+    "explanation": "Người xưa xây một con sư tử khổng lồ bằng gạch và vữa ở lối vào. Cầu thang từng dẫn qua miệng sư tử lên đỉnh khối đá.",
+    "source": "https://whc.unesco.org/en/list/202/"
+  },
+  "bromo": {
+    "question": "Nón núi Bromo nằm ở đâu so với chảo núi lửa Tengger?",
+    "options": [
+      "Trên một đảo giữa hồ ngoài chảo",
+      "Trên sườn ngoài của chảo",
+      "Bên trong lòng chảo lớn hơn"
+    ],
+    "answer": 2,
+    "explanation": "Tengger là chảo núi lửa rộng. Bromo là một nón núi lửa trẻ mọc bên trong, nên vành miệng Bromo và vành chảo Tengger có kích thước rất khác nhau.",
+    "source": "https://volcano.si.edu/volcano.cfm?vn=263310"
+  },
+  "pyramids": {
+    "question": "Kim tự tháp lớn nhất trên cao nguyên Giza ban đầu có chức năng gì?",
+    "options": [
+      "Đền quan sát Mặt Trời",
+      "Lăng mộ của pharaoh Khufu",
+      "Kho dự trữ ngũ cốc của kinh đô"
+    ],
+    "answer": 1,
+    "explanation": "Đại kim tự tháp là lăng của Khufu. Các nghĩa địa và những công trình tang lễ quanh nó cho thấy chức năng của cả khu vực.",
+    "source": "https://egymonuments.gov.eg/monuments/the-great-pyramid/"
+  },
+  "victoria-falls": {
+    "question": "Màn trắng bốc cao từ khe sâu ở thác Victoria chủ yếu gồm những gì?",
+    "options": [
+      "Những giọt nước li ti do dòng thác tung lên",
+      "Bụi bazan do gió cuốn lên",
+      "Hơi nước nóng từ miệng núi lửa"
+    ],
+    "answer": 0,
+    "explanation": "Sông Zambezi đổ vào hẻm đá bazan, làm các giọt nước bắn cao thành màn sương có thể nhìn thấy từ rất xa.",
+    "source": "https://whc.unesco.org/en/list/509/"
+  },
+  "table-mountain": {
+    "question": "Loại đá nào tạo thành phần lớn khối Núi Bàn nhìn từ Cape Town?",
+    "options": [
+      "Đá cẩm thạch",
+      "Đá bazan",
+      "Đá sa thạch"
+    ],
+    "answer": 2,
+    "explanation": "Tầng đá Peninsula gồm sa thạch xám nhạt, có chỗ lẫn sỏi. Đây là phần dày chiếm phần lớn khối Núi Bàn.",
+    "source": "https://www.sanparks.org/parks/table-mountain/explore/geology"
+  },
+  "sossusvlei": {
+    "question": "Sau mưa lớn, dòng Tsauchab đôi khi để lại nước ở đâu trên sa mạc Namib?",
+    "options": [
+      "Trong một vịnh thông thẳng ra biển",
+      "Trong chảo muối và đất sét giữa các cồn cát",
+      "Trong một hồ miệng núi lửa"
+    ],
+    "answer": 1,
+    "explanation": "Sông Tsauchab kết thúc tại lòng chảo Sossusvlei. Khi mưa lớn đủ để nước chảy tới đây, nước đọng lại ngay giữa biển cát.",
+    "source": "https://science.nasa.gov/earth/earth-observatory/namib-sand-sea-149130/"
+  },
+  "kilimanjaro": {
+    "question": "Khi lần theo sườn Kilimanjaro từ vành rừng lên vùng gần đỉnh, thảm thực vật thay đổi thế nào?",
+    "options": [
+      "Rừng núi cao dần nhường chỗ cho vùng trống lạnh, ít cây",
+      "Rừng thưa chuyển thành rừng ngập mặn",
+      "Đồng cỏ nhường chỗ cho một vành rừng mưa dày ở đỉnh"
+    ],
+    "answer": 0,
+    "explanation": "Càng lên cao nhiệt độ càng giảm. Phía trên vành rừng là các đai cây thấp, rồi đến vùng gần đỉnh với rất ít thực vật.",
+    "source": "https://tanzaniaparks.go.tz/nationalparks/kilimanjaro"
+  },
+  "lalibela": {
+    "question": "Vì sao người đứng ở mép khoảng sân quanh nhà thờ Thánh George có thể nhìn xuống mái?",
+    "options": [
+      "Cả sân được đắp lên bằng gạch sau khi xây nhà thờ",
+      "Nhà thờ được ghép vào một hang đá nằm ngang",
+      "Nhà thờ được đục xuống khối đá từ mặt đất"
+    ],
+    "answer": 2,
+    "explanation": "Thợ đục bỏ phần đá xung quanh rồi khoét các gian bên trong. Vì thế mái nhà thờ ở gần cao độ của mặt đất ban đầu.",
+    "source": "https://whc.unesco.org/en/list/18/"
+  },
+  "ait-benhaddou": {
+    "question": "Dấu hiệu nào giúp nhận ra Aït Ben Haddou là một ksar, kiểu làng có phòng thủ?",
+    "options": [
+      "Các nhà nằm rải đều trên đồng trống",
+      "Nhiều nhà đất quây trong tường cao có tháp góc",
+      "Từng nhà đứng tách biệt trên một cọc đá"
+    ],
+    "answer": 1,
+    "explanation": "Các gia đình từng sống trong những ngôi nhà bằng đất nằm sát nhau. Tường bao và tháp ở các góc bảo vệ cả cụm dân cư.",
+    "source": "https://whc.unesco.org/en/list/444/"
+  },
+  "avenue-baobabs": {
+    "question": "Dấu hiệu nào giúp nhận ra cây bao báp Grandidier dọc con đường gần Morondava?",
+    "options": [
+      "Thân rất to, phần lớn cành ngang tập trung gần ngọn",
+      "Nhiều thân mảnh chung một gốc, lá dài như dải lụa",
+      "Một thân nhỏ, nhiều tầng cành thấp tạo tán hình nón"
+    ],
+    "answer": 0,
+    "explanation": "Loài bao báp đặc hữu Madagascar này có thân dày với vỏ khá nhẵn. Các cành mọc cao và xòe ngang, làm phần thân dưới trông đặc biệt dài.",
+    "source": "https://www.kew.org/plants/giant-baobab"
+  },
+  "mont-saint-michel": {
+    "question": "Vì sao cùng một vị trí quanh chân Mont-Saint-Michel lúc thấy bãi cát, lúc thấy mặt nước?",
+    "options": [
+      "Sông đổi dòng giữa hai mùa",
+      "Thủy triều làm mực nước biển lên xuống",
+      "Mỗi ngày người ta xả nước từ hồ trên đỉnh"
+    ],
+    "answer": 1,
+    "explanation": "Tu viện nằm trên một đảo đá giữa vùng bãi triều rộng. Nước triều rút làm lộ bãi, còn nước triều dâng lại phủ lên nhiều phần của bãi.",
+    "source": "https://whc.unesco.org/en/list/80/"
+  },
+  "geirangerfjord": {
+    "question": "Mặt cắt nào phù hợp nhất với Geirangerfjord ở Na Uy?",
+    "options": [
+      "Một vịnh rộng, nông với hai bờ thoải",
+      "Một đầm nước nông được cồn cát chắn ngang",
+      "Một dải nước hẹp, sâu giữa hai vách đá dốc"
+    ],
+    "answer": 2,
+    "explanation": "Các vách đá của Geirangerfjord dựng cao trên mặt nước và còn kéo dài xuống rất sâu. Đó là dấu vết của thung lũng do băng hà khoét rộng.",
+    "source": "https://whc.unesco.org/en/list/1195/"
+  },
+  "meteora": {
+    "question": "Những tu viện ở Meteora được đặt trên dạng địa hình nào?",
+    "options": [
+      "Các cột và khối sa thạch cao, vách đứng",
+      "Các đảo đá vôi vòng quanh một đầm phá",
+      "Các bậc dung nham thấp ở đáy thung lũng"
+    ],
+    "answer": 0,
+    "explanation": "Các tu sĩ chọn những đỉnh sa thạch khó tiếp cận để ẩn tu. Khoảng cách theo chiều cao giữa tu viện và thung lũng nổi bật ngay cả khi nhìn từ xa.",
+    "source": "https://whc.unesco.org/en/list/455/"
+  },
+  "matterhorn": {
+    "question": "Quá trình nào góp phần tạo nên đỉnh nhọn nhiều mặt của Matterhorn?",
+    "options": [
+      "Gió cuốn cát bồi dần lên đỉnh",
+      "Băng hà mài mòn nhiều sườn núi về phía nhau",
+      "Một nón dung nham nguội quanh miệng phun"
+    ],
+    "answer": 1,
+    "explanation": "Khi băng hà khoét các sườn núi từ nhiều phía, giữa chúng còn lại các sống đá sắc và một đỉnh nhọn hình tháp. Matterhorn là ví dụ điển hình.",
+    "source": "https://science.nasa.gov/earth/earth-observatory/turkish-glaciers-79395/"
+  },
+  "giants-causeway": {
+    "question": "Các khe thẳng chia đá ở Giant’s Causeway thành những cột sát nhau hình thành thế nào?",
+    "options": [
+      "Sóng ép cát thành từng cột",
+      "Tinh thể muối lớn lên trong vách đá",
+      "Dung nham nguội, co lại rồi nứt"
+    ],
+    "answer": 2,
+    "explanation": "Khối dung nham bazan co lại khi nguội. Các khe nứt tiến qua khối đá, tạo nên những cột nhiều cạnh mà ta thấy dọc bờ biển.",
+    "source": "https://www.nationaltrust.org.uk/visit/northern-ireland/giants-causeway/history-of-giants-causeway"
+  },
+  "gullfoss": {
+    "question": "Nhìn theo hướng xuôi dòng ở Gullfoss, nước vượt qua các bậc thác như thế nào?",
+    "options": [
+      "Hai bậc liên tiếp, bậc dưới có độ rơi lớn hơn",
+      "Một bậc duy nhất đổ thẳng xuống hồ",
+      "Ba bậc có độ rơi gần bằng nhau"
+    ],
+    "answer": 0,
+    "explanation": "Bậc trên cao khoảng 11 mét. Dòng nước tiếp tục đổ qua bậc dưới cao gần gấp đôi trước khi chảy vào hẻm.",
+    "source": "https://www.south.is/en/destinations/popular-tourist-attractions/gullfoss-waterfall"
+  },
+  "neuschwanstein": {
+    "question": "Các tranh tường bên trong lâu đài Neuschwanstein lấy cảm hứng từ thế giới nào?",
+    "options": [
+      "Những chuyến thám hiểm vùng cực",
+      "Các triều đại Ai Cập cổ",
+      "Truyền thuyết thời trung cổ về thi sĩ và hiệp sĩ"
+    ],
+    "answer": 2,
+    "explanation": "Ludwig II cho tái hiện thế giới truyền thuyết mà ông yêu thích. Trong lâu đài có tranh về hiệp sĩ thiên nga Lohengrin và thi sĩ Tannhäuser.",
+    "source": "https://neuschwanstein.de/englisch/palace/interior.htm"
+  },
+  "plitvice": {
+    "question": "Những con đập tự nhiên ngăn nước thành chuỗi hồ Plitvice được bồi lên bởi vật liệu nào?",
+    "options": [
+      "Đá vụn do băng hà để lại",
+      "Canxi cacbonat kết tủa từ nước",
+      "Tro núi lửa lắng xuống đáy hồ"
+    ],
+    "answer": 1,
+    "explanation": "Dòng nước giàu khoáng để lại các lớp đá vôi xốp. Những rào chắn đá này lớn dần, giữ nước thành các hồ ở cao độ khác nhau.",
+    "source": "https://whc.unesco.org/en/list/98/"
+  },
+  "grand-canyon": {
+    "question": "Từ vành Grand Canyon, các dải đá gần như nằm ngang trên vách cho biết điều gì?",
+    "options": [
+      "Nhiều lớp đá đã hình thành qua các thời kỳ khác nhau",
+      "Tất cả đá đã đông lại sau cùng một lần phun trào",
+      "Các dải màu chỉ là những mực nước lũ gần đây"
+    ],
+    "answer": 0,
+    "explanation": "Sông Colorado cắt sâu xuống khối đá, làm lộ mặt cắt của nhiều tầng địa chất. Nhìn dọc vách là nhìn qua một phần lịch sử Trái Đất.",
+    "source": "https://whc.unesco.org/en/list/75/"
+  },
+  "chichen-itza": {
+    "question": "Gần ngày xuân phân và thu phân, bóng nắng trên cầu thang phía bắc đền Kukulcán gợi hình con vật nào?",
+    "options": [
+      "Báo đốm",
+      "Đại bàng",
+      "Rắn"
+    ],
+    "answer": 2,
+    "explanation": "Bóng do các bậc nền đổ lên thành cầu thang tạo thành đường uốn như thân rắn. Hình ảnh gắn với Kukulcán, vị thần rắn trong tín ngưỡng Maya.",
+    "source": "https://lugares.inah.gob.mx/en/node/4335"
+  },
+  "moraine-lake": {
+    "question": "Thứ gì trong nước góp phần tạo màu xanh ngọc của hồ Moraine?",
+    "options": [
+      "Muối đồng từ một mỏ cổ",
+      "Bột đá mịn do băng hà nghiền ra",
+      "Phấn hoa của rừng thông ven bờ"
+    ],
+    "answer": 1,
+    "explanation": "Băng hà nghiền đá thành các hạt rất mịn. Nước tan cuốn chúng vào hồ, nơi chúng lơ lửng và tán xạ ánh sáng.",
+    "source": "https://www.banfflakelouise.com/blog/fun-facts-about-banff-national-park"
+  },
+  "niagara": {
+    "question": "Nếu khoanh toàn bộ cụm thác Niagara trên bản đồ, cần khoanh những thác nào?",
+    "options": [
+      "Horseshoe, American và Bridal Veil",
+      "Horseshoe, Victoria và Bridal Veil",
+      "American, Gullfoss và Horseshoe"
+    ],
+    "answer": 0,
+    "explanation": "Niagara là tên chung của ba thác trên cùng tuyến sông. Horseshoe có màn nước lớn uốn cong, còn American và Bridal Veil nằm về phía Hoa Kỳ.",
+    "source": "https://www.niagarafallsusa.com/the-source/american-horseshoe-and-bridal-veil-falls-a-primer/"
+  },
+  "tikal": {
+    "question": "Giữa rừng Tikal, dấu tích nào giúp nhận ra trung tâm nghi lễ của một đô thị Maya?",
+    "options": [
+      "Những ruộng muối xếp quanh đê biển",
+      "Những tháp canh nối liền bằng một trường thành",
+      "Các đền cao và cung điện bao quanh quảng trường"
+    ],
+    "answer": 2,
+    "explanation": "Người Maya tổ chức trung tâm Tikal quanh các quảng trường, đền và cung điện. Dấu tích nhà ở còn trải rộng ra khu vực xung quanh.",
+    "source": "https://whc.unesco.org/en/list/64/"
+  },
+  "pitons": {
+    "question": "Gros Piton và Petit Piton cùng nhô cao bên bờ Saint Lucia. Chúng có chung nguồn gốc nào?",
+    "options": [
+      "Hai khối đá vôi do san hô bồi cao",
+      "Hai đỉnh có nguồn gốc núi lửa",
+      "Hai cồn cát hóa đá hình thành song song"
+    ],
+    "answer": 1,
+    "explanation": "Hai đỉnh thuộc vùng núi lửa Soufrière và nối nhau qua sống núi Piton Mitan. Suối nóng và các lỗ phun khí lưu huỳnh cũng xuất hiện trong khu vực.",
+    "source": "https://whc.unesco.org/en/list/1161/"
+  },
+  "delicate-arch": {
+    "question": "Dạng địa hình nào có thể có trước một vòm sa thạch như Delicate Arch?",
+    "options": [
+      "Một vách sa thạch mỏng bị nước khoét rộng dần",
+      "Hai trụ đá rời được gió đẩy từ từ vào nhau",
+      "Một sống cát được nước sông uốn cong thành vòng"
+    ],
+    "answer": 0,
+    "explanation": "Nước xâm nhập các khe nứt và làm hạt cát rời khỏi vách. Khi lỗ mở xuyên qua, phần đá còn bắc ngang phía trên tạo thành vòm.",
+    "source": "https://www.nps.gov/arch/learn/nature/geologicformations.htm"
+  },
+  "machu-picchu": {
+    "question": "Người Inca tạo ra những dải mặt bằng xếp bậc trên sườn núi Machu Picchu để làm gì?",
+    "options": [
+      "Tạo cầu cảng theo mực thủy triều",
+      "Làm đường trượt để chuyển đá xuống sông",
+      "Tạo thêm đất canh tác trên sườn dốc"
+    ],
+    "answer": 2,
+    "explanation": "Những thửa ruộng hẹp có tường giữ đất biến một sườn dốc thành nhiều khoảnh có thể trồng trọt. Chúng vẫn hiện rõ bên khu nhà và đền.",
+    "source": "https://www.peru.travel/attractions/machu-picchu"
+  },
+  "iguazu": {
+    "question": "Khi nhìn ra hai bờ của cụm thác Iguazú, ta đang nhìn qua biên giới giữa hai nước nào?",
+    "options": [
+      "Argentina và Uruguay",
+      "Argentina và Brazil",
+      "Brazil và Paraguay"
+    ],
+    "answer": 1,
+    "explanation": "Tại đoạn thác, sông Iguazú tạo thành biên giới Argentina–Brazil. Nước tiếp tục chảy về phía hạ lưu rồi nhập vào sông Paraná.",
+    "source": "https://whc.unesco.org/en/list/303/"
+  },
+  "salar-uyuni": {
+    "question": "Bề mặt Salar de Uyuni phản chiếu bầu trời rõ nhất trong điều kiện nào?",
+    "options": [
+      "Khi lớp nước mỏng và phẳng phủ lên mặt muối",
+      "Khi lớp muối khô nứt thành các ô đa giác",
+      "Khi gió thổi mạnh tạo nhiều gợn sóng"
+    ],
+    "answer": 0,
+    "explanation": "Vào mùa mưa, nước có thể dàn mỏng trên đồng muối rất phẳng. Khi mặt nước lặng, bầu trời in bóng xuống đó như trong gương.",
+    "source": "https://science.nasa.gov/earth/earth-observatory/a-salt-bath-in-bolivia-149502/"
+  },
+  "torres-paine": {
+    "question": "Ba tháp đá dựng đứng tạo nên tên gọi Torres del Paine được cấu tạo chủ yếu từ đá gì?",
+    "options": [
+      "Đá phấn",
+      "Đá muối",
+      "Đá granit"
+    ],
+    "answer": 2,
+    "explanation": "Ba tháp granit là dấu mốc của khối núi Paine ở Patagonia. Chúng đứng vươn cao bên trên địa hình có hồ và băng hà.",
+    "source": "https://chile.travel/en/attractions/torres-del-paine-national-park/"
+  },
+  "perito-moreno": {
+    "question": "Khi một khối băng tách khỏi mặt trước sông băng Perito Moreno, nó rơi vào đâu?",
+    "options": [
+      "Một vịnh biển ở Đại Tây Dương",
+      "Nước ngọt của hồ Argentino",
+      "Một cánh đồng tuyết không có nước"
+    ],
+    "answer": 1,
+    "explanation": "Lưỡi sông băng vươn vào hồ Argentino. Băng nứt rồi tách khỏi vách, tạo ra những tảng băng nổi trên mặt hồ.",
+    "source": "https://whc.unesco.org/en/list/145/"
+  },
+  "rano-raraku": {
+    "question": "Vì sao ở sườn núi Rano Raraku lại tập trung nhiều tượng moai ở các mức độ hoàn thiện khác nhau?",
+    "options": [
+      "Đây là nơi khai thác và tạc đá núi lửa thành tượng",
+      "Nước biển từng gom các tượng từ bờ vào đây",
+      "Một ngôi đền duy nhất từng chứa toàn bộ tượng trên đảo"
+    ],
+    "answer": 0,
+    "explanation": "Đá túp núi lửa của Rano Raraku cung cấp vật liệu cho phần lớn tượng moai. Nơi này là một công trường tạc tượng, nên có cả những tác phẩm dang dở.",
+    "source": "https://whc.unesco.org/archive/advisory_body_evaluation/715.pdf"
+  },
+  "uluru": {
+    "question": "Vì sao bề mặt Uluru có màu đỏ dù phần đá ít phong hóa bên trong có thể màu xám?",
+    "options": [
+      "Rêu đỏ phủ kín lớp đá ngoài",
+      "Bụi san hô đỏ theo gió bám vào đá",
+      "Sắt trong đá phản ứng với oxy tạo màu gỉ"
+    ],
+    "answer": 2,
+    "explanation": "Trong sa thạch Uluru có khoáng chứa sắt. Nước và oxy làm bề mặt phong hóa, tạo lớp màu đỏ trong khi phần đá mới lộ vẫn có màu xám.",
+    "source": "https://uluru.gov.au/discover/nature/geology/"
+  },
+  "milford-sound": {
+    "question": "Sau những trận mưa ở Milford Sound, lớp nước nằm trên mặt vịnh khác gì với nước sâu bên dưới?",
+    "options": [
+      "Mặn hơn vì bốc hơi mạnh",
+      "Nhạt hơn vì nước ngọt từ đất liền chảy ra",
+      "Ấm lên bởi dung nham dưới đáy vịnh"
+    ],
+    "answer": 1,
+    "explanation": "Mưa lớn và dòng chảy trên sườn rừng đưa nước ngọt vào vịnh. Lớp nước nhẹ hơn nổi trên nước biển và có thể ngả màu trà do chất từ lá rừng.",
+    "source": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/fiordland/places/fiordland-national-park/places-to-go/milford-sound-piopiotahi-area/nature-and-history/"
+  },
+  "twelve-apostles": {
+    "question": "Trước khi tách biệt ngoài khơi thành những trụ đá, các khối Twelve Apostles từng là gì?",
+    "options": [
+      "Một phần vách đá ven bờ, sau đó bị khoét thành hang và vòm",
+      "Những khối băng trôi mắc cạn rồi hóa đá",
+      "Những rạn san hô nguyên vẹn đội thẳng lên mặt biển"
+    ],
+    "answer": 0,
+    "explanation": "Sóng và gió khoét sâu vách đá vôi thành hang rồi thành vòm. Khi mái vòm sụp, phần trụ ngoài khơi đứng riêng khỏi đất liền.",
+    "source": "https://www.parks.vic.gov.au/get-into-nature/conservation-and-science/our-amazing-diversity/virtual-exploration/fly-over-the-twelve-apostles"
+  },
+  "whitehaven": {
+    "question": "Yếu tố nào khiến các dải cát trắng và nước xanh ở Hill Inlet đổi hình trong ngày?",
+    "options": [
+      "Tuyết tan từ đỉnh đảo",
+      "Cồn cát dịch chuyển theo mùa khô",
+      "Dòng triều lên xuống qua cửa lạch"
+    ],
+    "answer": 2,
+    "explanation": "Ở đầu bắc bãi Whitehaven, thủy triều dịch chuyển nước qua những bãi cát silica trắng. Hình các dải cát nổi vì thế thay đổi theo mực triều.",
+    "source": "https://parks.qld.gov.au/parks/whitsunday-islands/journeys/hill-inlet-lookout-track"
+  },
+  "bora-bora": {
+    "question": "Khi nhìn từ trên cao xuống Bora Bora, phần đất cao giữa vòng rạn san hô là gì?",
+    "options": [
+      "Một cồn cát do sóng tích tụ",
+      "Phần còn lại của một đảo núi lửa bị xói mòn",
+      "Một khối núi băng trôi mắc cạn"
+    ],
+    "answer": 1,
+    "explanation": "Bora Bora có lõi núi lửa cổ đã bị xói mòn. Vòng rạn bao quanh làm đường nét phần đảo cao ở giữa càng dễ nhận ra.",
+    "source": "https://science.nasa.gov/earth/earth-observatory/society-islands-french-polynesia-3215/"
+  },
+  "lemaire-channel": {
+    "question": "Trên hải đồ, eo Lemaire ngăn cách đảo Booth với vùng đất nào?",
+    "options": [
+      "Bờ tây vùng Graham trên bán đảo Nam Cực",
+      "Đảo Nam của New Zealand",
+      "Bờ đông đảo Greenland"
+    ],
+    "answer": 0,
+    "explanation": "Đảo Booth và vùng Graham nằm ở hai bờ của eo Lemaire. Luồng nước giữa chúng kéo dài theo hướng đông bắc – tây nam.",
+    "source": "https://data.aad.gov.au/aadc/gaz/display_name.cfm?gaz_id=127926"
+  },
+  "sella-pass": {
+    "question": "Đường đèo Sella luồn giữa hai khối núi nào của Dolomites?",
+    "options": [
+      "Mont Blanc và Matterhorn",
+      "Vesuvius và Etna",
+      "Khối Sella và nhóm đỉnh Sassolungo"
+    ],
+    "answer": 2,
+    "explanation": "Tại yên đèo, đường nằm giữa khối núi Sella và nhóm Sassolungo. Hai khối núi là mốc để định hướng khi qua đoạn đường uốn quanh này.",
+    "source": "https://www.suedtirol.info/it/it/informazioni/mobilita/passi-in-alto-adige/passo-sella"
+  }
+}

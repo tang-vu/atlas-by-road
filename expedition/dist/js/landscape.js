@@ -5,15 +5,22 @@ import { addRockDetail, addVegetation } from "./scenic-detail.js";
 import { installMonuments } from "./monuments.js";
 
 const clamp = T.MathUtils.clamp;
-export async function landscape(s, renderer) {
+export async function landscape(s, renderer, light = "day") {
   const loader = new T.TextureLoader();
+  let golden = light === "golden";
+  const skyTexture = golden
+    ? loader.loadAsync("assets/golden-sky.webp").catch(() => {
+        golden = false;
+        return loader.loadAsync("assets/sky.webp");
+      })
+    : loader.loadAsync("assets/sky.webp");
   const [raw, texture, sky, buildings] = await Promise.all([
     fetch(s.heightmap).then((r) => {
       if (!r.ok) throw Error("Không tải được địa hình.");
       return r.arrayBuffer();
     }),
     loader.loadAsync(s.texture),
-    loader.loadAsync("assets/sky.webp"),
+    skyTexture,
     s.buildings &&
       fetch(s.buildings).then((response) => {
         if (!response.ok) throw Error("Không tải được dữ liệu công trình.");
@@ -118,6 +125,7 @@ export async function landscape(s, renderer) {
     route,
     road,
     sky,
+    golden,
     water,
     haze,
     normal: water?.material.uniforms.normalSampler?.value,

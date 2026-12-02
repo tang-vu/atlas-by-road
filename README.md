@@ -4,6 +4,10 @@
 
 Atlas by Road is a Vietnamese-language browser travel game. Drive a Ferrari 458 through the Dolomites, steer a bowrider between Hạ Long’s limestone islands or fly a Cessna 172P over the Grand Canyon. All 46 destinations have local elevation, imagery, photographs and a route. The world map covers seven continents, including the Antarctic Peninsula.
 
+Teachers can [create a field trip](https://atlas-by-road-expeditions.tang-vu.chatgpt.site/?classroom=1) at any destination. Learners drive a short transect and answer a sourced geography question. Their shareable result opens independently on the teacher's device, where it can be added to a class ledger and exported as CSV. The FabX adder recomputes the score from browser-reported observations. [Printable lesson](https://atlas-by-road-expeditions.tang-vu.chatgpt.site/field-guide.html)
+
+Choose daylight or golden hour before departure. Sun, scenery reflections and water highlights follow the selected light. C cycles through the chase camera, cockpit and a sightseeing camera on the hood, bow or wing. Each vehicle has its own procedural engine and airflow or spray sounds that respond to driving input.
+
 ## Play locally
 
 From this repository, run the static server and open the printed address in a WebGL 2 browser.

@@ -1,4 +1,5 @@
 import * as T from "three";
+import { engineAudio } from "./engine-audio.js";
 import { landscape } from "./landscape.js";
 import { vehicleModel } from "./vehicles.js";
 import { lightVehicle } from "./vehicle-lighting.js";
@@ -84,63 +85,13 @@ function trackPoint(route, lengths, d) {
       clamp((d - lengths[lo]) / (lengths[hi] - lengths[lo] || 1), 0, 1),
     );
 }
-function engineAudio(mode) {
-  let ctx, gain, osc, filter, noise;
-  return {
-    async enable(on) {
-      if (!on) {
-        if (ctx) await ctx.suspend();
-        return;
-      }
-      if (!ctx) {
-        ctx = new AudioContext();
-        gain = ctx.createGain();
-        filter = ctx.createBiquadFilter();
-        filter.type = "lowpass";
-        filter.frequency.value = 210;
-        gain.gain.value = 0.032;
-        osc = ctx.createOscillator();
-        osc.type = mode === "plane" ? "sawtooth" : "triangle";
-        osc.frequency.value = 42;
-        osc.connect(filter).connect(gain).connect(ctx.destination);
-        osc.start();
-        const buffer = ctx.createBuffer(1, ctx.sampleRate * 3, ctx.sampleRate),
-          samples = buffer.getChannelData(0);
-        let prev = 0;
-        for (let i = 0; i < samples.length; i++) {
-          prev = (prev + 0.08 * (Math.random() * 2 - 1)) / 0.103e1;
-          samples[i] = prev * 1.5;
-        }
-        noise = ctx.createBufferSource();
-        noise.buffer = buffer;
-        noise.loop = true;
-        const wind = ctx.createGain();
-        wind.gain.value = 0.14;
-        noise.connect(wind).connect(ctx.destination);
-        noise.start();
-      }
-      await ctx.resume();
-    },
-    tick(ratio) {
-      if (ctx?.state === "running") {
-        osc.frequency.setTargetAtTime(
-          32 + ratio * (mode === "plane" ? 82 : 110),
-          ctx.currentTime,
-          0.15,
-        );
-        filter.frequency.setTargetAtTime(
-          155 + 450 * ratio,
-          ctx.currentTime,
-          0.15,
-        );
-      }
-    },
-    stop() {
-      if (ctx && ctx.state !== "closed") ctx.close().catch(() => {});
-    },
-  };
-}
-export async function startDrive({ container, scene: spec, callbacks, sound }) {
+export async function startDrive({
+  container,
+  scene: spec,
+  callbacks,
+  sound,
+  light = "day",
+}) {
   const mode = spec.vehicle,
     cfg = settings[mode];
   let renderer;
@@ -167,7 +118,7 @@ export async function startDrive({ container, scene: spec, callbacks, sound }) {
   let env, model;
   try {
     [env, model] = await Promise.all([
-      landscape(spec, renderer),
+      landscape(spec, renderer, light),
       vehicleModel(mode),
     ]);
   } catch (err) {
@@ -177,16 +128,34 @@ export async function startDrive({ container, scene: spec, callbacks, sound }) {
   scene.add(env.group);
   scene.background = env.sky;
   scene.environment = env.sky;
-  scene.backgroundIntensity = 1.03;
-  scene.environmentIntensity = 0.95;
+  scene.backgroundIntensity = env.golden ? 1.12 : 1.03;
+  scene.environmentIntensity = env.golden ? 0.8 : 0.95;
   const fogRange = Math.max(...spec.size);
   scene.fog = new T.FogExp2(
-    env.haze,
-    mode === "plane" ? 0.65 / fogRange : 1.45 / fogRange,
+    env.golden ? 0xd6b99c : env.haze,
+    ((mode === "plane" ? 0.65 : 1.45) * (env.golden ? 1.1 : 1)) / fogRange,
   );
-  scene.add(new T.HemisphereLight(0xe2f2ff, 0xa8a48f, 1.28));
-  const sun = new T.DirectionalLight(0xfff1d9, 1.25);
-  sun.position.set(-320, 650, -420);
+  const skyLight = env.golden
+    ? new T.HemisphereLight(0xc3d5ec, 0x946949, 0.95)
+    : new T.HemisphereLight(0xe2f2ff, 0xa8a48f, 1.28);
+  scene.add(skyLight);
+  const sun = new T.DirectionalLight(
+    env.golden ? 0xffcc90 : 0xfff1d9,
+    env.golden ? 2.2 : 1.25,
+  );
+  if (env.golden) {
+    // Centroid of the sun in the uncompressed HDR panorama, after aligning west.
+    sun.position.set(-0.789, 0.168, 0.591);
+    if (env.water) {
+      const { sunDirection, sunColor, waterColor } =
+        env.water.material.uniforms;
+      sunDirection.value.copy(sun.position).normalize();
+      sunColor.value.copy(sun.color).multiplyScalar(2.8);
+      waterColor.value.setHex(0x2f514d);
+    }
+  } else {
+    sun.position.set(-320, 650, -420);
+  }
   scene.add(sun);
   const harbour = spec.texture.includes("ha-long-bay")
     ? addHaLongFleet(scene, env.route, env.ground)
@@ -200,6 +169,28 @@ export async function startDrive({ container, scene: spec, callbacks, sound }) {
   const waterMask = displaceWater(env.water, vehicle, hull);
   const sternZ = hull?.at(-1)[0] ?? 3.3;
   const seat = new T.Vector3(...rig.eye);
+  const mountSpecs = {
+    car: {
+      eye: [0, 0.96, -1.12],
+      tilt: -0.055,
+      yaw: 0,
+      label: "Camera trên nắp ca-pô",
+    },
+    boat: {
+      eye: [0, 1.04, -1.32],
+      tilt: -0.1,
+      yaw: 0,
+      label: "Camera ở mũi ca nô",
+    },
+    plane: {
+      eye: [3.85, 2.58, 1.65],
+      tilt: -0.19,
+      yaw: 0.17,
+      label: "Camera trên cánh phải",
+    },
+  };
+  const mount = mountSpecs[mode],
+    mountEye = new T.Vector3(...mount.eye);
   const headRotation = new T.Euler(0, 0, 0, "YXZ");
   const headQuaternion = new T.Quaternion();
   const worldUp = new T.Vector3(0, 1, 0);
@@ -223,6 +214,7 @@ export async function startDrive({ container, scene: spec, callbacks, sound }) {
     paused = false,
     guided = false,
     cockpit = false,
+    mounted = false,
     ended = false,
     disposed = false;
   let frame = 0,
@@ -234,6 +226,9 @@ export async function startDrive({ container, scene: spec, callbacks, sound }) {
     zoom = 1,
     lastWarn = 0,
     travelled = 0,
+    surveyFrontier = startDistance,
+    surveyMeters = 0,
+    manualSurveyMeters = 0,
     lastSteer = 0;
   const lookAhead = trackPoint(
     route,
@@ -363,7 +358,7 @@ export async function startDrive({ container, scene: spec, callbacks, sound }) {
     return Math.hypot(a.x - b.x, a.y - b.y);
   };
   function zoomBy(factor) {
-    if (!cockpit) zoom = clamp(zoom * factor, 0.64, 1.8);
+    if (!cockpit && !mounted) zoom = clamp(zoom * factor, 0.64, 1.8);
   }
   renderer.domElement.addEventListener(
     "pointerdown",
@@ -406,7 +401,7 @@ export async function startDrive({ container, scene: spec, callbacks, sound }) {
   renderer.domElement.addEventListener(
     "wheel",
     (e) => {
-      if (cockpit) return;
+      if (cockpit || mounted) return;
       e.preventDefault();
       const pixels =
         e.deltaY *
@@ -570,6 +565,20 @@ export async function startDrive({ container, scene: spec, callbacks, sound }) {
       track.index,
       mode === "car" ? 22 : Math.min(30, route.length),
     );
+    const forward = Math.max(0, track.along - surveyFrontier);
+    surveyFrontier = Math.max(surveyFrontier, track.along);
+    if (
+      !blocked &&
+      track.distance < (mode === "car" ? 11 : mode === "boat" ? 65 : 280)
+    ) {
+      const covered = Math.min(forward, speed * dt);
+      surveyMeters += covered;
+      if (
+        !guided &&
+        (gas || brake || steering || keys.has("KeyR") || keys.has("KeyF"))
+      )
+        manualSurveyMeters += covered;
+    }
     const base = env.ground(x, z);
     if (mode === "plane") {
       const change = (keys.has("KeyR") ? 1 : 0) - (keys.has("KeyF") ? 1 : 0);
@@ -697,12 +706,17 @@ export async function startDrive({ container, scene: spec, callbacks, sound }) {
       wake.material.uniforms.strength.value = clamp(speed / 8, 0, 1);
     }
     const yaw = -heading + camYaw;
-    if (cockpit) {
+    if (cockpit || mounted) {
       camera.position
-        .copy(seat)
+        .copy(mounted ? mountEye : seat)
         .applyQuaternion(vehicle.quaternion)
         .add(vehicle.position);
-      headRotation.set(camPitch + (rig.tilt ?? 0), camYaw, 0, "YXZ");
+      headRotation.set(
+        camPitch + (mounted ? mount.tilt : (rig.tilt ?? 0)),
+        camYaw + (mounted ? mount.yaw : 0),
+        0,
+        "YXZ",
+      );
       camera.quaternion
         .copy(vehicle.quaternion)
         .multiply(headQuaternion.setFromEuler(headRotation));
@@ -759,6 +773,8 @@ export async function startDrive({ container, scene: spec, callbacks, sound }) {
       ratio: speed / cfg.max,
       heading: ((Math.round(T.MathUtils.radToDeg(heading)) % 360) + 360) % 360,
       distance: Math.max(0, total - track.along),
+      surveyMeters,
+      manualSurveyMeters,
       gate: Math.min(gateIndex, gatesTotal),
       gates: gatesTotal,
       guided,
@@ -785,7 +801,8 @@ export async function startDrive({ container, scene: spec, callbacks, sound }) {
       remaining -= step;
     }
     visual(dt);
-    audio.tick(speed / cfg.max);
+    const throttle = guided ? 0.6 : keys.has("KeyW") ? 1 : 0;
+    audio.tick(speed, cfg.max, throttle, cockpit);
     if (now - hudTime > 120) {
       hudTime = now;
       updateHud();
@@ -805,10 +822,16 @@ export async function startDrive({ container, scene: spec, callbacks, sound }) {
     guide,
     resetToRoute,
     view() {
-      cockpit = !cockpit;
+      const toMount = cockpit;
+      cockpit = !cockpit && !mounted;
+      mounted = toMount;
       camYaw = camPitch = 0;
       visual(0, true);
-      return cockpit;
+      return cockpit
+        ? "Góc nhìn buồng lái"
+        : mounted
+          ? mount.label
+          : "Góc nhìn phía sau";
     },
     sound: (on) => audio.enable(on).catch(() => {}),
     pause(on) {

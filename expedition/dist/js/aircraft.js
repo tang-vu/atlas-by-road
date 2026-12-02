@@ -107,6 +107,35 @@ function radioReadout(activeCom, standbyCom, activeNav, standbyNav, height) {
   return readout;
 }
 
+// The fixed upper wing skin overlaps the forward sheet along the spar.
+// Distances are in metres; the dots are flush heads with a 6.4 mm diameter.
+function wingSkin(original) {
+  const material = original.clone();
+  material.onBeforeCompile = (shader) => {
+    shader.vertexShader = "varying vec3 wingPoint; varying float wingUp;\n" +
+      shader.vertexShader.replace("#include <begin_vertex>",
+        "#include <begin_vertex>\nwingPoint = position; wingUp = normal.y;");
+    shader.fragmentShader = "varying vec3 wingPoint; varying float wingUp;\n" +
+      shader.fragmentShader.replace("#include <map_fragment>", `#include <map_fragment>
+        float span=abs(wingPoint.x);
+        float skin=smoothstep(.65,.9,wingUp)*smoothstep(.59,.68,span)*(1.-smoothstep(5.3,5.42,span));
+        float chord=wingPoint.z-(.225+.032*span);
+        float rib=(fract((span-.73)/.55+.5)-.5)*.55;
+        float pixel=max(.0004,max(fwidth(chord),fwidth(span))*.55);
+        float lap=1.-smoothstep(.0007,.0007+pixel,abs(chord));
+        vec2 sparHead=vec2((fract(span/.036+.5)-.5)*.036,chord-.008);
+        vec2 ribHead=vec2(rib,(fract(wingPoint.z/.047+.5)-.5)*.047);
+        vec2 head=dot(sparHead,sparHead)<dot(ribHead,ribHead)?sparHead:ribHead;
+        float radius=length(head);
+        float face=1.-smoothstep(.0024,.0024+pixel,radius);
+        float edge=1.-smoothstep(.0006,.0006+pixel,abs(radius-.0032));
+        float detail=1.-smoothstep(.002,.011,pixel);
+        diffuseColor.rgb*=1.-skin*detail*(.28*lap+.26*edge+.09*face);
+        diffuseColor.rgb+=vec3(.10)*skin*detail*face*smoothstep(.0002,.002,-head.y);`);
+  };
+  return material;
+}
+
 export async function aircraftModel(loadGLB) {
   const { scene } = await loadGLB("assets/models/aircraft.glb");
   const plane = new THREE.Group();
@@ -121,6 +150,9 @@ export async function aircraftModel(loadGLB) {
       });
     }
     if (node.isMesh) {
+      if (node.parent?.name === "airframeStatic" && node.material.name === "wing") {
+        node.material = wingSkin(node.material);
+      }
       const materials = Array.isArray(node.material)
         ? node.material
         : [node.material];

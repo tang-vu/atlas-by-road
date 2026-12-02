@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Phiếu thực địa địa lý · Atlas by Road</title>
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      .sheet {
+        max-width: 800px;
+        margin: auto;
+        padding: clamp(24px, 6vw, 70px) 24px;
+        line-height: 1.55;
+      }
+      .sheet h1 {
+        font-size: clamp(36px, 8vw, 64px);
+        line-height: 1.02;
+        margin: 16px 0;
+      }
+      .sheet h2 {
+        font-size: 24px;
+        margin: 28px 0 8px;
+      }
+      .sheet li {
+        margin-bottom: 8px;
+      }
+      .sheet table {
+        border-collapse: collapse;
+        width: 100%;
+      }
+      .sheet th,
+      .sheet td {
+        padding: 8px;
+        text-align: left;
+        border-bottom: 1px solid #73806c;
+      }
+      .sheet a {
+        color: var(--lime);
+      }
+      .sheet .actions {
+        display: flex;
+        gap: 18px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin: 20px 0;
+      }
+      .write {
+        border-bottom: 1px solid #75836e;
+        min-height: 30px;
+      }
+      @media print {
+        html,
+        body,
+        .sheet {
+          color: #111;
+          background: white;
+        }
+        .sheet {
+          padding: 0;
+          font-size: 11pt;
+        }
+        .sheet h1 {
+          font-size: 29pt;
+        }
+        .sheet h2 {
+          font-size: 15pt;
+          margin: 13px 0 4px;
+        }
+        .sheet .actions {
+          display: none;
+        }
+        .sheet .eyebrow {
+          color: #222;
+        }
+        .sheet li {
+          margin-bottom: 2px;
+        }
+        .sheet p {
+          margin: 5px 0;
+        }
+        @page {
+          size: A4;
+          margin: 15mm;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="sheet">
+      <span class="eyebrow">ATLAS BY ROAD · ĐỊA LÝ</span>
+      <h1>Một chuyến đi, một bằng chứng</h1>
+      <p>
+        Tiết thực hành 10–15 phút theo cặp. Sau chuyến đi, mỗi nhóm chỉ ra một
+        chi tiết nhìn thấy ở một địa danh và dùng nguồn tham khảo để giải thích
+        chi tiết đó.
+      </p>
+      <div class="actions">
+        <a href="./?classroom=1">Mở bàn giáo viên</a
+        ><button class="outline" onclick="window.print()">
+          In phiếu / lưu PDF
+        </button>
+      </div>
+      <h2>Chuẩn bị chuyến đi</h2>
+      <ol>
+        <li>
+          Chọn một điểm khảo sát trong bàn giáo viên. Tạo liên kết rồi gửi cùng
+          một liên kết cho các nhóm qua kênh của lớp.
+        </li>
+        <li>
+          Cho các nhóm dự đoán một đặc điểm địa hình hoặc kiến trúc. Một bạn
+          điều khiển phương tiện, bạn còn lại theo dõi địa hình và ảnh chụp.
+        </li>
+        <li>
+          Đi dọc tuyến tới khi mở được phiếu quan sát. Mỗi nhóm chọn câu trả
+          lời, đọc lời giải và nguồn, rồi gửi liên kết kết quả về cho giáo viên.
+        </li>
+        <li>
+          Mở từng phiếu trên cùng một trình duyệt, lưu vào sổ và xuất CSV theo
+          mã chuyến. Cho hai nhóm đối chiếu bằng chứng trước khi kết luận.
+        </li>
+      </ol>
+      <h2>Phiếu của nhóm</h2>
+      <p>Địa danh và mã chuyến</p>
+      <div class="write"></div>
+      <p>Trước khi lái, nhóm dự đoán sẽ thấy gì?</p>
+      <div class="write"></div>
+      <p>Chi tiết nào trên ảnh hoặc địa hình giúp nhóm chọn đáp án?</p>
+      <div class="write"></div>
+      <p>Nguồn tham khảo giải thích chi tiết đó như thế nào?</p>
+      <div class="write"></div>
+      <h2>Đọc kết quả</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Thành phần</th>
+            <th>Điểm</th>
+            <th>Căn cứ</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Khảo sát</td>
+            <td>30</td>
+            <td>
+              Hoàn thành quãng đường của phương tiện, có thể dùng trợ lái.
+            </td>
+          </tr>
+          <tr>
+            <td>Điều khiển tay</td>
+            <td>0–30</td>
+            <td>Tỷ lệ quãng khảo sát đi bằng phím hoặc nút điều khiển.</td>
+          </tr>
+          <tr>
+            <td>Quan sát</td>
+            <td>0 hoặc 40</td>
+            <td>Đối chiếu lựa chọn với đáp án địa lý.</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>
+        Học sinh dùng trợ lái vẫn có thể đạt đủ điểm quan sát. Khi đánh giá kiến
+        thức địa lý, hãy đọc riêng cột điểm quan sát và phần giải thích của
+        nhóm.
+      </p>
+    </main>
+  </body>
+</html>
