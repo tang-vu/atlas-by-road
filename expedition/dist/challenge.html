@@ -56,23 +56,25 @@
         <div class="map-heading"><h2 id="map-title" data-t="mapTitle">Đặt ghim của bạn</h2>
           <div class="zoom"><button type="button" id="out" aria-label="Thu nhỏ">−</button><button type="button" id="in" aria-label="Phóng to">+</button></div>
         </div>
+        <button type="button" id="expand-map" aria-haspopup="dialog" aria-controls="expanded-map" aria-expanded="false">Mở rộng bản đồ</button>
         <div class="map-stage" id="stage">
           <div id="map"></div>
           <span class="zoom-level" id="scale">1×</span>
         </div>
+        <p class="selection" id="selection" role="status"></p>
+        <p id="distance" class="distance" role="status" hidden></p>
+        <p id="rival-round" hidden></p>
+        <button type="button" class="primary" id="confirm" disabled data-t="confirm">Chốt vị trí</button>
+        <button type="button" class="primary" id="next" hidden></button>
         <p id="map-description" class="hint"></p>
         <details id="manual"><summary data-t="coordinates">Nhập tọa độ</summary>
+          <p class="hint" data-t="mapKeys"></p>
           <form id="coord-form">
             <label><span data-t="latitude">Vĩ độ</span><input id="lat" type="number" step="any" min="-90" max="90" required placeholder="−90 … 90"></label>
             <label><span data-t="longitude">Kinh độ</span><input id="lon" type="number" step="any" min="-180" max="180" required placeholder="−180 … 180"></label>
             <button type="submit" data-t="placePin">Đặt ghim</button>
           </form>
         </details>
-        <p class="selection" id="selection" role="status"></p>
-        <p id="distance" class="distance" role="status" hidden></p>
-        <p id="rival-round" hidden></p>
-        <button type="button" class="primary" id="confirm" disabled data-t="confirm">Chốt vị trí</button>
-        <button type="button" class="primary" id="next" hidden></button>
       </section>
     </section>
     <section class="summary" id="summary" hidden aria-labelledby="finish-title">
@@ -100,6 +102,9 @@
         <p id="receipt-line" hidden><a id="exact-block" data-t="exactBlock">Kiểm chứng khối nguồn đang hiển thị</a> · <a id="receipt" data-t="receipt">Mở lộ trình và tải biên nhận của ngày này</a></p>
       </details>
     </section>
+    <dialog id="expanded-map" aria-label="Mở rộng bản đồ">
+      <button type="button" id="close-map">Đóng bản đồ mở rộng</button>
+    </dialog>
     <dialog id="pin-review"></dialog>
     <noscript>Hãy bật JavaScript để chơi. Enable JavaScript to play.</noscript>
   </main>

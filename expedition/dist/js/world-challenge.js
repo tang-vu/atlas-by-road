@@ -1,3 +1,4 @@
+import {installMapView} from './challenge-map-view.js';
 import {worldMap} from './maps.js';
 import {getDailyTour, tourReceipt, validTourDate, courseRecord} from './tapeout.js';
 import {receiptUrl as exactReceiptUrl} from './course-receipt-link.js';
@@ -85,8 +86,9 @@ const en = {
   formula:'Distance follows a great circle. Each round awards 1,000 × exp(−distance in km ÷ 1,600), rounded to the nearest point.',
   loading:'Opening the challenge…',invalid:'That date is invalid. Use a real calendar date in YYYY-MM-DD format.',
   today:'Open today’s challenge',failed:'The course could not load. Retry when the atlas is available.',retry:'Retry',
-  zoomIn:'Zoom in around your pin',zoomOut:'Zoom out',mapLabel:'World map for placing a guess',
-  mapHelp:'Tap or click the map. Use arrows for 5°, Shift + arrows for 0.5°, and Enter to lock your pin.',
+  expand:'Expand map',closeMap:'Close expanded map',zoomIn:'Zoom in',zoomOut:'Zoom out',mapLabel:'World map for placing a guess',
+  mapHelp:'Tap to place a pin. Pinch or use + to zoom in, then drag to explore.',
+  mapKeys:'On the map, arrow keys move your pin 5°, or 0.5° with Shift. Alt + arrows pans. Use + and − to zoom, Home for the whole world and Enter to lock your guess.',
   mapLoading:'Loading country outlines. You can already place a pin or enter coordinates.',mapMissing:'Country outlines are unavailable. Use the grid or enter latitude and longitude.',resultTitle:'Your pin and the landmark',
   resultHelp:'The amber circle is your guess. The green diamond marks the landmark.',
   emptyPin:'Choose a point to enable your guess.',yourPin:'Your pin',actualPin:'Landmark',againNext:'Next photograph',
@@ -125,8 +127,9 @@ const vi = {
   formula:'Khoảng cách được đo theo đường tròn lớn. Mỗi lượt nhận 1.000 × exp(−khoảng cách theo km ÷ 1.600) điểm, làm tròn đến số nguyên gần nhất.',
   loading:'Đang mở thử thách…',invalid:'Ngày không hợp lệ. Hãy dùng một ngày có thực theo định dạng YYYY-MM-DD.',
   today:'Mở thử thách hôm nay',failed:'Chưa tải được bộ ảnh. Hãy thử lại khi truy cập được Atlas.',retry:'Thử lại',
-  zoomIn:'Phóng to quanh ghim',zoomOut:'Thu nhỏ',mapLabel:'Bản đồ thế giới để đặt ghim',
-  mapHelp:'Chạm hoặc nhấp lên bản đồ. Dùng mũi tên để dịch 5°, Shift + mũi tên để dịch 0,5° và Enter để chốt ghim.',
+  expand:'Mở rộng bản đồ',closeMap:'Đóng bản đồ mở rộng',zoomIn:'Phóng to',zoomOut:'Thu nhỏ',mapLabel:'Bản đồ thế giới để đặt ghim',
+  mapHelp:'Chạm để đặt ghim. Dùng hai ngón hoặc nút + để phóng to, rồi kéo để xem vùng khác.',
+  mapKeys:'Trên bản đồ, phím mũi tên dịch ghim 5°, giữ Shift để dịch 0,5°. Alt và mũi tên để di chuyển bản đồ. Dùng + và − để thu phóng, Home để xem toàn thế giới, Enter để chốt ghim.',
   mapLoading:'Đang tải đường biên các nước. Bạn có thể đặt ghim hoặc nhập tọa độ ngay.',mapMissing:'Chưa tải được đường biên các nước. Hãy dùng lưới bản đồ hoặc nhập tọa độ.',resultTitle:'Ghim và địa danh',
   resultHelp:'Hình tròn màu hổ phách là ghim của bạn. Hình thoi màu xanh là vị trí địa danh.',
   emptyPin:'Chọn một điểm để chốt vị trí.',yourPin:'Ghim của bạn',actualPin:'Địa danh',againNext:'Ảnh tiếp theo',
@@ -143,13 +146,11 @@ const vi = {
 };
 
 const byId = id => document.getElementById(id);
-const clamp = (n, low, high) => Math.min(high, Math.max(low, n));
 const xy = ([lat, lon]) => [(lon + 180) * 2, (82 - lat) * 2];
 const actual = p => [p.lat, p.lon];
 
 function markerMap(svg, tr, choose, getPin, isLocked) {
-  let zoom = 1;
-  let bounds = [0, -16, 720, 360];
+  let unitsPerPixel = 1;
   const shape = (tag, attrs) => {
     const node = document.createElementNS(svg.namespaceURI, tag);
     for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
@@ -161,7 +162,7 @@ function markerMap(svg, tr, choose, getPin, isLocked) {
   for (let y = 44; y < 344; y += 60) lines.push('M0 ' + y + 'h720');
   grid.setAttribute('d', lines.join(''));
   const pins = shape('g', {'aria-hidden':'true'});
-  svg.append(grid, pins);
+  svg.append(shape('rect', {x:0,y:-16,width:720,height:360,fill:'#1b3440','aria-hidden':'true'}), grid, pins);
   svg.setAttribute('tabindex', '0');
   svg.setAttribute('role', 'group');
   svg.setAttribute('aria-label', tr.mapLabel);
@@ -181,53 +182,22 @@ function markerMap(svg, tr, choose, getPin, isLocked) {
     const [x, y] = xy(pin);
     if (target) pins.append(track(pin,target,'track'));
     if (target && rival) pins.append(track(rival,target,'track rival-track'));
-    pins.append(shape('circle', {class:'guess', cx:x, cy:y, r:(target ? 9 : 6) / zoom}));
+    pins.append(shape('circle', {class:'guess', cx:x, cy:y, r:(target ? 8 : 5.5) * unitsPerPixel}));
     if (target) {
       const [cx, cy] = xy(target);
-      const r = 6 / zoom;
+      const r = 6 * unitsPerPixel;
       pins.append(shape('path', {class:'actual', d:'M' + cx + ' ' + (cy-r) + 'l' + r + ' ' + r + 'l-' + r + ' ' + r + 'l-' + r + ' -' + r + 'Z'}));
     }
     if (target && rival) {
-      const [rx,ry] = xy(rival), r = 10 / zoom;
+      const [rx,ry] = xy(rival), r = 9 * unitsPerPixel;
       pins.append(shape('path',{class:'rival-pin',d:'M'+rx+' '+(ry-r)+'l'+r+' '+(r*1.8)+'h'+(-2*r)+'Z'}));
     }
   }
-  function scale(value, center = getPin()) {
-    zoom = clamp(value, 1, 8);
-    const [cx, cy] = center ? xy(center) : [bounds[0] + bounds[2]/2, bounds[1] + bounds[3]/2];
-    const w = 720 / zoom, h = 360 / zoom;
-    bounds = [clamp(cx - w/2, 0, 720-w), clamp(cy - h/2, -16, 344-h), w, h];
-    svg.setAttribute('viewBox', bounds.join(' '));
-    byId('out').disabled = zoom === 1;
-    byId('in').disabled = zoom === 8;
-    byId('scale').textContent = zoom + '×';
-    draw(visiblePin, visibleTarget, visibleRival);
-  }
-  svg.addEventListener('click', event => {
-    if (isLocked()) return;
-    const matrix = svg.getScreenCTM();
-    if (!matrix) return;
-    const pt = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
-    choose([clamp(82-pt.y/2,-90,90), clamp(pt.x/2-180,-180,180)]);
-  });
-  svg.addEventListener('keydown', event => {
-    if (isLocked()) return;
-    if (event.key === 'Enter' && getPin()) {
-      event.preventDefault(); byId('confirm').click(); return;
-    }
-    const axes = {ArrowUp:[1,0],ArrowDown:[-1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]};
-    if (!Object.hasOwn(axes, event.key)) return;
-    event.preventDefault();
-    const old = getPin() || [0,0];
-    const delta = event.shiftKey ? 0.5 : 5;
-    const pin = [clamp(old[0] + axes[event.key][0]*delta,-90,90), ((old[1] + axes[event.key][1]*delta + 540)%360)-180];
-    choose(pin);
-    if (zoom > 1) scale(zoom, pin);
-  });
-  byId('in').onclick = () => scale(zoom*2);
-  byId('out').onclick = () => scale(zoom/2);
-  scale(1);
-  return {draw, reset:() => scale(1), center:pin => scale(zoom,pin)};
+  const view = installMapView(svg,{choose,getPin,isLocked,resolutionChanged(value) {
+    unitsPerPixel = value;
+    draw(visiblePin,visibleTarget,visibleRival);
+  }});
+  return {...view,draw};
 }
 
 async function readJson(path) {
@@ -539,15 +509,50 @@ async function play() {
     }
     map?.reset(); map?.draw(pin,revealed ? actual(p) : null,revealed && rival ? rival[i] : null);
   }
+  const playArea = byId('play'), enlarged = byId('expanded-map'), expand = byId('expand-map');
+  const inlinePosition = document.createComment('challenge play area');
+  playArea.before(inlinePosition);
+  expand.textContent = tr.expand;
+  byId('close-map').textContent = tr.closeMap;
+  enlarged.setAttribute('aria-label',tr.expand);
+  function restoreMap() {
+    if (playArea.parentNode !== enlarged) return;
+    inlinePosition.after(playArea);
+    expand.setAttribute('aria-expanded','false');
+    map?.resize();
+  }
+  function closeMap(restoreFocus = true) {
+    if (!enlarged.open) return;
+    enlarged.close();
+    restoreMap();
+    if (restoreFocus) expand.focus();
+  }
+  expand.onclick = () => {
+    if (enlarged.open) return;
+    enlarged.append(playArea);
+    expand.setAttribute('aria-expanded','true');
+    enlarged.showModal();
+    map?.resize();
+    byId('map').querySelector('svg')?.focus({preventScroll:true});
+  };
+  byId('close-map').onclick = () => closeMap();
+  enlarged.addEventListener('cancel', event => { event.preventDefault(); closeMap(); });
+  enlarged.addEventListener('close', () => { if (!enlarged.open) restoreMap(); });
+  function focusPhoto() {
+    byId('round').focus({preventScroll:true});
+    byId('photo').closest('figure').scrollIntoView({block:'start'});
+  }
   byId('photo').onerror = () => { show('photo',false); show('photo-missing',true); byId('clue-wrap').open = true; };
   byId('photo').onload = () => { show('photo',true); show('photo-missing',false); };
   byId('coord-form').onsubmit = event => {
     event.preventDefault();
     const pin = [byId('lat').valueAsNumber,byId('lon').valueAsNumber];
-    select(pin); if (validPin(pin)) map?.center(pin);
+    select(pin);
+    if (validPin(pin)) { map?.center(pin); byId('confirm').focus(); }
   };
   byId('confirm').onclick = () => {
     if (locked() || !validPin(pending)) return;
+    closeMap(false);
     passportLog.discover(tour.stops[state.step].id);
     state.guesses.push(pending); pending = null;
     if (state.guesses.length === 3 && (!state.best || total(state.guesses) > total(state.best))) state.best = [...state.guesses];
@@ -562,17 +567,19 @@ async function play() {
   };
   byId('next').onclick = () => {
     if (state.step >= 3 || !locked()) return;
+    closeMap(false);
     state.step++; pending = null;
     if(state.step===3)historyStore.remember(state.guesses);
     save(true); render();
-    (state.step === 3 ? byId('finish-title') : byId('map').querySelector('svg') || byId('round')).focus();
+    if (state.step === 3) byId('finish-title').focus();
+    else focusPhoto();
   };
   byId('round').tabIndex = -1;
   byId('replay').onclick = () => {
     historyStore.remember(state.guesses,true);
     state = {...state,step:0,guesses:[]}; pending = null;
     show('share-url',false); write('share-note',''); write('postcard-note',''); byId('postcard-reveal').checked = false;
-    save(true); render(); byId('round').focus();
+    save(true); render(); focusPhoto();
   };
   async function copyLink(url, message) {
     try { await navigator.clipboard.writeText(url); show('share-url',false); write('share-note',message); }
@@ -634,7 +641,7 @@ async function play() {
   show('loading',false); show('scoreboard',true); show('tools',true); render();reviewFromLink();
   const geography = document.createElement('div');
   worldMap(geography,[],() => {}).then(() => {
-    svg.prepend(...geography.querySelectorAll('path.country'));
+    svg.querySelector('.grid-line').before(...geography.querySelectorAll('path.country'));
     mapStatus = 'ready';
   }).catch(() => {
     mapStatus = 'failed'; byId('manual').open = true;

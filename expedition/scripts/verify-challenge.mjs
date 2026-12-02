@@ -9,10 +9,24 @@ import {recentUtcDates,weekResults} from '../dist/js/challenge-week.js';
 import {lastFinish,resultTripUrl,samePins} from '../dist/js/challenge-finish.js';
 import {decodeStory,encodeStory} from '../dist/js/itinerary-story.js';
 import {arcPoints,splitWrappedArc} from '../dist/js/itinerary-geo.js';
+import {mapFrame} from '../dist/js/challenge-map-view.js';
 
 const read = async path => JSON.parse(await readFile(new URL('../dist/' + path,import.meta.url),'utf8'));
 const places = await read('data/places.json');
 const names = await read('data/challenge-en.json');
+for(const size of [{width:256,height:128}, {width:290,height:490}, {width:680,height:230}]) {
+  assert.deepEqual(mapFrame(size,1).bounds,[0,-16,720,360]);
+  for(const zoom of [1.25,2,5.38,8]){
+    for(const focus of [[0,-16],[720,344],[365,165]]){
+      const {bounds:[x,y,w,h],units,center}=mapFrame(size,zoom,focus);
+      assert.ok(x>=0 && y>=-16 && x+w<=720.000001 && y+h<=344.000001);
+      assert.ok(Math.abs(Math.max(w/size.width,h/size.height)-units)<1e-9);
+      assert.deepEqual(center,[x+w/2,y+h/2]);
+      if(focus[0]===0)assert.deepEqual([x,y],[0,-16]);
+      if(focus[0]===720)assert.ok(Math.abs(x+w-720)<1e-9 && Math.abs(y+h-344)<1e-9);
+    }
+  }
+}
 const hunt = {title:'Qua biển 🧭',stops:places.slice(0,3).map((p,i)=>({id:p.id,clue:i ? '' : 'Tìm đường giữa hai vách đá.'}))};
 const code = encodeHunt(hunt);
 assert.deepEqual(decodeHunt(code,places),hunt);

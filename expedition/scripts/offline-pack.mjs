@@ -50,6 +50,7 @@ const files = new Set([
     "voyages",
     "voyage-postcard",
     "world-challenge",
+    "challenge-map-view",
     "challenge-finish",
     "challenge-review",
     "course-receipt",
