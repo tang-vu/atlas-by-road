@@ -1,6 +1,14 @@
 export const reportPrefix = "atlas-field-report-v1-";
 export const groupPrefix = "atlas-field-group-v1-";
 export const groupPattern = /^[A-Z0-9]{4,12}$/;
+export function parseAssignment(raw) {
+  const parts = typeof raw === "string" ? raw.split(".") : [];
+  const [place, group, parent] = parts;
+  if ((parts.length !== 2 && parts.length !== 3) ||
+      !/^[a-z0-9-]+$/.test(place) || !groupPattern.test(group) ||
+      (parts.length === 3 && !groupPattern.test(parent))) return null;
+  return { place, group, parent: parent || null };
+}
 const targets = { car: 55, boat: 70, plane: 230 };
 export const surveyTarget = (scene) => targets[scene.vehicle];
 
@@ -70,7 +78,8 @@ export function reviewReports(text, parse, storage, filter = "") {
     const existing = storage.getItem(key);
     const assigned = storage.getItem(groupPrefix + report.group);
     let reason;
-    if (assigned && assigned !== report.p.id + "." + report.group)
+    const assignment = parseAssignment(assigned);
+    if (assigned && (assignment?.place !== report.p.id || assignment.group !== report.group))
       reason = "Địa danh khác với chuyến đã giao.";
     if (
       entries.some((e) => e.report.raw !== report.raw) ||

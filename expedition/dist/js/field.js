@@ -1,7 +1,9 @@
 import { evaluateFieldScore } from "./tapeout.js";
+import { openPilot } from "./field-pilot.js";
 import {
   groupPattern,
   groupPrefix,
+  parseAssignment,
   parseReport,
   reportPrefix,
   reviewReports,
@@ -51,7 +53,7 @@ function put(key, value) {
   }
 }
 
-function wireCopy(selector, value, toast) {
+export function wireCopy(selector, value, toast) {
   const input = $(selector);
   input.value = value;
   input.nextElementSibling.onclick = async () => {
@@ -122,6 +124,13 @@ export function createFieldDesk({
   }
 
   const parse = (raw) => parseReport(raw, byId, scenes);
+  const assignments = () => readEntries(groupPrefix).map(parseAssignment)
+    .filter(a => a && byId.has(a.place));
+  const reports = () => readEntries(reportPrefix).map(parse).filter(Boolean);
+  const pilot = (lesson) => openPilot({
+    lesson, places, assignments, reports, newCode, modal, title, safe,
+    ledger, copyBox, wireCopy, toast, recordUrl, download,
+  });
 
   function points(r, n) {
     return {
@@ -132,11 +141,7 @@ export function createFieldDesk({
 
   function teacher(selected = "ha-long-bay", activeGroup = null) {
     history.replaceState(null, "", new URL("./?classroom=1", location.href));
-    const known = readEntries(groupPrefix)
-      .map((s) => s?.split("."))
-      .filter(
-        (a) => a?.length === 2 && byId.has(a[0]) && groupPattern.test(a[1]),
-      );
+    const known = assignments();
     modal(
       title("BÀN GIÁO VIÊN", "Tạo chuyến thực địa") +
         "<p>Chọn điểm đến và gửi liên kết cho lớp. Học sinh khảo sát tuyến đường rồi trả lời một câu hỏi từ ảnh thực địa.</p>" +
@@ -156,14 +161,14 @@ export function createFieldDesk({
         '</select><button class="primary" id="field-new">Tạo liên kết cho lớp</button><div id="field-assignment"></div>' +
         '<div class="field-links"><button class="text-btn" id="field-ledger">Sổ kết quả</button>' +
         '<a href="field-guide.html" target="_blank" rel="noopener">Phiếu dạy học ↗</a>' +
-        '<a href="./#offline">Tải atlas ngoại tuyến</a></div>' +
+        '<a href="./#offline">Tải atlas ngoại tuyến</a><button class="text-btn" id="field-sample">Xem sổ minh họa</button></div>' +
         (known.length
           ? "<details><summary>Chuyến đã tạo (" +
             known.length +
             ')</summary><div class="field-list">' +
             known
               .map(
-                ([pid, g]) =>
+                ({place: pid, group: g}) =>
                   '<button data-lesson="' +
                   pid +
                   "." +
@@ -184,9 +189,11 @@ export function createFieldDesk({
       activeGroup = group;
       $("#field-assignment").innerHTML =
         copyBox("field-url", "Liên kết chuyến " + group) +
-        '<button class="text-btn" id="field-preview">Mở như học sinh →</button>';
+        '<div class="field-links"><button class="text-btn" id="field-preview">Mở như học sinh</button>' +
+        (known.some(a => a.group === group) ? '<button class="text-btn" id="field-pilot">Tổng kết buổi dạy</button>' : '') + '</div>';
       wireCopy("#field-url", recordUrl(pid, group), toast);
       $("#field-preview").onclick = () => brief(pid, group);
+      if ($("#field-pilot")) $("#field-pilot").onclick = () => pilot(known.find(a => a.group === group));
     };
     if (activeGroup) assignment(selected, activeGroup);
     select.onchange = () => {
@@ -200,6 +207,7 @@ export function createFieldDesk({
       teacher(select.value, g);
     };
     $("#field-ledger").onclick = () => ledger(activeGroup || "");
+    $("#field-sample").onclick = sample;
     document.querySelectorAll("[data-lesson]").forEach((btn) => {
       btn.onclick = () => teacher(...btn.dataset.lesson.split("."));
     });
@@ -528,7 +536,7 @@ export function createFieldDesk({
     input.focus();
   }
 
-  function summaryHTML(rows, bank) {
+  function summaryHTML(rows, bank, expanded = false) {
     const { count, correct, average, questions } = summarizeReports(
       rows,
       bank,
@@ -542,7 +550,7 @@ export function createFieldDesk({
       metric("Quan sát đúng", correct + "/" + count) +
       metric("Điểm trung bình", average.toLocaleString("vi") + "/100") +
       "</dl>" +
-      '<details class="ledger-questions"><summary>Câu trả lời theo địa danh</summary>' +
+      '<details class="ledger-questions"' + (expanded ? " open" : "") + '><summary>Câu trả lời theo địa danh</summary>' +
       questions
         .map(
           ({ place, note, votes, misses }) =>
@@ -567,7 +575,9 @@ export function createFieldDesk({
             (misses
               ? misses + " phiếu chọn đáp án khác"
               : "Tất cả phiếu đều trả lời đúng") +
-            "</small></section>",
+            '</small><details class="reteach"><summary>Xem ảnh và lời giải để chữa bài</summary>' +
+            '<img loading="lazy" class="field-photo" src="' + safe(place.image) + '" alt="' + safe(place.name) + '">' +
+            '<p>' + safe(note.explanation) + '</p>' + source(note) + '</details></section>',
         )
         .join("") +
       "</details>"
@@ -583,6 +593,31 @@ export function createFieldDesk({
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
+  async function sample() {
+    history.replaceState(null, "", new URL("./?classroom=sample", location.href));
+    modal(title("SỔ MINH HỌA · SAMPLE CLASSROOM", "Hạ Long · 8 phiếu minh họa") +
+      '<p id="sample-results" role="status">Đang mở sổ minh họa…</p></div>');
+    const loading = $("#sample-results");
+    try {
+      const bank = await notes();
+      if (!loading.isConnected || !$("#dialog").open) return;
+      const rows = [0, 0, 1, 0, 1, 0, 0, 1].map((answer, i) =>
+        parse("1.ha-long-bay.SAMPLE." + String(i + 1).padStart(10, "0") + ".70." + answer));
+      modal(title("SỔ MINH HỌA · SAMPLE CLASSROOM", "Hạ Long · 8 phiếu minh họa") +
+        '<p lang="en">Five of eight example reports chose basalt. Revisit the photograph with the class and ask how water shapes limestone towers.</p>' +
+        summaryHTML(rows, bank, true) +
+        '<p>Đây là dữ liệu giả lập để xem thử. Sổ lớp của bạn được lưu riêng trên thiết bị.</p>' +
+        '<div class="field-links"><button class="primary" id="sample-teacher">Tạo chuyến cho lớp thật</button>' +
+        '<a href="field-guide.html">Phiếu dạy học</a></div></div>');
+      $("#sample-teacher").onclick = () => teacher();
+    } catch {
+      if (loading.isConnected) {
+        loading.innerHTML = 'Chưa tải được câu hỏi. <button class="outline">Thử lại</button>';
+        loading.querySelector("button").onclick = sample;
+      }
+    }
+  }
+
   async function ledger(filter = "") {
     if (filter && !groupPattern.test(filter)) {
       invalid();
@@ -591,20 +626,15 @@ export function createFieldDesk({
     const u = new URL("./?classroom=1", location.href);
     u.searchParams.set("ledger", filter);
     history.replaceState(null, "", u);
-    const reports = readEntries(reportPrefix).map(parse).filter(Boolean);
-    const assignedGroups = readEntries(groupPrefix)
-      .map((raw) => raw?.split("."))
-      .filter(
-        (pair) =>
-          pair?.length === 2 && byId.has(pair[0]) && groupPattern.test(pair[1]),
-      )
-      .map((pair) => pair[1]);
+    const allReports = reports();
+    const known = assignments();
+    const lesson = known.find(a => a.group === filter);
     const groups = [
-      ...new Set([filter, ...assignedGroups, ...reports.map((r) => r.group)]),
+      ...new Set([filter, ...known.map(a => a.group), ...allReports.map((r) => r.group)]),
     ]
       .filter(Boolean)
       .sort();
-    const rows = reports.filter((r) => !filter || r.group === filter);
+    const rows = allReports.filter((r) => !filter || r.group === filter);
     modal(
       title("BÀN GIÁO VIÊN", "Sổ kết quả") +
         "<p>Sổ lưu phiếu trên trình duyệt này. Bạn có thể nhập các liên kết học sinh gửi trong một lượt.</p>" +
@@ -619,11 +649,14 @@ export function createFieldDesk({
               "</option>",
           )
           .join("") +
-        '</select><button class="primary" id="field-import">Nhập nhiều phiếu</button><div id="field-rows"></div><div class="field-links"><button class="text-btn" id="field-teacher">Bàn giáo viên</button></div></div>',
+        '</select><button class="primary" id="field-import">Nhập nhiều phiếu</button>' +
+        (lesson ? '<div class="field-links"><button class="outline" id="ledger-pilot">Tổng kết buổi dạy</button></div>' : '') +
+        '<div id="field-rows"></div><div class="field-links"><button class="text-btn" id="field-teacher">Bàn giáo viên</button></div></div>',
     );
     $("#field-import").onclick = () => importPanel(filter);
     $("#field-filter").onchange = (e) => ledger(e.target.value);
     $("#field-teacher").onclick = () => teacher();
+    if (lesson) $("#ledger-pilot").onclick = () => pilot(lesson);
     const container = $("#field-rows");
     if (!rows.length) {
       container.innerHTML =
@@ -711,6 +744,12 @@ export function createFieldDesk({
 
   return {
     teacher,
+    sample,
+    openPilotGroup(group) {
+      const lesson = assignments().find(a => a.group === group);
+      if (lesson) pilot(lesson);
+      else teacher();
+    },
     brief,
     ledger,
     progress,

@@ -94,22 +94,48 @@ function outputNumber(hex) {
   return parseInt(hex.slice(0, 2), 16) + 256 * parseInt(hex.slice(2), 16);
 }
 
+// Release 1 uses these stable continent groups. Future catalog additions and
+// translated place names must not change the itinerary in a teacher's link.
+const releaseGroups = [
+  'angkor-wat bagan borobudur bromo great-wall ha-long-bay mount-fuji petra sigiriya taj-mahal',
+  'ait-benhaddou avenue-baobabs kilimanjaro lalibela pyramids sossusvlei table-mountain victoria-falls',
+  'geirangerfjord giants-causeway gullfoss matterhorn meteora mont-saint-michel neuschwanstein plitvice sella-pass',
+  'chichen-itza delicate-arch grand-canyon moraine-lake niagara pitons tikal',
+  'iguazu machu-picchu perito-moreno salar-uyuni torres-paine',
+  'bora-bora milford-sound rano-raraku twelve-apostles uluru whitehaven',
+  'lemaire-channel'
+];
+const regionById = new Map(releaseGroups.flatMap((group, i) => group.split(' ').map(id => [id, i])));
+
 function selectStops(places, outputs) {
-  // Machine ordering on stable IDs also works when two players use different browser locales.
-  const pool = [...places].sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+  const byId = new Map(places.map(place => [place.id, place]));
+  const pool = [...regionById.keys()].sort();
   const usedContinents = new Set();
   const stops = [];
   for (const hex of outputs) {
     if (!pool.length) break;
-    const newContinents = pool.filter(place => !usedContinents.has(place.continent));
+    const newContinents = pool.filter(id => !usedContinents.has(regionById.get(id)));
     const candidates = newContinents.length ? newContinents : pool;
     const number = outputNumber(hex);
-    const stop = candidates[number % candidates.length];
-    usedContinents.add(stop.continent);
-    stops.push(stop);
-    pool.splice(pool.indexOf(stop), 1);
+    const id = candidates[number % candidates.length];
+    const place = byId.get(id);
+    if (!place) throw new Error('Missing daily tour destination: ' + id);
+    usedContinents.add(regionById.get(id));
+    stops.push(place);
+    pool.splice(pool.indexOf(id), 1);
   }
   return stops;
+}
+
+export function validTourDate(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const at = new Date(value + 'T00:00:00Z');
+  return Number.isFinite(at.getTime()) && at.toISOString().slice(0, 10) === value;
+}
+
+export function tourReceipt(tour) {
+  const outputs = tour.proof.rounds.map(round => round.output.slice(2));
+  return ['v1', ...outputs, ...tour.stops.map(place => place.id)].join('.');
 }
 
 async function evaluateInputs(inputs) {

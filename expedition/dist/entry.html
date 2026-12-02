@@ -4,182 +4,180 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="theme-color" content="#111512" />
-    <title>Atlas by Road · TapeOut Accelerate</title>
+    <meta name="description" content="Try a Hạ Long Bay geography mission, read a sample class ledger and reproduce a FabX itinerary on X Layer." />
+    <title>Atlas by Road · Classroom field trips</title>
     <link rel="icon" href="assets/mark.svg" />
     <link rel="stylesheet" href="style.css" />
     <style>
       .entry {
-        margin: auto;
-        max-width: 1080px;
-        padding: 40px max(20px, 4vw) 55px;
+        width: min(1190px, 100%);
+        margin-inline: auto;
+        padding: 0 clamp(20px, 4.5vw, 68px) 48px;
       }
+      .entry a { color: var(--lime); text-underline-offset: 0.18em; }
+      .entry-bar, .entry-brand, .entry-actions, .entry-caption, .entry-links {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+      .entry-bar {
+        justify-content: space-between;
+        padding-block: 18px;
+        border-bottom: 1px solid var(--edge);
+      }
+      .entry-brand {
+        font: 700 1.42rem Barlow, sans-serif;
+        text-transform: uppercase;
+        letter-spacing: .025em;
+        gap: 8px;
+      }
+      .entry-hero, .entry-section {
+        display: grid;
+        align-items: start;
+        gap: clamp(22px, 3.4vw, 48px);
+        padding-block: clamp(30px, 5vw, 62px);
+        border-bottom: 1px solid var(--edge);
+      }
+      .entry-hero { grid-template-columns: 1fr 1.1fr; align-items: center; }
+      .entry h1, .entry h2, .entry h3 { margin: 0; text-wrap: balance; }
       .entry h1 {
-        font-size: clamp(44px, 7vw, 82px);
-        letter-spacing: -0.06em;
-        line-height: 1.04;
-        margin: 12px 0;
-      }
-      .entry p,
-      .entry li {
-        line-height: 1.65;
-        color: #c6cec3;
-        max-width: 77ch;
+        font: 700 clamp(2.9rem, 5.7vw, 5.2rem)/.98 Barlow, sans-serif;
+        letter-spacing: -.035em;
       }
       .entry h2 {
-        font-size: 27px;
-        margin: 28px 0 6px;
+        font: 700 clamp(1.85rem, 3.4vw, 2.8rem)/1.05 Barlow, sans-serif;
+        letter-spacing: -.025em;
       }
-      .entry .primary,
-      .entry .outline {
+      .entry p, .entry li { color: #c6cec3; line-height: 1.6; max-width: 72ch; }
+      .entry p { margin: .6em 0 1em; }
+      .entry-hero p { font-size: 1.12rem; }
+      .entry .primary, .entry .outline {
         display: inline-flex;
         text-decoration: none;
+        justify-content: center;
+        text-align: center;
+        padding: 12px 16px;
       }
+      .entry .primary { color: #172110; }
+      .entry .outline { color: #eef5e6; }
+      .entry figure { margin: 0; min-width: 0; }
       .entry video {
-        display: block;
         width: 100%;
-        border: 1px solid var(--edge);
+        display: block;
         border-radius: 10px;
-        margin: 25px 0 8px;
-        background: #020804;
+        aspect-ratio: 16 / 9;
+        background: #070d0a;
+        object-fit: contain;
       }
-      .entry code {
-        overflow-wrap: anywhere;
-      }
-      .entry .modal-actions {
-        justify-content: start;
-      }
-      .entry .modal-actions a {
-        flex: 0 1 auto;
+      .entry-caption { justify-content: space-between; padding-top: 8px; font-size: .875rem; color: #c6cec3; }
+      .entry-section { grid-template-columns: minmax(0, .6fr) minmax(0, 1.4fr); }
+      .entry-copy > :first-child { margin-top: 0; }
+      .entry-copy > :last-child { margin-bottom: 0; }
+      .entry ol { padding-inline-start: 1.4em; }
+      .entry li { padding-inline-start: .25em; margin-bottom: .8em; }
+      .entry li::marker { color: var(--lime); }
+      .entry h3 { font-size: 1.12rem; }
+      .entry details { border-left: 2px solid #566b47; padding-left: 14px; }
+      .entry summary { cursor: pointer; font-weight: 700; }
+      .entry summary:focus-visible { outline: 2px solid var(--lime); }
+      .entry code { overflow-wrap: anywhere; color: #e2eecf; }
+      .entry-network { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; font-size: .92rem; }
+      .entry-network dt { color: #c6cec3; }
+      .entry-network dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+      .entry-links { row-gap: 6px; font-size: .95rem; }
+      @media (max-width: 760px) {
+        .entry-hero, .entry-section { grid-template-columns: minmax(0, 1fr); }
+        .entry-network { display: block; }
+        .entry-network dd { margin: 2px 0 10px; }
       }
     </style>
   </head>
   <body>
     <main class="entry">
-      <div class="eyebrow">
-        <img src="assets/mark.svg" alt="" width="28" height="30" />X LAYER ·
-        TAPEOUT ACCELERATE
-      </div>
-      <h1>Atlas by Road</h1>
-      <p>
-        Steer a boat through Hạ Long Bay, drive the Sella Pass switchbacks and
-        fly over the Grand Canyon. Explore 46 landmark routes across seven
-        continents in your browser.
-      </p>
-      <div class="modal-actions">
-        <a class="primary" href="./">Play the game</a
-        ><a class="outline" href="./?field=ha-long-bay&amp;group=DEMO"
-          >Try the field mission</a
-        >
-      </div>
-      <video
-        controls
-        playsinline
-        preload="metadata"
-        poster="assets/places/ha-long-bay.webp"
-      >
-        <source src="assets/demo.mp4" type="video/mp4" />
-        <track
-          kind="captions"
-          srclang="en"
-          label="English"
-          src="assets/demo-en.vtt"
-        /></video
-      ><small
-        >Gameplay recorded from the browser build. English narration and
-        captions.
-        <a href="assets/demo.mp4" download>Download the video</a></small
-      >
-      <h2>A field trip you can run with a class</h2>
-      <p>
-        Open the <a href="./?classroom=1">teacher desk</a>, choose a destination
-        and copy the group link. At Hạ Long Bay, learners steer a boat along 70
-        metres of the route, inspect a real photograph and answer a geography
-        question. Each destination has its own question, explanation and source.
-      </p>
-      <p>
-        After answering, copy the report link and open it in a second browser.
-        Save it to the teacher’s local ledger and export the group as a CSV. The
-        report identifies the attempt by a random code. A printable
-        <a href="field-guide.html">Vietnamese lesson and worksheet</a> is
-        available for a 10–15 minute paired activity.
-      </p>
-      <h2>At the controls</h2>
-      <p>
-        Select <b>Bắt đầu hành trình</b> to depart. W/S controls speed and A/D
-        steers. R/F changes aircraft altitude. Drag to look around. C cycles
-        through chase, cockpit and an exterior camera on the hood, bow or wing.
-        P keeps a postcard. Select <b>Hoàng hôn</b> before departure for a
-        low-sun sky, warm reflections and longer shadows. <b>Trợ lái</b> follows
-        the route while you look around. Touch controls are available on phones.
-      </p>
-      <p>
-        <b>Ngắm cảnh</b> opens real destination imagery. At selected stops you
-        can turn through a complete sphere. The two street-level routes use 146
-        georeferenced photographs taken along roads at Sella and Niagara.
-        Reaching the end of a route adds a stamp to the passport on your device.
-      </p>
-      <h2>How TapeOut decides the daily tour</h2>
-      <p>
-        The game reads the TapeOut factory on X Layer mainnet and checks the
-        registered FabX processor at index 323. Three calls to
-        <code>eval</code> on circuit 24 use the UTC date to choose an itinerary
-        across three continents. Players can inspect the block and processor
-        from the daily-tour screen. A labelled replay of the verified netlist
-        keeps the tour available if public RPCs are offline.
-      </p>
-      <p>
-        The same circuit also adds the navigation and observation scores for
-        each field report. Opening a shared report repeats the calculation.
-        Expand its FabX panel to inspect packed inputs, output and the source
-        block. The browser supplies route and answer data.
-        <a href="./?tour=daily">Open today’s itinerary.</a>
-      </p>
-      <p>
-        Factory
-        <a
-          href="https://www.oklink.com/x-layer/evm/address/0x1f09daefa827f02cbb40967cc91b259763760761"
-          ><code>0x1f09daefa827f02cbb40967cc91b259763760761</code></a
-        ><br />FabX processor
-        <a
-          href="https://www.oklink.com/x-layer/evm/address/0x87bfca3494aa228ff589ab9b642143a5e8c8f9a6"
-          ><code>0x87bfca3494aa228ff589ab9b642143a5e8c8f9a6</code></a
-        >
-      </p>
-      <h2>Who it serves</h2>
-      <p>
-        Geography teachers can run a paired field exercise within a lesson. Each
-        returned link contains one attempt, a distance and a response. The
-        teacher can see which questions need discussion before choosing the next
-        destination. Travellers can explore at their own pace and return for the
-        changing daily itinerary.
-      </p>
-      <p>
-        Our proposed business model keeps the open world free. Optional regional
-        tours would feature narration by local guides. Schools and museums could
-        license themed journeys with teaching materials. A classroom pilot would
-        track returned reports and whether a teacher assigns a second trip.
-        These are proposed pilot measures.
-      </p>
-      <h2>Built during the event</h2>
-      <p>
-        The starting repository held a concept README. The 3D game, three
-        vehicle systems, open-data routes, photo drives, passport, postcard
-        capture and live FabX integration were built during TapeOut Accelerate.
-        The FabX circuit and the credited geographic datasets predate the
-        project.
-      </p>
-      <p>
-        Photographs, satellite imagery and elevation come with source records.
-        The rendered trees, boats, road furniture and sky add detail to the
-        terrain model. The demo recording is shared under
-        <a href="https://creativecommons.org/licenses/by-sa/4.0/"
-          >CC BY-SA 4.0</a
-        >. Its underlying media are credited in the
-        <a href="credits.html">photographic atlas</a>,
-        <a href="data-credits.html">3D data credits</a>,
-        <a href="roadview-credits.html">road photography</a> and
-        <a href="field-film.html">Hạ Long field film</a>.
-      </p>
+      <header class="entry-bar">
+        <div class="entry-brand"><img src="assets/mark.svg" alt="" width="28" height="30" />Atlas by Road</div>
+        <a href="./#atlas">Explore the world atlas</a>
+      </header>
+
+      <section class="entry-hero" aria-labelledby="entry-title">
+        <div>
+          <h1 id="entry-title">Take your class to Hạ Long Bay.</h1>
+          <p>Give each pair a boat, a 70-metre survey and one question about the rock towers. The class can compare answers before the lesson ends.</p>
+          <div class="entry-actions">
+            <a class="primary" href="./?field=ha-long-bay&amp;group=DEMO">Try the student mission</a>
+            <a class="outline" href="./?classroom=sample">View a sample class</a>
+          </div>
+        </div>
+        <figure>
+          <video controls playsinline preload="metadata" poster="assets/places/ha-long-bay.webp" aria-label="Narrated Atlas by Road demo">
+            <source src="assets/demo.mp4" type="video/mp4" />
+            <track kind="captions" srclang="en" label="English" src="assets/demo-en.vtt" />
+          </video>
+          <figcaption class="entry-caption">
+            <span>Browser demo · English narration and captions</span>
+            <a href="assets/demo.mp4" download>Download video</a>
+          </figcaption>
+        </figure>
+      </section>
+
+      <section class="entry-section" aria-labelledby="lesson-title">
+        <h2 id="lesson-title">Run a 10–15 minute geography lesson</h2>
+        <div class="entry-copy">
+          <ol>
+            <li><strong>Assign a route.</strong> Open the teacher desk, pick a destination and send one group link through the class chat. A driver and an observer share a device. The activity and worksheet are in Vietnamese.</li>
+            <li><strong>Gather evidence.</strong> At Hạ Long, select <b lang="vi">Bắt đầu khảo sát</b>. Hold W or the touch accelerator to travel. <b lang="vi">Trợ lái</b> follows the route. Open the observation sheet when it unlocks, examine the photograph and identify the rock. The answer includes an explanation and its source.</li>
+            <li><strong>Debrief the class.</strong> Each pair sends its result link to the teacher. Paste the links into <b lang="vi">Sổ kết quả</b>, save the new reports and compare the answer counts. The read-only sample class uses synthetic responses to show how the debrief works.</li>
+          </ol>
+          <p>All 46 routes work on the 2D satellite map. For a lesson with unreliable internet, download the offline atlas on each device before class. Send the reports when the connection returns.</p>
+          <div class="entry-actions">
+            <a class="primary" href="./?classroom=1">Create a class trip</a>
+            <a href="field-guide.html">Print the worksheet</a>
+            <a href="./#offline">Prepare offline devices</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="entry-section" aria-labelledby="proof-title">
+        <h2 id="proof-title">Repeat the calculation on X Layer</h2>
+        <div class="entry-copy">
+          <h3>Which three places will the class visit today?</h3>
+          <p>Open the daily tour, inspect its three input/output pairs and copy the dated link into another browser. The UTC date supplies three inputs to FabX circuit 24. Its outputs select three stops on different continents from the same atlas release.</p>
+          <div class="entry-links"><a href="./?tour=daily">Open today’s tour</a><a href="./?tour=2026-12-02&amp;receipt=v1.e200.b500.d400.twelve-apostles.mont-saint-michel.table-mountain">Verify the December 2 example</a></div>
+          <h3>How did this pair get its score?</h3>
+          <p>Open a student's result link on a second device and expand the FabX details. The learner's browser reports the distance driven under manual control and the answer selected. The receiving browser derives the navigation and observation points and asks the circuit to add them. The check verifies the arithmetic. Evidence of driving comes from the learner's device.</p>
+          <details>
+            <summary>Inspect the contracts and read modes</summary>
+            <p>In live mode the browser checks the factory registration, reads the processor at a single block and compares the returned bytes with a replay of its captured netlist. The receipt shows the block and packed inputs and outputs. If the public RPCs are unavailable, the app labels the local replay and identifies the netlist's capture block. These read-only calls work without a wallet.</p>
+            <dl class="entry-network">
+              <dt>Network</dt><dd>X Layer mainnet · chain 196</dd>
+              <dt>Factory</dt><dd><a href="https://www.oklink.com/x-layer/evm/address/0x1f09daefa827f02cbb40967cc91b259763760761"><code>0x1f09daefa827f02cbb40967cc91b259763760761</code></a></dd>
+              <dt>FabX processor 323</dt><dd><a href="https://www.oklink.com/x-layer/evm/address/0x87bfca3494aa228ff589ab9b642143a5e8c8f9a6"><code>0x87bfca3494aa228ff589ab9b642143a5e8c8f9a6</code></a></dd>
+            </dl>
+          </details>
+        </div>
+      </section>
+
+      <section class="entry-section" aria-labelledby="pilot-title">
+        <h2 id="pilot-title">Would a teacher assign a second trip?</h2>
+        <div class="entry-copy">
+          <p>Our first experiment is to invite six Vietnamese geography teachers through subject-teacher groups to try the free Hạ Long lesson. Each teacher can record how many pairs were invited and how long preparation took, import the returned reports, add feedback and record a second assignment. The downloadable pilot debrief brings those measures together. Reports count submitted attempts, so a teacher checks that each pair sends one.</p>
+          <p>We propose selling curriculum-aligned regional units to school geography departments. A unit would include a sequence of field missions, local-guide narration and discussion material that teachers can reuse across classes. After a second assignment, we would ask the department head whether they would buy the next unit and offer a paid trial. Willingness to pay and pricing remain untested.</p>
+        </div>
+      </section>
+
+      <section class="entry-section" aria-labelledby="credits-title">
+        <h2 id="credits-title">Built for TapeOut Accelerate</h2>
+        <div class="entry-copy">
+          <p>The project began with a concept README. During the event we built the driving, boating and flight systems, 46 georeferenced routes, classroom missions and ledger, and the two FabX read paths. The existing FabX processor and circuit come from the TapeOut ecosystem.</p>
+          <p>The demo recording is shared under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. The underlying imagery, models, terrain and field film have their own source records and licences.</p>
+          <div class="entry-links">
+            <a href="credits.html">Destination photos</a><a href="data-credits.html">Terrain and models</a>
+            <a href="roadview-credits.html">Street photography</a><a href="field-film.html">Hạ Long film</a>
+            <a href="https://web3.okx.com/xlayer/build-x-series">Official event and judging criteria</a>
+          </div>
+        </div>
+      </section>
     </main>
   </body>
 </html>

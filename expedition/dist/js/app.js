@@ -1,7 +1,7 @@
 import { icon, decorate } from "./icons.js";
 import { drawRoute, routeMeters, worldMap } from "./maps.js";
-import { getDailyTour } from "./tapeout.js";
-import { createFieldDesk } from "./field.js";
+import { getDailyTour, validTourDate, tourReceipt } from "./tapeout.js";
+import { createFieldDesk, wireCopy } from "./field.js";
 import { createPlanner } from "./planner.js";
 import { offlineAtlas } from "./offline.js";
 const $ = (s) => document.querySelector(s),
@@ -209,11 +209,14 @@ function openURL(scroll = true) {
   const query = new URLSearchParams(location.search);
   if (query.has("field"))
     fieldDesk.brief(query.get("field"), query.get("group"));
+  else if (query.get("classroom") === "sample") fieldDesk.sample();
+  else if (query.has("classroom") && query.has("pilot"))
+    fieldDesk.openPilotGroup(query.get("pilot"));
   else if (query.has("classroom") && query.has("ledger"))
     fieldDesk.ledger(query.get("ledger"));
   else if (query.has("classroom")) fieldDesk.teacher();
   else if (query.has("trip")) planner.open(query.get("trip"));
-  else if (query.get("tour") === "daily") daily();
+  else if (query.has("tour")) daily(query.get("tour"), query.get("receipt"));
   else if (getPlace(query.get("place"))) detail(getPlace(query.get("place")));
 }
 window.addEventListener("popstate", () => {
@@ -998,19 +1001,39 @@ function finished(distance, seconds) {
     }
   };
 }
-async function daily() {
+async function daily(day = "daily", receipt = null) {
+  if ((day !== "daily" && !validTourDate(day)) || (day === "daily" && receipt !== null)) {
+    modal('<div class="modal-content"><h2>Ngày hành trình chưa hợp lệ</h2><p>Liên kết kiểm chứng cần một ngày UTC theo dạng YYYY-MM-DD.</p><a class="outline" href="./?tour=daily">Mở chuyến hôm nay</a></div>');
+    return;
+  }
   const tag = Symbol();
   modal(
     '<div class="modal-content"><span class="eyebrow">TAPEOUT · X LAYER</span><h2>Hành trình hôm nay</h2><p>Đang đọc mạch FabX số 24…</p></div>',
   );
   $("#dialog")._request = tag;
-  const tour = await getDailyTour(places);
+  let tour;
+  try {
+    tour = await getDailyTour(places, day === "daily" ? new Date() : day);
+  } catch {
+    if ($("#dialog").open && $("#dialog")._request === tag)
+      modal('<div class="modal-content"><h2>Chưa dựng được hành trình</h2><p>Hãy mở lại atlas để tải đủ danh mục điểm đến.</p></div>');
+    return;
+  }
   if (!$("#dialog").open || $("#dialog")._request !== tag) return;
   const pf = tour.proof;
+  const computed = tourReceipt(tour);
+  const matches = receipt === computed;
+  const url = new URL("./", location.href);
+  url.searchParams.set("tour", tour.date);
+  url.searchParams.set("receipt", computed);
+  const status = receipt === null ? "" : matches
+    ? '<p class="receipt-status" id="receipt-status" lang="en">Match · All three circuit outputs and stops match the shared itinerary.</p>'
+    : '<p class="receipt-status mismatch" id="receipt-status">Không khớp · Mã đã chia sẻ khác kết quả tính lại. Bên dưới là các chặng do thiết bị này tính.</p>';
   modal(
-    '<div class="modal-content"><span class="eyebrow">TAPEOUT · ' +
+    '<div class="modal-content field-panel"><span class="eyebrow">TAPEOUT · ' +
       tour.date +
-      " UTC</span><h2>Hành trình hôm nay</h2>" +
+      " UTC</span><h2>" + (day === "daily" ? "Hành trình hôm nay" : "Hành trình ngày " + tour.date) + "</h2>" +
+      status +
       tour.stops
         .map(
           (p, i) =>
@@ -1037,14 +1060,25 @@ async function daily() {
       pf.block +
       '</a></p><button class="primary" id="tour-start">' +
       icon("play") +
-      "Cầm lái chặng đầu</button></div>",
+      'Cầm lái chặng đầu</button><details id="tour-proof"' + (receipt === null ? "" : " open") + '><summary>Kiểm chứng hành trình · Verify itinerary</summary>' +
+      '<p lang="en">Open the dated link on another device. It calculates the route again from the UTC date, FabX circuit 24 and the same 46-stop catalog.</p>' +
+      '<p id="tour-mode">' + (pf.mode === "live"
+        ? "Live X Layer · Đã đọc và đối chiếu tại khối " + pf.block
+        : "Offline replay · Chưa xác nhận được RPC. Máy chạy lại bản mạch đã lưu tại khối " + pf.block) + '.</p>' +
+      '<ol class="tour-rounds">' + pf.rounds.map((r, i) => '<li><b>' + safe(tour.stops[i].name) + '</b><code>' + safe(r.input) + ' → ' + safe(r.output) + '</code></li>').join("") + '</ol>' +
+      '<label class="field-label" for="tour-link">Liên kết có ngày và kết quả để đối chiếu</label><div class="field-copy"><input id="tour-link" readonly spellcheck="false"><button class="outline">Sao chép</button></div>' +
+      '<div class="field-links"><a id="tour-check" target="_blank" rel="noopener">Mở lại để kiểm chứng</a><a id="tour-json" download="atlas-tour-' + tour.date + '.json">Tải dữ liệu kiểm chứng (.json)</a></div></details></div>',
   );
+  wireCopy("#tour-link", url.href, toast);
+  $("#tour-check").href = url.href;
+  const record = { version: 1, date: tour.date, stops: tour.stops.map(p => p.id), receipt: computed, proof: pf };
+  $("#tour-json").href = "data:application/json;charset=utf-8," + encodeURIComponent(JSON.stringify(record, null, 2));
   $("#tour-start").onclick = () => {
     dayRun = { ...tour, i: 0 };
     launch(tour.stops[0], { kind: "daily" });
   };
 }
-$("#open-daily").onclick = daily;
+$("#open-daily").onclick = () => daily();
 $("#help").onclick = controls;
 $("#game-help").onclick = controls;
 $("#pause").onclick = pauseMenu;

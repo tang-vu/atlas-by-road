@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { evaluateFieldScore, getDailyTour } from "../dist/js/tapeout.js";
+import { evaluateFieldScore, getDailyTour, validTourDate, tourReceipt } from "../dist/js/tapeout.js";
+import { pilotEvidence } from "../dist/js/field-pilot.js";
 import {
   groupPrefix,
+  parseAssignment,
   parseReport,
   reportPrefix,
   reviewReports,
@@ -53,6 +55,13 @@ await assert.rejects(evaluateFieldScore(0, -1), RangeError);
 const tour = await getDailyTour(places, "2026-12-02T00:00:00Z");
 assert.equal(tour.proof.mode, "snapshot");
 assert.equal(new Set(tour.stops.map((p) => p.continent)).size, 3);
+for (const day of ["2026-02-30", "2026-2-01", "", "daily", "2026-01-01T00:00:00"]) assert.equal(validTourDate(day), false);
+assert.equal(validTourDate("2028-02-29"), true);
+const expanded = [{ id: "another-stop", continent: "new" }, ...places.toReversed()];
+const reread = await getDailyTour(expanded, "2026-12-02T23:59:59Z");
+assert.equal(tourReceipt(reread), tourReceipt(tour));
+assert.notEqual(tourReceipt(await getDailyTour(places, "2026-12-03")), tourReceipt(tour));
+assert.ok(tourReceipt(tour).startsWith("v1."));
 
 // Reports from a class chat include repeated links and sometimes conflicting
 // submissions. A partial write must be safe to retry with the original text.
@@ -136,6 +145,24 @@ assert.deepEqual(
   [100, 73.2, 33],
 );
 assert.deepEqual(summary.questions[0].votes, [34, 33, 33]);
+const initialLesson = parseAssignment("ha-long-bay.LOP7");
+const followUp = parseAssignment("mount-fuji.LOP8.LOP7");
+assert.equal(initialLesson.parent, null);
+assert.equal(followUp.parent, "LOP7");
+assert.equal(parseAssignment("mount-fuji.LOP8."), null);
+const returned = parse("1.mount-fuji.LOP8.CAFEF00D11.20.0");
+storage.setItem(groupPrefix + "LOP8", "mount-fuji.LOP8.LOP7");
+assert.equal((await saveReports(link(returned.raw), parse, storage, "LOP8")).saved, 1);
+const observations = { invitedPairs: 17, preparationMinutes: 0, repeatIntent: "yes" };
+const evidence = pilotEvidence(initialLesson, followUp, [returned, ...raws.map(parse)], observations);
+assert.deepEqual(evidence.localLedger, {
+  firstTrip: { destination: "ha-long-bay", savedAttempts: 100 },
+  followUp: { destination: "mount-fuji", savedAttempts: 1 },
+});
+assert.equal(evidence.teacherInput.preparationMinutes, 0);
+assert.equal(pilotEvidence(initialLesson, null, [], null).localLedger.followUp, null);
+assert.equal(pilotEvidence(initialLesson, followUp, [], null).localLedger.followUp.savedAttempts, 0);
+assert.ok(!JSON.stringify(evidence).includes(returned.id) && !JSON.stringify(evidence).includes("LOP7"));
 console.log(
   `Verified ${places.length} field notes, 2,501 scores, a three-continent tour and a 100-report ledger import.`,
 );

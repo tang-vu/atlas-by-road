@@ -26,6 +26,7 @@ const files = new Set([
     "engine-audio",
     "field",
     "field-ledger",
+    "field-pilot",
     "icons",
     "maps",
     "map-drive",
