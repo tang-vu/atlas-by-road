@@ -1120,9 +1120,17 @@ function finished(distance, seconds) {
     paragraph.textContent = planner.noteFor(p.id,planRun);
     $("#after-finish").before(paragraph);
   }
-  $("#after-finish").onclick = () => {
+  const finishButton=$("#after-finish");
+  let displayedNext=next;
+  finishButton.onclick = () => {
+    const following=displayedNext && planRun ? planner.nextFor(planRun) : displayedNext;
+    if(following?.id!==displayedNext?.id) {
+      displayedNext=following;
+      finishButton.textContent=following ? tr("Chặng tiếp · ","Next leg · ")+following.name : tr("Mở hộ chiếu","Open passport");
+      toast(tr("Lịch trình đã thay đổi. Hãy xem lại chặng tiếp theo.","Your itinerary changed. Review the next leg."));
+      return;
+    }
     dialogAfter = null;
-    const following=planRun?planner.nextFor(planRun):next;
     if (following) {
       if (dayRun) dayRun.i++;
       launch(following, { kind: planRun ? "plan" : "daily",itinerary:planRun });

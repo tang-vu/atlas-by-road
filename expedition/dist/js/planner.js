@@ -3,6 +3,7 @@ import { shorterOrder } from "./itinerary-geo.js";
 import { endpointsTitle, kmText, linkedLeg, setLinkedLeg, showTripOverview } from "./itinerary-overview.js";
 import { createItineraryLibrary } from "./itinerary-library.js";
 import { showItineraryShelf } from "./itinerary-shelf-view.js";
+import { showTripTransfer } from "./itinerary-transfer-view.js";
 
 const titleLimit = 72;
 const noteLimit = 200;
@@ -49,22 +50,28 @@ export function decodeStory(payload, stops) {
   return storyFor(stops, value.title, value.notes);
 }
 
+function knownStops(ids,catalog) {
+  return Array.isArray(ids) ? [...new Set(ids.filter(id => catalog.has(id)))] : [];
+}
+
+export function normalizeItinerary(data,catalog) {
+  const stops=knownStops(data.stops,catalog);
+  return {stops,done:knownStops(data.done,catalog).filter(id=>stops.includes(id)),...storyFor(stops,data.title,data.notes)};
+}
+
 export function createPlanner({ places, modal, safe, toast, launch, navigate, changed, en = false }) {
   const t = (vi, english) => en ? english : vi;
   const catalog = new Map(places.map(p => [p.id, p]));
   const maxTripLength = places.reduce((length, p) => length + p.id.length + 1, 0);
-  const valid = ids => Array.isArray(ids) ? [...new Set(ids.filter(id => catalog.has(id)))] : [];
   const empty = () => ({ stops: [], done: [], title: "", notes: {} });
   const storageFor=name=>{try{return globalThis[name]}catch{return null}};
-  const library=createItineraryLibrary({storage:storageFor("localStorage"),session:storageFor("sessionStorage"),normalize(data){
-    const stops=valid(data.stops);
-    return {stops,done:valid(data.done).filter(id=>stops.includes(id)),...storyFor(stops,data.title,data.notes)};
-  }});
+  const normalize=data=>normalizeItinerary(data,catalog);
+  const library=createItineraryLibrary({storage:storageFor("localStorage"),session:storageFor("sessionStorage"),normalize});
   let state=library.current(), driving=null;
   function read(){state=library.current()}
   function warnSession() {
-    toast(t("Lịch trình chỉ được giữ trong lần mở này. Bạn có thể sao chép liên kết.",
-      "This itinerary will last for this visit. Copy the link to keep it."));
+    toast(t("Lịch trình chỉ còn trong thẻ này. Mở bộ sưu tập để tải tệp lưu tiến độ.",
+      "This itinerary is held in this tab. Download a file from your library to keep your progress."));
   }
   function save(stops, done, story = state, id=library.id) {
     const updated = {
@@ -124,6 +131,7 @@ export function createPlanner({ places, modal, safe, toast, launch, navigate, ch
   function shelf() {
     read();
     showItineraryShelf({modal,en,places,entries:library.entries(),activeId:library.id,
+      onTransfer(){showTripTransfer({modal,library,catalog,normalize,en,onBack:shelf,onChange(){read();changed();}});},
       onOpen(id){
         if(!library.select(id)){shelf();return;}
         read();changed();open();
@@ -238,7 +246,7 @@ export function createPlanner({ places, modal, safe, toast, launch, navigate, ch
       if (preview && (typeof shared !== "string" || shared.length > maxTripLength))
         throw new Error("trip-size");
       stops = preview ? shared.split(",") : state.stops;
-      if (preview && (stops.length > catalog.size || valid(stops).length !== stops.length))
+      if (preview && (stops.length > catalog.size || knownStops(stops,catalog).length !== stops.length))
         throw new Error("stops");
       story = preview ? decodeStory(payload, stops) : state;
     } catch {

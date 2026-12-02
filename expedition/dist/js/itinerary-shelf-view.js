@@ -25,7 +25,7 @@ function searchText(value) {
   return value.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/đ/g, "d").trim();
 }
 
-export function showItineraryShelf({ modal, entries, activeId, places, en, onOpen, onNew, onRemove, onBack }) {
+export function showItineraryShelf({ modal, entries, activeId, places, en, onOpen, onNew, onRemove, onBack, onTransfer }) {
   const t = (vi, english) => en ? english : vi;
   const heading = t("Lịch trình của tôi", "My itineraries");
   // The main dialog takes its accessible name from the initial h2.
@@ -40,7 +40,9 @@ export function showItineraryShelf({ modal, entries, activeId, places, en, onOpe
   create.id = "library-new";
   const head = element("header", "shelf-heading");
   head.append(title, create);
-  root.append(back, head);
+  const transfer = button("outline", t("Chuyển lịch trình sang thiết bị khác", "Move itineraries between devices"), onTransfer);
+  transfer.id = "library-transfer";
+  root.append(back, head, transfer);
 
   const list = element("ul", "shelf-trips");
   list.setAttribute("aria-label", heading);

@@ -67,6 +67,8 @@ const files = new Set([
     "itinerary-overview",
     "itinerary-library",
     "itinerary-shelf-view",
+    "itinerary-transfer",
+    "itinerary-transfer-view",
     "passport-log",
     "passport-desk",
     "camera-store",

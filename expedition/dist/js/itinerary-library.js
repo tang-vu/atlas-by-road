@@ -6,7 +6,7 @@ const lastUsed = "atlas.itinerary.last.v1";
 const tabChoice = "atlas.itinerary.tab.v1";
 const focusPrefix = "atlas.itinerary.leg.v1/";
 const original = "original";
-const validId = id => id === original || (typeof id === "string" && /^trip-[a-z0-9-]{1,70}$/.test(id));
+export const validTripId = id => id === original || (typeof id === "string" && /^trip-[a-z0-9-]{1,70}$/.test(id));
 const keyFor = id => id === original ? originalKey : prefix + id;
 const empty = () => ({stops:[], done:[], title:"", notes:{}});
 const newId=()=>"trip-"+(globalThis.crypto?.randomUUID?.() ??
@@ -46,17 +46,19 @@ export function createItineraryLibrary({storage,session,normalize}) {
     }
   }
   function get(id) {
-    if(!validId(id))return null;
+    if(!validTripId(id))return null;
     try {
       const data=JSON.parse(raw(id));
-      return data && Array.isArray(data.stops) ? normalize(data) : null;
+      if(!data || !Array.isArray(data.stops))return null;
+      const {stops,done,title,notes}=data;
+      return normalize({stops,done,title,notes});
     } catch { return null; }
   }
   function entries() {
     try {
       for(let i=0;i<storage.length;i++){
         const key=storage.key(i);
-        if(key?.startsWith(prefix) && validId(key.slice(prefix.length)))known.add(key.slice(prefix.length));
+        if(key?.startsWith(prefix) && validTripId(key.slice(prefix.length)))known.add(key.slice(prefix.length));
       }
     } catch { /* Known in-memory trips remain available. */ }
     const rows=[];
@@ -67,7 +69,7 @@ export function createItineraryLibrary({storage,session,normalize}) {
     }
     return rows;
   }
-  const usable=id=>validId(id) && (id===original || !!get(id));
+  const usable=id=>validTripId(id) && (id===original || !!get(id));
   const previous=readText(session,tabChoice), shared=readText(storage,lastUsed);
   let active=usable(previous)?previous:usable(shared)?shared:entries()[0]?.id ?? original;
   // Pin this tab as soon as it opens, including when its first trip is the legacy one.
@@ -110,17 +112,29 @@ export function createItineraryLibrary({storage,session,normalize}) {
     return {removed:false,durable:false};
   }
   function pair(id) {
-    if(views.has(id))return views.get(id);
-    try {
-      const value=JSON.parse(readText(session,focusPrefix+id) ?? readText(storage,focusPrefix+id));
-      if(Array.isArray(value) && value.length===2 && value.every(s=>typeof s==="string"))return value;
-    } catch {}
-    return [];
+    const stops=get(id)?.stops ?? [];
+    const adjacent=leg=>Array.isArray(leg) && leg.length===2 && stops.includes(leg[0]) && stops[stops.indexOf(leg[0])+1]===leg[1];
+    const candidates=[views.get(id)];
+    for(const source of [session,storage]) {
+      try { candidates.push(JSON.parse(readText(source,focusPrefix+id))); } catch {}
+    }
+    try { candidates.push(JSON.parse(raw(id))?.restoredLeg); } catch {}
+    return candidates.find(adjacent) ?? [];
+  }
+  function savePlan(id,plan,leg) {
+    const index=leg?.length===2 ? plan.stops.indexOf(leg[0]) : -1;
+    const data=index>=0 && plan.stops[index+1]===leg[1] ? {...plan,restoredLeg:leg} : plan;
+    return write(id,JSON.stringify(data));
   }
   return {
     get,entries,create,select,current,remove,pair,
     get id(){return active},
-    save(id,plan){return write(id,JSON.stringify(plan));},
+    save(id,plan){return savePlan(id,plan,pair(id));},
+    restore(id,plan,leg){
+      id=id ?? newId();
+      const durable=savePlan(id,plan,leg);
+      return {id,durable};
+    },
     setPair(id,value){
       views.set(id,value);
       const raw=JSON.stringify(value);

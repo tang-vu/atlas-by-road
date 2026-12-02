@@ -114,6 +114,22 @@
 #itinerary-library .shelf-delete { background: #f0b7a2; color: #3a1d13; }
 #itinerary-library .shelf-delete:hover { background: #fac8b6; }
 #itinerary-library :focus-visible { outline: 3px solid var(--lime, #c7f36c); outline-offset: -3px; }
+#library-transfer { margin-bottom: 14px; }
+.trip-transfer { overflow-wrap: anywhere; }
+.trip-transfer #transfer-back { margin-bottom: 14px; }
+.transfer-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.transfer-pages { align-items: center; margin: 12px 0; }
+.trip-transfer .outline { min-height: 42px; white-space: normal; }
+.trip-transfer [role=status]:empty { display: none; }
+.transfer-list { list-style: none; margin: 0 0 14px; padding: 0; }
+.transfer-list > li { padding: 12px 0; border-top: 1px solid #405045; }
+.transfer-list label { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+.transfer-list input { width: 20px; height: 20px; accent-color: var(--lime); flex: none; }
+.trip-transfer .transfer-list p { margin: 6px 0; }
+.transfer-list summary { cursor: pointer; padding: 6px 0; }
+.transfer-list ol { padding-inline-start: 24px; }
+.transfer-list ol li { margin-top: 6px; }
+.trip-transfer #transfer-apply:enabled { background: var(--lime); color: #1d2b13; }
 
 @media (max-width: 380px) {
   #itinerary-library .shelf-open { grid-template-columns: 54px minmax(0, 1fr) 12px; gap: 8px; padding: 9px; }
