@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Phản hồi dạy thử · Atlas by Road</title>
+  <style>
+    :root { color-scheme: dark; font: 100%/1.55 system-ui, sans-serif; color: #f4f6ef; background: #111612; }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; }
+    main { max-width: 760px; margin: auto; padding: 0 clamp(16px, 4vw, 40px) 3rem; }
+    header { border-bottom: 1px solid #3e493d; padding: 1.1rem 0; }
+    a { color: #c7f36c; text-underline-offset: .2em; }
+    h1 { font-size: clamp(2.2rem, 7vw, 3.5rem); line-height: 1.12; margin: 1.6rem 0 .65rem; }
+    p { margin: .35rem 0 .85rem; }
+    .intro { max-width: 60ch; color: #d3dbce; }
+    fieldset { min-width: 0; border: 0; padding: .75rem 0 .95rem; margin: 0; }
+    legend { font-size: 1.18rem; font-weight: 700; line-height: 1.35; }
+    .section { margin-top: 1rem; border-block-start: 1px solid #424d40; padding-top: 1rem; }
+    .section > legend { float: left; width: 100%; margin-bottom: .5rem; }
+    .section > legend + * { clear: left; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: .5rem 1rem; }
+    .control { display: flex; flex-direction: column; gap: .25rem; margin: .65rem 0; }
+    .hint { color: #c0cabb; font-size: .94rem; }
+    select, input[type=number] { display: block; width: 100%; font: inherit; color: inherit; background: #202720; border: 1px solid #697567; border-radius: .4rem; min-height: 2.8rem; padding: .45rem .65rem; }
+    button { font: inherit; font-weight: 650; cursor: pointer; border-radius: .45rem; border: 1px solid #84927d; padding: .55rem .9rem; color: inherit; background: transparent; }
+    button[type=submit] { border-color: #c7f36c; background: #c7f36c; color: #12210c; }
+    button:disabled { cursor: wait; opacity: .65; }
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #c7f36c; outline-offset: 3px; }
+    .choice { display: flex; gap: .55rem; align-items: flex-start; min-height: 2.6rem; padding: .45rem 0; }
+    .choice input { accent-color: #c7f36c; width: 1.15rem; height: 1.15rem; flex: 0 0 auto; margin: .2rem 0 0; }
+    .actions { display: flex; flex-wrap: wrap; gap: .6rem; margin: .75rem 0; }
+    .notice { border-left: 3px solid #c7f36c; background: #202920; padding: .8rem 1rem; margin: 1rem 0; }
+    #status:empty { display: none; }
+    .confirm { margin-top: .8rem; padding: .9rem; border: 1px solid #8a8573; border-radius: .4rem; }
+    @media (prefers-color-scheme: light) {
+      :root { color-scheme: light; color: #1d281e; background: #f7f9f5; }
+      a { color: #315921; } .intro, .hint { color: #435340; }
+      select, input[type=number] { background: white; } .notice { background: #e8f0e2; border-color: #56803b; }
+      a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible { outline-color: #3a691e; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header><a href="https://atlas-by-road-expeditions.tang-vu.chatgpt.site/">Atlas by Road</a></header>
+    <h1>Phản hồi dạy thử</h1>
+    <p class="intro">Điều gì giúp thầy cô muốn giao chuyến tiếp theo? Nhóm Atlas dùng phản hồi tự nguyện để cải thiện chuyến thực địa và học liệu. Thầy cô chỉ cần chọn tình huống phù hợp, rồi điền những mục muốn chia sẻ.</p>
+    <noscript><p class="notice">Vui lòng bật JavaScript để duyệt, gửi hoặc rút phản hồi.</p></noscript>
+    <p class="notice" id="origin-note" hidden></p>
+    <p class="hint" id="storage-note" hidden>Trình duyệt đang chặn bộ nhớ trên thiết bị. Giữ trang này mở nếu cần sửa hoặc rút phản hồi.</p>
+    <div id="record-switch" hidden>
+      <label class="control">Phản hồi đã mở trên thiết bị <select id="saved-records"></select></label>
+    </div>
+    <form id="feedback" autocomplete="off">
+      <fieldset class="section">
+        <legend>Thầy cô đã dùng Atlas như thế nào?</legend>
+        <label class="choice"><input type="radio" name="experience" value="class" required> Tôi đã tổ chức một buổi học với học sinh.</label>
+        <label class="choice"><input type="radio" name="experience" value="preview" required> Tôi mới xem hoặc tự chạy thử hoạt động.</label>
+      </fieldset>
+      <fieldset class="section" id="class-fields" disabled hidden>
+        <legend>Buổi học đã tổ chức</legend>
+        <p class="hint">Các số liệu đều tùy chọn. Một cặp có thể làm lại nhiều lần, nên số lượt trả bài có thể lớn hơn số cặp.</p>
+        <label class="control">Điểm đến buổi đầu <select name="firstPlace"></select></label>
+        <div class="grid">
+          <label class="control">Số cặp được giao bài <input type="number" name="invitedPairs" min="1" max="1000" step="1" inputmode="numeric"></label>
+          <label class="control">Số lượt trả bài ở buổi đầu <input type="number" name="firstAttempts" min="0" max="999999" step="1" inputmode="numeric"></label>
+          <label class="control">Số phút chuẩn bị thực tế <input type="number" name="preparationMinutes" min="0" max="1440" step="1" inputmode="numeric"></label>
+        </div>
+        <label class="control">Tình trạng chuyến thứ hai
+          <select name="followStatus">
+            <option value="unknown">Chưa cung cấp</option>
+            <option value="none">Chưa tạo liên kết chuyến thứ hai</option>
+            <option value="created">Đã tạo liên kết, chưa nhận lượt trả bài</option>
+            <option value="returned">Đã nhận lượt trả bài ở chuyến thứ hai</option>
+          </select>
+        </label>
+        <p class="hint">Việc tạo liên kết và việc học sinh đã trả bài được ghi nhận riêng.</p>
+        <div class="grid">
+          <label class="control" id="next-place" hidden>Điểm đến chuyến thứ hai <select name="followPlace"></select></label>
+          <label class="control" id="next-count" hidden>Số lượt trả bài ở chuyến thứ hai <input type="number" name="followAttempts" min="1" max="999999" step="1" inputmode="numeric"></label>
+        </div>
+      </fieldset>
+      <fieldset class="section">
+        <legend>Nhận xét của thầy cô</legend>
+        <label class="control">Thầy cô có muốn giao một chuyến thực địa cho lớp trong thời gian tới?
+          <select name="repeatIntent"><option value="undecided">Chưa quyết định</option><option value="yes">Có</option><option value="no">Hiện chưa muốn</option></select>
+        </label>
+        <label class="control">Điều quan trọng nhất cho một buổi dạy tiếp theo
+          <select name="adjustment"><option value="unanswered">Chưa cung cấp</option><option value="ready">Có thể dùng như hiện tại</option><option value="time">Cần rút ngắn thời gian chuẩn bị</option><option value="devices">Cần hỗ trợ thiết bị hoặc mạng yếu</option><option value="curriculum">Cần câu hỏi sát chương trình hơn</option><option value="returns">Cần cách thu bài thuận tiện hơn</option></select>
+        </label>
+        <label class="control">Nhu cầu về bộ học liệu theo chủ đề
+          <select name="packInterest"><option value="unasked">Chưa trao đổi</option><option value="free">Chỉ cần các chuyến miễn phí</option><option value="preview">Muốn xem thử một bộ học liệu</option><option value="budget">Muốn trao đổi ngân sách với nhà trường</option></select>
+        </label>
+      </fieldset>
+      <div class="section">
+        <p>Nhóm Atlas nhận các lựa chọn và số liệu tổng hợp trên phiếu. Phiếu không hỏi tên, email, tên trường hoặc thông tin từng học sinh. Trình duyệt lưu một mã riêng để thầy cô quay lại sửa hoặc rút phản hồi trên thiết bị này.</p>
+        <label class="choice"><input type="checkbox" name="consent" required> Tôi đã xem nội dung trên và đồng ý gửi phản hồi này cho nhóm Atlas để đánh giá đợt dạy thử.</label>
+        <div class="actions"><button type="submit" id="send-feedback" disabled>Gửi phản hồi</button></div>
+      </div>
+    </form>
+    <p id="status" class="notice" role="status" aria-live="polite"></p>
+    <div id="withdraw-tools" hidden>
+      <button type="button" id="withdraw-feedback" aria-expanded="false" aria-controls="confirm-box">Rút phản hồi đã gửi</button>
+      <div id="confirm-box" class="confirm" hidden>
+        <p>Rút bản phản hồi này khỏi hòm thư của nhóm Atlas?</p>
+        <div class="actions"><button type="button" id="confirm-withdraw">Xác nhận rút phản hồi</button><button type="button" id="cancel-withdraw">Quay lại</button></div>
+      </div>
+    </div>
+  </main>
+  <script>
+    // Drop the transport fragment before rendering or following any link.
+    function takePrefill() {
+      const fragment = location.hash;
+      if (!fragment) return null;
+      history.replaceState(null, "", location.pathname + location.search);
+      if (fragment.startsWith("#prefill=")) {
+        try {
+          const data = JSON.parse(decodeURIComponent(fragment.slice(9)));
+          if (data && typeof data === "object" && !Array.isArray(data)) return { data };
+        } catch { /* The visitor can still fill an empty form. */ }
+      }
+      return { data: null };
+    }
+    const firstLink = takePrefill();
+    const places = [
+      ["ha-long-bay","Vịnh Hạ Long"],
+      ["angkor-wat","Angkor Wat"],
+      ["mount-fuji","Núi Phú Sĩ"],
+      ["taj-mahal","Taj Mahal"],
+      ["petra","Kho báu Al-Khazneh"],
+      ["bagan","Cố đô Bagan"],
+      ["borobudur","Đền Borobudur"],
+      ["great-wall","Vạn Lý Trường Thành tại Mộ Điền Dục"],
+      ["sigiriya","Pháo đài Sigiriya"],
+      ["bromo","Núi Bromo"],
+      ["pyramids","Kim tự tháp Giza"],
+      ["victoria-falls","Thác Victoria"],
+      ["table-mountain","Núi Bàn"],
+      ["sossusvlei","Chảo đất sét Sossusvlei"],
+      ["kilimanjaro","Núi Kilimanjaro"],
+      ["lalibela","Nhà thờ Thánh George"],
+      ["ait-benhaddou","Làng thành Aït Ben Haddou"],
+      ["avenue-baobabs","Đại lộ Bao báp"],
+      ["mont-saint-michel","Mont-Saint-Michel"],
+      ["geirangerfjord","Vịnh Geiranger"],
+      ["meteora","Tu viện Meteora"],
+      ["matterhorn","Đỉnh Matterhorn"],
+      ["giants-causeway","Ghềnh đá Giant’s Causeway"],
+      ["gullfoss","Thác Gullfoss"],
+      ["neuschwanstein","Lâu đài Neuschwanstein"],
+      ["plitvice","Hồ Plitvice"],
+      ["grand-canyon","Grand Canyon"],
+      ["chichen-itza","Kim tự tháp Kukulcán"],
+      ["moraine-lake","Hồ Moraine"],
+      ["niagara","Thác Niagara"],
+      ["tikal","Đền Báo Đốm tại Tikal"],
+      ["pitons","Hai đỉnh Pitons"],
+      ["delicate-arch","Vòm đá Delicate Arch"],
+      ["machu-picchu","Machu Picchu"],
+      ["iguazu","Thác Iguazú"],
+      ["salar-uyuni","Đồng muối Uyuni"],
+      ["torres-paine","Vườn quốc gia Torres del Paine"],
+      ["perito-moreno","Sông băng Perito Moreno"],
+      ["rano-raraku","Miệng núi lửa Rano Raraku"],
+      ["uluru","Khối đá Uluru"],
+      ["milford-sound","Vịnh Milford Sound"],
+      ["twelve-apostles","Các trụ đá Mười Hai Tông Đồ"],
+      ["whitehaven","Bãi biển Whitehaven"],
+      ["bora-bora","Đảo Bora Bora"],
+      ["lemaire-channel","Eo biển Lemaire"],
+      ["sella-pass","Đèo Sella"]
+    ];
+    const $ = selector => document.querySelector(selector);
+    const form = $("#feedback");
+    const fields = form.elements;
+    const recordPrefix = "atlas-inbox-feedback-v1:";
+    const activeKey = "atlas-inbox-active-v1";
+    const validToken = value => typeof value === "string" && /^[a-f0-9]{64}$/.test(value);
+    const newToken = () => Array.from(crypto.getRandomValues(new Uint8Array(32)), n => n.toString(16).padStart(2, "0")).join("");
+    const memory = new Map();
+    const empty = {
+      experience: "", firstPlace: null, firstAttempts: null, followPlace: null, followStatus: "unknown",
+      followAttempts: null, invitedPairs: null, preparationMinutes: null, repeatIntent: "undecided",
+      adjustment: "unanswered", packInterest: "unasked",
+    };
+    let token, busy = false, storage, deferredLink = null;
+    try {
+      storage = localStorage;
+      for (let i = 0; i < storage.length; i++) {
+        const key = storage.key(i);
+        if (!key?.startsWith(recordPrefix) || !validToken(key.slice(recordPrefix.length))) continue;
+        try {
+          const entry = JSON.parse(storage.getItem(key));
+          if (entry && ["draft", "pending", "sent"].includes(entry.state)) memory.set(key.slice(recordPrefix.length), entry);
+        } catch { /* Ignore unreadable records. */ }
+      }
+    } catch { $("#storage-note").hidden = false; storage = null; }
+
+    function persist(key, value) {
+      try {
+        if (!storage) return;
+        if (value === null) storage.removeItem(key);
+        else storage.setItem(key, value);
+      } catch { $("#storage-note").hidden = false; }
+    }
+    function remember(state, values) {
+      const entry = { state, values };
+      memory.set(token, entry);
+      persist(recordPrefix + token, JSON.stringify(entry));
+      persist(activeKey, token);
+    }
+    for (const name of ["firstPlace", "followPlace"]) {
+      fields[name].add(new Option("Chưa cung cấp", ""));
+      for (const [id, label] of places) fields[name].add(new Option(label, id));
+    }
+    function adaptFields() {
+      const inClass = fields.experience.value === "class";
+      const follow = fields.followStatus.value;
+      $("#class-fields").hidden = $("#class-fields").disabled = !inClass;
+      $("#next-place").hidden = fields.followPlace.disabled = !inClass || !["created", "returned"].includes(follow);
+      $("#next-count").hidden = fields.followAttempts.disabled = !inClass || follow !== "returned";
+    }
+    function readValues() {
+      const values = { ...empty };
+      const raw = new FormData(form);
+      for (const key of Object.keys(empty)) {
+        if (!raw.has(key)) continue;
+        const value = raw.get(key);
+        values[key] = value === "" ? null : fields[key].type === "number" ? Number(value) : value;
+      }
+      if (values.followStatus === "created") values.followAttempts = 0;
+      return values;
+    }
+    function withdrawConfirm(show) {
+      $("#confirm-box").hidden = !show;
+      $("#withdraw-feedback").setAttribute("aria-expanded", String(show));
+    }
+    function controls() {
+      const state = memory.get(token)?.state || "draft";
+      $("#send-feedback").textContent = state === "sent" ? "Cập nhật phản hồi" : "Gửi phản hồi";
+      $("#withdraw-tools").hidden = state === "draft";
+      const select = $("#saved-records");
+      select.replaceChildren();
+      for (const [id, record] of memory) {
+        const dest = places.find(([pid]) => pid === record.values?.firstPlace)?.[1];
+        const name = dest || (record.values?.experience === "preview" ? "Xem thử" : "Phản hồi dạy thử");
+        const stateName = { sent: "Đã gửi", pending: "Chờ xác nhận", draft: "Bản nháp" }[record.state];
+        select.add(new Option(name + " · " + stateName + " · " + (select.length + 1), id));
+      }
+      select.value = token;
+      $("#record-switch").hidden = memory.size < 2;
+    }
+    function openRecord(id, supplied) {
+      token = id;
+      const stored = memory.get(token);
+      const values = Object.assign({}, empty, stored?.values || {});
+      if (supplied) {
+        for (const key of Object.keys(empty)) if (Object.hasOwn(supplied, key)) values[key] = supplied[key];
+      }
+      form.reset();
+      for (const key of Object.keys(empty)) {
+        const value = values[key];
+        if (value === null || value === undefined) continue;
+        const field = fields[key];
+        if (field.tagName === "SELECT" && !Array.from(field.options).some(o => o.value === value)) continue;
+        if (field.type === "number" && (!Number.isSafeInteger(value) || value < 0)) continue;
+        if (key === "experience" && !["class", "preview"].includes(value)) continue;
+        field.value = String(value);
+      }
+      fields.consent.checked = false;
+      adaptFields();
+      remember(stored?.state || "draft", values);
+      controls();
+      withdrawConfirm(false);
+      $("#status").textContent = stored?.state === "sent" ?
+        "Thiết bị này đã gửi một phản hồi. Thầy cô có thể gửi bản cập nhật hoặc rút phản hồi." :
+        stored?.state === "pending" ?
+        "Lần gửi trước chưa được xác nhận. Thầy cô có thể gửi lại cùng phiếu hoặc yêu cầu rút." : "";
+    }
+    const note = $("#origin-note");
+    function openLink(link) {
+      const data = link.data;
+      openRecord(validToken(data?.token) ? data.token : newToken(), data);
+      note.hidden = false;
+      note.textContent = data ? "Phiếu đã nhận số liệu từ bàn giáo viên. Thầy cô có thể sửa hoặc bỏ trống từng mục trước khi gửi." :
+        "Liên kết chưa chứa số liệu hợp lệ. Thầy cô có thể điền các mục muốn chia sẻ.";
+    }
+    if (firstLink) openLink(firstLink);
+    else {
+      let last = null;
+      try { last = storage?.getItem(activeKey); } catch { /* Start with a fresh record. */ }
+      openRecord(validToken(last) && memory.has(last) ? last : newToken());
+    }
+    $("#send-feedback").disabled = false;
+    addEventListener("hashchange", () => {
+      const link = takePrefill();
+      if (!link) return;
+      if (busy) deferredLink = link;
+      else openLink(link);
+    });
+    $("#saved-records").addEventListener("change", e => {
+      if (busy) return;
+      note.hidden = true;
+      openRecord(e.target.value);
+    });
+    form.addEventListener("change", event => {
+      adaptFields();
+      if (event.target.name !== "consent" && fields.experience.value) {
+        remember(memory.get(token).state, readValues());
+        controls();
+      }
+    });
+    function lock(working) {
+      busy = working;
+      form.inert = working;
+      $("#saved-records").disabled = $("#send-feedback").disabled = $("#withdraw-feedback").disabled = working;
+      $("#confirm-withdraw").disabled = $("#cancel-withdraw").disabled = working;
+      if (!working && deferredLink) {
+        openLink(deferredLink);
+        deferredLink = null;
+      }
+    }
+    async function post(path, body) {
+      const abort = new AbortController();
+      const timer = setTimeout(() => abort.abort(), 15000);
+      try {
+        const res = await fetch(path, {
+          method: "POST", credentials: "omit", referrerPolicy: "no-referrer",
+          headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: abort.signal,
+        });
+        let data;
+        try { data = await res.json(); } catch { /* Show a local error. */ }
+        if (!res.ok || data?.ok !== true) {
+          const err = new Error(typeof data?.error === "string" ? data.error : "Chưa có xác nhận từ máy chủ. Kiểm tra kết nối và thử lại.");
+          err.rejected = res.status >= 400 && res.status < 500;
+          throw err;
+        }
+      } finally { clearTimeout(timer); }
+    }
+    function showError(err) {
+      $("#status").textContent = err instanceof TypeError || err.name === "AbortError" ?
+        "Chưa có xác nhận từ máy chủ. Thầy cô có thể thử lại trên cùng phiếu." : err.message;
+    }
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      if (busy || !form.reportValidity()) return;
+      const values = readValues();
+      const old = memory.get(token).state;
+      remember("pending", values);
+      lock(true);
+      $("#status").textContent = "Đang gửi phản hồi…";
+      try {
+        await post("/api/feedback", { token, consent: true, ...values });
+        remember("sent", values);
+        fields.consent.checked = false;
+        $("#status").textContent = "Đã gửi phản hồi cho nhóm Atlas. Mở lại trang trên trình duyệt này để sửa hoặc rút.";
+      } catch (err) {
+        if (err.rejected) remember(old, values);
+        showError(err);
+      } finally { lock(false); controls(); }
+    });
+    $("#withdraw-feedback").addEventListener("click", () => { withdrawConfirm(true); $("#confirm-withdraw").focus(); });
+    $("#cancel-withdraw").addEventListener("click", () => { withdrawConfirm(false); $("#withdraw-feedback").focus(); });
+    $("#confirm-withdraw").addEventListener("click", async () => {
+      if (busy) return;
+      lock(true);
+      try {
+        await post("/api/withdraw", { token });
+        memory.delete(token);
+        persist(recordPrefix + token, null);
+        note.hidden = true;
+        openRecord(newToken());
+        $("#status").textContent = "Đã rút phản hồi khỏi hòm thư của nhóm Atlas.";
+      } catch (err) { showError(err); }
+      finally { lock(false); controls(); }
+    });
+  </script>
+</body>
+</html>

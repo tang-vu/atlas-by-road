@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { evaluateFieldScore, getDailyTour, validTourDate, tourReceipt } from "../dist/js/tapeout.js";
+import { evaluateClassDecision, evaluateFieldScore, getDailyTour, validTourDate, tourReceipt } from "../dist/js/tapeout.js";
+import { parseDecision, decisionFragment } from "../dist/js/field-decision.js";
 import { pilotEvidence } from "../dist/js/field-pilot.js";
 import {
   groupPrefix,
@@ -52,6 +53,24 @@ for (let navigation = 0; navigation <= 60; navigation++) {
 }
 await assert.rejects(evaluateFieldScore(61, 0), RangeError);
 await assert.rejects(evaluateFieldScore(0, -1), RangeError);
+for (let correct = 0; correct < 16; correct++) {
+  for (let target = 1; target <= 15; target++) {
+    const proof = await evaluateClassDecision(correct, 100, target);
+    assert.equal(proof.reached, correct >= target);
+    assert.equal(proof.rounds[0].output, correct < target ? "0x01" : correct === target ? "0x02" : "0x04");
+  }
+}
+for (const [correct, attempts, percent] of [[3,8,75],[16,30,50],[255,1024,25],[256,1024,25],[1000,1001,100],[0,1,1]]) {
+  const proof = await evaluateClassDecision(correct, attempts, percent);
+  assert.equal(proof.required, Math.ceil(attempts * percent / 100));
+  assert.equal(proof.reached, correct >= proof.required);
+  assert.equal(proof.mode, "snapshot");
+}
+await assert.rejects(evaluateClassDecision(2,1,75), RangeError);
+const fragment = decisionFragment("sample", "ha-long-bay", [5,3,0], 75, "review");
+assert.deepEqual(parseDecision(fragment, catalog).votes, [5,3,0]);
+for (const bad of [fragment.replace(".5.", ".-5."),fragment.replace(".75.", ".0."),fragment + ".extra"])
+  assert.equal(parseDecision(bad, catalog), null);
 const tour = await getDailyTour(places, "2026-12-02T00:00:00Z");
 assert.equal(tour.proof.mode, "snapshot");
 assert.equal(new Set(tour.stops.map((p) => p.continent)).size, 3);

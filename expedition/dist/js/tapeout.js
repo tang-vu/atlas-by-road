@@ -1,4 +1,4 @@
-import { circuitSnapshot } from './tapeout-circuit.js';
+import { circuitSnapshot, comparatorSnapshot } from './tapeout-circuit.js';
 
 const FACTORY = '0x1f09daefa827f02cbb40967cc91b259763760761';
 const PROCESSOR = '0x87bfca3494aa228ff589ab9b642143a5e8c8f9a6';
@@ -24,28 +24,32 @@ function calendarInputs(date) {
   });
 }
 
-// Only this fixed, 140-gate combinational NAND circuit is replayed locally.
-const gates = circuitSnapshot.netlist.match(/.{14}/g).map(record => {
-  if (!record.startsWith('00')) throw new Error('Unsupported gate in FabX snapshot');
-  return [parseInt(record.slice(2, 8), 16), parseInt(record.slice(8, 14), 16)];
-});
+function circuit(id, snapshot, inputBits, outputBits) {
+  const gates = snapshot.netlist.match(/.{14}/g).map(record => {
+    if (!record.startsWith('00')) throw new Error('Unsupported gate in FabX snapshot');
+    return [parseInt(record.slice(2, 8), 16), parseInt(record.slice(8, 14), 16)];
+  });
+  return { id, snapshot, inputBits, outputBits, gates };
+}
+const adder = circuit(CIRCUIT, circuitSnapshot, 17, 9);
+const comparator = circuit(81, comparatorSnapshot, 8, 3);
 
-function replay(input) {
-  const [a, b, carry] = input.match(/../g).map(byte => parseInt(byte, 16));
-  const packed = a | (b << 8) | (carry << 16);
+function replay(input, chip) {
+  const bytes = input.match(/../g);
+  const packed = bytes.reduce((value, hex, i) => value | (parseInt(hex, 16) << (8 * i)), 0);
   const signals = [0, 1];
-  for (let bit = 0; bit < 17; bit++) signals.push((packed >>> bit) & 1);
-  for (const [left, right] of gates) {
+  for (let bit = 0; bit < chip.inputBits; bit++) signals.push((packed >>> bit) & 1);
+  for (const [left, right] of chip.gates) {
     signals.push(1 ^ (signals[left] & signals[right]));
   }
-  const number = signals.slice(-9).reduce((sum, bit, index) => sum | (bit << index), 0);
-  return hexByte(number & 255) + hexByte(number >>> 8);
+  const number = signals.slice(-chip.outputBits).reduce((sum, bit, index) => sum | (bit << index), 0);
+  return Array.from({ length: Math.ceil(chip.outputBits / 8) }, (_, i) => hexByte((number >>> (8 * i)) & 255)).join('');
 }
 
-function evalCall(input) {
+function evalCall(input, chip) {
   return {
     to: PROCESSOR,
-    data: '0x934d06ea' + abiWord(CIRCUIT) + abiWord(64) + abiWord(3) + input.padEnd(64, '0')
+    data: '0x934d06ea' + abiWord(chip.id) + abiWord(64) + abiWord(input.length / 2) + input.padEnd(64, '0')
   };
 }
 
@@ -66,7 +70,7 @@ async function rpcBatch(url, calls, signal) {
   });
 }
 
-async function readCircuit(url, inputs, expected, signal) {
+async function readCircuit(url, inputs, expected, signal, chip) {
   const [chain, head] = await rpcBatch(url, [
     ['eth_chainId', []],
     ['eth_getBlockByNumber', ['latest', false]]
@@ -75,17 +79,20 @@ async function readCircuit(url, inputs, expected, signal) {
     throw new Error('Unrecognized X Layer response');
   }
   const factoryCall = { to: FACTORY, data: '0x4bc7cbbd' + abiWord(PROCESSOR_INDEX) };
-  const [registered, ...answers] = await rpcBatch(url, [
+  const calls = [
     ['eth_call', [factoryCall, head.number]],
-    ...inputs.map(input => ['eth_call', [evalCall(input), head.number]])
-  ], signal);
+    ...inputs.map(input => ['eth_call', [evalCall(input, chip), head.number]])
+  ];
+  const batches = [];
+  for (let i = 0; i < calls.length; i += 3) batches.push(rpcBatch(url, calls.slice(i, i + 3), signal));
+  const [registered, ...answers] = (await Promise.all(batches)).flat();
   if (registered.toLowerCase() !== '0x' + PROCESSOR.slice(2).padStart(64, '0')) {
     throw new Error('Unexpected TapeOut processor');
   }
   const outputs = answers.map((answer, index) => {
-    const encoded = '0x' + abiWord(32) + abiWord(2) + expected[index].padEnd(64, '0');
+    const encoded = '0x' + abiWord(32) + abiWord(expected[index].length / 2) + expected[index].padEnd(64, '0');
     if (answer.toLowerCase() !== encoded) throw new Error('FabX circuit result differs from snapshot');
-    return answer.slice(130, 134).toLowerCase();
+    return answer.slice(130, 130 + expected[index].length).toLowerCase();
   });
   return { outputs, block: Number(BigInt(head.number)), blockHash: head.hash, mode: 'live', rpc: url };
 }
@@ -138,19 +145,19 @@ export function tourReceipt(tour) {
   return ['v1', ...outputs, ...tour.stops.map(place => place.id)].join('.');
 }
 
-async function evaluateInputs(inputs) {
-  const expected = inputs.map(replay);
+async function evaluateInputs(inputs, chip = adder) {
+  const expected = inputs.map(input => replay(input, chip));
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 4800);
   let result;
   try {
-    result = await Promise.any(ENDPOINTS.map(url => readCircuit(url, inputs, expected, controller.signal)));
+    result = await Promise.any(ENDPOINTS.map(url => readCircuit(url, inputs, expected, controller.signal, chip)));
   } catch {
     result = {
       outputs: expected,
       mode: 'snapshot',
-      block: circuitSnapshot.block,
-      blockHash: circuitSnapshot.blockHash,
+      block: chip.snapshot.block,
+      blockHash: chip.snapshot.blockHash,
       rpc: null
     };
   } finally {
@@ -160,9 +167,27 @@ async function evaluateInputs(inputs) {
   const rounds = inputs.map((input, i) => ({
     input: '0x' + input,
     output: '0x' + result.outputs[i],
-    calldata: evalCall(input).data
+    calldata: evalCall(input, chip).data
   }));
   return { ...result, rounds, blockUrl: EXPLORER + '/block/' + result.block };
+}
+
+// GC-036 compares signed four-bit numbers. Flip each sign bit to compare
+// unsigned digits, starting with the most significant digit of each count.
+export async function evaluateClassDecision(correct, attempts, percent) {
+  if (![correct, attempts, percent].every(Number.isSafeInteger) || correct < 0 ||
+      attempts < 1 || correct > attempts || percent < 1 || percent > 100)
+    throw new RangeError('Invalid class counts or target');
+  const required = Number((BigInt(attempts) * BigInt(percent) + 99n) / 100n);
+  const length = Math.max(correct, required).toString(16).length;
+  const left = correct.toString(16).padStart(length, '0');
+  const right = required.toString(16).padStart(length, '0');
+  const inputs = Array.from(left, (digit, i) =>
+    hexByte(((parseInt(right[i], 16) ^ 8) << 4) | (parseInt(digit, 16) ^ 8)));
+  const result = await evaluateInputs(inputs, comparator);
+  const first = result.outputs.find(output => output !== '02') || '02';
+  return { ...result, correct, attempts, percent, required, reached: first !== '01',
+    processor: PROCESSOR, factory: FACTORY, processorIndex: PROCESSOR_INDEX, chainId: 196, circuitId: comparator.id };
 }
 
 /**

@@ -81,7 +81,11 @@ export function openPilot(options) {
     '<div class="field-links"><button class="primary" id="pilot-text">Tải tổng kết để chia sẻ (.txt)</button>' +
     '<button class="text-btn" id="pilot-export">Xuất số liệu (.json)</button>' +
     '<button class="text-btn" id="pilot-back">Về sổ chuyến này</button>' +
-    (parent ? '<button class="text-btn" id="pilot-parent">Xem tổng kết chuyến trước</button>' : '') + '</div></div>');
+    (parent ? '<button class="text-btn" id="pilot-parent">Xem tổng kết chuyến trước</button>' : '') + '</div>' +
+    '<details id="pilot-feedback"><summary>Chia sẻ phản hồi với nhóm Atlas (tự nguyện)</summary>' +
+    '<label class="field-label" for="pilot-use">Bạn dùng Atlas trong tình huống nào?</label><select id="pilot-use">' +
+    '<option value="">Chọn tình huống</option><option value="class">Đã dạy một lớp thực tế</option><option value="preview">Chỉ thử tính năng</option></select>' +
+    '<button class="outline" id="pilot-review">Xem nội dung sẽ chia sẻ</button><div id="pilot-delivery" aria-live="polite"></div></details></div>');
   const form = $("#pilot-form"), status = $("#pilot-status");
   function values() {
     const number = id => $(id).value === "" ? null : $(id).valueAsNumber;
@@ -133,14 +137,8 @@ export function openPilot(options) {
       }
     };
   }
-  function exportDebrief(format) {
-    if (!form.reportValidity()) return;
-    const result = pilotEvidence(lesson, getNext(), reports(), values());
-    const filename = "atlas-tong-ket-" + lesson.place;
-    if (format === "json") {
-      download(JSON.stringify(result, null, 2) + "\n", "application/json", filename + ".json");
-      return;
-    }
+  const currentEvidence = () => pilotEvidence(lesson, getNext(), reports(), values());
+  function readable(result) {
     const { firstTrip, followUp } = result.localLedger;
     const input = result.teacherInput;
     const text = [
@@ -157,8 +155,41 @@ export function openPilot(options) {
         ". Lượt làm bài đã nhận: " + followUp.savedAttempts : "Chưa tạo liên kết cho chuyến thứ hai.",
       "", "Sổ đếm lượt làm bài. Một cặp có thể làm nhiều lần.",
     ];
-    download("\uFEFF" + text.join("\r\n"), "text/plain;charset=utf-8", filename + ".txt");
+    return text.join("\r\n");
   }
+  function exportDebrief(format) {
+    if (!form.reportValidity()) return;
+    const result = currentEvidence();
+    const filename = "atlas-tong-ket-" + lesson.place;
+    if (format === "json") download(JSON.stringify(result, null, 2) + "\n", "application/json", filename + ".json");
+    else download("\uFEFF" + readable(result), "text/plain;charset=utf-8", filename + ".txt");
+  }
+  const delivery = $("#pilot-delivery"), use = $("#pilot-use");
+  use.onchange = () => delivery.replaceChildren();
+  form.addEventListener("input", () => delivery.replaceChildren());
+  $("#pilot-review").onclick = () => {
+    if (!form.reportValidity()) return;
+    if (!use.value) { delivery.textContent = "Hãy chọn tình huống sử dụng trước."; use.focus(); return; }
+    const evidence = currentEvidence();
+    delivery.innerHTML = '<pre class="feedback-preview"></pre><p>Trong biểu mẫu tiếp theo, bạn có thể sửa số liệu, chọn đồng ý rồi nhấn gửi. ' +
+      'Chỉ chủ dự án xem được phản hồi. Bạn có thể cập nhật hoặc rút lại trên thiết bị đã gửi.</p>' +
+      '<a class="outline" id="pilot-submit-link" target="_blank" rel="noopener noreferrer">Mở biểu mẫu với số liệu trên</a>';
+    delivery.querySelector("pre").textContent = readable(evidence);
+    const tokenKey = "atlas-feedback-edit-v1-" + lesson.group;
+    let token;
+    try { token = localStorage.getItem(tokenKey); } catch { /* Allow one-time handoff. */ }
+    if (!/^[0-9a-f]{64}$/.test(token || "")) {
+      token = Array.from(crypto.getRandomValues(new Uint8Array(32)), n => n.toString(16).padStart(2, "0")).join("");
+      try { localStorage.setItem(tokenKey, token); } catch { /* Receiver can keep the edit key. */ }
+    }
+    const { firstTrip, followUp } = evidence.localLedger;
+    const data = { ...evidence.teacherInput, token, experience: use.value, firstPlace: firstTrip.destination,
+      firstAttempts: firstTrip.savedAttempts, followPlace: followUp?.destination ?? null,
+      followAttempts: followUp?.savedAttempts ?? null,
+      followStatus: !followUp ? "none" : followUp.savedAttempts > 0 ? "returned" : "created" };
+    $("#pilot-submit-link").href = "https://atlas-teacher-feedback.tang-vu.chatgpt.site/#prefill=" +
+      encodeURIComponent(JSON.stringify(data));
+  };
   $("#pilot-export").onclick = () => exportDebrief("json");
   $("#pilot-text").onclick = () => exportDebrief("txt");
   $("#pilot-back").onclick = () => ledger(lesson.group);

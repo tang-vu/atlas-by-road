@@ -214,7 +214,7 @@ function openURL(scroll = true) {
     fieldDesk.openPilotGroup(query.get("pilot"));
   else if (query.has("classroom") && query.has("ledger"))
     fieldDesk.ledger(query.get("ledger"));
-  else if (query.has("classroom")) fieldDesk.teacher();
+  else if (query.has("classroom")) fieldDesk.teacher(getPlace(query.get("place"))?.id);
   else if (query.has("trip")) planner.open(query.get("trip"));
   else if (query.has("tour")) daily(query.get("tour"), query.get("receipt"));
   else if (getPlace(query.get("place"))) detail(getPlace(query.get("place")));

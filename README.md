@@ -2,6 +2,10 @@
 
 *Pick a place on the globe. Take the scenic route.*
 
+Teachers can now collect reports by scanning student QR codes or selecting several screenshots. In the ledger, set a target percentage to decide whether to revisit a question and reproduce the result on a second device using FabX comparator 81. The paired Hạ Long and Mount Fuji lessons include a printable transfer task. [Teaching unit](https://atlas-by-road-expeditions.tang-vu.chatgpt.site/landforms-unit.html) · [Class decision example](https://atlas-by-road-expeditions.tang-vu.chatgpt.site/#decision=1.sample.ha-long-bay.5.3.0.75.review)
+
+Teachers can opt in to send aggregate pilot feedback directly to the project. The responder reviews the counts and can edit or withdraw that submission on the same device. Only the site owner can read the inbox. [Teacher feedback](https://atlas-teacher-feedback.tang-vu.chatgpt.site/) · [Owner inbox](https://atlas-teacher-feedback.tang-vu.chatgpt.site/owner)
+
 Run a 10–15 minute geography lesson in Vietnamese. Give each pair the Hạ Long boat route, compare what they saw in the rock towers and use the class ledger to decide what to teach next. The example class contains eight illustrative reports. A real teacher can record preparation time, export an aggregate debrief and see how many reports return from a second trip. [Judge walkthrough and video](https://atlas-by-road-expeditions.tang-vu.chatgpt.site/entry.html) · [Sample class](https://atlas-by-road-expeditions.tang-vu.chatgpt.site/?classroom=sample)
 
 Atlas by Road is a Vietnamese-language browser travel game. Drive a Ferrari 458 through the Dolomites, steer a bowrider between Hạ Long’s limestone islands or fly a Cessna 172P over the Grand Canyon. All 46 destinations have local elevation, imagery, photographs and a route. The world map covers seven continents, including the Antarctic Peninsula.

@@ -1,5 +1,7 @@
 import { evaluateFieldScore } from "./tapeout.js";
 import { openPilot } from "./field-pilot.js";
+import { displayReportQR, scanReports } from "./field-qr.js";
+import { decisionFragment, parseDecision, viewDecision } from "./field-decision.js";
 import {
   groupPattern,
   groupPrefix,
@@ -161,6 +163,8 @@ export function createFieldDesk({
         '</select><button class="primary" id="field-new">Tạo liên kết cho lớp</button><div id="field-assignment"></div>' +
         '<div class="field-links"><button class="text-btn" id="field-ledger">Sổ kết quả</button>' +
         '<a href="field-guide.html" target="_blank" rel="noopener">Phiếu dạy học ↗</a>' +
+        '<a href="landforms-unit.html">Chuyên đề Hạ Long – Phú Sĩ</a>' +
+        '<a href="https://atlas-teacher-feedback.tang-vu.chatgpt.site/" target="_blank" rel="noopener noreferrer">Góp ý với nhóm Atlas</a>' +
         '<a href="./#offline">Tải atlas ngoại tuyến</a><button class="text-btn" id="field-sample">Xem sổ minh họa</button></div>' +
         (known.length
           ? "<details><summary>Chuyến đã tạo (" +
@@ -399,12 +403,20 @@ export function createFieldDesk({
           (pf.mode === "live" ? "Khối xác minh " : "Khối lưu mạch ") +
           pf.blockNumber +
           "</a></p></details>" +
+          '<details id="report-qr"><summary>Hiện mã QR để nộp phiếu</summary><div class="report-qr-image"></div></details>' +
           copyBox("field-report-url", "Liên kết kết quả gửi giáo viên") +
           '<button class="primary" id="field-save">Lưu vào sổ trên thiết bị này</button>' +
           '<div class="field-links"><button class="text-btn" id="field-ledger">Mở sổ kết quả</button>' +
           '<button class="text-btn" id="field-again">Khảo sát lại</button></div></div>',
       );
       wireCopy("#field-report-url", shareUrl(raw), toast);
+      const qr = $("#report-qr");
+      qr.ontoggle = async () => {
+        if (!qr.open || qr.querySelector("canvas")) return;
+        const image = qr.querySelector("div");
+        try { await displayReportQR(image, shareUrl(raw)); }
+        catch { image.textContent = "Chưa mở được QR. Bạn có thể dùng liên kết bên dưới."; }
+      };
       $("#field-save").onclick = async (e) => {
         const button = e.currentTarget;
         button.disabled = true;
@@ -431,7 +443,7 @@ export function createFieldDesk({
     }
   }
 
-  function importPanel(filter) {
+  function importPanel(filter, draft = "") {
     modal(
       title("SỔ KẾT QUẢ", "Nhập nhiều phiếu") +
         "<p>" +
@@ -439,6 +451,7 @@ export function createFieldDesk({
           ? "Chỉ nhập phiếu của chuyến <b>" + safe(filter) + "</b>."
           : "Phiếu sẽ được xếp theo mã chuyến.") +
         " Dán các liên kết học sinh gửi hoặc mở tệp liên kết đã xuất từ sổ.</p>" +
+        '<button class="outline" id="field-scan">Thu bằng QR hoặc ảnh</button>' +
         '<label class="field-label" for="batch-text">Liên kết kết quả</label>' +
         '<textarea id="batch-text" rows="5" spellcheck="false" placeholder="Dán danh sách liên kết vào đây"></textarea>' +
         '<label class="field-label" for="batch-file">Thêm từ tệp văn bản</label><input id="batch-file" type="file" accept=".txt,text/plain">' +
@@ -453,6 +466,12 @@ export function createFieldDesk({
       preview = $("#batch-preview"),
       issues = $("#batch-issues");
     let writing = false;
+    input.value = draft;
+    $("#field-scan").onclick = () => {
+      const keep = input.value;
+      scanReports({ filter, parse, modal, title, safe, finish: raws =>
+        importPanel(filter, [keep, ...raws.map(raw => "#report=" + raw)].filter(Boolean).join("\n")) });
+    };
     function refresh() {
       if (writing || !input.isConnected) return;
       try {
@@ -533,7 +552,8 @@ export function createFieldDesk({
       }
     };
     $("#batch-back").onclick = () => ledger(filter);
-    input.focus();
+    refresh();
+    if (!draft) input.focus();
   }
 
   function summaryHTML(rows, bank, expanded = false) {
@@ -575,7 +595,9 @@ export function createFieldDesk({
             (misses
               ? misses + " phiếu chọn đáp án khác"
               : "Tất cả phiếu đều trả lời đúng") +
-            '</small><details class="reteach"><summary>Xem ảnh và lời giải để chữa bài</summary>' +
+            '</small><div class="field-links"><a class="outline" data-class-decision href="./' +
+            decisionFragment(expanded ? "sample" : "class", place.id, votes) + '">Chọn ngưỡng và kiểm chứng với FabX</a></div>' +
+            '<details class="reteach"><summary>Xem ảnh và lời giải để chữa bài</summary>' +
             '<img loading="lazy" class="field-photo" src="' + safe(place.image) + '" alt="' + safe(place.name) + '">' +
             '<p>' + safe(note.explanation) + '</p>' + source(note) + '</details></section>',
         )
@@ -764,6 +786,10 @@ export function createFieldDesk({
       return true;
     },
     openReportHash() {
+      if (location.hash.startsWith("#decision=")) {
+        viewDecision({ info: parseDecision(location.hash, byId), notes, modal, title, safe, copyBox, wireCopy, toast, download, invalid });
+        return true;
+      }
       if (!location.hash.startsWith("#report=")) return false;
       showReport(location.hash.slice(8));
       return true;

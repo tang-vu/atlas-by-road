@@ -12,6 +12,11 @@ const files = new Set([
   "index.html",
   "style.css",
   "field-guide.html",
+  "landforms-unit.html",
+  "vendor/qrcode.mjs",
+  "vendor/jsQR.js",
+  "vendor/qrcode-LICENSE.txt",
+  "vendor/jsQR-LICENSE.txt",
   "credits.html",
   "data-credits.html",
   "assets/mark.svg",
@@ -27,6 +32,8 @@ const files = new Set([
     "field",
     "field-ledger",
     "field-pilot",
+    "field-qr",
+    "field-decision",
     "icons",
     "maps",
     "map-drive",
@@ -49,7 +56,7 @@ let bytes = 0;
 for (const file of files) {
   const raw = await read(file);
   // Make pack identity reproducible in LF and CRLF checkouts.
-  const data = /\.(html|css|js|json|svg)$/.test(file)
+  const data = /\.(html|css|m?js|json|svg|txt)$/.test(file)
     ? Buffer.from(raw.toString().replaceAll("\r\n", "\n"))
     : raw;
   bytes += data.length;

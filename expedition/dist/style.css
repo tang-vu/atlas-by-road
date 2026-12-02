@@ -1632,6 +1632,13 @@ body.playing {
   width: 100%; min-height: 42px; padding: 8px 10px; color: inherit;
   font: inherit; background: #111912; border: 1px solid #586350; border-radius: 6px;
 }
+.report-qr-image { display: grid; justify-items: start; gap: 8px; margin: 12px 0; }
+.report-qr-image canvas { width: min(100%, 288px); height: auto; image-rendering: pixelated; }
+#qr-preview { width: 100%; max-height: 42vh; object-fit: contain; background: #121712; }
+#qr-images { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+.field-links:has(#qr-images:focus-visible) label { outline: 2px solid var(--lime); outline-offset: 3px; }
+.feedback-preview { white-space: pre-wrap; overflow-wrap: anywhere; padding: 12px; background: #18241c; font: inherit; }
+.decision-total strong { font: 700 1.6rem/1.2 Barlow, sans-serif; color: var(--lime); }
 #pilot-form button, #pilot-next { margin-top: 12px; }
 #pilot-status:empty { display: none; }
 #batch-text {

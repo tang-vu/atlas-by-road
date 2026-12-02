@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#131b17">
+  <title>Phản hồi buổi dạy · Atlas by Road</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #131b17;
+      --surface: #1d2922;
+      --edge: #405345;
+      --ink: #f3f6ec;
+      --muted: #b7c4b7;
+      --lime: #c7f36c;
+      font: 100%/1.55 system-ui, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    [hidden] { display: none !important; }
+    h1, h2, h3, p, dl, dd { margin: 0; }
+    button { font: inherit; cursor: pointer; }
+    button:disabled { opacity: .45; cursor: default; }
+    :focus-visible { outline: 3px solid var(--lime); outline-offset: 4px; }
+    .shell { max-width: 1080px; margin-inline: auto; padding-inline: clamp(18px, 4vw, 52px); }
+    .mast {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 6px 18px; min-height: 64px; padding-block: 14px; border-bottom: 1px solid var(--edge);
+    }
+    .brand { font-weight: 780; letter-spacing: -.02em; }
+    .access, .note, .time, .status, .page-label, .summary-type { color: var(--muted); }
+    .access, .summary-type, .time { font-size: .875rem; }
+    main { padding-block: clamp(28px, 4vw, 54px) 55px; }
+    .section-head, .pager { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    h1 { font-size: clamp(2rem, 5vw, 3.3rem); line-height: 1.12; letter-spacing: -.05em; }
+    h2 { font-size: clamp(1.3rem, 3vw, 1.75rem); line-height: 1.25; letter-spacing: -.03em; }
+    .note { max-width: 72ch; margin-top: 8px; }
+    button {
+      min-height: 42px; padding: 8px 14px; border: 1px solid var(--edge); border-radius: 8px;
+      color: var(--ink); background: var(--surface); font-weight: 600;
+    }
+    button:hover:enabled { border-color: var(--lime); }
+    .status { min-height: 1.55em; margin-block: 10px; }
+    .status.error { color: #ffcdab; }
+    .totals, .measures { display: grid; gap: 10px; margin-top: 12px; }
+    .totals { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .totals div, .measures div { padding: 14px 18px; border: 1px solid var(--edge); border-radius: 10px; }
+    .totals div { background: var(--surface); }
+    dt { color: var(--muted); font-size: .94rem; }
+    dd { overflow-wrap: anywhere; }
+    .totals dd { color: var(--lime); font-weight: 720; font-size: clamp(1.9rem, 5vw, 2.75rem); line-height: 1.15; margin-top: 5px; }
+    .section { margin-top: clamp(24px, 4vw, 42px); }
+    .measures { grid-template-columns: repeat(3,minmax(0,1fr)); }
+    .measures dd { margin-top: 4px; font-size: 1.1rem; font-weight: 650; }
+    .page-label { font-size: .95rem; }
+    .group { margin-top: 18px; }
+    h3 { font-size: 1rem; padding-block: 4px 8px; }
+    .row { border-top: 1px solid var(--edge); }
+    .row:last-child { border-bottom: 1px solid var(--edge); }
+    summary {
+      display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; padding: 13px 4px;
+      cursor: pointer; list-style: none;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::before { content: "+"; color: var(--lime); font-size: 1.1rem; font-weight: 700; }
+    details[open] > summary::before { content: "−"; }
+    .place { flex: 1; min-width: 6em; font-weight: 660; }
+    .time { font-variant-numeric: tabular-nums; }
+    .fields { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; padding: 2px 26px 18px; }
+    .fields dd { margin-top: 2px; }
+    .pager { justify-content: flex-start; margin-top: 18px; }
+    .empty { padding: 26px; margin-top: 12px; border: 1px dashed var(--edge); border-radius: 10px; }
+    @media (max-width: 650px) {
+      .measures { grid-template-columns: minmax(0,1fr); }
+      .measures div { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; padding: 9px 12px; }
+      .measures dd { margin: 0; }
+      .fields { grid-template-columns: repeat(2,minmax(0,1fr)); padding-inline: 12px; }
+      .place { flex-basis: calc(100% - 46px); }
+      .summary-type { margin-left: 26px; }
+    }
+    @media (max-width: 375px) {
+      .totals div { padding: 10px; }
+      .fields { grid-template-columns: minmax(0,1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="mast">
+      <span class="brand">Atlas by Road</span>
+      <span class="access">Hộp thư riêng của chủ dự án</span>
+    </header>
+    <main>
+      <div class="section-head">
+        <h1>Phản hồi buổi dạy</h1>
+        <button id="reload" type="button">Tải lại</button>
+      </div>
+      <p class="note">Người gửi tự chọn đã dạy hay chỉ dùng thử. Sổ trên thiết bị đếm lượt làm bài, kể cả làm lại. Sĩ số thực tế cần giáo viên đối chiếu riêng.</p>
+      <p id="status" class="status" role="status"></p>
+      <div id="results" hidden>
+        <section aria-labelledby="all-title">
+          <h2 id="all-title">Toàn bộ hộp thư</h2>
+          <dl class="totals">
+            <div><dt>Phản hồi từ buổi đã dạy</dt><dd id="count-class"></dd></div>
+            <div><dt>Phản hồi dùng thử</dt><dd id="count-preview"></dd></div>
+          </dl>
+        </section>
+        <p id="empty" class="empty" hidden>Chưa có phản hồi nào được gửi. Hộp thư sẽ hiển thị bản tổng kết khi người dùng chủ động chia sẻ từ bàn giáo viên.</p>
+        <section id="measure-section" class="section" aria-labelledby="measure-title" hidden>
+          <h2 id="measure-title">Buổi đã dạy trên trang này</h2>
+          <p id="measure-note" class="note"></p>
+          <dl id="measures" class="measures"></dl>
+        </section>
+        <section id="page-section" class="section" aria-labelledby="page-title" hidden>
+          <div class="section-head">
+            <h2 id="page-title" tabindex="-1">Bản tổng kết đã nhận</h2>
+            <span id="page-label" class="page-label"></span>
+          </div>
+          <div id="rows"></div>
+          <nav class="pager" aria-label="Chuyển trang phản hồi">
+            <button id="previous" type="button">Trang trước</button>
+            <button id="next" type="button">Trang sau</button>
+          </nav>
+        </section>
+      </div>
+      <noscript>Hãy bật JavaScript để đọc các phản hồi trong hộp thư.</noscript>
+    </main>
+  </div>
+  <script type="module">
+    const places = {"ha-long-bay":"Vịnh Hạ Long","angkor-wat":"Angkor Wat","mount-fuji":"Núi Phú Sĩ","taj-mahal":"Taj Mahal","petra":"Kho báu Al-Khazneh","bagan":"Cố đô Bagan","borobudur":"Đền Borobudur","great-wall":"Vạn Lý Trường Thành tại Mộ Điền Dục","sigiriya":"Pháo đài Sigiriya","bromo":"Núi Bromo","pyramids":"Kim tự tháp Giza","victoria-falls":"Thác Victoria","table-mountain":"Núi Bàn","sossusvlei":"Chảo đất sét Sossusvlei","kilimanjaro":"Núi Kilimanjaro","lalibela":"Nhà thờ Thánh George","ait-benhaddou":"Làng thành Aït Ben Haddou","avenue-baobabs":"Đại lộ Bao báp","mont-saint-michel":"Mont-Saint-Michel","geirangerfjord":"Vịnh Geiranger","meteora":"Tu viện Meteora","matterhorn":"Đỉnh Matterhorn","giants-causeway":"Ghềnh đá Giant’s Causeway","gullfoss":"Thác Gullfoss","neuschwanstein":"Lâu đài Neuschwanstein","plitvice":"Hồ Plitvice","grand-canyon":"Grand Canyon","chichen-itza":"Kim tự tháp Kukulcán","moraine-lake":"Hồ Moraine","niagara":"Thác Niagara","tikal":"Đền Báo Đốm tại Tikal","pitons":"Hai đỉnh Pitons","delicate-arch":"Vòm đá Delicate Arch","machu-picchu":"Machu Picchu","iguazu":"Thác Iguazú","salar-uyuni":"Đồng muối Uyuni","torres-paine":"Vườn quốc gia Torres del Paine","perito-moreno":"Sông băng Perito Moreno","rano-raraku":"Miệng núi lửa Rano Raraku","uluru":"Khối đá Uluru","milford-sound":"Vịnh Milford Sound","twelve-apostles":"Các trụ đá Mười Hai Tông Đồ","whitehaven":"Bãi biển Whitehaven","bora-bora":"Đảo Bora Bora","lemaire-channel":"Eo biển Lemaire","sella-pass":"Đèo Sella"};
+    const intentions = {
+      yes: "Muốn giao thêm", no: "Chưa muốn giao thêm", undecided: "Chưa quyết định",
+    };
+    const adjustments = {
+      ready: "Có thể dùng lại như hiện tại", time: "Rút ngắn thời gian chuẩn bị",
+      devices: "Hỗ trợ thiết bị hoặc mạng yếu", curriculum: "Câu hỏi sát chương trình hơn",
+      returns: "Thu phiếu thuận tiện hơn", unanswered: "Chưa ghi nhận",
+    };
+    const interests = {
+      free: "Chỉ cần chuyến miễn phí", preview: "Muốn xem thử học liệu theo chủ đề",
+      budget: "Muốn trao đổi ngân sách với nhà trường", unasked: "Chưa trao đổi",
+    };
+    const followLabels = {
+      unknown: "Chưa rõ", none: "Chưa tạo chuyến", created: "Đã tạo chuyến",
+      returned: "Đã có phiếu làm bài",
+    };
+    const number = new Intl.NumberFormat("vi", { maximumFractionDigits: 1 });
+    const date = new Intl.DateTimeFormat("vi", {
+      dateStyle: "short", timeStyle: "short", timeZone: "Asia/Ho_Chi_Minh",
+    });
+    const byId = id => document.getElementById(id);
+    const validNumber = value => Number.isSafeInteger(value) && value >= 0;
+    const format = (value, unit = "") => validNumber(value) ? number.format(value) + unit : "Chưa ghi";
+    const label = (map, key) => Object.hasOwn(map, key) ? map[key] : "Chưa rõ";
+    function element(tag, value, className) {
+      const node = document.createElement(tag);
+      if (value !== undefined) node.textContent = value;
+      if (className) node.className = className;
+      return node;
+    }
+    function field(list, title, value) {
+      const item = element("div");
+      item.append(element("dt", title), element("dd", value));
+      list.append(item);
+    }
+    function updatedAt(value) {
+      const time = new Date(value);
+      if (typeof value !== "string" || !Number.isFinite(time.getTime())) return "Chưa rõ lúc cập nhật";
+      return date.format(time) + " · giờ Việt Nam";
+    }
+    function row(record) {
+      const details = element("details", undefined, "row");
+      const summary = element("summary");
+      summary.append(
+        element("span", label(places, record.firstPlace), "place"),
+        element("span", "Chuyến đầu · " + format(record.firstAttempts, " lượt"), "summary-type"),
+        element("span", updatedAt(record.updatedAt), "time"),
+      );
+      const fields = element("dl", undefined, "fields");
+      field(fields, "Số cặp được giao bài", format(record.invitedPairs));
+      field(fields, "Thời gian chuẩn bị", format(record.preparationMinutes, " phút"));
+      field(fields, "Dự định giao thêm", label(intentions, record.repeatIntent));
+      field(fields, "Chuyến thứ hai", label(followLabels, record.followStatus));
+      if (record.followPlace) field(fields, "Điểm đến thứ hai", label(places, record.followPlace));
+      if (record.followStatus === "created" || record.followStatus === "returned")
+        field(fields, "Phiếu chuyến thứ hai", format(record.followAttempts, " lượt"));
+      field(fields, "Điều cần điều chỉnh", label(adjustments, record.adjustment));
+      field(fields, "Nhu cầu học liệu", label(interests, record.packInterest));
+      details.append(summary, fields);
+      return details;
+    }
+    function measures(records) {
+      byId("measure-section").hidden = !records.length;
+      if (!records.length) return;
+      const list = byId("measures");
+      list.replaceChildren();
+      const minutes = records.map(r => r.preparationMinutes).filter(validNumber);
+      const minutesMean = minutes.length
+        ? number.format(minutes.reduce((sum, value) => sum + value, 0) / minutes.length) + " phút"
+        : "Chưa ghi";
+      const knownFollow = records.filter(r => ["none", "created", "returned"].includes(r.followStatus));
+      const returned = knownFollow.filter(r => r.followStatus === "returned").length;
+      const stated = records.filter(r => ["free", "preview", "budget"].includes(r.packInterest));
+      const interest = stated.filter(r => r.packInterest === "budget").length;
+      byId("measure-note").textContent = number.format(records.length) +
+        " phản hồi đã dạy. Mẫu số của mỗi chỉ số gồm các phản hồi có thông tin về mục đó.";
+      field(list, "Chuẩn bị trung bình", minutesMean + " (" + minutes.length + " phản hồi)");
+      field(list, "Chuyến thứ hai có phiếu", knownFollow.length ? returned + " / " + knownFollow.length : "Chưa ghi");
+      field(list, "Muốn trao đổi ngân sách", stated.length ? interest + " / " + stated.length : "Chưa ghi");
+    }
+    function group(host, name, records) {
+      if (!records.length) return;
+      const section = element("section", undefined, "group");
+      section.append(element("h3", name + " (" + number.format(records.length) + ")"));
+      for (const record of records) section.append(row(record));
+      host.append(section);
+    }
+
+    let cursors = [null];
+    let currentPage = 0;
+    let nextCursor = null;
+    let active;
+    function show(data) {
+      byId("count-class").textContent = number.format(data.totals.class);
+      byId("count-preview").textContent = number.format(data.totals.preview);
+      const classes = data.rows.filter(r => r.experience === "class");
+      const previews = data.rows.filter(r => r.experience === "preview");
+      measures(classes);
+      const host = byId("rows");
+      host.replaceChildren();
+      group(host, "Đã dạy một lớp", classes);
+      group(host, "Chỉ dùng thử", previews);
+      if (!data.rows.length) host.append(element("p", "Trang này chưa có bản tổng kết.", "empty"));
+      const empty = data.totals.class + data.totals.preview === 0 && !data.rows.length;
+      byId("empty").hidden = !empty;
+      byId("page-section").hidden = empty;
+      byId("page-label").textContent = "Trang " + (currentPage + 1) + " · " + data.rows.length + " phản hồi";
+      byId("results").hidden = false;
+    }
+    function valid(data) {
+      return validNumber(data?.totals?.class) && validNumber(data.totals.preview) &&
+        Array.isArray(data.rows) && data.rows.every(r => r && ["class", "preview"].includes(r.experience)) &&
+        (data.nextCursor === null || typeof data.nextCursor === "string");
+    }
+    async function load(page, cursor, refresh = false) {
+      active?.abort();
+      const controller = new AbortController();
+      active = controller;
+      const status = byId("status");
+      status.classList.remove("error");
+      status.textContent = "Đang tải phản hồi…";
+      byId("previous").disabled = byId("next").disabled = true;
+      if (refresh) byId("results").hidden = true;
+      const url = new URL("/api/owner/feedback", location.origin);
+      if (cursor !== null) url.searchParams.set("cursor", cursor);
+      let loadError = "Không kết nối được với hộp thư. Chọn Tải lại để thử lại.";
+      try {
+        const response = await fetch(url, {
+          method: "GET", credentials: "same-origin", cache: "no-store",
+          headers: { Accept: "application/json" }, signal: controller.signal,
+        });
+        if (controller.signal.aborted) return;
+        if (response.status === 401 || response.status === 403) {
+          byId("results").hidden = true;
+          byId("rows").replaceChildren();
+          byId("measures").replaceChildren();
+          byId("count-class").textContent = byId("count-preview").textContent = "";
+          cursors = [null];
+          currentPage = 0;
+          nextCursor = null;
+          loadError = "Phiên hiện tại chưa có quyền xem hộp thư. Hãy mở lại bằng tài khoản chủ dự án.";
+          throw Error();
+        }
+        loadError = "Chưa tải được phản hồi. Chọn Tải lại để thử lại.";
+        if (!response.ok) throw Error();
+        loadError = "Dữ liệu phản hồi chưa đọc được. Chọn Tải lại để thử lại.";
+        const data = await response.json();
+        if (controller.signal.aborted) return;
+        if (!valid(data)) throw Error();
+        cursors = refresh ? [null] : [...cursors.slice(0, page), cursor];
+        currentPage = page;
+        nextCursor = data.nextCursor;
+        show(data);
+        status.textContent = "";
+        if (!refresh) byId("page-title").focus({ preventScroll: true });
+      } catch {
+        if (controller.signal.aborted) return;
+        status.classList.add("error");
+        status.textContent = loadError;
+      } finally {
+        if (active === controller) {
+          active = undefined;
+          byId("previous").disabled = currentPage === 0;
+          byId("next").disabled = !nextCursor;
+        }
+      }
+    }
+    byId("previous").onclick = () => {
+      if (currentPage > 0) load(currentPage - 1, cursors[currentPage - 1]);
+    };
+    byId("next").onclick = () => {
+      if (nextCursor) load(currentPage + 1, nextCursor);
+    };
+    byId("reload").onclick = () => load(0, null, true);
+    window.addEventListener("pageshow", e => { if (e.persisted) load(0, null, true); });
+    load(0, null, true);
+  </script>
+</body>
+</html>

@@ -58,6 +58,16 @@ The read verifies the arithmetic for the supplied points. The learner's browser 
 
 ## Connectivity and verification
 
+### Reproduce a class decision with comparator 81
+
+The teacher selects a percentage. The browser takes the ceiling of total reports × percentage / 100, and sends the correct count and required count as unsigned hexadecimal digits, most significant first. GC-036 compares signed four-bit numbers. Flipping each digit's sign bit preserves the unsigned ordering. The low nibble contains the converted correct count and the high nibble contains the converted required count. Returned comparison codes are `01` (less), `02` (equal) and `04` (greater). The first unequal pair decides the result. Equality meets the target.
+
+The sample's 3 correct versus 6 required packs as `0xeb` and yields `0x01`. A live read at block 77,442,376 confirmed the result. The 28 NAND gates are anchored at block 77,441,556, hash `0x2a241ac0cdefeeb3b4fee63398320e6bf718acccae6de91ee6e7b91848535c88`. The 196-byte netlist SHA-256 is `db6fe3cbb92a035e3ed8441548f93f471ef96184a0fdc5a5ab121852f95cbf31`. The shared receipt contains answer counts and the teacher's target. A receiver can verify the comparison; the originating browser supplies the counts. [Reference block](https://www.oklink.com/x-layer/evm/block/77441556)
+
+```sh
+cast call 0x87bfca3494aa228ff589ab9b642143a5e8c8f9a6 'eval(uint256,bytes)(bytes)' 81 0xeb --block 77442376 --rpc-url https://rpc.xlayer.tech
+```
+
 From the repository root, run `node expedition/scripts/verify-field.mjs` with Node 24 or later. The check covers every destination's field note, all 2,501 accepted pairs of point values in the captured circuit and a daily tour during a simulated RPC outage.
 
 Live mode requires matching processor registration and ABI-encoded answers from a public RPC. The browser compares each answer to a local replay of the 980-byte netlist. The proof exposes the responding RPC, block hash, processor, calldata and returned bytes. Daily reads send the date-derived vectors. A field-score read sends the two awarded point values and a zero carry input. Both use the same public contract addresses.

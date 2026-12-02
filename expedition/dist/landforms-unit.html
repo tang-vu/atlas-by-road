@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Đọc địa hình qua hai chuyến đi · Atlas by Road</title>
+    <meta name="description" content="Chuyên đề thực địa Địa lí THCS tại Hạ Long và Phú Sĩ, có kế hoạch hai buổi, ảnh quan sát, phiếu học sinh và hướng dẫn chấm.">
+    <link rel="stylesheet" href="style.css">
+    <style>
+      .unit { max-width: 1120px; margin: auto; padding: 0 clamp(16px, 5vw, 64px) 48px; line-height: 1.55; }
+      .unit a { color: var(--lime); text-underline-offset: .2em; }
+      .unit p { margin: .4rem 0 .85rem; }
+      .unit h1, .unit h2, .unit h3 { line-height: 1.14; text-wrap: balance; }
+      .unit h1, .unit h2 { font-family: Barlow, Arial, sans-serif; }
+      .unit h1 { max-width: 16ch; margin: 0 0 .55rem; font-size: clamp(2.55rem, 6vw, 4.4rem); }
+      .unit h2 { font-size: clamp(1.7rem, 3vw, 2.2rem); margin: 0 0 .8rem; }
+      .unit h3 { margin: 0 0 .45rem; font-size: 1.15rem; }
+      .unit-head, .switcher, .toolbar { display: flex; flex-wrap: wrap; gap: .65rem 1.3rem; align-items: center; }
+      .unit-head { padding: 1rem 0; justify-content: space-between; border-bottom: 1px solid var(--edge); }
+      .unit-head .brand { color: #f5f6ef; font-weight: 700; text-decoration: none; }
+      .switcher a { padding-block: .35rem; font-size: .95rem; }
+      .switcher a[aria-current] { font-weight: bold; text-decoration-thickness: .18em; }
+      .unit-hero { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: center; padding: clamp(24px, 5vw, 62px) 0 1.5rem; }
+      .unit-intro { max-width: 51ch; }
+      .meta { color: var(--lime); font-size: .9rem; margin-bottom: .6rem; font-weight: 650; }
+      .photos { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+      .photos figure { margin: 0; min-width: 0; }
+      .photos img { width: 100%; height: clamp(145px, 18vw, 220px); object-fit: cover; display: block; border-radius: 5px; }
+      .photos figcaption { font-size: .87rem; margin-top: .35rem; }
+      .toolbar { margin: .65rem 0 1.7rem; }
+      .unit .action { display: inline-block; background: var(--lime); color: #111512; padding: .6rem 1rem; text-decoration: none; font-weight: 700; border-radius: 5px; }
+      .print { text-decoration: underline; text-underline-offset: .2em; color: var(--lime); padding: .5rem 0; }
+      .unit-block { border-top: 1px solid var(--edge); padding: 1.35rem 0 .5rem; }
+      .lessons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1rem, 4vw, 3rem); }
+      .lessons ol { padding-inline-start: 1.35rem; }
+      .lessons li, .rubric li { margin-bottom: .6rem; }
+      .rubric { padding-inline-start: 1.4rem; }
+      .worksheet { max-width: 780px; }
+      .worksheet h1 { max-width: none; }
+      .worksheet .photos img { height: clamp(100px, 20vw, 160px); }
+      .worksheet .prompt { margin: .7rem 0 .2rem; }
+      .write { border-block-end: 1px solid #818b80; height: 2.2rem; }
+      .foot { color: var(--muted); font-size: .92rem; }
+      @media (max-width: 720px) {
+        .unit-hero, .lessons { grid-template-columns: 1fr; gap: 1rem; }
+        .unit-head { align-items: flex-start; }
+        .unit .photos img { height: clamp(105px, 31vw, 185px); }
+      }
+      @page { size: A4; margin: 13mm 14mm; }
+      @media print {
+        html, body { background: white !important; color: black !important; color-scheme: light; }
+        .unit { padding: 0; line-height: 1.3; max-width: none; font-size: 10.5pt; }
+        .unit .unit-head, #giao-vien, .unit .screen { display: none !important; }
+        .unit #phieu[hidden], .unit #phieu { display: block !important; padding: 0; max-width: none; }
+        .unit h1 { font-size: 23pt; margin: 0 0 2mm; }
+        .unit h2 { font-size: 14pt; margin-bottom: 1mm; }
+        .unit .meta, .unit a, .unit .foot { color: black; }
+        .unit .meta, .worksheet p { margin: 1mm 0 2mm; }
+        .unit .photos { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+        .unit .photos img { height: 36mm; }
+        .unit .photos figcaption, .unit .foot { font-size: 8.5pt; margin: 1mm 0; }
+        .unit-block { padding: 3mm 0 0; margin-top: 2mm; border-color: #777; }
+        .write { height: 16mm; border-color: #888; }
+        .worksheet .prompt { margin: 1mm 0 0; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="unit">
+      <header class="unit-head">
+        <a class="brand" href="./">Atlas by Road</a>
+        <nav aria-label="Chọn tài liệu" class="switcher">
+          <a href="#giao-vien">Kế hoạch giáo viên</a>
+          <a href="#phieu">Phiếu học sinh</a>
+        </nav>
+      </header>
+      <section id="giao-vien" aria-labelledby="teacher-title">
+        <div class="unit-hero">
+          <div>
+            <div class="meta">Địa lí THCS · Hai buổi, mỗi buổi 15 phút</div>
+            <h1 id="teacher-title">Đọc địa hình qua hai chuyến đi</h1>
+            <p class="unit-intro">Vì sao Hạ Long có nhiều tháp đá tách rời, còn Phú Sĩ có hai sườn dài cùng hướng lên một đỉnh? Mỗi cặp dùng ảnh và tư liệu địa chất để giải thích sự khác biệt.</p>
+          </div>
+          <div class="photos">
+            <figure><img src="assets/places/ha-long-bay.webp" alt="Các đảo có vách dốc, cây phủ xanh, tách nhau bởi mặt nước vịnh Hạ Long."><figcaption>Vịnh Hạ Long · Việt Nam</figcaption></figure>
+            <figure><img src="assets/places/mount-fuji.webp" alt="Nhìn từ Ōwakudani, hai sườn Phú Sĩ thoải dần về chân, tuyết phủ vùng đỉnh."><figcaption>Núi Phú Sĩ · Nhật Bản</figcaption></figure>
+          </div>
+        </div>
+        <div class="toolbar">
+          <a class="action" href="./?classroom=1&amp;place=ha-long-bay">Chuẩn bị chuyến Hạ Long</a>
+          <a href="#phieu">Mở phiếu học sinh</a>
+          <button class="print" type="button" data-print>In phiếu học sinh</button>
+        </div>
+        <div class="unit-block">
+          <h2>Trước khi giao bài</h2>
+          <p>Chuẩn bị một thiết bị và một phiếu cho mỗi cặp. Một bạn điều khiển, một bạn phác đường nét địa hình và ghi bằng chứng. Hai bạn đổi vai ở buổi sau. Khi mạng yếu, tải atlas trước hoặc dùng hai ảnh in trên phiếu để thảo luận.</p>
+          <p>Cuối chuyên đề, mỗi cặp cần nêu được một đặc điểm nhìn thấy ở mỗi nơi, giải thích hai quá trình tạo địa hình và dùng chúng để đọc một nhật ký khảo sát mới.</p>
+        </div>
+        <div class="lessons">
+          <article class="unit-block">
+            <h2>Buổi 1 · Tháp đá Hạ Long</h2>
+            <ol>
+              <li><b>2 phút.</b> Cho xem ảnh vịnh. Mỗi cặp phác đường viền hai đảo và chỉ ra phần nằm giữa chúng.</li>
+              <li><b>6 phút.</b> Lái thuyền 70 m để mở phiếu quan sát. Mỗi cặp chọn loại đá cấu tạo nên các tháp, rồi đọc lời giải và trả một phiếu cho giáo viên.</li>
+              <li><b>4 phút.</b> Xem phân bố đáp án. Với cặp chọn bazan, hỏi “Ảnh cho thấy hình dạng. Tài liệu nào xác định được loại đá?” Cho đọc mô tả các tháp đá vôi ở Hạ Long của UNESCO.</li>
+              <li><b>3 phút.</b> Yêu cầu nối ba ý thành một câu giải thích về nước thấm vào khe, đá vôi hòa tan dần và các khối đá còn lại tạo thành tháp.</li>
+            </ol>
+            <p><a href="https://whc.unesco.org/en/list/672/">Địa hình Hạ Long · UNESCO</a> · <a href="https://pubs.usgs.gov/of/2000/0294/report.pdf">Quá trình hòa tan đá vôi · USGS</a></p>
+          </article>
+          <article class="unit-block">
+            <h2>Buổi 2 · Sườn núi Phú Sĩ</h2>
+            <ol>
+              <li><b>2 phút.</b> Đổi vai trong cặp. Một bạn dùng ngón tay lần theo đường sườn trong ảnh, bạn kia mô tả hình dạng.</li>
+              <li><b>6 phút.</b> Bay 230 m để mở phiếu. Cả cặp chọn cách giải thích dáng nón, đọc lời giải rồi gửi một phiếu.</li>
+              <li><b>3 phút.</b> Nếu có cặp chọn băng bào mòn, hỏi “Tuyết trên đỉnh cho biết điều gì về bề mặt hôm nay?” Cho đọc tư liệu NASA về dung nham và vật liệu phun trào tích lũy qua nhiều đợt.</li>
+              <li><b>4 phút.</b> Cho các cặp giải tình huống cuối phiếu. Mời hai cặp đọc bằng chứng họ dùng để phân biệt nơi vật liệu bị hòa tan với nơi vật liệu được bồi thêm.</li>
+            </ol>
+            <p><a href="https://science.nasa.gov/earth/earth-observatory/mount-fuji-japan-39099/">Tư liệu địa chất Phú Sĩ · NASA</a></p>
+          </article>
+        </div>
+        <div class="unit-block">
+          <h2>Chấm lời giải thích · 4 điểm</h2>
+          <p>Chấm trên phiếu viết của cặp. Mỗi dòng đạt một điểm.</p>
+          <ol class="rubric">
+            <li>Chỉ ra hai chi tiết nhìn thấy, chẳng hạn các đảo tách rời ở Hạ Long và hai sườn hội về đỉnh ở Phú Sĩ.</li>
+            <li>Liên hệ tháp đá vôi với sự hòa tan vật liệu theo khe nứt ở Hạ Long.</li>
+            <li>Giải thích dáng nón Phú Sĩ bằng sự tích lũy dung nham và vật liệu qua nhiều đợt phun.</li>
+            <li>Ở nhật ký mới, chọn dấu vết hang trong đá vôi cho Hạ Long và các lớp tro xen dung nham cho Phú Sĩ. Dùng ít nhất một dấu vết để giải thích lựa chọn.</li>
+          </ol>
+          <p>Với cặp chỉ mô tả hình dáng, mời các em chỉ ra vật liệu nào mất đi hoặc được thêm vào, rồi viết lại một câu. Khi giao buổi hai từ <b>Tổng kết buổi dạy</b> của chuyến đầu, giáo viên có thể theo dõi phiếu của cả hai chuyến trên thiết bị.</p>
+          <div class="toolbar"><a href="./?classroom=1&amp;place=mount-fuji">Chuẩn bị chuyến Phú Sĩ</a><a href="./?classroom=sample">Xem sổ Hạ Long minh họa</a></div>
+        </div>
+        <div class="unit-block">
+          <h2>Dạy thử trong tổ Địa lí</h2>
+          <p>Chuyên đề này được mở miễn phí để giáo viên dùng thử với một lớp. Atlas đề xuất cung cấp các bộ chuyên đề theo vùng cho tổ Địa lí, gồm tuyến khảo sát, phiếu so sánh và hướng dẫn chữa bài dùng lại ở nhiều lớp. Nhu cầu mua và mức giá cần được kiểm chứng sau khi dạy thử.</p>
+          <p class="foot">Ảnh Hạ Long của Taewangkorea và ảnh Phú Sĩ của Suicasmo, cùng theo giấy phép CC BY-SA 4.0. <a href="credits.html#ha-long-bay">Nguồn ảnh Hạ Long</a> · <a href="credits.html#mount-fuji">Nguồn ảnh Phú Sĩ</a></p>
+        </div>
+      </section>
+      <section class="worksheet" id="phieu" aria-labelledby="student-title">
+        <div class="meta" style="margin-top:1.4rem">Atlas by Road · Phiếu thực địa theo cặp</div>
+        <h1 id="student-title">Hạ Long và Phú Sĩ</h1>
+        <p>Cặp số ____________ &nbsp; Ngày ____________</p>
+        <div class="toolbar screen"><button class="action" type="button" data-print>In phiếu hoặc lưu PDF</button><a href="#giao-vien">Về kế hoạch giáo viên</a></div>
+        <div class="photos">
+          <figure><img src="assets/places/ha-long-bay.webp" alt="Các đảo ở vịnh Hạ Long xen giữa những vùng nước."><figcaption>Ảnh A · Vịnh Hạ Long, Việt Nam</figcaption></figure>
+          <figure><img src="assets/places/mount-fuji.webp" alt="Núi Phú Sĩ nhìn từ phía đông nam, sườn thoải về chân núi."><figcaption>Ảnh B · Núi Phú Sĩ, Nhật Bản</figcaption></figure>
+        </div>
+        <div class="unit-block">
+          <h2>Hạ Long · Quan sát từ thuyền</h2>
+          <p class="prompt">Vẽ hoặc tả đường viền của hai đảo. Giữa hai đảo có gì?</p><div class="write"></div>
+          <p class="prompt">Sau khi đọc tư liệu, em xác định được loại đá nào? Nước làm thay đổi khối đá đó như thế nào?</p><div class="write"></div>
+        </div>
+        <div class="unit-block">
+          <h2>Phú Sĩ · Quan sát từ trên không</h2>
+          <p class="prompt">Đổi vai. Tả đường từ chân lên đỉnh ở hai bên sườn núi.</p><div class="write"></div>
+          <p class="prompt">Qua nhiều đợt phun, vật liệu nào góp phần tạo nên hình dáng núi mà em thấy?</p><div class="write"></div>
+        </div>
+        <div class="unit-block">
+          <h2>Đọc nhật ký ở hai nơi chưa biết</h2>
+          <p><b>Trạm X.</b> Dưới vách đá vôi có một cửa hang. Nước thấm theo các khe đã mở rộng.<br><b>Trạm Y.</b> Một vết cắt ở sườn đồi lộ ra nhiều lớp tro xen với dung nham đã nguội.</p>
+          <p class="prompt">Trạm nào có quá trình gần với Hạ Long? Trạm nào gần với Phú Sĩ? Chọn một dấu vết trong nhật ký và giải thích.</p><div class="write"></div><div class="write"></div>
+        </div>
+        <p class="foot">Đối chiếu địa chất với <a href="https://whc.unesco.org/en/list/672/">UNESCO, Ha Long Bay – Cat Ba Archipelago</a> và <a href="https://science.nasa.gov/earth/earth-observatory/mount-fuji-japan-39099/">NASA, Mount Fuji, Japan</a>. Ảnh của Taewangkorea và Suicasmo · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
+      </section>
+    </main>
+    <script>
+      const teacher = document.getElementById("giao-vien");
+      const sheet = document.getElementById("phieu");
+      function showDocument() {
+        const selected = location.hash === "#phieu" ? sheet : teacher;
+        teacher.hidden = selected !== teacher;
+        sheet.hidden = selected !== sheet;
+        for (const link of document.querySelectorAll(".switcher a")) {
+          if (link.hash === "#" + selected.id) link.setAttribute("aria-current", "page");
+          else link.removeAttribute("aria-current");
+        }
+      }
+      showDocument();
+      addEventListener("hashchange", () => { showDocument(); window.scrollTo(0, 0); });
+      for (const button of document.querySelectorAll("[data-print]")) {
+        button.addEventListener("click", () => window.print());
+      }
+    </script>
+  </body>
+</html>
