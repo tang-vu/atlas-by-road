@@ -23,14 +23,15 @@
   </div></header>
   <main class="shell">
     <header class="heading">
-      <div><p class="date" id="day"></p><h1 data-t="title">Nhận diện thế giới</h1>
-        <p class="intro" data-t="intro">Ba bức ảnh từ ba châu lục. Bạn sẽ đặt ghim ở đâu?</p>
+      <div><p class="date" id="day"></p><h1 id="course-title" data-t="title">Nhận diện thế giới</h1>
+        <p class="intro" id="course-intro" data-t="intro">Ba bức ảnh từ ba châu lục. Bạn sẽ đặt ghim ở đâu?</p>
       </div>
       <dl id="scoreboard" hidden><div><dt data-t="score">Điểm</dt><dd id="score"></dd></div><div><dt data-t="best">Kỷ lục ngày</dt><dd id="best"></dd></div></dl>
     </header>
     <aside id="friend-benchmark" hidden>
-      <strong id="friend-score"></strong><span data-t="friendNote">Mốc điểm do người gửi chia sẻ qua liên kết.</span>
+      <strong id="friend-score"></strong><span id="friend-note" data-t="friendNote">Mốc điểm do người gửi chia sẻ qua liên kết.</span>
     </aside>
+    <p id="invalid-rival" class="hint" role="status" hidden></p>
     <p id="loading" role="status">Đang mở thử thách…</p>
     <a id="restart-load" class="action" href="challenge.html" hidden></a>
     <section id="play" hidden aria-label="Challenge">
@@ -41,7 +42,7 @@
           <p id="photo-missing" hidden></p>
         </div>
         <figcaption>
-          <div id="clue-wrap"><h2 class="small-title" data-t="clue">Gợi ý thực địa</h2><p id="clue"></p></div>
+          <details id="clue-wrap"><summary data-t="clue">Gợi ý thực địa</summary><p id="clue"></p></details>
           <div id="reveal" hidden>
             <p class="country" id="country"></p><h2 id="landmark"></h2><p id="fact"></p>
             <div class="inline-links"><a id="visit" class="visit" data-t="visit">Đến địa danh này</a><a id="source" target="_blank" rel="noopener" data-t="source">Tìm hiểu địa danh</a></div>
@@ -67,24 +68,33 @@
         </details>
         <p class="selection" id="selection" role="status"></p>
         <p id="distance" class="distance" role="status" hidden></p>
+        <p id="rival-round" hidden></p>
         <button type="button" class="primary" id="confirm" disabled data-t="confirm">Chốt vị trí</button>
         <button type="button" class="primary" id="next" hidden></button>
       </section>
     </section>
     <section class="summary" id="summary" hidden aria-labelledby="finish-title">
       <h2 id="finish-title" tabindex="-1" data-t="finish">Đã khám phá đủ ba điểm</h2>
-      <p id="final-score"></p><p id="friend-outcome" hidden></p><ol id="recap"></ol>
+      <p id="final-score"></p><p id="friend-outcome" hidden></p><p id="duel-distance" hidden></p>
+      <div class="finish-actions"><a class="action" id="invite" data-t="invite" hidden>Thách bạn chơi cùng</a>
+        <button type="button" id="postcard-download" data-t="postcard">Tải bưu thiếp kết quả</button></div>
+      <label class="reveal-option"><input type="checkbox" id="postcard-reveal"><span data-t="spoilers">Kèm đáp án và bản đồ ba lượt</span></label>
+      <p id="postcard-note" class="hint" role="status"></p><ol id="recap"></ol>
       <div class="inline-links"><button type="button" id="replay" data-t="again">Chơi lại bộ ảnh này</button><a class="action" href="./" id="atlas-home" data-t="travel">Khám phá Atlas</a></div>
     </section>
     <section id="tools" hidden>
-      <div class="share"><a class="action" id="invite" data-t="invite" hidden>Thách bạn vượt điểm của tôi</a>
+      <div class="share">
         <button type="button" id="share" data-t="share">Chia sẻ bộ ảnh theo ngày</button>
+        <a id="create-hunt" class="action" href="hunt-studio.html" data-t="studio">Tạo thử thách riêng</a>
         <p id="share-note" role="status"></p><input type="text" id="share-url" readonly hidden></div>
       <p id="store-note" class="hint"></p>
+      <details id="week" class="proof" hidden><summary data-t="week">Bảy ngày khám phá</summary>
+        <p id="week-status" aria-live="polite"></p><div id="week-days"></div>
+      </details>
       <details class="proof"><summary data-t="about">Cách tính điểm và chọn địa danh</summary>
         <p data-t="formula">Khoảng cách được đo theo đường tròn lớn. Mỗi lượt có tối đa 1.000 điểm, giảm theo khoảng cách giữa ghim và địa danh.</p>
         <p id="provenance"></p>
-        <p><a id="block" target="_blank" rel="noopener"></a> · <a href="data-credits.html" data-t="mapSource">Nguồn bản đồ</a></p>
+        <p><span id="block-line"><a id="block" target="_blank" rel="noopener"></a> · </span><a href="data-credits.html" data-t="mapSource">Nguồn bản đồ</a></p>
         <p id="receipt-line" hidden><a id="receipt" data-t="receipt">Mở lộ trình và tải biên nhận của ngày này</a></p>
       </details>
     </section>

@@ -3,10 +3,31 @@ import {readFile} from 'node:fs/promises';
 import {distanceKm, mergeDailyBest, pointsFor, readFriendTarget, restoreProgress, validPin} from '../dist/js/world-challenge.js';
 import {getDailyTour} from '../dist/js/tapeout.js';
 import {countryRingPath} from '../dist/js/maps.js';
+import {decodeHunt,decodeRival,encodeHunt,encodeRival} from '../dist/js/hunt-codec.js';
+import {recentUtcDates,weekResults} from '../dist/js/challenge-week.js';
 
 const read = async path => JSON.parse(await readFile(new URL('../dist/' + path,import.meta.url),'utf8'));
 const places = await read('data/places.json');
 const names = await read('data/challenge-en.json');
+const hunt = {title:'Qua biển 🧭',stops:places.slice(0,3).map((p,i)=>({id:p.id,clue:i ? '' : 'Tìm đường giữa hai vách đá.'}))};
+const code = encodeHunt(hunt);
+assert.deepEqual(decodeHunt(code,places),hunt);
+assert.deepEqual(decodeHunt(encodeHunt({...hunt,title:'道'.repeat(64),stops:hunt.stops.map(s=>({...s,clue:'道'.repeat(96)}))}),places)?.title,'道'.repeat(64));
+for (const bad of [code+'=',code+'!',code+'A','',encodeHunt({...hunt,stops:[...hunt.stops.slice(0,2),{id:'unknown-place'}]})])
+  assert.equal(decodeHunt(bad,places),null);
+for (const bad of [{...hunt,title:' '},{...hunt,title:'A'.repeat(65)},{...hunt,stops:hunt.stops.slice(1)},
+  {...hunt,stops:[hunt.stops[0],hunt.stops[1],hunt.stops[0]]},{...hunt,stops:hunt.stops.map(s=>({...s,clue:'a'.repeat(97)}))}])
+  assert.throws(()=>encodeHunt(bad));
+const racePins = [[-90,180],[90,-179.99999],[0,0]];
+const race = encodeRival(code,racePins);
+assert.equal(race.length,39);
+assert.deepEqual(decodeRival(code,race),racePins);
+for (const value of [race+'=',race.slice(1),'!',null]) assert.equal(decodeRival(code,value),null);
+assert.equal(decodeRival(code+'2',race),null);
+const corrupt = Buffer.from(race,'base64url');
+corrupt.writeInt32BE(9000001,5);
+assert.equal(decodeRival(code,corrupt.toString('base64url')),null);
+assert.deepEqual(recentUtcDates('2027-01-02T23:59:59.999Z'),['2026-12-27','2026-12-28','2026-12-29','2026-12-30','2026-12-31','2027-01-01','2027-01-02']);
 assert.equal(Object.keys(names).length,places.length);
 for (const p of places) {
   for (const k of ['name','country','clue','fact']) assert.ok(names[p.id][k]?.trim(),p.id + ' ' + k);
@@ -73,6 +94,18 @@ try {
   assert.deepEqual(mergeDailyBest(storage,prefix,prior,score),best);
   assert.deepEqual(mergeDailyBest(storage,prefix,null,score),best);
   assert.deepEqual([...values.keys()],[prefix+'3000']);
+  const base = 'atlas.world-challenge.v1.2026-12-01';
+  values.clear(); values.set(base,JSON.stringify(session));
+  const sharedRank = base+'.best.'+course.join('.')+'.';
+  values.set(sharedRank+'2999',JSON.stringify(best));
+  values.set(sharedRank+'3000',JSON.stringify(best));
+  values.set(base+'.race.invite',JSON.stringify(session));
+  const scorePin = (pin,p) => pointsFor(distanceKm(pin,[p.lat,p.lon]));
+  const week = await weekResults(places,storage,scorePin,'2026-12-02');
+  assert.deepEqual(week.filter(day=>day.best!==null),[{day:'2026-12-01',best:3000}]);
+  values.delete(base);
+  values.delete(sharedRank+'3000');
+  assert.equal((await weekResults(places,storage,scorePin,'2026-12-02')).filter(day=>day.best!==null).length,0);
 } finally {
   globalThis.fetch = fetchBefore;
 }

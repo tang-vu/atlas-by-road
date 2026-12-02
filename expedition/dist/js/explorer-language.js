@@ -16,7 +16,7 @@ const labels = {
   "Chọn một chuyến thám hiểm":"Choose an expedition","Qua ba điểm dừng, mang về ba câu chuyện và một bưu thiếp của riêng bạn.":"Three stops, three discoveries and a postcard to keep.",
   "Xem 46 địa danh":"Browse all 46 places","Ba nơi bí ẩn hôm nay":"Today’s three mystery places",
   "Nhìn phong cảnh, ghim vị trí bạn đoán lên bản đồ rồi rủ bạn bè chơi cùng bộ ba do FabX chọn.":"Study a landscape, drop a pin and invite a friend to play the same three places picked by FabX.",
-  "Chơi thử thách ngày":"Play today’s challenge","Xem cách chọn tuyến":"See how the route is picked",
+  "Chơi thử thách ngày":"Play today’s challenge","Xem cách chọn tuyến":"See how the route is picked","Tạo thử thách riêng":"Make a mystery hunt","Đấu thử với Atlas":"Race the Atlas pins",
   "Lịch trình của tôi":"My itinerary","Atlas ngoại tuyến":"Offline atlas","Chế độ hành trình":"Travel mode",
   "Buồng lái 3D":"3D cockpit","Bản đồ vệ tinh 2D":"2D satellite map","Ánh sáng khi khởi hành":"Departure light",
   "Ánh sáng khởi hành":"Departure light","Ban ngày":"Daylight","Hoàng hôn":"Golden hour","NHÀ XE":"GARAGE",
@@ -85,4 +85,6 @@ export function languageLink() {
     try { localStorage.setItem("atlas-display-language-v1",other); } catch { /* The URL keeps the choice. */ }
   });
   for (const a of document.querySelectorAll(".challenge-link")) if (en) a.href = "challenge.html?lang=en";
+  for (const a of document.querySelectorAll(".studio-link")) if (en) a.href = "hunt-studio.html?lang=en";
+  for (const a of document.querySelectorAll(".waterlines-link")) if (en) a.href = "challenge.html?demo=waterlines&lang=en";
 }

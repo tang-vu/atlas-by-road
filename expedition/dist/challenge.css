@@ -72,6 +72,16 @@ input { display:block; width:100%; margin-top:3px; min-height:38px; background:v
 .selection { color:var(--amber); min-height:1.3em }
 .primary { width:100%; background:var(--lime); color:#152210; border:0 }
 .summary { max-width:900px }
+.heading>div:first-child { min-width:0; overflow-wrap:anywhere }
+#clue { white-space:pre-line; overflow-wrap:anywhere }
+#map .rival-pin { stroke:#99e2ff; stroke-width:2.5; fill:none; vector-effect:non-scaling-stroke }
+#map .rival-track { stroke:#99e2ff; stroke-dasharray:2 4 }
+#rival-round { border-left:3px solid #99e2ff; color:#cef0ff; padding:5px 10px; margin:8px 0 14px; font-size:.95rem }
+#duel-distance { color:var(--muted); margin:0 0 12px }
+.finish-actions { display:flex; flex-wrap:wrap; gap:8px }
+.reveal-option { display:flex; align-items:center; gap:8px; width:fit-content; margin:9px 0; min-height:32px; font-size:.9rem }
+.reveal-option input { width:18px; height:18px; min-height:0; margin:0; accent-color:var(--lime) }
+#postcard-note:empty { display:none }
 #final-score { font:700 clamp(2.8rem,6vw,5rem)/1.2 Barlow,sans-serif; color:var(--lime); margin:7px 0 }
 #recap { list-style:none; margin:8px 0 16px; padding:0 }
 #recap li { display:flex; align-items:center; gap:12px; border-top:1px solid var(--edge); padding:11px 0 }
@@ -82,6 +92,13 @@ input { display:block; width:100%; margin-top:3px; min-height:38px; background:v
 #share-url { max-width:38em }
 .proof { padding-top:12px; border-top:1px solid var(--edge) }
 .proof p { margin:5px 0; max-width:82ch }
+#week { margin:10px 0 }
+#week-days { display:grid; grid-template-columns:repeat(auto-fit,minmax(70px,1fr)); gap:6px; max-width:760px; margin:12px 0 }
+#week-days a { display:grid; padding:7px 3px; min-height:52px; text-align:center; border:1px solid var(--edge); border-radius:7px; text-decoration:none; color:var(--muted) }
+#week-days strong { color:var(--ink) }
+#week-days a.stamped { background:#263923; border-color:#83a564 }
+#week-days a.stamped strong { color:var(--lime) }
+#week-days a[aria-current] { border-bottom:3px solid var(--lime) }
 @media(max-width:760px) {
   #play { grid-template-columns:minmax(0,1fr) }
   .heading { align-items:start; flex-wrap:wrap; gap:10px }

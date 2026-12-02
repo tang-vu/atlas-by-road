@@ -27,14 +27,14 @@ for (const voyage of voyages) {
     assert.equal(new URL(s.source).protocol, "https:");
   }
 }
-for (const file of ["challenge.html", "trail-card.html", "data/voyages.json", "data/challenge-en.json",
+for (const file of ["challenge.html", "hunt-studio.html", "hunt-studio.css", "js/hunt-studio.js", "js/hunt-codec.js", "js/challenge-week.js", "js/challenge-postcard.js", "trail-card.html", "data/voyages.json", "data/challenge-en.json",
   "js/voyage-postcard.js", "js/world-challenge.js", "assets/verify-course.mjs"]) assert.ok(cached.has(file),file);
 
 // Sites serves clean URLs. Cached HTML fetched through its redirect must be
 // reconstructed before it can satisfy an offline browser navigation.
 const scope = "https://example.test/atlas/";
 const listeners = new Map();
-const offlineHTML = new Set(["index.html", "challenge.html", "trail-card.html"]);
+const offlineHTML = new Set(["index.html", "challenge.html", "hunt-studio.html", "trail-card.html"]);
 const worker = {
   self: { registration: { scope }, addEventListener: (name, fn) => listeners.set(name, fn) },
   URL, Response, Headers,
@@ -50,6 +50,7 @@ const worker = {
 };
 runInNewContext(await readFile(new URL("offline-sw.js",root),"utf8"), worker);
 for (const [path,file] of [["?voyage=ice-and-water","index.html"], ["challenge?date=2026-12-02","challenge.html"],
+  ["hunt-studio?lang=en","hunt-studio.html"],["hunt-studio.html?hunt=demo","hunt-studio.html"],
   ["challenge.html?lang=en","challenge.html"], ["trail-card?trip=petra","trail-card.html"], ["trail-card.html?trip=petra","trail-card.html"]]) {
   let result;
   listeners.get("fetch")({ request: {method:"GET",mode:"navigate",url:scope+path}, respondWith: response => { result = response; } });

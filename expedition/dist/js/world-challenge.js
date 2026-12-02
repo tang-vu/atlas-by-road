@@ -1,10 +1,8 @@
 import {worldMap} from './maps.js';
 import {getDailyTour, tourReceipt, validTourDate} from './tapeout.js';
-
-export function validPin(pin) {
-  return Array.isArray(pin) && pin.length === 2 && pin.every(Number.isFinite) &&
-    Math.abs(pin[0]) <= 90 && Math.abs(pin[1]) <= 180;
-}
+import {decodeHunt, decodeRival, encodeHunt, encodeRival, validPin} from './hunt-codec.js';
+import {weekResults} from './challenge-week.js';
+export {validPin} from './hunt-codec.js';
 
 export function distanceKm(pin, target) {
   if (!validPin(pin) || !validPin(target)) throw new RangeError('Invalid coordinates');
@@ -68,12 +66,21 @@ export function mergeDailyBest(storage, prefix, candidate, score) {
 }
 
 const en = {
+  week:'Your seven-day atlas',weekCount:n=>n+' of 7 courses completed on this device. Pick a date to play.',weekOffline:'Pick a UTC date to play.',weekPlay:'Play',weekToday:'Today',
   home:'Atlas home',title:'Where in the world?',intro:'Three photographs from three continents. Where will you put your pin?',
   score:'Score',best:'Daily best',clue:'Field clue',visit:'Explore this place',source:'Read about this place',credits:'Photo credits',
   mapTitle:'Place your pin',coordinates:'Enter coordinates',latitude:'Latitude',longitude:'Longitude',placePin:'Place pin',
   confirm:'Lock in my guess',finish:'Three places discovered',again:'Play this course again',travel:'Explore the atlas',
   share:'Share the daily course',about:'How scoring and daily places work',mapSource:'Map credits',
-  invite:'Challenge a friend to beat my score',inviteCopied:'Invitation copied with your score and the date.',
+  invite:'Race my three pins',inviteCopied:'Race link copied. Each pin appears after your friend locks in a guess.',
+  ghostNote:'Lock in each guess to see both pins on the map.',ghostScore:n=>'Race a friend · '+n+' / 3,000',
+  friendPin:'Friend’s pin',own:'You',other:'Friend',closer:'Your pin was closer.',farther:'Your friend was closer.',same:'Both pins were equally close.',
+  invalidRival:'The rival pins could not be read for this course. You can play it solo.',
+  distanceSum:'Total distance from the three landmarks',rivalLegend:'The blue triangle marks your friend’s guess.',
+  spoilers:'Include place names and result maps',studio:'Make a mystery hunt',remix:'Remix this hunt',customType:'Player-made mystery hunt',customIntro:'A player picked these three places. Where will you put your pin?',
+  badHunt:'This hunt link is incomplete or contains an unknown place.',huntLabel:'Hunt best',huntShare:'Share this hunt',huntCopied:'Hunt link copied.',
+  customProof:'The author selected these three places and their order.',customStore:'Your progress and best on this hunt are saved in this browser.',
+  authorClue:'Creator’s clue',postcard:'Download results postcard',postcardDone:'Your results postcard is ready.',postcardFail:'The postcard could not be drawn. Try again.',
   friendNote:'This target is the score shared by the sender.',friendScore:n=>'Friend’s target · '+n+' / 3,000',
   compare:(difference,amount)=>difference === 0 ? 'You tied your friend’s target. The difference is 0 points.' :
     'You finished '+amount+(Math.abs(difference) === 1 ? ' point ' : ' points ')+(difference > 0 ? 'ahead of' : 'behind')+' your friend’s target.',
@@ -81,7 +88,7 @@ const en = {
   loading:'Opening the challenge…',invalid:'That date is invalid. Use a real calendar date in YYYY-MM-DD format.',
   today:'Open today’s challenge',failed:'The course could not load. Retry when the atlas is available.',retry:'Retry',
   zoomIn:'Zoom in around your pin',zoomOut:'Zoom out',mapLabel:'World map for placing a guess',
-  mapHelp:'Tap or click the map. With the map focused, use arrow keys to move 5°, or Shift + arrows for 0.5°.',
+  mapHelp:'Tap or click the map. Use arrows for 5°, Shift + arrows for 0.5°, and Enter to lock your pin.',
   mapMissing:'The map could not load. Enter latitude and longitude to play.',resultTitle:'Your pin and the landmark',
   resultHelp:'The amber circle is your guess. The green diamond marks the landmark.',
   emptyPin:'Choose a point to enable your guess.',yourPin:'Your pin',actualPin:'Landmark',againNext:'Next photograph',
@@ -96,12 +103,21 @@ const en = {
   receipt:'Open the dated route and download its circuit receipt',
 };
 const vi = {
+  week:'Bảy ngày khám phá',weekCount:n=>'Bạn đã hoàn thành '+n+'/7 bộ ảnh trên thiết bị này. Chọn một ngày để chơi.',weekOffline:'Chọn một ngày UTC để chơi.',weekPlay:'Chơi',weekToday:'Hôm nay',
   home:'Khởi hành',title:'Nhận diện thế giới',intro:'Ba bức ảnh từ ba châu lục. Bạn sẽ đặt ghim ở đâu?',
   score:'Điểm',best:'Kỷ lục ngày',clue:'Gợi ý thực địa',visit:'Đến địa danh này',source:'Tìm hiểu địa danh',credits:'Nguồn ảnh',
   mapTitle:'Đặt ghim của bạn',coordinates:'Nhập tọa độ',latitude:'Vĩ độ',longitude:'Kinh độ',placePin:'Đặt ghim',
   confirm:'Chốt vị trí',finish:'Đã khám phá đủ ba điểm',again:'Chơi lại bộ ảnh này',travel:'Khám phá Atlas',
   share:'Chia sẻ bộ ảnh theo ngày',about:'Cách tính điểm và chọn địa danh',mapSource:'Nguồn bản đồ',
-  invite:'Thách bạn vượt điểm của tôi',inviteCopied:'Đã sao chép lời mời kèm ngày chơi và điểm của bạn.',
+  invite:'Thách bạn đấu ba ghim',inviteCopied:'Đã chép liên kết. Bạn của bạn sẽ thấy từng ghim sau khi chốt vị trí của họ.',
+  ghostNote:'Chốt từng lượt để xem hai ghim trên cùng bản đồ.',ghostScore:n=>'Đấu với bạn bè · '+n+' / 3.000',
+  friendPin:'Ghim của bạn chơi',own:'Bạn',other:'Bạn chơi',closer:'Ghim của bạn gần hơn.',farther:'Ghim của bạn chơi gần hơn.',same:'Hai ghim cách địa danh bằng nhau.',
+  invalidRival:'Không đọc được ghim của bạn chơi cho bộ ảnh này. Bạn vẫn có thể chơi một mình.',
+  distanceSum:'Tổng khoảng cách đến ba địa danh',rivalLegend:'Hình tam giác xanh lam đánh dấu ghim của bạn chơi.',
+  spoilers:'Kèm đáp án và bản đồ ba lượt',studio:'Tạo thử thách riêng',remix:'Tạo biến thể từ bộ này',customType:'Thử thách do người chơi tạo',customIntro:'Một người chơi đã chọn ba địa danh này. Bạn sẽ đặt ghim ở đâu?',
+  badHunt:'Liên kết thử thách bị thiếu hoặc có địa danh Atlas chưa biết.',huntLabel:'Kỷ lục bộ ảnh',huntShare:'Chia sẻ bộ ảnh này',huntCopied:'Đã chép liên kết đến bộ ảnh.',
+  customProof:'Người tạo đã chọn ba địa danh và thứ tự các lượt.',customStore:'Trình duyệt này lưu tiến trình và kỷ lục của bạn cho bộ ảnh này.',
+  authorClue:'Gợi ý của người tạo',postcard:'Tải bưu thiếp kết quả',postcardDone:'Bưu thiếp kết quả đã sẵn sàng.',postcardFail:'Chưa vẽ được bưu thiếp. Hãy thử lại.',
   friendNote:'Mốc điểm do người gửi chia sẻ qua liên kết.',friendScore:n=>'Mốc điểm bạn bè · '+n+' / 3.000',
   compare:(difference,amount)=>difference === 0 ? 'Bạn đã hòa với người gửi. Chênh lệch 0 điểm.' :
     'Bạn '+(difference > 0 ? 'cao hơn' : 'thấp hơn')+' mốc điểm của người gửi '+amount+' điểm.',
@@ -109,7 +125,7 @@ const vi = {
   loading:'Đang mở thử thách…',invalid:'Ngày không hợp lệ. Hãy dùng một ngày có thực theo định dạng YYYY-MM-DD.',
   today:'Mở thử thách hôm nay',failed:'Chưa tải được bộ ảnh. Hãy thử lại khi truy cập được Atlas.',retry:'Thử lại',
   zoomIn:'Phóng to quanh ghim',zoomOut:'Thu nhỏ',mapLabel:'Bản đồ thế giới để đặt ghim',
-  mapHelp:'Chạm hoặc nhấp vào bản đồ. Khi ở trên bản đồ, dùng phím mũi tên để di chuyển 5°, hoặc Shift + mũi tên để di chuyển 0,5°.',
+  mapHelp:'Chạm hoặc nhấp lên bản đồ. Dùng mũi tên để dịch 5°, Shift + mũi tên để dịch 0,5° và Enter để chốt ghim.',
   mapMissing:'Chưa tải được bản đồ. Bạn vẫn có thể nhập vĩ độ và kinh độ để chơi.',resultTitle:'Ghim và địa danh',
   resultHelp:'Hình tròn màu hổ phách là ghim của bạn. Hình thoi màu xanh là vị trí địa danh.',
   emptyPin:'Chọn một điểm để chốt vị trí.',yourPin:'Ghim của bạn',actualPin:'Địa danh',againNext:'Ảnh tiếp theo',
@@ -147,26 +163,32 @@ function markerMap(svg, tr, choose, getPin, isLocked) {
   svg.setAttribute('tabindex', '0');
   svg.setAttribute('role', 'group');
   svg.setAttribute('aria-label', tr.mapLabel);
-  svg.setAttribute('aria-describedby', 'map-description selection');
-  let visiblePin, visibleTarget;
-  function draw(pin, target) {
+  svg.setAttribute('aria-describedby', 'round map-description selection');
+  let visiblePin, visibleTarget, visibleRival;
+  function track(start, target, className) {
+    const [x,y] = xy(start), [endX,endY] = xy(target);
+    const offset = endX - x > 360 ? -720 : endX - x < -360 ? 720 : 0;
+    return shape('path',{class:className,d:'M'+x+' '+y+'L'+(endX+offset)+' '+endY+
+      (offset ? 'M'+(x-offset)+' '+y+'L'+endX+' '+endY : '')});
+  }
+  function draw(pin, target, rival) {
     visiblePin = pin;
     visibleTarget = target;
+    visibleRival = rival;
     pins.replaceChildren();
     if (!pin) return;
     const [x, y] = xy(pin);
-    if (target) {
-      const [endX, endY] = xy(target);
-      // Repeat a crossing segment one world width away so it meets both map edges.
-      const offset = endX - x > 360 ? -720 : endX - x < -360 ? 720 : 0;
-      pins.append(shape('path', {class:'track', d:'M' + x + ' ' + y + 'L' + (endX + offset) + ' ' + endY +
-        (offset ? 'M' + (x - offset) + ' ' + y + 'L' + endX + ' ' + endY : '')}));
-    }
+    if (target) pins.append(track(pin,target,'track'));
+    if (target && rival) pins.append(track(rival,target,'track rival-track'));
     pins.append(shape('circle', {class:'guess', cx:x, cy:y, r:(target ? 9 : 6) / zoom}));
     if (target) {
       const [cx, cy] = xy(target);
       const r = 6 / zoom;
       pins.append(shape('path', {class:'actual', d:'M' + cx + ' ' + (cy-r) + 'l' + r + ' ' + r + 'l-' + r + ' ' + r + 'l-' + r + ' -' + r + 'Z'}));
+    }
+    if (target && rival) {
+      const [rx,ry] = xy(rival), r = 10 / zoom;
+      pins.append(shape('path',{class:'rival-pin',d:'M'+rx+' '+(ry-r)+'l'+r+' '+(r*1.8)+'h'+(-2*r)+'Z'}));
     }
   }
   function scale(value, center = getPin()) {
@@ -178,7 +200,7 @@ function markerMap(svg, tr, choose, getPin, isLocked) {
     byId('out').disabled = zoom === 1;
     byId('in').disabled = zoom === 8;
     byId('scale').textContent = zoom + '×';
-    draw(visiblePin, visibleTarget);
+    draw(visiblePin, visibleTarget, visibleRival);
   }
   svg.addEventListener('click', event => {
     if (isLocked()) return;
@@ -189,6 +211,9 @@ function markerMap(svg, tr, choose, getPin, isLocked) {
   });
   svg.addEventListener('keydown', event => {
     if (isLocked()) return;
+    if (event.key === 'Enter' && getPin()) {
+      event.preventDefault(); byId('confirm').click(); return;
+    }
     const axes = {ArrowUp:[1,0],ArrowDown:[-1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]};
     if (!Object.hasOwn(axes, event.key)) return;
     event.preventDefault();
@@ -213,7 +238,23 @@ async function play() {
   const params = new URLSearchParams(location.search);
   const english = params.get('lang') === 'en';
   const lang = english ? 'en' : 'vi';
-  const tr = english ? en : vi;
+  const sample = params.get('demo') === 'waterlines' && params.getAll('demo').length === 1 &&
+    !['hunt','rival','date','target'].some(key => params.has(key));
+  const tr = {...(english ? en : vi)};
+  if (sample) Object.assign(tr,english ? {
+    customType:'Atlas reference race',customIntro:'A bay, a waterfall and a passage through ice. How close can you get to each?',
+    customProof:'Atlas selected three landscapes shaped by water and placed three reference guesses for this race.',
+    ghostScore:n=>'Race Atlas · '+n+' / 3,000',friendPin:'Atlas pin',other:'Atlas',farther:'Atlas was closer.',
+    ghostNote:'These are three preset Atlas guesses. Lock in yours to see how close you came.',
+    rivalLegend:'The blue triangle marks the Atlas guess.',
+    compare:(difference,amount)=>difference === 0 ? 'You tied Atlas.' : 'You finished '+amount+' points '+(difference>0 ? 'ahead of' : 'behind')+' Atlas.',
+  } : {
+    customType:'Đấu thử với Atlas',customIntro:'Một vịnh biển, một thác nước và một eo biển giữa băng. Bạn đoán được gần đến đâu?',
+    customProof:'Atlas đã chọn ba cảnh quan do nước tạo hình và đặt sẵn ba ghim cho lượt đấu này.',
+    ghostScore:n=>'Đấu với Atlas · '+n+' / 3.000',friendPin:'Ghim Atlas',other:'Atlas',farther:'Ghim Atlas gần hơn.',
+    ghostNote:'Atlas đã đặt sẵn ba ghim. Chốt ghim của bạn để so khoảng cách.',rivalLegend:'Hình tam giác xanh lam là ghim Atlas.',
+    compare:(difference,amount)=>difference === 0 ? 'Bạn hòa với Atlas.' : 'Bạn '+(difference>0 ? 'cao hơn' : 'thấp hơn')+' Atlas '+amount+' điểm.',
+  });
   const fmt = new Intl.NumberFormat(lang);
   const write = (id, value) => { byId(id).textContent = value; };
   const show = (id, visible) => { byId(id).hidden = !visible; };
@@ -221,21 +262,19 @@ async function play() {
   const coords = pin => fixed(pin[0]) + '°, ' + fixed(pin[1]) + '°';
   const home = english ? './?lang=en' : './';
   const theDay = params.has('date') ? params.get('date') : new Date().toISOString().slice(0,10);
-  const target = readFriendTarget(params);
-  const dated = (day, language, benchmark = null) => {
-    const url = new URL('challenge.html', location.href);
-    if (day) url.searchParams.set('date',day);
-    if (language === 'en') url.searchParams.set('lang','en');
-    if (benchmark !== null) url.searchParams.set('target',String(benchmark));
-    return url.href;
-  };
+  const huntCode = sample ? encodeHunt({title:'Atlas · H₂O',stops:['ha-long-bay','iguazu','lemaire-channel'].map(id=>({id}))}) : params.get('hunt');
+  let hunt = null, rival = null;
+  let target = null;
   document.documentElement.lang = lang;
   document.title = tr.title + ' · Atlas by Road';
   document.querySelector('meta[name=description]').content = tr.intro;
   for (const node of document.querySelectorAll('[data-t]')) node.textContent = tr[node.dataset.t];
   for (const id of ['home','atlas-home']) byId(id).href = home;
   document.querySelector('.brand').href = home;
-  byId('language').href = dated(theDay,english ? 'vi':'en',target);
+  const otherLanguage = new URL(location.href);
+  otherLanguage.searchParams.set('lang',english ? 'vi' : 'en');
+  if (!params.has('date') && huntCode === null) otherLanguage.searchParams.set('date',theDay);
+  byId('language').href = otherLanguage.href;
   byId('language').lang = english ? 'vi':'en';
   write('language',english ? 'Tiếng Việt':'English');
   byId('play').setAttribute('aria-label',tr.game);
@@ -249,38 +288,100 @@ async function play() {
     byId('restart-load').href = url;
     show('restart-load',true);
   }
-  if (!validTourDate(theDay)) { failure(tr.invalid,tr.today,dated(null,lang)); return; }
-  write('day',new Intl.DateTimeFormat(lang,{dateStyle:'full',timeZone:'UTC'}).format(new Date(theDay + 'T00:00:00Z')) + ' · UTC');
+  const studioUrl = new URL('hunt-studio.html',location.href);
+  studioUrl.searchParams.set('lang',lang);
+  byId('create-hunt').href = studioUrl.href;
+  if (huntCode === null && (!validTourDate(theDay) || params.getAll('date').length > 1)) {
+    failure(tr.invalid,tr.today,'challenge.html?lang='+lang); return;
+  }
   write('loading',tr.loading);
   let places, tour, names;
   const at = theDay + 'T00:00:00Z';
   try {
     let translations;
     [places, translations] = await Promise.all([readJson('data/places.json'), english ? readJson('data/challenge-en.json') : null]);
-    tour = await getDailyTour(places,at,{snapshotOnly:true});
-    if (tour.stops.length !== 3 || new Set(tour.stops.map(p => p.continent)).size !== 3 ||
+    if (huntCode !== null) {
+      hunt = (sample || params.getAll('hunt').length === 1) && !params.has('date') && decodeHunt(huntCode,places);
+      if (!hunt) { failure(tr.badHunt,tr.studio,studioUrl.href); return; }
+      tour = {stops:hunt.stops.map(stop => places.find(p => p.id === stop.id))};
+      write('day',tr.customType); write('course-title',hunt.title);
+      document.title = hunt.title + ' · Atlas by Road';
+      write('course-intro',tr.customIntro); document.querySelector('meta[name=description]').content = tr.customIntro;
+      document.querySelector('[data-t="best"]').textContent = tr.huntLabel;
+      write('share',tr.huntShare);
+    } else {
+      tour = await getDailyTour(places,at,{snapshotOnly:true});
+      write('day',new Intl.DateTimeFormat(lang,{dateStyle:'full',timeZone:'UTC'}).format(new Date(at)) + ' · UTC');
+    }
+    if (tour.stops.length !== 3 || (!hunt && new Set(tour.stops.map(p => p.continent)).size !== 3) ||
         tour.stops.some(p => !validPin(actual(p)) || (english && !translations[p.id]))) throw new Error('Incomplete course');
     names = p => english ? translations[p.id] : p;
   } catch {
-    failure(tr.failed,tr.retry,dated(theDay,lang,target)); return;
+    failure(tr.failed,tr.retry,location.href); return;
   }
-  if (target !== null) {
-    write('friend-score',tr.friendScore(fmt.format(target))); show('friend-benchmark',true);
-  }
-  const key = 'atlas.world-challenge.v1.' + tour.date;
   const ids = tour.stops.map(p => p.id);
-  const bestPrefix = key + '.best.' + ids.join('.') + '.';
+  const course = hunt ? 'hunt.' + huntCode : tour.date + '.' + ids.join('.');
+  const courseUrl = (pins = null, score = null) => {
+    const url = new URL('challenge.html',location.href);
+    if (hunt) url.searchParams.set('hunt',huntCode);
+    else url.searchParams.set('date',tour.date);
+    if (english) url.searchParams.set('lang','en');
+    if (pins) {
+      url.searchParams.set('rival',encodeRival(course,pins));
+      if (!hunt) url.searchParams.set('target',score);
+    }
+    return url.href;
+  };
+  if (sample) {
+    rival = [[20,108],[-28,-52],[-60,-62]];
+  } else if (params.has('rival')) {
+    rival = params.getAll('rival').length === 1 ? decodeRival(course,params.get('rival')) : null;
+    if (!rival) { write('invalid-rival',tr.invalidRival); show('invalid-rival',true); }
+  } else if (!hunt) {
+    target = readFriendTarget(params);
+  }
+  const baseKey = 'atlas.world-challenge.v1.' + (hunt ? course : tour.date);
+  const key = rival ? baseKey + '.race.' + encodeRival(course,rival) : baseKey;
+  const bestPrefix = baseKey + '.best.' + ids.join('.') + '.';
   let stored = null, storageOK = true;
   try {
     const saved = localStorage.getItem(key);
     if (saved) { try { stored = JSON.parse(saved); } catch { /* Start a fresh course. */ } }
   } catch { storageOK = false; }
   let state = restoreProgress(stored,ids);
-  let pending = null, map = null, hasMap = false;
+  let pending = null, map = null, hasMap = false, hintRound = -1;
   const locked = () => state.step >= 3 || state.guesses.length > state.step;
   const currentPin = () => state.guesses[state.step] || pending;
   const delta = (pin,i) => distanceKm(pin,actual(tour.stops[i]));
   const total = pins => pins.reduce((sum,pin,i) => sum + pointsFor(delta(pin,i)),0);
+  async function showWeek() {
+    if (hunt || !byId('week').open) return;
+    const scores = (pin,p) => pointsFor(distanceKm(pin,actual(p)));
+    let days;
+    try { days = await weekResults(places,window.localStorage,scores); }
+    catch { days = await weekResults(places,null,scores); }
+    const completed = days.filter(item => item.best !== null).length;
+    write('week-status',storageOK ? tr.weekCount(completed) : tr.weekOffline);
+    const dayFormat = new Intl.DateTimeFormat(lang,{month:'short',day:'numeric',timeZone:'UTC'});
+    byId('week-days').replaceChildren(...days.map(({day,best},i) => {
+      const link = document.createElement('a'), label = document.createElement('span'), value = document.createElement('strong');
+      const dateLabel = dayFormat.format(new Date(day+'T00:00:00Z'));
+      link.href = 'challenge.html?date='+day+'&lang='+lang;
+      if (day === tour.date) link.setAttribute('aria-current','page');
+      if (best !== null) link.className = 'stamped';
+      label.textContent = i === 6 ? tr.weekToday : dateLabel;
+      value.textContent = best === null ? tr.weekPlay : fmt.format(best);
+      link.setAttribute('aria-label',dateLabel+' · '+(best === null ? tr.weekPlay : value.textContent+' '+tr.points));
+      link.append(label,value); return link;
+    }));
+  }
+  show('week',!hunt);
+  byId('week').addEventListener('toggle',showWeek);
+  if (rival) target = total(rival);
+  if (target !== null) {
+    write('friend-score',(rival ? tr.ghostScore : tr.friendScore)(fmt.format(target)));
+    write('friend-note',rival ? tr.ghostNote : tr.friendNote); show('friend-benchmark',true);
+  }
   function save() {
     if (storageOK) {
       try {
@@ -288,9 +389,10 @@ async function play() {
         localStorage.setItem(key,JSON.stringify(state));
       } catch { storageOK = false; }
     }
-    write('store-note',storageOK ? tr.store:tr.noStore);
+    write('store-note',storageOK ? hunt ? tr.customStore : tr.store : tr.noStore);
   }
   window.addEventListener('storage',event => {
+    if (event.key === null || event.key.startsWith('atlas.world-challenge.v1.')) showWeek();
     if (!storageOK || !event.key?.startsWith(bestPrefix) || !event.newValue) return;
     let pins;
     try { pins = JSON.parse(event.newValue); } catch { return; }
@@ -314,26 +416,36 @@ async function play() {
   function results() {
     const score = total(state.guesses);
     write('final-score',fmt.format(score) + ' / ' + fmt.format(3000));
-    byId('invite').href = dated(tour.date,lang,score);
+    byId('invite').href = courseUrl(state.guesses,score);
     show('friend-outcome',target !== null);
     if (target !== null) write('friend-outcome',tr.compare(score - target,fmt.format(Math.abs(score - target))));
+    show('duel-distance',!!rival);
+    if (rival) {
+      const kmTotal = pins => fmt.format(Math.round(pins.reduce((sum,pin,i) => sum + delta(pin,i),0))) + ' km';
+      write('duel-distance',tr.distanceSum + ' · ' + tr.own + ' ' + kmTotal(state.guesses) + ' · ' + tr.other + ' ' + kmTotal(rival));
+    }
     const items = tour.stops.map((p,i) => {
       const item = document.createElement('li'), img = document.createElement('img'), info = document.createElement('div');
       const link = document.createElement('a'), detail = document.createElement('small');
       img.src = p.image; img.alt = ''; img.width = 70; img.height = 50;
       link.textContent = names(p).name + ' · ' + names(p).country; link.href = placeUrl(p);
-      detail.textContent = shortScore(state.guesses[i],i);
+      detail.textContent = rival ? tr.own + ' · ' + shortScore(state.guesses[i],i) + ' / ' + tr.other + ' · ' + shortScore(rival[i],i) : shortScore(state.guesses[i],i);
       info.append(link,detail); item.append(img,info); return item;
     });
     byId('recap').replaceChildren(...items);
   }
   function render() {
     const finished = state.step === 3;
-    show('play',!finished); show('summary',finished); show('receipt-line',finished);
+    if (hunt) {
+      if (finished) studioUrl.searchParams.set('hunt',huntCode);
+      else studioUrl.searchParams.delete('hunt');
+      byId('create-hunt').href = studioUrl.href; write('create-hunt',finished ? tr.remix : tr.studio);
+    }
+    show('play',!finished); show('summary',finished); show('receipt-line',finished && !hunt);
     show('invite',finished);
     write('score',fmt.format(total(state.guesses)));
     write('best',state.best ? fmt.format(total(state.best)) : '—');
-    if (finished) { results(); return; }
+    if (finished) { results(); showWeek(); return; }
     const i = state.step, p = tour.stops[i], info = names(p), revealed = locked();
     const pin = currentPin();
     const photo = byId('photo');
@@ -342,26 +454,35 @@ async function play() {
     }
     photo.alt = revealed ? info.name : tr.photoAlt + ' ' + (i+1);
     write('round',tr.round + ' ' + (i+1) + ' / 3');
-    write('clue',info.clue);
+    const creatorClue = hunt?.stops[i].clue;
+    write('clue',creatorClue || info.clue);
+    document.querySelector('#clue-wrap summary').textContent = creatorClue ? tr.authorClue : tr.clue;
+    if (hintRound !== i) { byId('clue-wrap').open = !!creatorClue; hintRound = i; }
     show('clue-wrap',!revealed); show('reveal',revealed);
     byId('credit').href = revealed ? 'credits.html#' + p.id : 'credits.html';
     write('credit',revealed ? tr.credits + ' · ' + p.photo.author + ' · ' + p.photo.license : tr.credits);
     show('confirm',!revealed); show('next',revealed); show('distance',revealed); show('manual',!revealed);
+    show('rival-round',revealed && !!rival);
     byId('confirm').disabled = !pin;
     write('map-title',revealed ? tr.resultTitle : tr.mapTitle);
-    write('map-description',!hasMap ? tr.mapMissing : revealed ? tr.resultHelp : tr.mapHelp);
+    write('map-description',!hasMap ? tr.mapMissing : revealed ? tr.resultHelp + (rival ? ' ' + tr.rivalLegend : '') : tr.mapHelp);
     if (revealed) {
       write('country',info.country); write('landmark',info.name); write('fact',info.fact);
       byId('visit').href = placeUrl(p); byId('source').href = p.article || p.source;
       write('selection',tr.yourPin + ' · ' + coords(pin) + ' | ' + tr.actualPin + ' · ' + coords(actual(p)));
       write('distance',shortScore(pin,i)); write('next',i === 2 ? tr.finishNext : tr.againNext);
+      if (rival) {
+        const gap = delta(pin,i) - delta(rival[i],i);
+        write('rival-round',tr.friendPin + ' · ' + coords(rival[i]) + ' · ' + shortScore(rival[i],i) + '. ' + (Math.abs(gap)<1e-8 ? tr.same : gap<0 ? tr.closer : tr.farther));
+      }
+      byId('next').setAttribute('aria-describedby',rival ? 'distance rival-round' : 'distance');
     } else {
       byId('lat').value = pin ? pin[0] : ''; byId('lon').value = pin ? pin[1] : '';
       write('selection',pin ? tr.yourPin + ' · ' + coords(pin) : tr.emptyPin);
     }
-    map?.reset(); map?.draw(pin,revealed ? actual(p) : null);
+    map?.reset(); map?.draw(pin,revealed ? actual(p) : null,revealed && rival ? rival[i] : null);
   }
-  byId('photo').onerror = () => { show('photo',false); show('photo-missing',true); };
+  byId('photo').onerror = () => { show('photo',false); show('photo-missing',true); byId('clue-wrap').open = true; };
   byId('photo').onload = () => { show('photo',true); show('photo-missing',false); };
   byId('coord-form').onsubmit = event => {
     event.preventDefault();
@@ -378,12 +499,12 @@ async function play() {
     if (state.step >= 3 || !locked()) return;
     state.step++; pending = null;
     save(); render();
-    (state.step === 3 ? byId('finish-title') : byId('round')).focus();
+    (state.step === 3 ? byId('finish-title') : byId('map').querySelector('svg') || byId('round')).focus();
   };
   byId('round').tabIndex = -1;
   byId('replay').onclick = () => {
     state = {...state,step:0,guesses:[]}; pending = null;
-    show('share-url',false); write('share-note','');
+    show('share-url',false); write('share-note',''); write('postcard-note',''); byId('postcard-reveal').checked = false;
     save(); render(); byId('round').focus();
   };
   async function copyLink(url, message) {
@@ -393,30 +514,51 @@ async function play() {
       write('share-note',tr.copyManually); byId('share-url').focus(); byId('share-url').select();
     }
   }
-  byId('share').onclick = () => copyLink(dated(tour.date,lang),tr.copied);
+  byId('share').onclick = () => copyLink(courseUrl(),hunt ? tr.huntCopied : tr.copied);
   byId('invite').onclick = event => {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     if (state.step === 3) copyLink(byId('invite').href,tr.inviteCopied);
   };
-  const receiptUrl = new URL('./',location.href);
-  receiptUrl.searchParams.set('tour',tour.date);
-  const expectedReceipt = tourReceipt(tour);
-  receiptUrl.searchParams.set('receipt',expectedReceipt);
-  if (english) receiptUrl.searchParams.set('lang','en');
-  byId('receipt').href = receiptUrl.href;
-  function displayProof(proof, status) {
-    write('provenance',status + ' ' + tr.raw + ' · ' + proof.rounds.map(r => r.output).join(' / '));
-    byId('block').href = proof.blockUrl;
-    write('block',(proof.mode === 'live' ? tr.readBlock : tr.savedBlock) + ' ' + fmt.format(proof.block));
+  byId('postcard-download').onclick = async () => {
+    const button = byId('postcard-download');
+    button.disabled = true;
+    try {
+      const {challengePostcard} = await import('./challenge-postcard.js');
+      const rounds = tour.stops.map((p,i) => ({
+        name:names(p).name,actual:actual(p),pin:state.guesses[i],km:delta(state.guesses[i],i),points:pointsFor(delta(state.guesses[i],i)),
+        ...(rival ? {friendPin:rival[i],friendKm:delta(rival[i],i),friendPoints:pointsFor(delta(rival[i],i))} : {})
+      }));
+      const {blob,alt} = await challengePostcard({en:english,date:tour.date,title:hunt?.title,rounds,friendTarget:target,atlasOpponent:sample,reveal:byId('postcard-reveal').checked});
+      const url = URL.createObjectURL(blob), a = document.createElement('a');
+      a.href = url; a.download = 'atlas-'+(tour.date || 'hunt')+'-results.png'; a.click();
+      setTimeout(() => URL.revokeObjectURL(url),60000);
+      write('postcard-note',tr.postcardDone + ' ' + alt);
+    } catch { write('postcard-note',tr.postcardFail); }
+    finally { button.disabled = false; }
+  };
+  if (hunt) {
+    show('block-line',false); write('provenance',tr.customProof);
+  } else {
+    const receiptUrl = new URL('./',location.href);
+    receiptUrl.searchParams.set('tour',tour.date);
+    const expectedReceipt = tourReceipt(tour);
+    receiptUrl.searchParams.set('receipt',expectedReceipt);
+    if (english) receiptUrl.searchParams.set('lang','en');
+    byId('receipt').href = receiptUrl.href;
+    function displayProof(proof, status) {
+      write('provenance',status + ' ' + tr.raw + ' · ' + proof.rounds.map(r => r.output).join(' / '));
+      byId('block').href = proof.blockUrl;
+      write('block',(proof.mode === 'live' ? tr.readBlock : tr.savedBlock) + ' ' + fmt.format(proof.block));
+    }
+    displayProof(tour.proof,tr.checking);
+    getDailyTour(places,at).then(checked => {
+      if (checked.date !== tour.date || tourReceipt(checked) !== expectedReceipt)
+        displayProof(tour.proof,tr.unconfirmed);
+      else if (checked.proof.mode === 'live') displayProof(checked.proof,tr.live);
+      else displayProof(tour.proof,tr.snapshot);
+    }).catch(() => displayProof(tour.proof,tr.unconfirmed));
   }
-  displayProof(tour.proof,tr.checking);
-  getDailyTour(places,at).then(checked => {
-    if (checked.date !== tour.date || tourReceipt(checked) !== expectedReceipt)
-      displayProof(tour.proof,tr.unconfirmed);
-    else if (checked.proof.mode === 'live') displayProof(checked.proof,tr.live);
-    else displayProof(tour.proof,tr.snapshot);
-  }).catch(() => displayProof(tour.proof,tr.unconfirmed));
   save();
   try {
     await worldMap(byId('map'),[],() => {});
