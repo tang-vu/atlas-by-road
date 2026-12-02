@@ -1,3 +1,4 @@
+import { bindDrivePad, driveHelp } from "./drive-controls.js";
 import { icon, decorate } from "./icons.js";
 import { drawRoute, routeMeters, worldMap } from "./maps.js";
 import { getDailyTour, validTourDate, tourReceipt, courseRecord } from "./tapeout.js";
@@ -128,7 +129,7 @@ function notice(s) {
 }
 function dist(m) {
   return m >= 1000
-    ? (m / 1000).toLocaleString("vi-VN", { maximumFractionDigits: 1 }) + " km"
+    ? (m / 1000).toLocaleString(en ? "en-GB" : "vi-VN", { maximumFractionDigits: 1 }) + " km"
     : Math.round(m) + " m";
 }
 function coords(p) {
@@ -144,6 +145,7 @@ function coords(p) {
 }
 const getPlace = (id) => places.find((p) => p.id === id);
 function modal(html, after = null) {
+  for (const release of padReleases) release();
   const d = $("#dialog");
   detachSurvey?.();detachSurvey=null;
   d._request = null;
@@ -848,7 +850,7 @@ function hud(v) {
   $("#drive-state").textContent = v.map
     ? tr("Bản đồ vệ tinh","Satellite map")
     : v.mode === "plane"
-      ? Math.round(v.altitude).toLocaleString("vi-VN") + " m MSL"
+      ? Math.round(v.altitude).toLocaleString(en ? "en-GB" : "vi-VN") + " m MSL"
       : modes[v.mode];
   $("#checkpoint").textContent = tr("Mốc ","Gate ") + v.gate + "/" + v.gates;
   $("#remaining").textContent = dist(v.distance);
@@ -863,6 +865,7 @@ function hud(v) {
   }
 }
 function loadingDrive(on) {
+  if (on) for (const release of padReleases) release();
   const layer=$("#loading");
   layer.hidden=!on;
   for(const item of $("#game").children) if(item!==layer)item.inert=on;
@@ -935,6 +938,7 @@ function returnToPhoto(place,code) {
 }
 function holdPhoto(on) {
   $("#game").classList.toggle("photo-still",on);
+  $("#viewport").inert=on;
   $("#photo-view-hold").hidden=!on;
 }
 async function launch(p, { kind = "free", engine = preferredEngine(kind), checkpoint = null, itinerary = null, preferred, viewpoint } = {}) {
@@ -994,7 +998,7 @@ async function launch(p, { kind = "free", engine = preferredEngine(kind), checkp
         tr("Đoạn tuyến gần vị trí chụp","Route segment near the photo location"):tr("Góc chụp","Photo viewpoint"))+" · "+p.name;
       const go=$("#photo-view-go");
       go.textContent=tr("Khám phá từ đây","Explore from here");
-      go.onclick=()=>{holdPhoto(false);game.pause(false);$("#pause").focus({preventScroll:true});};
+      go.onclick=()=>{holdPhoto(false);game.pause(false);$("#viewport").focus({preventScroll:true});};
       $("#photo-view-back").textContent=tr("Về vị trí chụp","Back to photo location");
       $("#photo-view-back").onclick=exit;
       go.focus({preventScroll:true});
@@ -1004,12 +1008,12 @@ async function launch(p, { kind = "free", engine = preferredEngine(kind), checkp
     notice(kind === "voyage" ? tr("Trợ lái đang bật. Mở điểm quan sát khi đến mốc, hoặc tắt trợ lái để tự đi.",
       "Cruise is on. Open the lookout when you reach the marker, or turn cruise off to steer.") :
       mapMode
-        ? tr("Giữ nút tăng tốc hoặc phím W để đi dọc tuyến. Trợ lái sẽ đưa bạn đến đích.","Hold W or the accelerator to travel. Cruise follows the route for you.")
+        ? tr("Giữ Ga hoặc phím W để đi dọc tuyến. Trợ lái sẽ đưa bạn đến đích.","Hold Go or W to travel. Cruise follows the route for you.")
         : matchMedia("(pointer:coarse)").matches
-          ? tr("Dùng các nút dưới màn hình để cầm lái. Kéo để ngắm cảnh.","Use the on-screen controls to steer. Drag to look around.")
+          ? tr("Giữ Ga để tăng tốc. Kéo để ngắm cảnh.","Hold Go to accelerate. Drag to look around.")
           : tr("W/S tăng tốc, phanh · A/D đánh lái · Kéo chuột để ngắm cảnh","W/S accelerate and brake · A/D steer · Drag to look around"),
     );
-    $("#pause").focus({ preventScroll: true });
+    $("#viewport").focus({ preventScroll: true });
     if (document.hidden) pauseMenu();
   } catch (e) {
     if (token !== launchToken) return;
@@ -1046,7 +1050,7 @@ async function switchDriveMode() {
     if (document.hidden) pauseMenu();
     else {
       owner.pause(false);
-      $("#pause").focus({preventScroll:true});
+      $("#viewport").focus({preventScroll:true});
     }
   }
   openingDrive(toMap,keep);
@@ -1093,10 +1097,11 @@ async function switchDriveMode() {
   loadingDrive(false);
   notice(toMap ? tr("Đang đi tiếp trên bản đồ vệ tinh.","Continuing on the satellite map.") :
     tr("Đang đi tiếp trong buồng lái 3D.","Continuing in the 3D cockpit."));
-  $("#pause").focus({preventScroll:true});
+  $("#viewport").focus({preventScroll:true});
   if (document.hidden) pauseMenu();
 }
 function leave() {
+  for (const release of padReleases) release();
   saveDriveProgress();tripRun=null;
   holdPhoto(false);
   ++launchToken;
@@ -1159,40 +1164,20 @@ function pauseMenu() {
   };
 }
 function controls() {
-  drive?.pause(true);
-  const mapControls = drive && mapMode;
-  modal(
-    '<div class="modal-content"><span class="eyebrow">BUỒNG LÁI</span><h2>Cách điều khiển</h2>' +
-      (mapControls
-        ? [
-            ["Đi dọc tuyến / phanh", "W / S"],
-            ["Theo phương tiện / toàn tuyến", "C"],
-            ["Chụp bưu thiếp", "P"],
-            ["Tạm dừng", "Esc"],
-          ]
-        : [
-            ["Tăng tốc / phanh", "W / S"],
-            ["Rẽ trái / phải", "A / D"],
-            ["Thay đổi độ cao khi bay", "R / F"],
-            ["Nhìn quanh", "Kéo màn hình"],
-            ["Thu gần / lùi xa ở góc ngoài", "Cuộn chuột / chụm hai ngón"],
-            ["Góc sau / buồng lái / camera gắn ngoài", "C"],
-            ["Chụp bưu thiếp", "P"],
-            ["Tạm dừng", "Esc"],
-          ]
-      )
-        .map(
-          ([a, b]) =>
-            '<div class="control-row"><span>' +
-            a +
-            "</span><kbd>" +
-            b +
-            "</kbd></div>",
-        )
-        .join("") +
-      "<p>Đi qua các mốc trên tuyến để nhận dấu hộ chiếu. Bật trợ lái khi muốn rảnh tay ngắm cảnh, hoặc mở thực đơn tạm dừng để trở lại lộ trình.</p></div>",
-    () => drive?.pause(false),
-  );
+  const engine = drive;
+  const map = engine ? mapMode : usingOfflinePack() || preferredEngine("free") === "map";
+  const plane = !map && (!engine || scenes[currentPlace.id].vehicle === "plane");
+  engine?.pause(true);
+  modal(driveHelp({map, plane, driving:!!engine, guided:engine?.guided}), () => engine?.pause(false));
+  const go = $("#help-drive");
+  if (go) go.onclick = () => {
+    if (!engine.guided) engine.guide(true);
+    // Return control immediately. The browser may dispatch "close" a frame later.
+    dialogAfter = null;
+    closeModal();
+    engine.pause(false);
+    $("#viewport").focus({preventScroll:true});
+  };
 }
 function postcard(card, resume) {
   const place=getPlace(card.id);
@@ -1436,17 +1421,7 @@ $("#cruise").onclick = () => {
     );
   }
 };
-all("[data-key]").forEach((b) => {
-  const up = () => drive?.input(b.dataset.key, false);
-  b.onpointerdown = (e) => {
-    e.preventDefault();
-    b.setPointerCapture(e.pointerId);
-    drive?.input(b.dataset.key, true);
-  };
-  b.onpointerup = up;
-  b.onpointercancel = up;
-  b.onlostpointercapture = up;
-});
+const padReleases = all(".touch-drive [data-key]").map(button => bindDrivePad(button, () => drive));
 window.addEventListener("keydown", (e) => {
   if(!$("#photo-view-hold").hidden) {
     if(e.code==="Escape") {e.preventDefault();$("#photo-view-back").click();}

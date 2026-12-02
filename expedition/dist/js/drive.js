@@ -473,8 +473,10 @@ export async function startDrive({
   function input(code, on) {
     const k = norm(code);
     if (on) {
+      if (paused || ended) return;
       keys.add(k);
-      if (["KeyA", "KeyD", "KeyW", "KeyS"].includes(k) && guided) {
+      if (guided && (["KeyA", "KeyD", "KeyW", "KeyS", "Space"].includes(k) ||
+          (mode === "plane" && (k === "KeyR" || k === "KeyF")))) {
         guided = false;
         callbacks.guide(false);
       }
@@ -484,6 +486,7 @@ export async function startDrive({
     "keydown",
     (e) => {
       if (paused || document.querySelector("dialog[open]")) return;
+      if (e.code === "Space" && e.target.closest?.("button")) return;
       if (
         [
           "KeyW",
@@ -560,7 +563,7 @@ export async function startDrive({
     } else {
       const dragLoss = gas || brake ? 0 : mode === "plane" ? 0.04 : 0.1;
       speed = clamp(
-        speed + (gas ? cfg.acc : brake ? -cfg.brake : -dragLoss) * dt,
+        speed + (brake ? -cfg.brake : gas ? cfg.acc : -dragLoss) * dt,
         mode === "plane" ? 24 : 0,
         cfg.max,
       );

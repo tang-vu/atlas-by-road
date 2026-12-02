@@ -86,6 +86,7 @@ const files = new Set([
     "maps",
     "map-drive",
     "drive-journal",
+    "drive-controls",
     "offline",
     "planner",
     "itinerary-story",

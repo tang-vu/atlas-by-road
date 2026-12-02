@@ -32,16 +32,16 @@ Open [the local game](http://127.0.0.1:4179). The game client is buildless. The 
 
 ## Controls
 
-| Action | Keyboard or gesture |
-| --- | --- |
-| Accelerate or brake | W / S or up / down |
-| Steer | A / D or left / right |
-| Climb or descend in the aircraft | R / F |
-| Look around | Drag the scene |
-| Zoom the exterior camera | Mouse wheel or pinch |
-| Cycle camera views or toggle the 2D route overview | C |
-| Save a postcard | P |
-| Pause, recover the route or leave | Esc |
+| Action | Keyboard and mouse | Touch |
+| --- | --- | --- |
+| Accelerate or brake | W / S or up / down | Hold Go or Brake |
+| Steer in 3D | A / D or left / right | Hold ◀ or ▶ |
+| Climb or descend in the aircraft | R / F | Hold ↑ or ↓ |
+| Look around in 3D | Drag the scene | Drag the scene |
+| Zoom the chase camera | Mouse wheel | Pinch |
+| Cycle camera views or toggle the 2D route overview | C | Tap the view button |
+| Save a postcard | P | Tap the camera |
+| Pause, recover the route or leave | Esc | Tap Pause |
 
 The touch controls expose steering, throttle, brake and aircraft altitude. **Trợ lái** follows the route while you look around. **Ngắm cảnh** opens an actual on-location photograph or a spherical panorama. Finish a route to earn a passport stamp. Photos stay in the browser’s album until you choose to export them. Existing postcards appear when you open the album in the same browser.
 

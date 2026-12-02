@@ -252,7 +252,10 @@ export async function startMapDrive({
           !["ArrowUp", "ArrowDown", "KeyW", "KeyS", "Space"].includes(e.code)
         )
           return;
-        if (e.code === "Space" && e.target.closest?.("button")) return;
+        if (e.code === "Space" && e.target.closest?.("button")) {
+          if (event === "keyup") input(e.code, false);
+          return;
+        }
         e.preventDefault();
         input(e.code, event === "keydown");
       },

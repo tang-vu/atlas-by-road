@@ -257,9 +257,9 @@
       <div id="dialog-body"></div>
     </dialog>
     <section id="game" hidden aria-label="Buồng lái">
-      <div id="viewport"></div>
+      <div id="viewport" tabindex="0" role="group" aria-labelledby="game-title game-subtitle" aria-describedby="game-notice"></div>
       <div class="hud-top">
-        <button id="exit-game" class="dark-btn">
+        <button id="exit-game" class="dark-btn" aria-label="Rời buồng lái">
           <i data-i="exit"></i><span>Rời buồng lái</span>
         </button>
         <div class="hud-location">
@@ -350,11 +350,11 @@
         </div>
         <div>
           <button class="alt-btn" data-key="KeyR" aria-label="Lên cao">
-            ＋</button
+            ↑</button
           ><button class="alt-btn" data-key="KeyF" aria-label="Hạ thấp">
-            －</button
-          ><button data-key="KeyS" aria-label="Phanh">−</button
-          ><button data-key="KeyW" aria-label="Tăng tốc">＋</button>
+            ↓</button
+          ><button class="pedal" data-key="KeyS">Phanh</button
+          ><button class="pedal" data-key="KeyW">Ga</button>
         </div>
       </div>
       <div id="photo-view-hold" hidden>

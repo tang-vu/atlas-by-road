@@ -29,6 +29,8 @@ const labels = {
   "Tìm địa danh, quốc gia":"Find a place or country","Cách chơi":"Controls","Nguồn ảnh & địa danh":"Photography and places",
   "Dữ liệu 3D":"Terrain and models","Đóng":"Close","Xem":"View","Cầm lái":"Take the controls","Rời buồng lái":"Leave cockpit",
   "Chụp bưu thiếp":"Take a postcard","Dừng":"Stop","Trợ lái":"Cruise","Ngắm cảnh":"Look around","Cách điều khiển":"Controls",
+  "Ga":"Go","Phanh":"Brake","Lái trái":"Steer left","Lái phải":"Steer right","Lên cao":"Climb","Hạ thấp":"Descend",
+  "Tạm dừng":"Pause","Tạm dừng (Esc)":"Pause (Esc)","Chụp bưu thiếp (P)":"Take a postcard (P)","Xem ảnh chụp thực địa":"View lookout photos",
   "Tạm dừng hành trình":"Journey paused","Tiếp tục cầm lái":"Resume","Trở lại lộ trình":"Return to route",
   "Điểm khởi hành trước":"Previous departure","Điểm khởi hành kế tiếp":"Next departure","Bật âm thanh":"Enable sound",
   "Tìm hiểu thêm":"Learn more","Ảnh và nguồn địa danh":"Photography and sources","Dữ liệu địa hình":"Terrain data",
