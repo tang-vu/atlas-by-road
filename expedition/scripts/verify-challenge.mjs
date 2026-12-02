@@ -12,10 +12,39 @@ import {arcPoints,splitWrappedArc} from '../dist/js/itinerary-geo.js';
 import {comparisonFrame,mapFrame} from '../dist/js/challenge-map-view.js';
 import {photoFrame} from '../dist/js/challenge-photo.js';
 import {indexPlaces,searchPlaces} from '../dist/js/map-place-finder.js';
+import {readMatch,matchUrl,rematchUrl,atlasHunt,atlasPins,raceKey} from '../dist/js/match-result.js';
 
 const read = async path => JSON.parse(await readFile(new URL('../dist/' + path,import.meta.url),'utf8'));
 const places = await read('data/places.json');
 const names = await read('data/challenge-en.json');
+{
+  const base='https://atlas.example/challenge.html?rival=unrelated#previous';
+  const date='2026-12-02';
+  const tour=await getDailyTour(places,date+'T00:00:00Z',{snapshotOnly:true});
+  const ids=tour.stops.map(p=>p.id), guest=tour.stops.map(p=>[p.lat,p.lon]), host=[[0,0],[-2,179.99999],[2,-179.99999]];
+  const first=matchUrl({date,ids,host,guest,en:true},base);
+  assert.equal(first.search,'?lang=en');assert.equal(first.pathname,'/match.html');
+  const match=readMatch(first.hash,places);
+  assert.deepEqual(match.host,host);assert.equal(match.guestTotal,3000);
+  assert.deepEqual(match.stops.map(p=>p.id),ids);
+  assert.equal(match.hostTotal,match.rounds.reduce((sum,row)=>sum+row.host.points,0));
+  const race=rematchUrl(match,true,base);
+  assert.equal(race.hash,'');assert.equal(race.searchParams.get('date'),date);
+  assert.deepEqual(decodeRival(raceKey(null,date,ids),race.searchParams.get('rival')),host);
+  for(const hash of ['',first.hash+'&v=1',first.hash+'&score=3000',first.hash.replace(date,'2026-12-03'),
+    first.hash.replace('v=1','v=2'),first.hash.replace('host=','broken='),first.hash.slice(0,-2)])
+    assert.equal(readMatch(hash,places),null);
+  const tied=readMatch(matchUrl({date,ids,host,guest:host},base).hash,places);
+  assert.equal(tied.hostTotal,tied.guestTotal);
+  const hunt=encodeHunt({title:'Một hành trình',stops:ids.map(id=>({id,clue:'Gợi ý tiếng Việt'}))});
+  const custom=readMatch(matchUrl({hunt,ids,host,guest},base).hash,places);
+  assert.equal(custom.hunt,hunt);assert.equal(custom.date,null);
+  assert.equal(rematchUrl(custom,false,base).searchParams.get('hunt'),hunt);
+  const demo=readMatch(matchUrl({demo:true,hunt:atlasHunt,host:atlasPins,guest,ids:[]},base).hash,places);
+  assert.equal(demo.demo,true);assert.deepEqual(demo.host,atlasPins);
+  assert.equal(rematchUrl(demo,true,base).searchParams.get('demo'),'waterlines');
+  assert.equal(readMatch(matchUrl({demo:true,hunt:atlasHunt,host,guest,ids:[]},base).hash,places),null);
+}
 const descriptions=await read('data/photo-descriptions.json');
 const gazetteer=await read('data/map-places.json');
 assert.equal(Object.keys(gazetteer.regions).length,258);

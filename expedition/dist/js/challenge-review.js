@@ -9,7 +9,7 @@ const node=(tag,text)=>{
   return el;
 };
 
-export function openPinReview({dialog,en,stops,names,latest,best,rival,atlas,finished,source,index,pointsFor,tripUrl,placeUrl,returnTo}) {
+export function openPinReview({dialog,en,stops,names,latest,best,rival,atlas,finished,source,index,pointsFor,tripUrl,placeUrl,returnTo,participants}) {
   if (dialog.open || (!fullRun(latest) && !fullRun(best))) return false;
   const t=(vi,english)=>en?english:vi;
   const runs={};
@@ -18,11 +18,11 @@ export function openPinReview({dialog,en,stops,names,latest,best,rival,atlas,fin
   if(!Object.hasOwn(runs,source))source=runs.run?"run":"best";
   let round=Number.isInteger(index)&&index>=0&&index<3?index:0, chart;
   const pts=new Intl.NumberFormat(en?"en":"vi"), coord=new Intl.NumberFormat(en?"en":"vi",{maximumFractionDigits:5});
-  const label={run:finished?t("Lượt vừa chơi","This run"):t("Lượt hoàn tất gần nhất","Last finish"),
-    best:t("Kỷ lục cá nhân","Personal best"),rival:atlas?"Atlas":t("Người gửi lời thách đấu","Challenger"),none:t("Không so sánh","None")};
+  const label={run:participants?.host || (finished?t("Lượt vừa chơi","This run"):t("Lượt hoàn tất gần nhất","Last finish")),
+    best:t("Kỷ lục cá nhân","Personal best"),rival:participants?.guest || (atlas?"Atlas":t("Người gửi lời thách đấu","Challenger")),none:t("Không so sánh","None")};
   const btn=(text,click)=>{const b=node("button",text);b.type="button";b.onclick=click;return b;};
   const close=btn(t("Đóng","Close"),()=>dialog.close()); close.id="review-close";
-  const title=node("h2",t("Xem lại các ghim","Review your pins"));title.id="review-title";
+  const title=node("h2",participants?t("Ghim hai bên","Both sets of pins"):t("Xem lại các ghim","Review your pins"));title.id="review-title";
   const head=node("header");head.append(title,close);
   const controls=node("div");controls.className="review-controls";
   function select(labelText,id) {
@@ -71,7 +71,7 @@ export function openPinReview({dialog,en,stops,names,latest,best,rival,atlas,fin
     country.textContent=info.country;place.textContent=info.name;
     photo.hidden=false;photo.src=p.image;visit.href=placeUrl(p);
     const own=runs[source][round], otherKey=compare.value;
-    const ownName=source==="best"?t("Ghim kỷ lục","Personal-best pin"):t("Ghim của bạn","Your pin");
+    const ownName=participants?.host || (source==="best"?t("Ghim kỷ lục","Personal-best pin"):t("Ghim của bạn","Your pin"));
     const targetName=t("Địa danh","Landmark");
     const markers=[{id:"guess",name:ownName,lat:own[0],lon:own[1]},
       {id:"actual",name:targetName+" · "+info.name,lat:p.lat,lon:p.lon}];
@@ -109,6 +109,7 @@ export function openPinReview({dialog,en,stops,names,latest,best,rival,atlas,fin
     chart?.dispose();dialog.replaceChildren();
     if(returnTo?.isConnected && !returnTo.closest("[hidden]"))returnTo.focus({preventScroll:true});
   },{once:true});
+  controls.hidden=!!participants;
   options();dialog.showModal();draw();buttons[round].focus({preventScroll:true});
   return true;
 }

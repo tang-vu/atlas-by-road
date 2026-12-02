@@ -1,0 +1,64 @@
+import {decodeHunt,decodeRival,encodeHunt,encodeRival} from './hunt-codec.js';
+import {snapshotDailyStops,validTourDate} from './tapeout.js';
+import {distanceKm} from './itinerary-geo.js';
+import {pointsFor} from './challenge-week.js';
+
+export const atlasHunt = encodeHunt({title:'Atlas · H₂O',
+  stops:['ha-long-bay','iguazu','lemaire-channel'].map(id=>({id}))});
+export const atlasPins = [[20,108],[-28,-52],[-60,-62]];
+export const raceKey = (hunt,date,ids) => hunt ? 'hunt.'+hunt : date+'.'+ids.join('.');
+
+// Both seats always retain their order, including when a spectator opens the link.
+export function matchUrl({hunt,date,demo,ids,host,guest,en}, base) {
+  const key = raceKey(hunt,date,ids);
+  const link = new URL('match.html',base);
+  link.searchParams.set('lang',en?'en':'vi');
+  const data = new URLSearchParams({v:'1'});
+  if (demo) data.set('demo','waterlines');
+  else if (hunt) data.set('hunt',hunt);
+  else data.set('date',date);
+  data.set('host',encodeRival(key,host));
+  data.set('guest',encodeRival(key,guest));
+  link.hash = data.toString();
+  return link;
+}
+
+export function readMatch(hash,places) {
+  if (!hash || hash.length>3300) return null;
+  const data = new URLSearchParams(hash.replace(/^#/,''));
+  if (data.size!==4 || data.get('v')!=='1') return null;
+  const demo=data.get('demo')==='waterlines', date=data.get('date');
+  const hunt=demo ? atlasHunt : data.get('hunt');
+  let stops;
+  if (hunt) {
+    const decoded=decodeHunt(hunt,places);
+    if (!decoded) return null;
+    stops=decoded.stops.map(stop=>places.find(place=>place.id===stop.id));
+  } else {
+    if (!validTourDate(date)) return null;
+    stops=snapshotDailyStops(places,date);
+  }
+  const key=raceKey(hunt,date,stops.map(p=>p.id));
+  const host=decodeRival(key,data.get('host')), guest=decodeRival(key,data.get('guest'));
+  if (!host || !guest || (demo && data.get('host')!==encodeRival(key,atlasPins))) return null;
+  const measure=(pin,p)=>{
+    const km=distanceKm(pin,[p.lat,p.lon]);
+    return {km,points:pointsFor(km)};
+  };
+  const rounds=stops.map((p,i)=>({host:measure(host[i],p),guest:measure(guest[i],p)}));
+  const total=seat=>rounds.reduce((sum,r)=>sum+r[seat].points,0);
+  return {hunt,date,demo,stops,host,guest,rounds,hostTotal:total('host'),guestTotal:total('guest')};
+}
+
+export function rematchUrl(match,en,base) {
+  const url=new URL('challenge.html',base);
+  url.searchParams.set('lang',en?'en':'vi');
+  if (match.demo) url.searchParams.set('demo','waterlines');
+  else {
+    if (match.hunt) url.searchParams.set('hunt',match.hunt);
+    else url.searchParams.set('date',match.date);
+    const key=raceKey(match.hunt,match.date,match.stops.map(p=>p.id));
+    url.searchParams.set('rival',encodeRival(key,match.host));
+  }
+  return url;
+}

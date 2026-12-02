@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#121a16">
+  <meta name="description" content="Xem điểm của hai người chơi Atlas by Road và mở bản đồ để so ba lượt đoán.">
+  <meta property="og:title" content="Atlas by Road · Match result">
+  <meta property="og:description" content="Compare two sets of guesses across three landscapes. Open each round to reveal the pins.">
+  <title>Kết quả đối đầu · Atlas by Road</title>
+  <link rel="icon" href="assets/mark.svg"><link rel="stylesheet" href="challenge.css"><link rel="stylesheet" href="match.css">
+</head>
+<body>
+  <header class="mast"><div class="shell bar"><a id="brand" class="brand" href="./"><img src="assets/mark.svg" width="28" height="32" alt="">Atlas by Road</a>
+    <nav aria-label="Atlas"><a id="language" href="?lang=en" lang="en">English</a></nav></div></header>
+  <main class="shell match-shell">
+    <p class="date" id="match-course" hidden></p>
+    <h1 id="match-title">Kết quả đối đầu</h1>
+    <p id="load-status" role="status">Đang mở kết quả…</p>
+    <div id="unavailable" hidden><button type="button" id="retry" hidden></button> <a id="daily" class="action" href="challenge.html"></a></div>
+    <section id="match" hidden aria-labelledby="match-title">
+      <p id="outcome"></p>
+      <dl class="match-totals"><div><dt id="host-name"></dt><dd id="host-score"></dd></div><div><dt id="guest-name"></dt><dd id="guest-score"></dd></div></dl>
+      <p id="score-rule" class="hint"></p>
+      <section aria-labelledby="rounds-title"><h2 id="rounds-title"></h2><p id="rounds-hint" class="hint"></p>
+        <table aria-labelledby="rounds-title" aria-describedby="rounds-hint"><thead><tr><th scope="col" id="round-label"></th><th scope="col" id="host-col"></th><th scope="col" id="guest-col"></th></tr></thead>
+          <tbody id="rounds"></tbody></table>
+        <p id="review-status" role="status"></p>
+      </section>
+      <div class="inline-links"><a id="solo" class="action"></a><a id="race"></a><a id="today" hidden></a></div>
+    </section>
+    <dialog id="pin-review"></dialog><noscript>Hãy bật JavaScript để mở bảng điểm. Enable JavaScript to view the match.</noscript>
+  </main>
+  <script type="module" src="js/match-page.js"></script>
+</body></html>

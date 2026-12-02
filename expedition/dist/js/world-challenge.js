@@ -5,7 +5,8 @@ import {createDraftStore,validDraftView,withRoundLock} from './challenge-draft.j
 import {worldMap} from './maps.js';
 import {getDailyTour, tourReceipt, validTourDate, courseRecord} from './tapeout.js';
 import {receiptUrl as exactReceiptUrl} from './course-receipt-link.js';
-import {decodeHunt, decodeRival, encodeHunt, encodeRival, validPin} from './hunt-codec.js';
+import {decodeHunt, decodeRival, encodeRival, validPin} from './hunt-codec.js';
+import {atlasHunt,atlasPins,matchUrl,raceKey} from './match-result.js';
 import {importedDailyBest,passportImportKey,pointsFor,watchUtcDay,weekResults} from './challenge-week.js';
 export {pointsFor} from './challenge-week.js';
 import {passportLog} from './passport-log.js';
@@ -272,7 +273,7 @@ async function play() {
   write('draft-passport',english?'Return to passport':'Về hộ chiếu');
   write('draft-clear',english?'Clear unconfirmed pin':'Bỏ ghim chưa chốt');
   const theDay = params.has('date') ? params.get('date') : new Date().toISOString().slice(0,10);
-  const huntCode = sample ? encodeHunt({title:'Atlas · H₂O',stops:['ha-long-bay','iguazu','lemaire-channel'].map(id=>({id}))}) : params.get('hunt');
+  const huntCode = sample ? atlasHunt : params.get('hunt');
   let hunt = null, rival = null;
   let target = null;
   document.documentElement.lang = lang;
@@ -332,7 +333,7 @@ async function play() {
     failure(tr.failed,tr.retry,location.href); return;
   }
   const ids = tour.stops.map(p => p.id);
-  const course = hunt ? 'hunt.' + huntCode : tour.date + '.' + ids.join('.');
+  const course = raceKey(huntCode,tour.date,ids);
   const courseUrl = (pins = null, score = null) => {
     const url = new URL('challenge.html',location.href);
     if (hunt) url.searchParams.set('hunt',huntCode);
@@ -345,7 +346,7 @@ async function play() {
     return url.href;
   };
   if (sample) {
-    rival = [[20,108],[-28,-52],[-60,-62]];
+    rival = atlasPins;
   } else if (params.has('rival')) {
     rival = params.getAll('rival').length === 1 ? decodeRival(course,params.get('rival')) : null;
     if (!rival) { write('invalid-rival',tr.invalidRival); show('invalid-rival',true); }
@@ -607,6 +608,17 @@ async function play() {
     const score = total(state.guesses);
     write('final-score',fmt.format(score) + ' / ' + fmt.format(3000));
     byId('invite').href = courseUrl(state.guesses,score);
+    show('match-share',!!rival);
+    if(rival){
+      byId('match-view').href=matchUrl({hunt:huntCode,date:tour.date,demo:sample,ids,
+        host:rival,guest:state.guesses,en:english},location.href).href;
+      write('match-view',english?'View match result':'Xem kết quả đối đầu');
+      write('match-copy',typeof navigator.share==='function'?(english?'Share match result':'Gửi kết quả đối đầu'):
+        (english?'Copy match result':'Chép liên kết kết quả'));
+      write('match-note',english?'The link includes both sets of pins. Viewers choose when to reveal each destination.':
+        'Liên kết chứa ghim của cả hai bên. Người xem tự chọn thời điểm mở đáp án từng lượt.');
+    }
+    show('match-url',false);
     byId('result-trip').href=tripHref();
     show('friend-outcome',target !== null);
     if (target !== null) write('friend-outcome',tr.compare(score - target,fmt.format(Math.abs(score - target))));
@@ -828,6 +840,24 @@ async function play() {
     }
   }
   byId('share').onclick = () => copyLink(courseUrl(),hunt ? tr.huntCopied : tr.copied);
+  byId('match-copy').onclick = async () => {
+    const url=byId('match-view').href;
+    const shared={title:english?'Atlas by Road · Match result':'Atlas by Road · Kết quả đối đầu',url};
+    if(typeof navigator.share==='function'){
+      try{
+        await navigator.share(shared);show('match-url',false);
+        write('match-note',english?'Match result shared.':'Đã chia sẻ kết quả đối đầu.');return;
+      }catch(error){if(error.name==='AbortError')return;}
+    }
+    try {
+      await navigator.clipboard.writeText(url);show('match-url',false);
+      write('match-note',english?'Match result copied. The link is ready to share.':'Đã chép liên kết kết quả đối đầu.');
+    } catch {
+      const input=byId('match-url');input.value=url;show('match-url',true);
+      input.setAttribute('aria-label',english?'Match result link':'Liên kết kết quả đối đầu');
+      write('match-note',tr.copyManually);input.focus();input.select();
+    }
+  };
   byId('invite').onclick = event => {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
