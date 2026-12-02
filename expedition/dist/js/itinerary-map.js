@@ -1,5 +1,5 @@
 import { worldMap } from "./maps.js";
-import { arcPoints } from "./itinerary-geo.js";
+import { arcPoints, splitWrappedArc } from "./itinerary-geo.js";
 
 const NS = "http://www.w3.org/2000/svg";
 const WORLD = 720; // Same 2 units per degree and 82° north origin as worldMap.
@@ -38,24 +38,6 @@ function findSeam(points) {
   return seam;
 }
 
-// When a global journey traverses the chosen seam, end at one edge and continue
-// from the opposite edge, preserving the latitude of the crossing.
-function pieces(arc) {
-  const lines = [[arc[0]]];
-  for (let i = 1; i < arc.length; i++) {
-    const [x, y] = arc[i], [previous, lastY] = arc[i - 1];
-    const dx = x - previous;
-    if (Math.abs(dx) > WORLD / 2) {
-      const edge = dx > 0 ? 0 : WORLD;
-      const unwrapped = x + (dx > 0 ? -WORLD : WORLD);
-      const crossY = lastY + (y - lastY) * (edge - previous) / (unwrapped - previous);
-      lines.at(-1).push([edge, crossY]);
-      lines.push([[WORLD - edge, crossY]]);
-    }
-    lines.at(-1).push(arc[i]);
-  }
-  return lines;
-}
 
 function badgePositions(pins, width, height, radius) {
   const positions = [];
@@ -99,12 +81,14 @@ const stylesheet = `
 @media print{.atlas-itinerary-map{--water:#fff;--land:#e4eae3;--coast:#a5b1a6;--grid:#d4dad3;--route:#49645c;--chosen:#9c4111;--badge:#fff;--number:#1e372f;--edge:#fff;print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 `;
 
-export function mountItineraryMap(container, places, { en = false, selected = 0, onSelect } = {}) {
+export function mountItineraryMap(container, places, { en = false, selected = 0, onSelect, pinComparison = false } = {}) {
   mounts.get(container)?.disconnect();
   const id = "atlas-trip-map-" + ++nextId;
   const svg = node("svg", { class: "atlas-itinerary-map", role: "img", "aria-labelledby": id + "-title " + id + "-desc",
     "data-interactive": typeof onSelect === "function", viewBox: "0 0 440 220" });
-  const title = node("title", { id: id + "-title" }, en ? "Itinerary route map" : "Bản đồ tuyến hành trình");
+  const title = node("title", { id: id + "-title" }, pinComparison ? (en?"Guess and landmark map":"Bản đồ ghim và địa danh") :
+    (en ? "Itinerary route map" : "Bản đồ tuyến hành trình"));
+  if(pinComparison)svg.classList.add("pin-comparison-map");
   const desc = node("desc", { id: id + "-desc" });
   const tileClip = node("clipPath", { id: id + "-tile" });
   tileClip.append(node("rect", { x: 0, y: -16, width: WORLD, height: 360 }));
@@ -120,7 +104,7 @@ export function mountItineraryMap(container, places, { en = false, selected = 0,
   const seam = findSeam([...pins, ...arcs.flat()]);
   const shift = ([x, y]) => [wrap(x - seam), y];
   const stops = pins.map(shift);
-  const legs = arcs.map(arc => pieces(arc.map(shift)));
+  const legs = arcs.map(arc => splitWrappedArc(arc.map(shift),WORLD));
   const all = [...stops, ...legs.flat(2)];
   let width = 0, selectedIndex = 0;
   let legPaths = [], markers = [], legLayer, markerLayer;
@@ -139,7 +123,8 @@ export function mountItineraryMap(container, places, { en = false, selected = 0,
     }
     const names = places.map((p, i) => (i + 1) + ". " + p.name).join(", ");
     const pair = places.slice(selectedIndex, selectedIndex + 2);
-    desc.textContent = (en ? "Numbered stops in travel order. " : "Các điểm dừng được đánh số theo thứ tự. ") + names +
+    desc.textContent = pinComparison ? places.map(p=>p.name).join(" · ") :
+      (en ? "Numbered stops in travel order. " : "Các điểm dừng được đánh số theo thứ tự. ") + names +
       (pair.length === 2 ? (en ? ". Selected leg: " : ". Chặng đang chọn: ") + pair.map(p => p.name).join(" → ") : "");
   }
 
@@ -204,8 +189,10 @@ export function mountItineraryMap(container, places, { en = false, selected = 0,
         group.append(node("line", { class: "im-leader", x1: ax, y1: ay, x2: px, y2: py }),
           node("circle", { class: "im-leader", cx: ax, cy: ay, r: 1.6 }));
       }
-      group.append(node("circle", { class: "im-pin", cx: px, cy: py, r: radius }),
-        node("text", { class: "im-num", x: px, y: py, dy: ".34em" }, String(i + 1)));
+      if(pinComparison && i===1) group.append(node("path",{class:"im-pin",d:"M"+px+" "+(py-radius)+"l"+radius+" "+radius+" -"+radius+" "+radius+" -"+radius+" -"+radius+"Z"}));
+      else if(pinComparison && i===2) group.append(node("path",{class:"im-pin",d:"M"+px+" "+(py-radius)+"l"+radius+" "+(radius*1.8)+"h-"+(2*radius)+"Z"}));
+      else group.append(node("circle", { class: "im-pin", cx: px, cy: py, r: radius }));
+      if(!pinComparison) group.append(node("text", { class: "im-num", x: px, y: py, dy: ".34em" }, String(i + 1)));
       if (legs.length && typeof onSelect === "function") group.onclick = () => activate(Math.min(i, legs.length - 1));
       markerLayer.append(group);
       return group;
@@ -231,5 +218,8 @@ export function mountItineraryMap(container, places, { en = false, selected = 0,
     if (svg.parentNode === container)
       land.replaceChildren(...paths.map(d => node("path", { class: "im-land", "vector-effect": "non-scaling-stroke", d })));
   }) : Promise.resolve();
-  return { select, ready };
+  return { select, ready, dispose() {
+    if (svg.parentNode!==container) return;
+    mounts.get(container)?.disconnect(); mounts.delete(container); svg.remove();
+  }};
 }

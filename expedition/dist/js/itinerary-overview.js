@@ -4,8 +4,7 @@ export function kmText(km,en) {
   return new Intl.NumberFormat(en?"en":"vi-VN",{maximumFractionDigits:0}).format(km)+" km";
 }
 
-export function legText(leg,en) {
-  const length=kmText(leg.km,en);
+export function legText(leg,en,length=kmText(leg.km,en)) {
   if(leg.bearing===null)return length;
   const names=en?["N","NE","E","SE","S","SW","W","NW"]:["Bắc","Đông Bắc","Đông","Đông Nam","Nam","Tây Nam","Tây","Tây Bắc"];
   const compass=names[Math.round(leg.bearing/45)%8];

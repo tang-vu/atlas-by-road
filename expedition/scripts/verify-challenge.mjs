@@ -5,6 +5,9 @@ import {getDailyTour} from '../dist/js/tapeout.js';
 import {countryRingPath} from '../dist/js/maps.js';
 import {decodeHunt,decodeRival,encodeHunt,encodeRival} from '../dist/js/hunt-codec.js';
 import {recentUtcDates,weekResults} from '../dist/js/challenge-week.js';
+import {lastFinish,resultTripUrl,samePins} from '../dist/js/challenge-finish.js';
+import {decodeStory} from '../dist/js/itinerary-story.js';
+import {arcPoints,splitWrappedArc} from '../dist/js/itinerary-geo.js';
 
 const read = async path => JSON.parse(await readFile(new URL('../dist/' + path,import.meta.url),'utf8'));
 const places = await read('data/places.json');
@@ -94,6 +97,34 @@ try {
   assert.deepEqual(mergeDailyBest(storage,prefix,prior,score),best);
   assert.deepEqual(mergeDailyBest(storage,prefix,null,score),best);
   assert.deepEqual([...values.keys()],[prefix+'3000']);
+  const savedBest=[...values.entries()];
+  assert.deepEqual(mergeDailyBest(storage,prefix,prior,score,false),best);
+  assert.deepEqual([...values.entries()],savedBest);
+  const runs=lastFinish(storage,'day.race.a',course);
+  const first=lastFinish(storage,'day.race.b',course);
+  assert.equal(runs.read(),null);
+  runs.remember(prior.slice(0,2)); assert.equal(runs.read(),null);
+  runs.remember(prior); assert.deepEqual(runs.read(),prior); assert.equal(first.read(),null);
+  runs.remember(best,true); assert.deepEqual(runs.read(),prior);
+  assert.equal(lastFinish(storage,'day.race.a',[...course].reverse()).read(),null);
+  const restricted=lastFinish({getItem:storage.getItem,setItem(){throw Error('quota')}},'day.race.a',course);
+  restricted.remember(best); assert.deepEqual(restricted.read(),best); assert.deepEqual(runs.read(),prior);
+  const sessionOnly=lastFinish(null,'day',course); sessionOnly.remember(prior);
+  assert.deepEqual(sessionOnly.read(),prior);
+  assert.ok(!samePins(prior,best)); assert.ok(samePins(best,structuredClone(best)));
+  const trip=resultTripUrl(course,'  Atlas · 2026-12-01 ',true,'https://example.org/atlas/challenge.html?rival=private');
+  assert.equal(trip.pathname,'/atlas/'); assert.deepEqual([...trip.searchParams.keys()],['trip','story','lang']);
+  assert.deepEqual(trip.searchParams.get('trip').split(','),course);
+  assert.deepEqual(decodeStory(trip.searchParams.get('story'),course),{title:'Atlas · 2026-12-01',notes:{}});
+  for(const [from,to] of [[[65,175],[65,-171]],[[90,-180],[-90,180]],[[1,180],[3,-180]],[[0,45],[0,-135]],[[33,13],[33,13]]]) {
+    const geo=arcPoints({lat:from[0],lon:from[1]},{lat:to[0],lon:to[1]});
+    const segments=splitWrappedArc(geo.map(([lon,lat])=>[(lon+180)*2,(82-lat)*2]),720);
+    for(const segment of segments) for(const [i,pt] of segment.entries()) {
+      assert.ok(pt.every(Number.isFinite));
+      if(i)assert.ok(Math.abs(pt[0]-segment[i-1][0])<=360);
+    }
+    if(from[0]===65) {assert.equal(segments.length,2);assert.ok(geo.some(p=>p[1]>65));}
+  }
   const base = 'atlas.world-challenge.v1.2026-12-01';
   values.clear(); values.set(base,JSON.stringify(session));
   const sharedRank = base+'.best.'+course.join('.')+'.';
@@ -109,4 +140,4 @@ try {
 } finally {
   globalThis.fetch = fetchBefore;
 }
-console.log('Challenge verified: ' + places.length + ' translations, 31 three-continent courses, immediate replay, scoring, invitations and monotonic daily best.');
+console.log('Verified ' + places.length + ' translations, 31 daily courses, replay, scoring, invitations, read-only bests, isolated last finishes, route previews and wrapped guess arcs.');

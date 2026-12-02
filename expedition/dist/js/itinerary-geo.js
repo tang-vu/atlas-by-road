@@ -56,6 +56,25 @@ export function arcPoints(from,to) {
   return points;
 }
 
+// When a global journey traverses the chosen seam, end at one edge and continue
+// from the opposite edge, preserving the latitude of the crossing.
+export function splitWrappedArc(arc,width) {
+  const lines = [[arc[0]]];
+  for (let i = 1; i < arc.length; i++) {
+    const [x, y] = arc[i], [previous, lastY] = arc[i - 1];
+    const dx = x - previous;
+    if (Math.abs(dx) > width / 2) {
+      const edge = dx > 0 ? 0 : width;
+      const unwrapped = x + (dx > 0 ? -width : width);
+      const crossY = unwrapped === previous ? lastY : lastY + (y - lastY) * (edge - previous) / (unwrapped - previous);
+      lines.at(-1).push([edge, crossY]);
+      lines.push([[width - edge, crossY]]);
+    }
+    lines.at(-1).push(arc[i]);
+  }
+  return lines;
+}
+
 // The endpoints and each completed stop retain their positions in every candidate.
 export function shorterOrder(places,done=[]) {
   const completed=new Set(done), last=places.length-1;

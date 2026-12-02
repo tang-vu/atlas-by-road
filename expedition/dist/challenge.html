@@ -28,6 +28,7 @@
       </div>
       <dl id="scoreboard" hidden><div><dt data-t="score">Điểm</dt><dd id="score"></dd></div><div><dt data-t="best">Kỷ lục ngày</dt><dd id="best"></dd></div></dl>
     </header>
+    <button type="button" id="review-history" hidden></button><p id="history-note" role="status" hidden></p>
     <aside id="friend-benchmark" hidden>
       <strong id="friend-score"></strong><span id="friend-note" data-t="friendNote">Mốc điểm do người gửi chia sẻ qua liên kết.</span>
     </aside>
@@ -81,7 +82,7 @@
         <button type="button" id="postcard-download" data-t="postcard">Tải bưu thiếp kết quả</button></div>
       <label class="reveal-option"><input type="checkbox" id="postcard-reveal"><span data-t="spoilers">Kèm đáp án và bản đồ ba lượt</span></label>
       <p id="postcard-note" class="hint" role="status"></p><ol id="recap"></ol>
-      <div class="inline-links"><button type="button" id="replay" data-t="again">Chơi lại bộ ảnh này</button><a class="action" href="./" id="atlas-home" data-t="travel">Khám phá Atlas</a><a id="summary-passport" href="./#passport" data-t="passport">Hộ chiếu của tôi</a></div>
+      <div class="inline-links"><a class="action" id="result-trip" data-t="resultTrip">Xem lịch trình ba điểm</a><button type="button" id="replay" data-t="again">Chơi lại bộ ảnh này</button><a class="action" href="./" id="atlas-home" data-t="travel">Khám phá Atlas</a><a id="summary-passport" href="./#passport" data-t="passport">Hộ chiếu của tôi</a></div>
     </section>
     <section id="tools" hidden>
       <div class="share">
@@ -99,6 +100,7 @@
         <p id="receipt-line" hidden><a id="exact-block" data-t="exactBlock">Kiểm chứng khối nguồn đang hiển thị</a> · <a id="receipt" data-t="receipt">Mở lộ trình và tải biên nhận của ngày này</a></p>
       </details>
     </section>
+    <dialog id="pin-review"></dialog>
     <noscript>Hãy bật JavaScript để chơi. Enable JavaScript to play.</noscript>
   </main>
   <script type="module" src="js/world-challenge.js"></script>

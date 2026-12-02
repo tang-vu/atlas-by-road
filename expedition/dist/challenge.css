@@ -87,6 +87,40 @@ input { display:block; width:100%; margin-top:3px; min-height:38px; background:v
 #recap li { display:flex; align-items:center; gap:12px; border-top:1px solid var(--edge); padding:11px 0 }
 #recap img { width:70px; height:50px; object-fit:cover; border-radius:6px }
 #recap small { display:block; color:var(--muted) }
+#recap li > div { flex:1; min-width:0; overflow-wrap:anywhere }
+#recap button { flex:none; font-size:.875rem }
+#review-history { margin-bottom:14px }
+#pin-review { color:var(--ink); background:var(--bg); width:min(680px,calc(100% - 20px)); max-height:88vh; max-height:88dvh; padding:clamp(12px,3vw,24px); border:1px solid var(--edge); border-radius:12px; overflow:auto; }
+#pin-review::backdrop { background:#07110dde }
+#pin-review header,.review-rounds,.review-controls,.review-place { display:flex; gap:10px; align-items:center }
+#pin-review header { justify-content:space-between; margin-bottom:14px }
+#pin-review h2,#pin-review h3 { font-family:Barlow,DM,sans-serif; margin:0 }
+.review-controls,.review-rounds { flex-wrap:wrap; margin-bottom:12px }
+.review-controls label { display:grid; flex:1; min-width:min(160px,100%); gap:3px; font-size:.9rem; color:var(--muted) }
+.review-controls select { width:100%; min-height:40px; font:inherit; padding:6px 28px 6px 9px; border:1px solid var(--edge); border-radius:6px; color:var(--ink); background-color:var(--panel); appearance:none; background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%); background-position:calc(100% - 14px) 50%,calc(100% - 9px) 50%; background-size:5px 5px; background-repeat:no-repeat }
+.review-rounds { gap:6px }
+.review-rounds button[aria-pressed=true] { background:var(--lime);color:#182314 }
+.review-place { margin:10px 0; overflow-wrap:anywhere }
+.review-place img { border-radius:6px; object-fit:cover; width:80px;height:54px }
+#review-map { min-width:0; border-radius:9px; overflow:hidden }
+#review-map .im-stop .im-pin { stroke:#132820;stroke-width:1.8 }
+#review-map [data-map-stop=guess] .im-pin { fill:var(--amber) }
+#review-map [data-map-stop=actual] .im-pin { fill:var(--lime) }
+#review-map [data-map-stop=other] .im-pin { fill:#99e2ff }
+#review-map [data-map-leg="1"] { stroke:#99e2ff;stroke-dasharray:4 4 }
+#review-metrics { display:grid; gap:6px; margin:12px 0 }
+#review-metrics > div { display:grid; grid-template-columns:minmax(120px,1fr) 2fr; gap:10px; padding-top:6px; border-top:1px solid var(--edge) }
+#review-metrics dt { overflow-wrap:anywhere; font-weight:650 }
+#review-metrics dt::before { display:inline-block; width:.7em;height:.7em; margin-inline-end:.5em; content:""; background:var(--amber); border-radius:50% }
+#review-metrics [data-pin=actual] dt::before { transform:rotate(45deg);border-radius:0;background:var(--lime) }
+#review-metrics [data-pin=other] dt::before { clip-path:polygon(50% 0,100% 100%,0 100%);border-radius:0;background:#99e2ff }
+#review-metrics dd span { display:block; color:var(--muted); overflow-wrap:anywhere }
+@media(max-width:460px) {
+  #recap li { flex-wrap:wrap }
+  #recap li > div { min-width:120px }
+  #review-metrics > div { grid-template-columns:1fr;gap:2px }
+  .review-rounds button { flex:1; padding-inline:5px }
+}
 #tools { margin-top:16px }
 .share { flex-wrap:wrap; gap:6px 12px }
 #share-url { max-width:38em }
