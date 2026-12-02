@@ -1,4 +1,5 @@
 import {installMapView} from './challenge-map-view.js';
+import {installPhotoInspection} from './challenge-photo.js';
 import {createDraftStore,validDraftView,withRoundLock} from './challenge-draft.js';
 import {worldMap} from './maps.js';
 import {getDailyTour, tourReceipt, validTourDate, courseRecord} from './tapeout.js';
@@ -65,6 +66,8 @@ export function mergeDailyBest(storage, prefix, candidate, score, persist = true
 }
 
 const en = {
+  inspectPhoto:'Inspect photo',recheckPhoto:'Check photo again',closePhoto:'Close photo',fitPhoto:'Fit photo',photoDescription:'Photo description',toMap:'Go to map',retryPhoto:'Retry photo',
+  photoKeys:'Pinch or use + and − to zoom. Drag or use the arrow keys to look around. Home fits the whole photo.',
   resultTrip:'Preview a three-stop trip',reviewPins:'Review pins',reviewHistory:'Review saved pins (reveals places)',reviewBest:'Review best',noHistory:'No complete set of pins for this course on this device.',
   passport:'My passport',wish:'Save for later',wished:'Saved to wishlist',sessionWish:'Wishlist change kept for this visit.',
   week:'Your seven-day atlas',weekCount:n=>n+' of 7 courses completed on this device. Pick a date to play.',weekOffline:'Pick a UTC date to play.',weekPlay:'Play',weekToday:'Today',
@@ -107,6 +110,8 @@ const en = {
   exactBlock:'Verify the source block shown here',
 };
 const vi = {
+  inspectPhoto:'Xem ảnh lớn',recheckPhoto:'Xem lại ảnh',closePhoto:'Đóng ảnh',fitPhoto:'Toàn ảnh',photoDescription:'Mô tả ảnh',toMap:'Đến bản đồ',retryPhoto:'Tải lại ảnh',
+  photoKeys:'Dùng hai ngón hoặc phím + và − để phóng ảnh. Kéo hoặc dùng phím mũi tên để xem xung quanh. Phím Home hiện toàn ảnh.',
   resultTrip:'Xem lịch trình ba điểm',reviewPins:'Xem lại ghim',reviewHistory:'Xem ghim đã lưu (hiện đáp án)',reviewBest:'Xem kỷ lục',noHistory:'Thiết bị này chưa lưu đủ ba ghim cho bộ ảnh này.',
   passport:'Hộ chiếu của tôi',wish:'Lưu để đi sau',wished:'Đã lưu vào nơi muốn đến',sessionWish:'Thay đổi được giữ trong lần mở này.',
   week:'Bảy ngày khám phá',weekCount:n=>'Bạn đã hoàn thành '+n+'/7 bộ ảnh trên thiết bị này. Chọn một ngày để chơi.',weekOffline:'Chọn một ngày UTC để chơi.',weekPlay:'Chơi',weekToday:'Hôm nay',
@@ -281,7 +286,7 @@ async function play() {
   byId('in').setAttribute('aria-label',tr.zoomIn);
   byId('out').setAttribute('aria-label',tr.zoomOut);
   byId('share-url').setAttribute('aria-label',tr.shareLabel);
-  write('photo-missing',tr.missingPhoto);
+  write('photo-error-text',tr.missingPhoto);
   function failure(text, label, url) {
     write('loading',text);
     write('restart-load',label);
@@ -296,6 +301,8 @@ async function play() {
   }
   write('loading',tr.loading);
   let places, tour, names;
+  let descriptions={};
+  const descriptionRequest=readJson('data/photo-descriptions.json').catch(()=>({}));
   const at = theDay + 'T00:00:00Z';
   try {
     let translations;
@@ -360,6 +367,16 @@ async function play() {
   }
   let state=readRun(savedRaw),draft=drafts.read(state);
   let map=null,mapStatus='loading',hintRound=-1,viewTimer=null,busy=false;
+  let photoPath=null,retryImageUrl=null,photoRequest=null;
+  function releasePhoto(){
+    photoRequest?.abort();photoRequest=null;photoPath=null;
+    if(retryImageUrl)URL.revokeObjectURL(retryImageUrl);
+    retryImageUrl=null;
+  }
+  const inspector=installPhotoInspection({en:english,goToMap(){
+    const svg=byId('map').querySelector('svg');
+    if(svg){svg.focus({preventScroll:true});svg.scrollIntoView({block:'center'});}
+  }});
   const locked = () => state.step >= 3 || state.guesses.length > state.step;
   const currentPin = () => state.guesses[state.step] || draft?.pin;
   const delta = (pin,i) => distanceKm(pin,actual(tour.stops[i]));
@@ -518,8 +535,15 @@ async function play() {
     let raw=savedRaw;
     if(storageOK)try{raw=storage.getItem(key);}catch{storageOK=false;}
     if(raw!==savedRaw){
+      const wasInspecting=byId('photo-inspector').open;
+      inspector.close(false);
       stopViewTimer();savedRaw=raw;state=readRun(raw);draft=drafts.read(state);
       closeMap(false);save();render();
+      if(wasInspecting){
+        if(state.step===3)byId('finish-title').focus();
+        else if(locked())byId('next').focus();
+        else focusPhoto();
+      }
       write('challenge-update',english?'This game was updated in another tab.':'Lượt chơi đã được cập nhật từ thẻ khác.');
       return true;
     }
@@ -582,6 +606,15 @@ async function play() {
     const status = mapStatus === 'loading' ? tr.mapLoading : mapStatus === 'failed' ? tr.mapMissing : '';
     write('map-description',status ? status + ' ' + guide : guide);
   }
+  function describePhoto(){
+    if(state.step>=3)return;
+    const p=tour.stops[state.step],description=descriptions?.[p.id]?.[lang]||'';
+    const title=locked()?names(p).name:tr.round+' '+(state.step+1)+' / 3';
+    const alt=description?(locked()?title+'. '+description:description):locked()?title:tr.photoAlt+' '+(state.step+1);
+    byId('photo').alt=alt;
+    write('photo-words',description);show('photo-text',!!description);
+    inspector.update([state.attempt??'',state.step,p.id].join('/'),title,alt,tr.toMap);
+  }
   function render() {
     const finished = state.step === 3;
     updateHistory();
@@ -594,19 +627,20 @@ async function play() {
     show('invite',finished);
     write('score',fmt.format(total(state.guesses)));
     const best=personalBest();write('best',best?fmt.format(total(best)):'—');
-    if (finished) { results(); showWeek(); return; }
+    if (finished) { releasePhoto();results();showWeek();return; }
     const i = state.step, p = tour.stops[i], info = names(p), revealed = locked();
     const pin = currentPin();
     const photo = byId('photo');
-    if (photo.getAttribute('src') !== p.image) {
-      show('photo',true); show('photo-missing',false); photo.src = p.image;
+    if (photoPath !== p.image) {
+      releasePhoto();photoPath=p.image;
+      show('inspect-photo',false);show('inspect-draft',false);show('photo',true); show('photo-missing',false); photo.src = p.image;
     }
-    photo.alt = revealed ? info.name : tr.photoAlt + ' ' + (i+1);
+    describePhoto();
     write('round',tr.round + ' ' + (i+1) + ' / 3');
     const creatorClue = hunt?.stops[i].clue;
     write('clue',creatorClue || info.clue);
     document.querySelector('#clue-wrap summary').textContent = creatorClue ? tr.authorClue : tr.clue;
-    if (hintRound !== i) { byId('clue-wrap').open = !!creatorClue; hintRound = i; }
+    if (hintRound !== i) { byId('photo-text').open=false;byId('clue-wrap').open = !!creatorClue; hintRound = i; }
     show('clue-wrap',!revealed); show('reveal',revealed);
     byId('credit').href = revealed ? 'credits.html#' + p.id : 'credits.html';
     write('credit',revealed ? tr.credits + ' · ' + p.photo.author + ' · ' + p.photo.license : tr.credits);
@@ -667,8 +701,33 @@ async function play() {
     byId('round').focus({preventScroll:true});
     byId('photo').closest('figure').scrollIntoView({block:'start'});
   }
-  byId('photo').onerror = () => { show('photo',false); show('photo-missing',true); byId('clue-wrap').open = true; };
-  byId('photo').onload = () => { show('photo',true); show('photo-missing',false); };
+  function photoUnavailable(){
+    write('photo-error-text',tr.missingPhoto);byId('retry-photo').removeAttribute('aria-disabled');
+    inspector.close(false);show('inspect-photo',false);show('inspect-draft',false);show('photo',false);show('photo-missing',true);
+    byId('photo-text').open=true;byId('clue-wrap').open=true;
+  }
+  byId('photo').onerror=photoUnavailable;
+  byId('photo').onload = () => {
+    const wasRetry=document.activeElement===byId('retry-photo');
+    show('inspect-photo',true);show('inspect-draft',true);show('photo',true);show('photo-missing',false);
+    byId('retry-photo').removeAttribute('aria-disabled');
+    if(wasRetry)byId('inspect-photo').focus({preventScroll:true});
+  };
+  byId('retry-photo').onclick=async()=>{
+    if(!photoPath||state.step>=3||byId('retry-photo').getAttribute('aria-disabled')==='true')return;
+    const request=new AbortController();photoRequest=request;
+    byId('retry-photo').setAttribute('aria-disabled','true');
+    write('photo-error-text',english?'Loading the photograph…':'Đang tải ảnh…');
+    try{
+      const response=await fetch(photoPath,{cache:'reload',signal:request.signal});
+      if(!response.ok)throw Error('photo unavailable');
+      const blob=await response.blob();
+      if(photoRequest!==request)return;
+      if(retryImageUrl)URL.revokeObjectURL(retryImageUrl);
+      retryImageUrl=URL.createObjectURL(blob);byId('photo').src=retryImageUrl;
+    }catch{if(photoRequest===request)photoUnavailable();}
+    finally{if(photoRequest===request)photoRequest=null;}
+  };
   byId('coord-form').onsubmit = event => {
     event.preventDefault();
     const pin = [byId('lat').valueAsNumber,byId('lon').valueAsNumber];
@@ -790,6 +849,7 @@ async function play() {
   byId('map').replaceChildren(svg);
   map = markerMap(svg,tr,select,currentPin,locked,movedMap);
   show('loading',false); show('scoreboard',true); show('tools',true); render();reviewFromLink();
+  descriptionRequest.then(data=>{descriptions=data;describePhoto();});
   const geography = document.createElement('div');
   worldMap(geography,[],() => {}).then(() => {
     svg.querySelector('.grid-line').before(...geography.querySelectorAll('path.country'));

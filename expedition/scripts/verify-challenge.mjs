@@ -10,10 +10,36 @@ import {lastFinish,resultTripUrl,samePins} from '../dist/js/challenge-finish.js'
 import {decodeStory,encodeStory} from '../dist/js/itinerary-story.js';
 import {arcPoints,splitWrappedArc} from '../dist/js/itinerary-geo.js';
 import {comparisonFrame,mapFrame} from '../dist/js/challenge-map-view.js';
+import {photoFrame} from '../dist/js/challenge-photo.js';
 
 const read = async path => JSON.parse(await readFile(new URL('../dist/' + path,import.meta.url),'utf8'));
 const places = await read('data/places.json');
 const names = await read('data/challenge-en.json');
+const descriptions=await read('data/photo-descriptions.json');
+assert.deepEqual(Object.keys(descriptions).sort(),places.map(p=>p.id).sort());
+for(const lang of ['vi','en']){
+  const published=new Set();
+  for(const p of places){
+    const description=descriptions[p.id][lang],place=lang==='vi'?p:names[p.id];
+    assert.ok(typeof description==='string'&&description.trim().length>=25,p.id);
+    for(const answer of [place.name,place.country,p.id])assert.ok(!description.toLowerCase().includes(answer.toLowerCase()),p.id+' · '+lang);
+    published.add(description);
+  }
+  assert.equal(published.size,places.length);
+}
+for(const [w,h,iw,ih] of [[320,500,1280,463],[720,300,1280,1109],[320,480,1920,1347]]){
+  const fit=photoFrame(w,h,iw,ih,1,[0,1]);
+  assert.deepEqual(fit.center,[.5,.5]);
+  assert.ok(fit.size[0]<=w+1e-6&&fit.size[1]<=h+1e-6);
+  for(const zoom of [1.2,2,8])for(const requested of [[0,0],[1,1],[.6,.4]]){
+    const f=photoFrame(w,h,iw,ih,zoom,requested);
+    assert.ok(Math.abs(f.size[0]/f.size[1]-iw/ih)<1e-9);
+    [w,h].forEach((span,i)=>{
+      if(f.size[i]>span+1e-6){assert.ok(f.offset[i]<=1e-6);assert.ok(f.offset[i]+f.size[i]>=span-1e-6);}
+      else assert.equal(f.center[i],.5);
+    });
+  }
+}
 for(const size of [{width:256,height:128}, {width:290,height:490}, {width:680,height:230}]) {
   assert.deepEqual(mapFrame(size,1).bounds,[0,-16,720,360]);
   for(const zoom of [1.25,2,5.38,8]){

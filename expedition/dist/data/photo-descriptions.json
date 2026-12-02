@@ -1,0 +1,186 @@
+{
+  "ha-long-bay": {
+    "vi": "Những chiếc thuyền nhỏ nổi trên mặt nước xanh lục giữa các đảo đá phủ cây.",
+    "en": "Small boats float on green water between tree-covered rocky islands."
+  },
+  "angkor-wat": {
+    "vi": "Một cụm tháp đá thuôn nhọn in bóng xuống mặt ao có lá nổi.",
+    "en": "A cluster of tapering stone towers is reflected in a pond dotted with floating leaves."
+  },
+  "mount-fuji": {
+    "vi": "Tuyết phủ đỉnh núi hình nón, tạo thành những vệt trắng trên sườn núi sẫm màu.",
+    "en": "Snow caps a cone-shaped mountain and streaks its dark slopes beneath a clear blue sky."
+  },
+  "taj-mahal": {
+    "vi": "Một tòa nhà màu trắng có mái vòm lớn và bốn tháp mảnh in bóng trên mặt nước phẳng lặng.",
+    "en": "A white building with a large dome and four slender towers is reflected in still water."
+  },
+  "petra": {
+    "vi": "Những đốm sáng rải trên mặt đất trước hàng cột được tạc vào vách đá màu cam.",
+    "en": "Small lights dot the ground in front of a row of columns carved into an orange rock wall."
+  },
+  "bagan": {
+    "vi": "Nhiều tháp nhọn nhô lên giữa các tán cây, trong đó có một tháp màu vàng nổi bật trước dãy núi xa.",
+    "en": "Pointed towers rise among the trees, with one golden tower standing out against distant hills."
+  },
+  "borobudur": {
+    "vi": "Một hàng người mặc áo choàng màu vàng nâu hoặc trắng đi ngang qua một công trình đá nhiều tầng.",
+    "en": "A line of people in ochre or white robes walks past a tiered stone structure."
+  },
+  "great-wall": {
+    "vi": "Một bức tường có lối đi trên đỉnh uốn theo những sống đồi xanh, nối các tòa tháp vuông.",
+    "en": "A wall with a walkway on top winds between square towers along green ridges."
+  },
+  "sigiriya": {
+    "vi": "Một lối đi thẳng màu cát chạy giữa hai bức tường thấp về phía một khối đá lớn có đỉnh bằng.",
+    "en": "A straight sandy path runs between low walls towards a broad, flat-topped rock."
+  },
+  "bromo": {
+    "vi": "Một cột hơi trắng bốc lên bên trái ngọn núi hình nón có nhiều rãnh sâu trên sườn.",
+    "en": "A white plume rises to the left of a dark, deeply ridged cone, with more peaks behind it."
+  },
+  "pyramids": {
+    "vi": "Những khối đá hình chóp lớn đứng trên nền cát nhạt, phía trước là các công trình nhỏ hơn xếp thành bậc.",
+    "en": "Large triangular stone structures rise from pale sand, with smaller stepped structures in front."
+  },
+  "victoria-falls": {
+    "vi": "Nhìn từ trên cao, dòng sông xanh chia nhánh quanh các đảo nhỏ rồi đổ thành nhiều dải thác trắng xuống khe đá hẹp.",
+    "en": "Seen from above, a blue river splits around small islands and spills in white curtains into a narrow gorge."
+  },
+  "table-mountain": {
+    "vi": "Sóng trắng vỗ vào bãi cát. Bên kia mặt nước là một ngọn núi có đỉnh dài và bằng phẳng.",
+    "en": "White waves break on a sandy beach, with a long, flat-topped mountain across the water."
+  },
+  "sossusvlei": {
+    "vi": "Sống cồn cát uốn cong, một bên sáng màu cam và một bên chìm trong bóng râm.",
+    "en": "A curving dune crest separates sunlit orange sand from a slope in deep shadow."
+  },
+  "kilimanjaro": {
+    "vi": "Một đỉnh núi phủ tuyết nhô lên trên dải mây, phía trước là vùng đất trống điểm vài cây tán rộng.",
+    "en": "A snowy summit rises above a band of cloud, with scattered broad-canopied trees on open ground below."
+  },
+  "lalibela": {
+    "vi": "Nhìn từ trên cao, một tòa nhà đá màu nâu có bậc thềm và cửa nhỏ nằm giữa những vách đá dựng đứng.",
+    "en": "Seen from above, a brown stone building with steps and small doorways sits below ground between sheer rock walls."
+  },
+  "ait-benhaddou": {
+    "vi": "Những ngôi nhà màu đất nằm san sát trên sườn đồi khô, với vài cây cọ ở chân đồi.",
+    "en": "Earth-coloured buildings cluster on a dry hillside, with palm trees at its foot."
+  },
+  "avenue-baobabs": {
+    "vi": "Một con đường đất đỏ chạy giữa những cây cao có thân rất to, cành xòe rộng gần ngọn.",
+    "en": "A red dirt road passes between tall, thick-trunked trees whose branches spread near the tops."
+  },
+  "mont-saint-michel": {
+    "vi": "Tường thành bao quanh chân một đảo nhỏ có nhà cửa san sát và một ngọn tháp nhọn vươn cao trên đỉnh.",
+    "en": "Walls encircle a small island crowded with buildings, with a tall spire rising above them."
+  },
+  "geirangerfjord": {
+    "vi": "Một dải nước xanh sẫm uốn quanh sườn núi phủ cây xanh, với vách đá lộ ra dọc bờ.",
+    "en": "A dark blue waterway bends around a green mountain, with exposed rock cliffs along the shore."
+  },
+  "meteora": {
+    "vi": "Một cụm nhà mái đỏ nằm giữa những trụ đá cao, phía xa là thung lũng mờ sương.",
+    "en": "Red-roofed buildings sit among tall rock pillars, with a misty valley in the distance."
+  },
+  "matterhorn": {
+    "vi": "Một đỉnh núi nhọn có sườn đá dốc xen những dải tuyết trắng vươn lên khỏi lớp mây thấp.",
+    "en": "A sharp peak with steep, snow-streaked rock faces rises above low clouds."
+  },
+  "giants-causeway": {
+    "vi": "Sóng biển vỗ vào những cột đá xếp sát nhau. Mặt cột phẳng, nhiều cạnh, tạo thành các bậc trên bờ.",
+    "en": "Waves break against tightly packed stone columns whose flat, many-sided tops form steps along the shore."
+  },
+  "gullfoss": {
+    "vi": "Giữa đồng cỏ nâu, nước trắng xóa qua hai bậc đá rồi đổ xuống một khe hẹp.",
+    "en": "White water tumbles over two rock ledges into a narrow gorge between brown grasslands."
+  },
+  "neuschwanstein": {
+    "vi": "Một lâu đài màu sáng với nhiều tháp nhọn nhô lên trên rừng cây, phía xa là đồng ruộng.",
+    "en": "A pale castle with tall pointed towers rises above a forest, with fields in the distance."
+  },
+  "plitvice": {
+    "vi": "Nhiều dải thác nhỏ đổ qua vách đá phủ cây xanh xuống một hồ nước sẫm màu.",
+    "en": "Several narrow waterfalls spill over a leafy rock ledge into a dark pool."
+  },
+  "grand-canyon": {
+    "vi": "Người xem đứng sau lan can trên mỏm đá, nhìn ra những vách đá đỏ xếp lớp kéo dài đến chân trời.",
+    "en": "Visitors stand at a railing above layers of red cliffs stretching to the horizon."
+  },
+  "chichen-itza": {
+    "vi": "Trên bãi cỏ, một cầu thang thẳng và rộng dẫn lên đỉnh bằng của kim tự tháp đá xếp tầng.",
+    "en": "A wide, straight stairway climbs a stepped stone pyramid from a grassy clearing to its flat top."
+  },
+  "moraine-lake": {
+    "vi": "Một hàng cây lá kim và những đỉnh núi vương tuyết soi bóng trên mặt hồ xanh phẳng lặng.",
+    "en": "A line of evergreens and peaks streaked with snow are reflected in a still blue lake."
+  },
+  "niagara": {
+    "vi": "Hai dải thác rộng đổ xuống dòng nước xanh, ngăn giữa là một doi đất phủ cây.",
+    "en": "Two broad waterfalls pour into blue-green water, separated by a wooded strip of land."
+  },
+  "tikal": {
+    "vi": "Một tháp đá xếp tầng vươn khỏi tán cây. Phần đỉnh bắt nắng còn chân tháp chìm trong bóng râm.",
+    "en": "A steep, stepped stone tower rises above the trees, its top in sunlight and its base in shadow."
+  },
+  "pitons": {
+    "vi": "Hai đỉnh núi dốc nhô lên bên biển, phía dưới là những mái nhà và hàng dừa.",
+    "en": "Two steep peaks rise beside the sea, above rooftops and palm trees."
+  },
+  "delicate-arch": {
+    "vi": "Một vòm đá đỏ đứng trên nền đá trống. Qua khoảng mở có thể nhìn thấy dãy núi phía xa.",
+    "en": "A red rock arch stands on bare stone, framing distant mountains through its opening."
+  },
+  "machu-picchu": {
+    "vi": "Những bức tường đá và thềm cỏ trải dọc sống núi, ngay dưới một đỉnh xanh dựng đứng.",
+    "en": "Stone walls and grassy terraces line a ridge beneath a steep green peak."
+  },
+  "iguazu": {
+    "vi": "Nhìn từ trên cao, một dòng sông rộng tách thành nhiều thác quanh các đảo nhỏ phủ rừng.",
+    "en": "Seen from above, a broad river splits into many waterfalls around wooded islands."
+  },
+  "salar-uyuni": {
+    "vi": "Một dải đồi màu cam soi bóng trên mặt nước phẳng như gương, kéo ngang khung hình.",
+    "en": "A low line of orange hills is mirrored across a broad, flat stretch of water."
+  },
+  "torres-paine": {
+    "vi": "Những đỉnh núi sẫm màu, lởm chởm và vương tuyết soi bóng cùng mây trên mặt hồ.",
+    "en": "Jagged dark peaks streaked with snow and clouds above them are reflected in a lake."
+  },
+  "perito-moreno": {
+    "vi": "Một vách băng xanh nhạt đầy khe nứt kéo ngang mặt hồ. Những mảng băng nổi dưới chân vách.",
+    "en": "A fractured wall of pale blue ice spans the lake, with loose pieces of ice floating at its base."
+  },
+  "rano-raraku": {
+    "vi": "Những tượng đá sẫm màu nhô khỏi sườn đồi cỏ, dọc theo các lối mòn uốn quanh.",
+    "en": "Dark stone figures rise from a grassy hillside crossed by winding footpaths."
+  },
+  "uluru": {
+    "vi": "Một khối đá đỏ cam lưng tròn với nhiều rãnh dọc nổi bật giữa đồng cỏ vàng.",
+    "en": "A rounded orange-red rock with deep vertical grooves rises from yellow grassland."
+  },
+  "milford-sound": {
+    "vi": "Mặt nước phẳng lặng thu hẹp giữa những sườn núi dốc phủ cây, với một đỉnh nhọn ở giữa tầm nhìn.",
+    "en": "Still water narrows between steep green slopes, with a pointed peak in the middle of the view."
+  },
+  "twelve-apostles": {
+    "vi": "Các cột đá vàng đứng rời ngoài khơi, nơi sóng cuộn dọc bãi cát hẹp dưới chân vách biển.",
+    "en": "Golden rock stacks stand offshore as waves curl along a narrow beach below the cliffs."
+  },
+  "whitehaven": {
+    "vi": "Người đi chơi lội trong nước nông bên bãi cát sáng màu, xa hơn có thuyền trên vùng nước xanh ngọc.",
+    "en": "People wade beside pale sand, with boats farther out on bright turquoise water."
+  },
+  "bora-bora": {
+    "vi": "Nhìn từ trên cao, một dải đất thấp và cong ôm lấy vùng nước xanh ngọc cạnh một đảo núi.",
+    "en": "From above, a narrow arc of low land curves around turquoise water beside a mountainous island."
+  },
+  "lemaire-channel": {
+    "vi": "Một đỉnh núi sẫm màu phủ tuyết soi bóng trên mặt nước lác đác những mảnh băng nổi.",
+    "en": "A dark, snow-covered peak is reflected in water dotted with floating ice."
+  },
+  "sella-pass": {
+    "vi": "Con đường gấp khúc giữa những cây lá kim, dưới chân vách đá xám cao với nhiều dải ngang.",
+    "en": "A road makes a tight hairpin between evergreens below tall grey cliffs striped with horizontal bands."
+  }
+}

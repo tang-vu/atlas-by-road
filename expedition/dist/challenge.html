@@ -41,9 +41,11 @@
         <div class="photo-wrap">
           <img id="photo" alt="">
           <span class="round" id="round"></span>
-          <p id="photo-missing" hidden></p>
+          <div id="photo-missing" hidden><p id="photo-error-text" role="status"></p><button type="button" id="retry-photo" data-t="retryPhoto">Tải lại ảnh</button></div>
+          <button type="button" id="inspect-photo" aria-haspopup="dialog" aria-controls="photo-inspector" hidden><span data-t="inspectPhoto">Xem ảnh lớn</span></button>
         </div>
         <figcaption>
+          <details id="photo-text" hidden><summary data-t="photoDescription">Mô tả ảnh</summary><p id="photo-words"></p></details>
           <details id="clue-wrap"><summary data-t="clue">Gợi ý thực địa</summary><p id="clue"></p></details>
           <div id="reveal" hidden>
             <p class="country" id="country"></p><h2 id="landmark"></h2><p id="fact"></p>
@@ -65,7 +67,7 @@
         </div>
         <p class="selection" id="selection" role="status"></p>
         <div id="round-draft" hidden><p id="draft-note" class="hint"></p><div class="inline-links">
-          <a id="draft-passport" href="./#passport"></a><button type="button" id="draft-clear"></button></div></div>
+          <button type="button" id="inspect-draft" aria-haspopup="dialog" aria-controls="photo-inspector" data-t="recheckPhoto" hidden>Xem lại ảnh</button><a id="draft-passport" href="./#passport"></a><button type="button" id="draft-clear"></button></div></div>
         <p id="distance" class="distance" role="status" hidden></p>
         <p id="rival-round" hidden></p>
         <button type="button" class="primary" id="confirm" disabled data-t="confirm">Chốt vị trí</button>
@@ -111,6 +113,13 @@
       <button type="button" id="close-map">Đóng bản đồ mở rộng</button>
     </dialog>
     <dialog id="pin-review"></dialog>
+    <dialog id="photo-inspector" aria-labelledby="inspector-title">
+      <header><h2 id="inspector-title"></h2><button type="button" id="inspector-close" data-t="closePhoto">Đóng ảnh</button></header>
+      <div id="inspector-stage" tabindex="0" role="group" aria-describedby="inspector-help inspector-scale"><img id="inspector-image" draggable="false" alt=""></div>
+      <footer><div class="inspector-tools"><button type="button" id="inspector-out">−</button><output id="inspector-scale" aria-live="off">1×</output>
+        <button type="button" id="inspector-in">+</button><button type="button" id="inspector-fit" data-t="fitPhoto">Toàn ảnh</button>
+        <button type="button" id="inspector-map" class="primary"></button></div><p id="inspector-help" class="hint" data-t="photoKeys"></p></footer>
+    </dialog>
     <noscript>Hãy bật JavaScript để chơi. Enable JavaScript to play.</noscript>
   </main>
   <script type="module" src="js/world-challenge.js"></script>
