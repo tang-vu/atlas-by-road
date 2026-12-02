@@ -60,7 +60,7 @@ export function createPassportDesk({places,voyages,en,safe,openPlace,legacy,moda
       '<details class="journal-details" id="journal-discoveries"'+(discoveryOpen?' open':'')+'><summary>'+kinds.discoveries+' · '+record.discoveries.length+'</summary>'+
       (record.discoveries.length?'<ul id="discovered-list">'+placeList(record.discoveries,false)+'</ul>':'<a href="challenge.html?lang='+(en?'en':'vi')+'">'+t('Nhận diện thế giới','Play the photo challenge')+'</a>')+'</details>'+
       '<details class="journal-details" id="journal-transfer"'+(toolsOpen?' open':'')+'><summary>'+t('Chuyển nhật ký sang thiết bị khác','Transfer your journal to another device')+'</summary>'+
-      '<p>'+t('Tệp JSON chứa dấu, địa danh đã mở, nơi muốn đến, điểm quan sát và hành trình ngày. Bưu thiếp chụp bằng máy ảnh được lưu riêng trên thiết bị.','The JSON file carries route stamps, photo discoveries, your wishlist, voyage lookouts and daily journeys. Camera postcards stay in this device’s album.')+
+      '<p>'+t('Tệp JSON chứa dấu, địa danh đã mở, nơi muốn đến, điểm quan sát và hành trình ngày. Để mang theo ảnh gốc, hãy chọn ảnh trong album và xuất ZIP.','The JSON file carries route stamps, photo discoveries, your wishlist, voyage lookouts and daily journeys. To take the original photographs with you, select them in the camera album and export a ZIP.')+
       '</p><div class="region-actions"><button id="passport-export" class="outline">'+t('Xuất nhật ký JSON','Export journal JSON')+'</button>'+
       '<label class="journal-file">'+t('Mở tệp nhật ký','Open journal file')+'<input type="file" id="passport-file" accept="application/json,.json"></label></div></details>'+
       '<p id="passport-status" role="status"></p>';

@@ -125,6 +125,7 @@
               <i data-i="route"></i>Lịch trình của tôi
               <span data-plan-count></span>
             </button>
+            <button class="text-btn" data-nav="album"><i data-i="camera"></i>Album máy ảnh</button>
             <a class="text-btn" href="#offline"
               ><i data-i="map"></i>Atlas ngoại tuyến</a
             >
@@ -154,24 +155,6 @@
           </button>
         </div>
         <div id="fleet-cards" class="fleet-grid"></div>
-      </section>
-      <section class="field-banner section-pad" aria-labelledby="field-heading">
-        <img
-          src="assets/places/ha-long-bay.webp"
-          loading="lazy"
-          alt="Các tháp đá vôi trên Vịnh Hạ Long"
-        />
-        <div>
-          <span class="eyebrow">THỰC ĐỊA ĐỊA LÝ</span>
-          <h2 id="field-heading">Đưa cả lớp đến hiện trường</h2>
-          <p>
-            Chọn một thắng cảnh, giao tay lái cho học sinh và cùng đọc kết quả
-            quan sát.
-          </p>
-          <div class="field-links"><button class="primary" id="open-field">
-            <i data-i="map"></i>Mở lớp thực địa
-          </button><a href="./?classroom=sample">Xem sổ lớp minh họa</a></div>
-        </div>
       </section>
     </main>
     <main id="atlas" class="workspace" hidden>
@@ -214,12 +197,13 @@
           <span class="eyebrow"><i></i>ATLAS BY ROAD</span>
           <h1>Hộ chiếu của bạn</h1>
         </div>
-        <button class="outline" data-plan-open>
+        <div class="passport-nav"><button class="outline" data-nav="album">Album máy ảnh</button><button class="outline" data-plan-open>
           <i data-i="route"></i>Lịch trình của tôi <span data-plan-count></span>
-        </button>
+        </button></div>
       </div>
       <section id="continent-passport" aria-label="Hộ chiếu bảy châu lục"></section>
       <div id="passport-content"></div>
+      <section id="camera-album" tabindex="-1"></section>
       <section
         id="offline-atlas"
         class="offline-atlas"
@@ -252,7 +236,7 @@
       <div>
         <a href="credits.html">Nguồn ảnh & địa danh</a
         ><a href="data-credits.html">Dữ liệu 3D</a
-        ><a href="entry.html">Hackathon</a><button id="help">Cách chơi</button>
+        ><a href="entry.html">Hackathon</a><a id="open-field" href="./?classroom=1" hreflang="vi">Góc giáo viên</a><button id="help">Cách chơi</button>
       </div>
     </footer>
     <dialog id="dialog" aria-label="Chi tiết hành trình">

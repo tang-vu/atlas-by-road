@@ -8,6 +8,7 @@ import { en, tr, localize, continentName, languageLink } from "./explorer-langua
 import { offlineAtlas } from "./offline.js";
 import { passportLog } from "./passport-log.js";
 import { createPassportDesk } from "./passport-desk.js";
+import { createCameraAlbum } from "./camera-album.js";
 const $ = (s) => document.querySelector(s),
   all = (s) => [...document.querySelectorAll(s)];
 const escapeHTML = (s) =>
@@ -73,7 +74,7 @@ let places = [],
   dayRun = null,
   dialogAfter = null;
 let fieldDesk;
-let voyages, sourcePlaces, passportDesk, detachSurvey, voyageCatalog=[];
+let voyages, sourcePlaces, passportDesk, cameraAlbum, detachSurvey, voyageCatalog=[];
 const usingOfflinePack = () =>
   document.documentElement.hasAttribute("data-offline") ||
   (!navigator.onLine && !!navigator.serviceWorker?.controller);
@@ -98,11 +99,7 @@ function mergeProfile(raw,changedSetting) {
     if(s?.date && (!saved.stamps[id] || saved.stamps[id].date<s.date)) saved.stamps[id]=s;
   }
   saved.tours={...other.tours,...saved.tours};
-  const pictures=new Map();
-  for(const p of [...saved.photos,...(Array.isArray(other.photos)?other.photos:[])]) {
-    if(p?.id && typeof p.image==="string") pictures.set(p.id+'/'+(p.date||p.image),p);
-  }
-  saved.photos=[...pictures.values()].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).slice(0,8);
+  if(Array.isArray(other.photos))saved.photos=other.photos;
 }
 function persist(changedSetting) {
   try {
@@ -182,8 +179,9 @@ $("#dialog").onclick = (e) => {
 };
 function page(which, scroll = true) {
   const offline = which === "offline";
+  const album = which === "album";
   const browseVoyages = which === "voyages";
-  if (offline) which = "passport";
+  if (offline || album) which = "passport";
   if (!["home", "atlas", "passport"].includes(which)) which = "home";
   currentPage = which;
   for (const id of ["home", "atlas", "passport"])
@@ -217,6 +215,8 @@ function page(which, scroll = true) {
   if (offline) {
     $("#offline-atlas").focus({ preventScroll: true });
     $("#offline-atlas").scrollIntoView({ block: "center" });
+  } else if(album) {
+    $("#camera-album").focus({preventScroll:true});$("#camera-album").scrollIntoView({block:"start"});
   } else if (browseVoyages) $("#voyages").scrollIntoView({ block: "start" });
   else if (scroll) window.scrollTo(0, 0);
 }
@@ -729,31 +729,10 @@ function passport() {
         "</div>"
       : '<div class="empty-state"><h2>Dấu đầu tiên của bạn</h2><p class="muted">Lái đến cuối một tuyến để đóng dấu địa danh vào hộ chiếu trên thiết bị này.</p><button class="primary" data-nav="home">' +
         icon("compass") +
-        "Chọn hành trình</button></div>") +
-    (saved.photos.length
-      ? '<h2 class="collection-title">Bưu thiếp đã chụp</h2><div class="postcard-grid">' +
-        saved.photos
-          .map(
-            (p, i) =>
-              '<button data-picture="' +
-              i +
-              '"><img src="' +
-              safe(p.image) +
-              '" alt="Bưu thiếp trong chuyến đi"><span>' +
-              safe(getPlace(p.id)?.name || "Bưu thiếp") +
-              "</span></button>",
-          )
-          .join("") +
-        "</div>"
-      : "");
+        "Chọn hành trình</button></div>");
   localize(post);
   if ($("#visited")) placeClicks($("#visited"));
-  post
-    .querySelectorAll("[data-picture]")
-    .forEach(
-      (b) =>
-        (b.onclick = () => postcard(saved.photos[+b.dataset.picture], false)),
-    );
+  cameraAlbum?.refresh();
 }
 function paintSound() {
   all(".sound").forEach((b) => {
@@ -989,31 +968,30 @@ function controls() {
   );
 }
 function postcard(card, resume) {
+  const place=getPlace(card.id);
+  if (!place)return;
+  const extension=card.image.startsWith('data:image/png;')?'png':'jpg';
   modal(
     '<img class="modal-img postcard-image" src="' +
       safe(card.image) +
-      '" alt="Bưu thiếp vừa chụp"><div class="modal-content"><span class="eyebrow">BƯU THIẾP</span><h2>' +
-      safe(getPlace(card.id)?.name) +
-      '</h2><div class="modal-actions"><a class="primary" download="atlas-' +
-      safe(card.id) +
-      '.jpg" href="' +
+      '" alt="'+safe(tr('Ảnh hành trình tại ','Travel photograph at ')+place.name)+'"><div class="modal-content"><span class="eyebrow">BƯU THIẾP</span><h2>' +
+      safe(place.name) + '</h2><p>'+safe(place.country)+(card.date?' · '+safe(new Intl.DateTimeFormat(en?'en-GB':'vi-VN',{dateStyle:'medium',timeZone:'UTC'}).format(new Date(card.date))):'')+
+      '</p><div class="modal-actions"><a class="primary" download="atlas-' +
+      safe(card.id) + '.'+extension+'" href="' +
       safe(card.image) +
-      '">Tải ảnh</a><button id="post-back" class="outline">Đóng</button></div></div>',
+      '">Tải ảnh</a>'+(!resume?'<button id="post-visit" class="outline">'+tr('Mở địa danh','Open this place')+'</button>':'')+'<button id="post-back" class="outline">Đóng</button></div></div>',
     resume ? () => drive?.pause(false) : null,
   );
   $("#post-back").onclick = closeModal;
+  if(!resume)$("#post-visit").onclick=()=>detail(place);
 }
 function snap() {
   if (!drive) return;
   drive.pause(true);
-  const card = {
-    id: currentPlace.id,
-    image: drive.photo(),
-    date: new Date().toISOString(),
-  };
-  saved.photos.unshift(card);
-  saved.photos = saved.photos.slice(0, 8);
-  persist();
+  let card;
+  try {card={id:currentPlace.id,image:drive.photo(),date:new Date().toISOString()};}
+  catch {drive.pause(false);toast(tr('Chưa chụp được ảnh. Hãy thử lại.','The camera could not take a photo. Try again.'));return;}
+  cameraAlbum.capture(card);
   postcard(card, true);
 }
 function finished(distance, seconds) {
@@ -1232,6 +1210,8 @@ try {
   places = en ? rawPlaces.map(p => ({...p, ...englishPlaces[p.id]})) : rawPlaces;
   voyageCatalog=stories;
   passportDesk=createPassportDesk({places,voyages:stories,en,safe,openPlace:detail,legacy:()=>saved,modal,closeModal,refresh:passport,toast});
+  cameraAlbum=createCameraAlbum({places,en,safe,legacy:()=>saved.photos,modal,closeModal,view:postcard,toast});
+  if(saved.photos.length)cameraAlbum.migrate();
   $("#continent-passport").setAttribute("aria-label",tr("Hộ chiếu bảy châu lục","Seven-continent passport"));
   window.addEventListener("storage",event=>{
     if(event.key==="atlas-road-v1" && event.newValue) {
@@ -1294,7 +1274,6 @@ try {
     lightChoice,
     pause: (value) => drive?.pause(value),
   });
-  $("#open-field").onclick = () => fieldDesk.teacher();
   openURL(false);
 } catch {
   modal(

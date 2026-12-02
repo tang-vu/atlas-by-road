@@ -10,6 +10,7 @@ const continents = {"Tất cả":"All","Châu Á":"Asia","Châu Âu":"Europe","C
   "Nam Mỹ":"South America","Châu Đại Dương":"Oceania","Nam Cực":"Antarctica"};
 export const continentName = c => en ? continents[c] || c : c;
 const labels = {
+  "Album máy ảnh":"Camera album",
   "Khởi hành":"Departures","Bản đồ":"Atlas","Hộ chiếu":"Passport","Nhà lữ hành":"Explorer",
   "46 ĐỊA DANH · 7 CHÂU LỤC":"46 PLACES · 7 CONTINENTS","Bắt đầu hành trình":"Take the controls",
   "Thử thách bản đồ":"Daily map challenge","LỘ TRÌNH":"ROUTE","Xem tuyến trên bản đồ":"See the route",
@@ -20,9 +21,8 @@ const labels = {
   "Lịch trình của tôi":"My itinerary","Atlas ngoại tuyến":"Offline atlas","Chế độ hành trình":"Travel mode",
   "Buồng lái 3D":"3D cockpit","Bản đồ vệ tinh 2D":"2D satellite map","Ánh sáng khi khởi hành":"Departure light",
   "Ánh sáng khởi hành":"Departure light","Ban ngày":"Daylight","Hoàng hôn":"Golden hour","NHÀ XE":"GARAGE",
-  "Chọn phương tiện":"Choose a vehicle","Tất cả điểm đến":"All destinations","THỰC ĐỊA ĐỊA LÝ":"VIETNAMESE CLASSROOM",
-  "Đưa cả lớp đến hiện trường":"Take a class into the field","Chọn một thắng cảnh, giao tay lái cho học sinh và cùng đọc kết quả quan sát.":"Teachers can run a Vietnamese field lesson and review the class’s observations.",
-  "Mở lớp thực địa":"Open teacher desk (VI)","Xem sổ lớp minh họa":"Sample classroom (VI)","Bản đồ thế giới":"World atlas",
+  "Chọn phương tiện":"Choose a vehicle","Tất cả điểm đến":"All destinations",
+  "Góc giáo viên":"Teacher resources (Vietnamese)","Bản đồ thế giới":"World atlas",
   "Phương tiện":"Vehicle","Tất cả":"All","Ô tô":"Car","Tàu thủy":"Boat","Máy bay":"Plane","Hộ chiếu của bạn":"Your passport",
   "Tìm địa danh, quốc gia":"Find a place or country","Cách chơi":"Controls","Nguồn ảnh & địa danh":"Photography and places",
   "Dữ liệu 3D":"Terrain and models","Đóng":"Close","Xem":"View","Cầm lái":"Take the controls","Rời buồng lái":"Leave cockpit",

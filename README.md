@@ -4,7 +4,8 @@ Atlas by Road is a browser game for exploring real places. Sail among the towers
 
 ## Where will you go?
 
-- **Build your seven-continent passport.** Save places you recognise for a later trip, continue unfinished photo challenges and collect a route stamp when you arrive. The passport has a sourced field note for each continent. Download its illustrated page or transfer your travel records to another browser by previewing and merging a JSON file. Camera postcards remain in the device album. [Open your passport](https://atlas-by-road-expeditions.tang-vu.chatgpt.site/?lang=en#passport)
+- **Build your seven-continent passport.** Save places you recognise for a later trip, continue unfinished photo challenges and collect a route stamp when you arrive. The passport has a sourced field note for each continent. Download its illustrated page or transfer your travel records to another browser by previewing and merging a JSON file. [Open your passport](https://atlas-by-road-expeditions.tang-vu.chatgpt.site/?lang=en#passport)
+- **Take your photos with you.** Use the camera on a route, then open your album to revisit the viewpoint’s destination. Choose up to 32 photos to download as a ZIP of the originals, or up to eight for a printable photo sheet. Open the ZIP on another device to preview the photos and choose which to keep. [Open your camera album](https://atlas-by-road-expeditions.tang-vu.chatgpt.site/?lang=en#album)
 - **Inspect the terrain before setting out.** Move along the route to read its coordinates, bearing and elevation on the satellite map. A share link opens at the same position. Download the game route and selected waypoint as GPX for a map viewer. The profile uses 81 samples of the modelled terrain on each route. [See the midpoint of the Grand Canyon flight](https://atlas-by-road-expeditions.tang-vu.chatgpt.site/?place=grand-canyon&at=50&lang=en)
 - **Race someone’s pins.** After each guess, see both pins, the landmark and who came closer. Finish to send your own round-by-round challenge or download a results postcard. Its default design keeps the answers hidden. Try the three preset Atlas pins if you’re playing alone. [Race Atlas](https://atlas-by-road-expeditions.tang-vu.chatgpt.site/challenge?demo=waterlines&lang=en)
 - **Make a mystery hunt.** Choose three photos, set their order and write clues for a friend. The link carries the finished hunt. In the daily game, the seven-day atlas lets you revisit earlier courses and see the best scores saved on this device. [Open the hunt studio](https://atlas-by-road-expeditions.tang-vu.chatgpt.site/hunt-studio?lang=en)
@@ -40,7 +41,7 @@ Open [the local game](http://127.0.0.1:4179). The game client is buildless. The 
 | Save a postcard | P |
 | Pause, recover the route or leave | Esc |
 
-The touch controls expose steering, throttle, brake and aircraft altitude. **Trợ lái** follows the route while you look around. **Ngắm cảnh** opens an actual on-location photograph or a spherical panorama. Finish a route to earn a passport stamp. The passport and latest eight postcards are saved in this browser.
+The touch controls expose steering, throttle, brake and aircraft altitude. **Trợ lái** follows the route while you look around. **Ngắm cảnh** opens an actual on-location photograph or a spherical panorama. Finish a route to earn a passport stamp. Photos stay in the browser’s album until you choose to export them. Existing postcards appear when you open the album in the same browser.
 
 ## World and daily tour
 

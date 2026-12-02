@@ -596,6 +596,7 @@ footer > span {
 }
 footer div {
   display: flex;
+  flex-wrap: wrap;
   gap: 18px;
 }
 footer a,
@@ -781,28 +782,32 @@ footer button:hover {
   display: inline-flex;
   margin-top: 10px;
 }
-.postcard-grid {
-  display: flex;
-  gap: 14px;
-  flex-wrap: wrap;
-}
-.postcard-grid button {
-  width: 235px;
-  padding: 7px;
-  background: #e5e5d9;
-  color: #161c17;
-  text-align: left;
-  transform: rotate(-1deg);
-}
-.postcard-grid img {
-  width: 100%;
-  display: block;
-  margin-bottom: 6px;
-}
-.postcard-grid span {
-  padding: 5px;
-  font-size: 14px;
-}
+#camera-album { margin:28px 0; padding:clamp(14px,2.8vw,32px); border:1px solid var(--edge); background:#171f1a; border-radius:12px; scroll-margin-top:12px }
+.album-heading,.album-actions,.passport-nav { display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px }
+.album-heading { justify-content:space-between; align-items:start }
+.album-heading h2 { margin:0; font-size:clamp(25px,3vw,36px) }
+.album-heading p,#album-selected,#album-status,#album-empty { margin:6px 0; color:var(--muted) }
+#album-status:empty { display:none }
+.album-import { display:grid; gap:5px; min-width:0; max-width:100%; color:var(--muted) }
+.album-import input { display:block; width:100%; max-width:245px }
+#album-tools { margin:14px 0 }
+#album-place { max-width:100%; font:inherit; background:#232d25; color:inherit; padding:6px; border:1px solid var(--edge); border-radius:6px }
+.album-actions { margin:9px 0 }
+#album-grid,.album-preview-grid { list-style:none; display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr)); gap:12px; padding:0; margin:16px 0 }
+#album-grid:empty { display:none }
+#album-grid li,.album-preview-grid li { overflow:hidden; border:1px solid #465449; border-radius:7px; background:#202b23 }
+.album-open { display:block; width:100%; text-align:left; padding:0 }
+.album-open img,.album-preview-grid img { display:block; width:100%; aspect-ratio:1.65; object-fit:contain; background:#111712 }
+.album-open b,.album-open small,.album-preview-grid b,.album-preview-grid small { display:block; overflow-wrap:anywhere }
+.album-open span,.album-preview-grid span { padding:8px 10px; display:block }
+.album-open small,.album-preview-grid small { color:var(--muted) }
+.album-pick,.album-preview-grid label { display:block; cursor:pointer }
+.album-pick { display:flex; align-items:center; gap:8px; padding:5px 10px; min-height:40px; border-top:1px solid var(--edge) }
+.album-pick input,.album-preview-grid input { width:18px; height:18px; accent-color:var(--lime) }
+.album-preview-grid { grid-template-columns:repeat(auto-fill,minmax(min(145px,100%),1fr)) }
+.album-preview-grid input { margin:8px 10px 0 }
+#camera-album :focus-visible { outline-offset:-3px }
+@media(max-width:480px){ .album-import { width:100% }.passport-nav { margin-top:10px } }
 dialog {
   width: min(520px, calc(100% - 28px));
   max-height: 88dvh;
@@ -1586,30 +1591,6 @@ body.playing {
   padding: 9px 12px;
   min-height: 42px;
 }
-.field-banner {
-  display: grid;
-  grid-template-columns: minmax(180px, 0.8fr) 1.3fr;
-  align-items: center;
-  gap: clamp(20px, 4vw, 64px);
-  background: #1c261e;
-  border-block: 1px solid var(--edge);
-}
-.field-banner img {
-  width: 100%;
-  max-height: 220px;
-  aspect-ratio: 2.2;
-  object-fit: cover;
-  border-radius: 8px;
-}
-.field-banner h2 {
-  font-size: clamp(26px, 3vw, 42px);
-  line-height: 1.12;
-  margin: 10px 0;
-}
-.field-banner p {
-  color: #c0cbbb;
-  margin: 0 0 15px;
-}
 .field-photo {
   display: block;
   width: 100%;
@@ -1887,13 +1868,6 @@ body.playing {
   border-color: #73846c;
 }
 @media (max-width: 650px) {
-  .field-banner {
-    grid-template-columns: 1fr;
-    gap: 15px;
-  }
-  .field-banner img {
-    max-height: 150px;
-  }
   .fleet > .light-bar {
     justify-content: space-between;
   }
