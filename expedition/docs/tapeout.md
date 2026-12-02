@@ -90,6 +90,8 @@ Two independent RPC URLs, `rpc.xlayer.tech` and `xlayer.drpc.org`, returned iden
 
 ## Verify a daily challenge course
 
+The browser verifier opens the exact receipt from a completed daily challenge, the daily tour panel, a downloaded JSON file or a shared receipt link. For each stop it shows the circuit input, output and index in the sorted pool of eligible places. Local replay also works with the downloaded offline atlas. The historical check sends read-only calls to the two configured X Layer RPCs and shows each provider’s result. A replay receipt keeps its snapshot label even when a provider corroborates the capture block. [Check the 2 December sample in a browser](https://atlas-by-road-expeditions.tang-vu.chatgpt.site/verify-course.html?lang=en&sample=1)
+
 Download the course JSON from the dated itinerary's verification panel and place it beside the standalone verifier. With Node.js 22 or later, run the command below. The verifier reconstructs the date-derived inputs, replays the adder, selects the three places in catalog order, then checks the registration and the three contract results at the recorded block hash. A score from a player is a separate local result. [Download the verifier](https://atlas-by-road-expeditions.tang-vu.chatgpt.site/assets/verify-course.mjs) · [Download the 2 December sample](https://atlas-by-road-expeditions.tang-vu.chatgpt.site/assets/daily-course-2026-12-02.json)
 
 ```sh

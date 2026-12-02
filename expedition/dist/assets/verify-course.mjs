@@ -1,7 +1,5 @@
 #!/usr/bin/env node
-// Standalone Node 22+ check of a daily-course v1 JSON download. Uses only read-only RPC methods.
-import { createHash } from "node:crypto";
-import { open } from "node:fs/promises";
+// Standalone browser and Node 22+ verifier. The CLI needs only this downloaded file.
 
 const USAGE = [
   "node verify-course.mjs receipt.json [--rpc <archive-RPC-URL> | --offline]",
@@ -34,52 +32,59 @@ const regions = [
 ];
 const regionOf = new Map(regions.flatMap((group, i) => group.split(" ").map(id => [id, i])));
 const catalog = [...regionOf.keys()].sort();
-class Inconclusive extends Error {}
+export class Inconclusive extends Error {}
 const word = n => BigInt(n).toString(16).padStart(64, "0");
 const abiBytes = hex => "0x" + word(32) + word(hex.length / 2) + hex.padEnd(Math.ceil(hex.length / 64) * 64, "0");
 class Mismatch extends Error {}
-function check(condition, message) {
-  if (!condition) throw new Mismatch(message);
+function check(condition, message, code = "fields", round = 0) {
+  if (!condition) {
+    const error = new Mismatch(message);
+    error.code = code; error.round = round;
+    throw error;
+  }
 }
 function fields(obj, keys, name) {
   check(obj && typeof obj === "object" && !Array.isArray(obj) &&
     Object.keys(obj).length === keys.length && keys.every(key => Object.hasOwn(obj, key)),
   "Unexpected or missing " + name + " fields.");
 }
+const fromHex = value => Uint8Array.from(value.match(/../g), byte => parseInt(byte, 16));
+const toHex = bytes => Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("");
 
 function dateRounds(date) {
-  check(typeof date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(date), "Expected an ISO calendar date.");
+  check(typeof date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(date), "Expected an ISO calendar date.","date");
   const millis = Date.parse(date + "T00:00:00Z");
-  check(Number.isFinite(millis) && new Date(millis).toISOString().slice(0, 10) === date, "Invalid UTC date.");
+  check(Number.isFinite(millis) && new Date(millis).toISOString().slice(0, 10) === date, "Invalid UTC date.","date");
   // Express both FNV-1a and xorshift32 in unsigned BigInt arithmetic, independent of the game.
   const u32 = value => BigInt.asUintN(32, value);
   let x = 2166136261n;
-  for (const byte of Buffer.from("atlas-by-road/daily/v1/" + date, "ascii")) x = u32((x ^ BigInt(byte)) * 16777619n);
+  for (const byte of new TextEncoder().encode("atlas-by-road/daily/v1/" + date)) x = u32((x ^ BigInt(byte)) * 16777619n);
   return Array.from({ length: 3 }, () => {
     x = u32(x ^ (x << 13n));
     x = u32(x ^ (x >> 17n));
     x = u32(x ^ (x << 5n));
     const a = Number(x & 255n), b = Number((x >> 8n) & 255n), carry = Number((x >> 16n) & 1n);
     const sum = a + b + carry;
-    const input = Buffer.from([a, b, carry]).toString("hex");
-    const output = Buffer.from([sum & 255, sum >>> 8]).toString("hex");
+    const input = toHex([a, b, carry]);
+    const output = toHex([sum & 255, sum >>> 8]);
     const calldata = "0x934d06ea" + word(CIRCUIT) + word(64) + word(3) + input.padEnd(64, "0");
     return { sum, input: "0x" + input, output: "0x" + output, calldata };
   });
 }
 function snapshotOutput(input) {
-  const bytes = Buffer.from(input.slice(2), "hex");
+  const bytes = fromHex(input.slice(2));
   const pins = [0, 1];
   for (let i = 0; i < 17; i++) pins.push((bytes[i >> 3] >> (i % 8)) & 1);
-  const gates = Buffer.from(ANCHOR.netlist, "hex");
+  const gates = fromHex(ANCHOR.netlist);
   for (let offset = 0; offset < gates.length; offset += 7) {
-    const a = gates.readUIntBE(offset + 1, 3), b = gates.readUIntBE(offset + 4, 3);
+    const a = gates[offset+1]*65536 + gates[offset+2]*256 + gates[offset+3];
+    const b = gates[offset+4]*65536 + gates[offset+5]*256 + gates[offset+6];
     check(gates[offset] === 0 && a < pins.length && b < pins.length, "Invalid gate in the bundled netlist.");
     pins.push(1 - (pins[a] & pins[b]));
   }
   return pins.slice(-9).reduce((n, bit, i) => n + bit * (2 ** i), 0);
 }
-function reconstruct(data) {
+export async function reconstruct(data) {
   if (data && Object.hasOwn(data, "version") && data.version !== 1)
     throw new Inconclusive("This reader supports daily-course version 1. Check the version of the generating app.");
   fields(data, ["version", "date", "stops", "receipt", "proof"], "receipt");
@@ -89,18 +94,20 @@ function reconstruct(data) {
     "blockUrl", "snapshotTime"], "proof");
   check(proof.chainId === 196 && proof.factory === FACTORY && proof.processor === PROCESSOR &&
     proof.processorIndex === 323 && proof.circuitId === CIRCUIT && proof.circuitName === "FAB-Genisis",
-    "Unexpected network, factory registration or circuit.");
+    "Unexpected network, factory registration or circuit.","network");
   check(Number.isSafeInteger(proof.block) && proof.block > 0 && typeof proof.blockHash === "string" &&
-    /^0x[\da-f]{64}$/.test(proof.blockHash), "Invalid block identity.");
+    /^0x[\da-f]{64}$/.test(proof.blockHash), "Invalid block identity.","block");
   check(proof.blockUrl === EXPLORER + "/block/" + proof.block && proof.explorerUrl === EXPLORER + "/address/" + PROCESSOR &&
-    proof.snapshotTime === ANCHOR.time, "Explorer reference or snapshot capture time differs.");
+    proof.snapshotTime === ANCHOR.time, "Explorer reference or snapshot capture time differs.","block");
   if (proof.mode === "snapshot") {
     check(proof.rpc === null && proof.block === ANCHOR.number && proof.blockHash === ANCHOR.hash,
-      "Snapshot source differs from the release capture.");
+      "Snapshot source differs from the release capture.","block");
   } else {
-    check(proof.mode === "live" && RPCS.includes(proof.rpc), "Unexpected live mode or original RPC label.");
+    check(proof.mode === "live" && RPCS.includes(proof.rpc), "Unexpected live mode or original RPC label.","network");
   }
-  check(createHash("sha256").update(Buffer.from(ANCHOR.netlist, "hex")).digest("hex") === ANCHOR.digest &&
+  if (!globalThis.crypto?.subtle) throw new Inconclusive("SHA-256 requires HTTPS, localhost or Node.js 22+.");
+  const digest = await crypto.subtle.digest("SHA-256",fromHex(ANCHOR.netlist));
+  check(toHex(new Uint8Array(digest)) === ANCHOR.digest &&
     ANCHOR.netlist.length === 140 * 14, "Verifier's bundled circuit is corrupt.");
   check(Array.isArray(proof.rounds) && proof.rounds.length === 3 &&
     Array.isArray(data.stops) && data.stops.length === 3, "Expected exactly three rounds and three stops.");
@@ -112,22 +119,25 @@ function reconstruct(data) {
     fields(round, ["input", "output", "calldata"], "round " + (i + 1));
     check(snapshotOutput(expected.input) === expected.sum, "Captured NAND adder disagrees with integer addition.");
     check(round.input === expected.input && round.output === expected.output && round.calldata === expected.calldata,
-      "Input, output or calldata differs at round " + (i + 1) + ".");
+      "Input, output or calldata differs at round " + (i + 1) + ".","round",i+1);
     // A three-stop v1 trip across seven regions always has a fresh region available.
     const candidates = catalog.filter(id => !usedRegions.has(regionOf.get(id)));
-    const id = candidates[expected.sum % candidates.length];
+    expected.candidates = candidates;
+    expected.index = expected.sum % candidates.length;
+    const id = candidates[expected.index];
     usedRegions.add(regionOf.get(id));
     selected.push(id);
-    check(data.stops[i] === id, "The UTC selector does not yield stop " + (i + 1) + ".");
+    check(data.stops[i] === id, "The UTC selector does not yield stop " + (i + 1) + ".","stop",i+1);
   }
   check(proof.input === rounds.map(r => r.input).join(", ") && proof.output === rounds.map(r => r.output).join(", "),
-    "The input/output summary disagrees with the rounds.");
+    "The input/output summary disagrees with the rounds.","summary");
   const receipt = ["v1", ...rounds.map(r => r.output.slice(2)), ...selected].join(".");
-  check(data.receipt === receipt, "The printable receipt key does not match the reconstructed course.");
+  check(data.receipt === receipt, "The printable receipt key does not match the reconstructed course.","key");
   return rounds;
 }
 
 async function readReceipt(path) {
+  const {open} = await import("node:fs/promises");
   const file = await open(path, "r");
   try {
     const stat = await file.stat();
@@ -139,25 +149,34 @@ async function readReceipt(path) {
       check(bytesRead > 0, "File changed during the read.");
       taken += bytesRead;
     }
-    return JSON.parse(bytes.toString("utf8").replace(/^\uFEFF/, ""));
+    return JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(bytes));
   } finally {
     await file.close();
   }
 }
 async function readRpcResponse(response) {
   if (!response.ok) throw Error("RPC HTTP " + response.status);
-  const chunks = [];
-  let bytes = 0;
-  for await (const chunk of response.body) {
-    bytes += chunk.length;
-    if (bytes > 1024 * 1024) throw Error("RPC response exceeded 1 MiB");
-    chunks.push(chunk);
+  const reader = response.body.getReader(), decoder = new TextDecoder("utf-8",{fatal:true});
+  let bytes = 0, payload = "";
+  try {
+    while (true) {
+      const {done,value} = await reader.read();
+      if (done) break;
+      bytes += value.byteLength;
+      if (bytes > 1024 * 1024) {
+        await reader.cancel();
+        throw Error("RPC response exceeded 1 MiB");
+      }
+      payload += decoder.decode(value,{stream:true});
+    }
+  } finally {
+    reader.releaseLock();
   }
-  return JSON.parse(Buffer.concat(chunks).toString("utf8"));
+  return JSON.parse(payload + decoder.decode());
 }
 async function batch(url, requests, signal) {
   const response = await fetch(url, {
-    method: "POST", headers: { "content-type": "application/json" }, redirect: "error", signal,
+    method: "POST", headers: { "content-type": "application/json" }, redirect: "error", credentials:"omit", referrerPolicy:"no-referrer", signal,
     body: JSON.stringify(requests.map(([method, params], id) => ({ jsonrpc: "2.0", id, method, params }))),
   });
   const rows = await readRpcResponse(response);
@@ -171,13 +190,12 @@ async function batch(url, requests, signal) {
   });
 }
 
-async function checkEndpoint(url, proof, rounds) {
-  const signal = AbortSignal.timeout(12000);
+async function checkEndpoint(url, proof, rounds, signal) {
   const tag = "0x" + proof.block.toString(16);
   const [chain, block] = await batch(url, [["eth_chainId", []], ["eth_getBlockByNumber", [tag, false]]], signal);
   if (chain !== "0xc4" || !block || block.number !== tag || !/^0x[\da-f]{64}$/i.test(block.hash))
     throw Error("RPC did not supply this X Layer block");
-  check(block.hash.toLowerCase() === proof.blockHash, "Canonical block hash differs from the receipt.");
+  check(block.hash.toLowerCase() === proof.blockHash, "Canonical block hash differs from the receipt.","chain-hash");
   const pin = { blockHash: proof.blockHash, requireCanonical: true };
   const calls = [
     [FACTORY, "0x4bc7cbbd" + word(323), "0x" + PROCESSOR.slice(2).padStart(64, "0"), "factory registration"],
@@ -191,9 +209,37 @@ async function checkEndpoint(url, proof, rounds) {
     const result = await batch(url, part.map(([to, data]) => ["eth_call", [{ to, data }, pin]]), signal);
     for (const [j, out] of result.entries()) {
       if (typeof out !== "string" || !/^0x(?:[\da-f]{2})+$/i.test(out)) throw Error("RPC returned no usable contract data");
-      check(out.toLowerCase() === part[j][2], "On-chain " + part[j][3] + " differs from the expected value.");
+      check(out.toLowerCase() === part[j][2], "On-chain " + part[j][3] + " differs from the expected value.","contract");
     }
   }
+}
+// A receipt cannot supply a network destination. Only the CLI accepts a custom archive RPC.
+async function inspectEndpoints(urls, proof, rounds, externalSignal) {
+  const controller = new AbortController(), abort = () => controller.abort();
+  const timeout = setTimeout(abort,12000);
+  externalSignal?.addEventListener("abort",abort,{once:true});
+  if (externalSignal?.aborted) abort();
+  try {
+    const providers = await Promise.all(urls.map(async url => {
+      const host = new URL(url).host;
+      try {
+        await checkEndpoint(url,proof,rounds,controller.signal);
+        return {host,status:"matched"};
+      } catch (error) {
+        return error instanceof Mismatch ? {host,status:"mismatch",code:error.code,message:error.message} : {host,status:"unavailable"};
+      }
+    }));
+    const matches = providers.filter(row => row.status === "matched").length;
+    const mismatch = providers.find(row => row.status === "mismatch");
+    const status = mismatch ? (matches ? "disagreement" : "mismatch") : (matches ? "matched" : "unavailable");
+    return {providers,status,matches};
+  } finally {
+    clearTimeout(timeout);
+    externalSignal?.removeEventListener("abort",abort);
+  }
+}
+export function checkHistoricBlock(proof, rounds, signal) {
+  return inspectEndpoints(RPCS,proof,rounds,signal);
 }
 function options(args) {
   if (!args[0] || args[0].startsWith("--")) throw Error(USAGE);
@@ -211,7 +257,7 @@ async function main() {
   const args = process.argv.slice(2);
   if (args.length === 1 && args[0] === "--help") { console.log(USAGE); return 0; }
   const { path, urls } = options(args);
-  const data = await readReceipt(path), rounds = reconstruct(data), p = data.proof;
+  const data = await readReceipt(path), rounds = await reconstruct(data), p = data.proof;
   console.log(data.date + " UTC · " + data.stops.join(" → "));
   console.log("LOCAL COURSE MATCH · date seed, arithmetic, 140 NAND gates, three selections, calldata and receipt.");
   console.log("Original mode: " + p.mode + " · block " + p.block + " " + p.blockHash);
@@ -220,26 +266,27 @@ async function main() {
     console.log("SNAPSHOT REPRODUCED OFFLINE · published capture " + ANCHOR.number + ". No network read requested.");
     return 0;
   }
-  const results = await Promise.allSettled(urls.map(url => checkEndpoint(url, p, rounds)));
-  let matches = 0;
-  const mismatches = [];
-  for (const [i, result] of results.entries()) {
-    const name = new URL(urls[i]).host;
-    if (result.status === "fulfilled") { matches++; console.log(name + " · historical calls matched."); }
-    else if (result.reason instanceof Mismatch) { mismatches.push(result.reason); console.error(name + " · " + result.reason.message); }
-    else console.error(name + " · unavailable for these hash-pinned historical calls.");
+  const {providers,status,matches} = await inspectEndpoints(urls,p,rounds);
+  for (const row of providers) {
+    if (row.status === "matched") console.log(row.host + " · historical calls matched.");
+    else console.error(row.host + " · " + (row.message ?? "unavailable for these hash-pinned historical calls."));
   }
-  if (mismatches.length && !matches) throw mismatches[0];
-  if (mismatches.length) throw new Inconclusive("RPCs disagree about the canonical state at this block.");
+  if (status === "mismatch") throw new Mismatch(providers.find(row=>row.status==="mismatch").message);
+  if (status === "disagreement") throw new Inconclusive("RPCs disagree about the canonical state at this block.");
   if (!matches) throw new Inconclusive("Use --rpc with an archive-capable X Layer endpoint to check this block.");
   console.log((p.mode === "live" ? "LIVE RECEIPT CORROBORATED" : "SNAPSHOT · HISTORICAL ANCHOR CORROBORATED") +
     " · chain 196 · factory index 323 · FabX #24 · " + matches + "/" + urls.length + " verification RPC(s) matched.");
   return 0;
 }
-try {
-  process.exitCode = await main();
-} catch (error) {
-  const inconclusive = error instanceof Inconclusive;
-  console.error((inconclusive ? "INCONCLUSIVE · " : "INVALID · ") + error.message);
-  process.exitCode = inconclusive ? 2 : 1;
+if (typeof process !== "undefined" && process.versions?.node && process.argv[1]) {
+  const {pathToFileURL} = await import("node:url");
+  if (pathToFileURL(process.argv[1]).href === import.meta.url) {
+    try {
+      process.exitCode = await main();
+    } catch (error) {
+      const inconclusive = error instanceof Inconclusive;
+      console.error((inconclusive ? "INCONCLUSIVE · " : "INVALID · ") + error.message);
+      process.exitCode = inconclusive ? 2 : 1;
+    }
+  }
 }

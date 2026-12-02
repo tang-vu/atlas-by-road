@@ -1,6 +1,7 @@
 import { icon, decorate } from "./icons.js";
 import { drawRoute, routeMeters, worldMap } from "./maps.js";
-import { getDailyTour, validTourDate, tourReceipt } from "./tapeout.js";
+import { getDailyTour, validTourDate, tourReceipt, courseRecord } from "./tapeout.js";
+import { receiptUrl } from "./course-receipt-link.js";
 import { createFieldDesk, wireCopy } from "./field.js";
 import { createPlanner } from "./planner.js";
 import { createVoyages } from "./voyages.js";
@@ -1168,8 +1169,8 @@ async function daily(day = "daily", receipt = null) {
   url.searchParams.set("receipt", computed);
   if (en) url.searchParams.set("lang", "en");
   const status = receipt === null ? "" : matches
-    ? '<p class="receipt-status" id="receipt-status" lang="en">Match · All three circuit outputs and stops match the shared itinerary.</p>'
-    : '<p class="receipt-status mismatch" id="receipt-status">Không khớp · Mã đã chia sẻ khác kết quả tính lại. Bên dưới là các chặng do thiết bị này tính.</p>';
+    ? '<p class="receipt-status" id="receipt-status">'+tr("Khớp · Cả ba kết quả mạch và địa danh đều khớp với lịch trình được chia sẻ.","Match · All three circuit outputs and stops match the shared itinerary.")+'</p>'
+    : '<p class="receipt-status mismatch" id="receipt-status">'+tr("Không khớp · Mã đã chia sẻ khác kết quả tính lại. Bên dưới là các chặng do thiết bị này tính.","Mismatch · The shared key differs from the recomputed course. The stops below were selected on this device.")+'</p>';
   modal(
     '<div class="modal-content field-panel"><span class="eyebrow">TAPEOUT · ' +
       tour.date +
@@ -1209,13 +1210,15 @@ async function daily(day = "daily", receipt = null) {
       '<ol class="tour-rounds">' + pf.rounds.map((r, i) => '<li><b>' + safe(tour.stops[i].name) + '</b><code>' + safe(r.input) + ' → ' + safe(r.output) + '</code></li>').join("") + '</ol>' +
       '<label class="field-label" for="tour-link">Liên kết có ngày và kết quả để đối chiếu</label><div class="field-copy"><input id="tour-link" readonly spellcheck="false"><button class="outline">Sao chép</button></div>' +
       '<div class="field-links"><a id="tour-check" target="_blank" rel="noopener">Mở lại để kiểm chứng</a><a id="tour-json" download="atlas-tour-' + tour.date + '.json">Tải dữ liệu kiểm chứng (.json)</a>' +
+      '<a id="tour-verify-block">' + tr("Đối chiếu đúng khối trên trình duyệt","Check this exact block in the browser") + '</a>' +
       '<a href="assets/verify-course.mjs" download>' + tr("Tải công cụ kiểm chứng","Download course verifier") + '</a></div>' +
       '<p>' + tr("Lưu cả hai tệp và chạy trên Node.js 22 trở lên.","Save both files and run with Node.js 22 or later.") +
       '</p><code>node verify-course.mjs atlas-tour-' + tour.date + '.json</code></details></div>',
   );
   wireCopy("#tour-link", url.href, toast);
   $("#tour-check").href = url.href;
-  const record = { version: 1, date: tour.date, stops: tour.stops.map(p => p.id), receipt: computed, proof: pf };
+  const record = courseRecord(tour);
+  $("#tour-verify-block").href = receiptUrl(record,en).href;
   $("#tour-json").href = "data:application/json;charset=utf-8," + encodeURIComponent(JSON.stringify(record, null, 2));
   $("#tour-start").onclick = () => {
     dayRun = { ...tour, i: 0 };

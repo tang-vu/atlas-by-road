@@ -146,6 +146,10 @@ export function tourReceipt(tour) {
   return ['v1', ...outputs, ...tour.stops.map(place => place.id)].join('.');
 }
 
+export function courseRecord(tour) {
+  return {version:1,date:tour.date,stops:tour.stops.map(place=>place.id),receipt:tourReceipt(tour),proof:tour.proof};
+}
+
 async function evaluateInputs(inputs, chip = adder, snapshotOnly = false) {
   const expected = inputs.map(input => replay(input, chip));
   let result = { outputs: expected, mode: 'snapshot', block: chip.snapshot.block,

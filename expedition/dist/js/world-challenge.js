@@ -1,5 +1,6 @@
 import {worldMap} from './maps.js';
-import {getDailyTour, tourReceipt, validTourDate} from './tapeout.js';
+import {getDailyTour, tourReceipt, validTourDate, courseRecord} from './tapeout.js';
+import {receiptUrl as exactReceiptUrl} from './course-receipt-link.js';
 import {decodeHunt, decodeRival, encodeHunt, encodeRival, validPin} from './hunt-codec.js';
 import {weekResults} from './challenge-week.js';
 import {passportLog} from './passport-log.js';
@@ -96,6 +97,7 @@ const en = {
   snapshot:'FabX circuit #24 selected the three places from the UTC date. Live access was unavailable, so this browser replayed the saved gate circuit.',
   readBlock:'View the live block',savedBlock:'View the snapshot block',raw:'Circuit outputs',game:'World discovery challenge',
   receipt:'Open the dated route and download its circuit receipt',
+  exactBlock:'Verify the source block shown here',
 };
 const vi = {
   passport:'Hộ chiếu của tôi',wish:'Lưu để đi sau',wished:'Đã lưu vào nơi muốn đến',sessionWish:'Thay đổi được giữ trong lần mở này.',
@@ -134,6 +136,7 @@ const vi = {
   snapshot:'Mạch FabX số 24 chọn ba địa danh từ ngày UTC. Do chưa truy cập được mạng trực tiếp, trình duyệt đã chạy lại sơ đồ cổng logic đã lưu.',
   readBlock:'Xem khối đọc trực tiếp',savedBlock:'Xem khối của bản ghi',raw:'Đầu ra của mạch',game:'Thử thách nhận diện thế giới',
   receipt:'Mở lộ trình và tải biên nhận của ngày này',
+  exactBlock:'Kiểm chứng khối nguồn đang hiển thị',
 };
 
 const byId = id => document.getElementById(id);
@@ -564,6 +567,7 @@ async function play() {
     if (english) receiptUrl.searchParams.set('lang','en');
     byId('receipt').href = receiptUrl.href;
     function displayProof(proof, status) {
+      byId('exact-block').href = exactReceiptUrl(courseRecord({...tour,proof}),english).href;
       write('provenance',status + ' ' + tr.raw + ' · ' + proof.rounds.map(r => r.output).join(' / '));
       byId('block').href = proof.blockUrl;
       write('block',(proof.mode === 'live' ? tr.readBlock : tr.savedBlock) + ' ' + fmt.format(proof.block));
