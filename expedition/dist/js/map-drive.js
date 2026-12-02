@@ -1,0 +1,363 @@
+import { engineAudio } from "./engine-audio.js";
+
+// Work in metres east and south of the scene's north-west corner so the
+// distance, course, satellite image and scale bar use the same projection.
+export function surveyTrack(scene) {
+  const [west, south, east, north] = scene.bounds;
+  const [width, height] = scene.size;
+  const points = [];
+  for (const [lon, lat] of scene.route) {
+    const x = ((lon - west) / (east - west)) * width;
+    const y = ((north - lat) / (north - south)) * height;
+    const last = points.at(-1);
+    const length = last ? Math.hypot(x - last.x, y - last.y) : 0;
+    if (last && !length) continue;
+    points.push({ x, y, meters: (last?.meters ?? 0) + length });
+  }
+  const total = points.at(-1).meters;
+  function at(meters) {
+    const distance = Math.max(0, Math.min(total, meters));
+    let lo = 0,
+      hi = points.length - 1;
+    while (hi - lo > 1) {
+      const mid = (lo + hi) >>> 1;
+      if (points[mid].meters <= distance) lo = mid;
+      else hi = mid;
+    }
+    const a = points[lo],
+      b = points[hi];
+    const fraction = (distance - a.meters) / (b.meters - a.meters);
+    return {
+      x: a.x + (b.x - a.x) * fraction,
+      y: a.y + (b.y - a.y) * fraction,
+      heading: Math.atan2(b.x - a.x, a.y - b.y),
+      segment: lo,
+    };
+  }
+  return { points, total, at };
+}
+
+const limits = {
+  boat: { max: 20, gate: 240 },
+  car: { max: 43, gate: 160 },
+  plane: { max: 66, gate: 750 },
+};
+const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+
+export async function startMapDrive({
+  container,
+  scene,
+  callbacks,
+  sound,
+  signal,
+  place,
+}) {
+  const track = surveyTrack(scene);
+  const { max, gate } = limits[scene.vehicle];
+  const image = new Image();
+  image.src = scene.texture;
+  try {
+    await image.decode();
+  } catch {
+    throw Error("Chưa tải được ảnh địa hình của tuyến.");
+  }
+  signal.throwIfAborted();
+
+  const canvas = document.createElement("canvas");
+  canvas.setAttribute(
+    "aria-label",
+    "Ảnh địa hình và vị trí hiện tại trên tuyến " + place.name,
+  );
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw Error("Trình duyệt chưa mở được bản đồ 2D.");
+  container.append(canvas);
+  const audio = engineAudio(scene.vehicle);
+  const route = new Path2D();
+  const xs = track.points.map((p) => p.x),
+    ys = track.points.map((p) => p.y);
+  const left = Math.min(...xs),
+    right = Math.max(...xs);
+  const top = Math.min(...ys),
+    bottom = Math.max(...ys);
+  track.points.forEach((p, i) =>
+    i ? route.lineTo(p.x, p.y) : route.moveTo(p.x, p.y),
+  );
+  const keys = new Set();
+  let distance = 0,
+    manual = 0,
+    speed = 0,
+    elapsed = 0;
+  let guided = false,
+    paused = false,
+    ended = false,
+    overview = false;
+  let width = 1,
+    height = 1,
+    frame = 0,
+    last = performance.now(),
+    lastHud = -Infinity;
+
+  function paint() {
+    const pos = track.at(distance);
+    const fit = Math.min(
+      (width * 0.7) / Math.max(1, right - left),
+      (height * 0.58) / Math.max(1, bottom - top),
+    );
+    const scale = overview
+      ? fit
+      : Math.max(
+          fit,
+          Math.min(width, height) / (scene.vehicle === "plane" ? 1800 : 590),
+        );
+    const centreX = overview ? (left + right) / 2 : pos.x;
+    const centreY = overview ? (top + bottom) / 2 : pos.y;
+    const originX = width / 2 - scale * centreX,
+      originY = height / 2 - scale * centreY;
+    ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
+    ctx.fillStyle = "#192a24";
+    ctx.fillRect(0, 0, width, height);
+    ctx.save();
+    ctx.translate(originX, originY);
+    ctx.scale(scale, scale);
+    ctx.drawImage(image, 0, 0, ...scene.size);
+    ctx.fillStyle = "rgba(12,26,22,.19)";
+    ctx.fillRect(0, 0, ...scene.size);
+    ctx.lineJoin = ctx.lineCap = "round";
+    ctx.strokeStyle = "#233327";
+    ctx.lineWidth = 7 / scale;
+    ctx.stroke(route);
+    ctx.strokeStyle = "#e2f6bf";
+    ctx.lineWidth = 3 / scale;
+    ctx.stroke(route);
+    const traveled = new Path2D();
+    for (let i = 0; i <= pos.segment; i++) {
+      const p = track.points[i];
+      if (i) traveled.lineTo(p.x, p.y);
+      else traveled.moveTo(p.x, p.y);
+    }
+    traveled.lineTo(pos.x, pos.y);
+    ctx.strokeStyle = "#a3ed49";
+    ctx.stroke(traveled);
+    ctx.restore();
+
+    const goal = Math.min(
+      track.total,
+      (Math.floor(distance / gate) + 1) * gate,
+    );
+    const end = track.points.at(-1);
+    const endX = originX + scale * end.x,
+      endY = originY + scale * end.y;
+    ctx.fillStyle = "#10221b";
+    ctx.fillRect(endX - 2, endY - 23, 3, 24);
+    ctx.fillStyle = "#f4f8ed";
+    ctx.fillRect(endX + 1, endY - 23, 16, 10);
+    ctx.fillStyle = "#213026";
+    ctx.fillRect(endX + 1, endY - 23, 8, 5);
+    ctx.fillRect(endX + 9, endY - 18, 8, 5);
+    const next = track.at(goal);
+    const px = originX + scale * next.x,
+      py = originY + scale * next.y;
+    ctx.beginPath();
+    ctx.arc(px, py, 6, 0, 2 * Math.PI);
+    ctx.fillStyle = "#e0ff97";
+    ctx.fill();
+    ctx.strokeStyle = "#273b29";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = "#14241eee";
+    const label =
+      goal === track.total ? "Đích đến" : "Mốc " + Math.ceil(goal / gate);
+    ctx.font = "bold 13px DM, sans-serif";
+    const labelWidth = ctx.measureText(label).width + 18;
+    ctx.fillRect(px - labelWidth / 2, py - 35, labelWidth, 22);
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#f2f7e9";
+    ctx.fillText(label, px, py - 20);
+    ctx.save();
+    ctx.translate(originX + scale * pos.x, originY + scale * pos.y);
+    ctx.rotate(pos.heading);
+    ctx.beginPath();
+    ctx.arc(0, 0, 18, 0, Math.PI * 2);
+    ctx.fillStyle = "#172c23dd";
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(0, -12);
+    ctx.lineTo(8, 9);
+    ctx.lineTo(0, 5);
+    ctx.lineTo(-8, 9);
+    ctx.closePath();
+    ctx.fillStyle = "#cdff79";
+    ctx.fill();
+    ctx.restore();
+
+    const target = 85 / scale;
+    const base = 10 ** Math.floor(Math.log10(target));
+    const meters = (target / base >= 5 ? 5 : target / base >= 2 ? 2 : 1) * base;
+    const bar = meters * scale,
+      x = width - bar - 27,
+      y = height - (width <= 690 ? 190 : 110);
+    ctx.fillStyle = "#13211de8";
+    ctx.fillRect(x - 8, y - 22, bar + 16, 32);
+    ctx.fillStyle = "#fff";
+    ctx.font = "12px Plex, monospace";
+    ctx.fillText(
+      meters >= 1000 ? meters / 1000 + " km" : meters + " m",
+      x + bar / 2,
+      y - 6,
+    );
+    ctx.fillRect(x, y, bar, 2);
+  }
+  function resize() {
+    width = Math.max(1, container.clientWidth);
+    height = Math.max(1, container.clientHeight);
+    const dpr = Math.min(1.5, devicePixelRatio);
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    paint();
+  }
+  const observer = new ResizeObserver(resize);
+  observer.observe(container);
+  resize();
+  function guide(on) {
+    guided = on;
+    keys.clear();
+    callbacks.guide(on);
+    wake();
+  }
+  function input(code, on) {
+    const k =
+      { ArrowUp: "KeyW", ArrowDown: "KeyS", Space: "KeyS" }[code] || code;
+    if (paused || ended || !["KeyW", "KeyS"].includes(k)) return;
+    if (on) {
+      if (guided) guide(false);
+      keys.add(k);
+      wake();
+    } else keys.delete(k);
+  }
+  for (const event of ["keydown", "keyup"]) {
+    window.addEventListener(
+      event,
+      (e) => {
+        if (
+          paused ||
+          ended ||
+          !["ArrowUp", "ArrowDown", "KeyW", "KeyS", "Space"].includes(e.code)
+        )
+          return;
+        if (e.code === "Space" && e.target.closest?.("button")) return;
+        e.preventDefault();
+        input(e.code, event === "keydown");
+      },
+      { signal },
+    );
+  }
+  window.addEventListener("blur", () => keys.clear(), { signal });
+  function updateHud() {
+    const heading = track.at(distance).heading;
+    callbacks.hud({
+      speed: Math.round(speed * 3.6),
+      ratio: speed / max,
+      heading: (Math.round((heading * 180) / Math.PI) + 360) % 360,
+      distance: track.total - distance,
+      surveyMeters: distance,
+      manualSurveyMeters: manual,
+      gate: Math.min(
+        Math.ceil(track.total / gate),
+        Math.floor(distance / gate) + 1,
+      ),
+      gates: Math.ceil(track.total / gate),
+      mode: scene.vehicle,
+      map: true,
+    });
+  }
+  function tick(now) {
+    frame = 0;
+    if (signal.aborted || paused || ended) return;
+    const dt = clamp((now - last) / 1000, 0, 0.12);
+    last = now;
+    elapsed += dt;
+    const gas = keys.has("KeyW"),
+      brake = keys.has("KeyS");
+    const target = brake ? 0 : gas ? max : guided ? max * 0.8 : 0;
+    const change = dt * max * (brake ? 1.2 : gas || guided ? 0.55 : 0.25);
+    speed += clamp(target - speed, -change, change);
+    const step = Math.min(track.total - distance, speed * dt);
+    distance += step;
+    if (!guided && (gas || brake)) manual += step;
+    if (step) paint();
+    audio.tick(speed, max, gas || guided ? 1 : 0, false);
+    if (now - lastHud >= 120 || speed === 0 || distance >= track.total) {
+      updateHud();
+      lastHud = now;
+    }
+    if (distance >= track.total) {
+      ended = true;
+      callbacks.finish(distance, elapsed);
+      return;
+    }
+    if (speed > 0 || gas || guided) frame = requestAnimationFrame(tick);
+  }
+  function wake() {
+    if (!frame && !paused && !ended) {
+      last = performance.now();
+      frame = requestAnimationFrame(tick);
+    }
+  }
+  function pause(on) {
+    paused = on || ended;
+    keys.clear();
+    cancelAnimationFrame(frame);
+    frame = 0;
+    audio.enable(sound && !paused).catch(() => {});
+    wake();
+  }
+  updateHud();
+  pause(false);
+  return {
+    input,
+    guide,
+    pause,
+    get guided() {
+      return guided;
+    },
+    resetToRoute() {
+      overview = false;
+      guide(true);
+      paint();
+    },
+    view() {
+      overview = !overview;
+      paint();
+      return overview ? "Toàn tuyến" : "Theo phương tiện";
+    },
+    setSound(on) {
+      sound = on;
+      audio.enable(on && !paused).catch(() => {});
+    },
+    photo() {
+      const card = document.createElement("canvas");
+      const ratio = Math.min(1, 1152 / Math.max(canvas.width, canvas.height));
+      card.width = Math.round(canvas.width * ratio);
+      card.height = Math.round(canvas.height * ratio);
+      const c = card.getContext("2d");
+      c.drawImage(canvas, 0, 0, card.width, card.height);
+      c.fillStyle = "#13251def";
+      c.fillRect(0, card.height - 54, card.width, 54);
+      c.font = "bold 18px DM, sans-serif";
+      c.fillStyle = "#e2f5ce";
+      c.fillText(
+        place.name + " · " + place.country,
+        16,
+        card.height - 21,
+        card.width - 32,
+      );
+      return card.toDataURL("image/jpeg", 0.79);
+    },
+    dispose() {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      audio.stop();
+      canvas.remove();
+    },
+  };
+}

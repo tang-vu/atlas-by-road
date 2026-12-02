@@ -174,7 +174,8 @@ export function createFieldDesk({
           .join("") +
         '</select><button class="primary" id="field-new">Tạo liên kết cho lớp</button><div id="field-assignment"></div>' +
         '<div class="field-links"><button class="text-btn" id="field-ledger">Sổ kết quả</button>' +
-        '<a href="field-guide.html" target="_blank" rel="noopener">Phiếu dạy học ↗</a></div>' +
+        '<a href="field-guide.html" target="_blank" rel="noopener">Phiếu dạy học ↗</a>' +
+        '<a href="./#offline">Tải atlas ngoại tuyến</a></div>' +
         (known.length
           ? "<details><summary>Chuyến đã tạo (" +
             known.length +

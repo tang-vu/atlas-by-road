@@ -2,6 +2,8 @@ import { icon, decorate } from "./icons.js";
 import { drawRoute, routeMeters, worldMap } from "./maps.js";
 import { getDailyTour } from "./tapeout.js";
 import { createFieldDesk } from "./field.js";
+import { createPlanner } from "./planner.js";
+import { offlineAtlas } from "./offline.js";
 const $ = (s) => document.querySelector(s),
   all = (s) => [...document.querySelectorAll(s)];
 const escapeHTML = (s) =>
@@ -53,12 +55,23 @@ let places = [],
   currentPage = "home",
   currentPlace,
   drive,
+  mapMode = false,
+  driveController,
+  photoController,
+  photoData,
+  planner,
+  planRun = false,
+  launchFocus,
+  activeLength = 0,
   launchToken = 0,
   noticeTimer,
   toastTimer,
   dayRun = null,
   dialogAfter = null;
 let fieldDesk;
+const usingOfflinePack = () =>
+  document.documentElement.hasAttribute("data-offline") ||
+  (!navigator.onLine && !!navigator.serviceWorker?.controller);
 let saved = { stamps: {}, photos: [], tours: {}, sound: false };
 try {
   Object.assign(
@@ -109,6 +122,11 @@ function modal(html, after = null) {
   const d = $("#dialog");
   d._request = null;
   $("#dialog-body").innerHTML = html;
+  d.setAttribute(
+    "aria-label",
+    $("#dialog-body h2")?.textContent || "Chi tiết hành trình",
+  );
+  d.scrollTop = 0;
   dialogAfter = after;
   if (!d.open) d.showModal();
   $(".dialog-close").focus({ preventScroll: true });
@@ -117,6 +135,7 @@ function closeModal() {
   if ($("#dialog").open) $("#dialog").close();
 }
 $("#dialog").addEventListener("close", () => {
+  if ($("#dialog").open) return;
   $("#dialog").classList.remove("lookout-wide");
   const fn = dialogAfter;
   dialogAfter = null;
@@ -136,6 +155,8 @@ $("#dialog").onclick = (e) => {
   }
 };
 function page(which, scroll = true) {
+  const offline = which === "offline";
+  if (offline) which = "passport";
   if (!["home", "atlas", "passport"].includes(which)) which = "home";
   currentPage = which;
   for (const id of ["home", "atlas", "passport"])
@@ -154,25 +175,52 @@ function page(which, scroll = true) {
     renderAtlas();
     if (!worldReady) {
       worldReady = true;
-      worldMap($("#world-map"), places, detail).catch(() => {
-        worldReady = false;
-        $("#world-map").hidden = true;
-      });
+      worldMap($("#world-map"), places, detail)
+        .then(() => {
+          $("#world-map").hidden = false;
+          syncMap();
+        })
+        .catch(() => {
+          worldReady = false;
+          $("#world-map").hidden = true;
+        });
     }
   }
   if (which === "passport") passport();
-  if (scroll) window.scrollTo(0, 0);
+  if (offline) {
+    $("#offline-atlas").focus({ preventScroll: true });
+    $("#offline-atlas").scrollIntoView({ block: "center" });
+  } else if (scroll) window.scrollTo(0, 0);
 }
 function navigate(which) {
-  if (location.hash === "#" + which) page(which);
+  if (location.search) {
+    history.pushState(null, "", new URL("./#" + which, location.href));
+    page(which);
+  } else if (location.hash === "#" + which) page(which);
   else location.hash = which;
 }
-window.addEventListener("hashchange", () => {
+function openURL(scroll = true) {
+  photoController?.abort();
   if (drive || !$("#game").hidden) leave();
+  closeModal();
   if (fieldDesk?.openReportHash()) return;
-  page(location.hash.slice(1));
+  page(location.hash.slice(1), scroll);
+  if (location.hash || !fieldDesk) return;
+  const query = new URLSearchParams(location.search);
+  if (query.has("field"))
+    fieldDesk.brief(query.get("field"), query.get("group"));
+  else if (query.has("classroom") && query.has("ledger"))
+    fieldDesk.ledger(query.get("ledger"));
+  else if (query.has("classroom")) fieldDesk.teacher();
+  else if (query.has("trip")) planner.open(query.get("trip"));
+  else if (query.get("tour") === "daily") daily();
+  else if (getPlace(query.get("place"))) detail(getPlace(query.get("place")));
+}
+window.addEventListener("popstate", () => {
+  if (fieldDesk) openURL();
 });
 document.addEventListener("click", (e) => {
+  if (e.target.closest("[data-plan-open]")) planner?.open();
   const nav = e.target.closest("[data-nav]");
   if (nav) {
     closeModal();
@@ -242,6 +290,9 @@ function detail(p) {
       '</b></div><div class="control-row"><span>Chiều dài lộ trình</span><b>' +
       dist(routeMeters(spec)) +
       "</b></div>" +
+      '<canvas class="detail-route" width="720" height="210" aria-label="Sơ đồ tuyến ' +
+      safe(p.name) +
+      '"></canvas>' +
       lightChoice() +
       '<p class="links"><a href="credits.html#' +
       p.id +
@@ -252,16 +303,62 @@ function detail(p) {
       "Cầm lái</button></div>",
   );
   $("#detail-go").onclick = () => launch(p);
+  drawRoute($(".detail-route"), spec);
   addExperiences(p);
+  const group = $("#detail-go").parentElement;
+  const save = document.createElement("button");
+  save.className = "outline";
+  function update() {
+    save.textContent = planner.has(p.id)
+      ? "Bỏ khỏi lịch trình"
+      : "Thêm vào lịch trình";
+  }
+  save.onclick = () => {
+    planner.toggle(p.id);
+    update();
+  };
+  update();
+  group.append(save);
+  const itinerary = document.createElement("button");
+  itinerary.className = "text-btn";
+  itinerary.textContent = "Mở lịch trình của tôi";
+  itinerary.onclick = () => planner.open();
+  group.after(itinerary);
 }
 function lightChoice() {
+  const offline = usingOfflinePack();
+  const mapped = saved.engine === "map" || offline;
   return (
-    '<label class="light-bar">Ánh sáng khởi hành<select data-light><option value="day">Ban ngày</option><option value="golden"' +
+    '<div class="departure-options"><label class="light-bar">Chế độ hành trình<select data-engine' +
+    (offline ? " disabled" : "") +
+    '><option value="3d">Buồng lái 3D</option><option value="map"' +
+    (mapped ? " selected" : "") +
+    ">Bản đồ vệ tinh 2D</option></select></label>" +
+    '<label class="light-bar"' +
+    (mapped ? " hidden" : "") +
+    '>Ánh sáng khởi hành<select data-light><option value="day">Ban ngày</option><option value="golden"' +
     (saved.light === "golden" ? " selected" : "") +
-    ">Hoàng hôn</option></select></label>"
+    ">Hoàng hôn</option></select></label></div>"
   );
 }
+function syncEngine() {
+  const offline = usingOfflinePack();
+  const mapped = saved.engine === "map" || offline;
+  all("[data-engine]").forEach((el) => {
+    el.value = mapped ? "map" : "3d";
+    el.disabled = offline;
+  });
+  all("[data-light]").forEach((el) => {
+    el.closest(".light-bar").hidden = mapped;
+  });
+}
 document.addEventListener("change", (event) => {
+  if (event.target.matches("[data-engine]")) {
+    saved.engine = event.target.value;
+    syncEngine();
+    persist();
+    return;
+  }
   if (!event.target.matches("[data-light]")) return;
   saved.light = event.target.value === "golden" ? "golden" : "day";
   all("[data-light]").forEach((s) => {
@@ -274,7 +371,9 @@ function tile(p) {
     '<button class="place-card" data-place="' +
     p.id +
     '"><img loading="lazy" src="' +
-    safe(p.image) +
+    "assets/place-cards/" +
+    safe(p.id) +
+    ".webp" +
     '" alt=""><span class="card-text"><span><b>' +
     safe(p.name) +
     "</b><small>" +
@@ -303,38 +402,82 @@ function addExperiences(p) {
     b.onclick = fn;
     group.append(b);
   }
+  if (usingOfflinePack()) {
+    add("Ngắm ảnh thực địa", () => lookout(p));
+    return;
+  }
   if (photoRoutes[p.id]) add("Lái qua ảnh thực địa", () => photoRoad(p.id));
   if (p.id === "ha-long-bay") add("Xem hải trình từ boong tàu", cruiseFilm);
   if (panos.some((v) => v.placeId === p.id))
     add("Ngắm ảnh toàn cảnh 360°", () => lookout(p));
 }
 async function photoRoad(id) {
-  const track = photoRoutes[id];
-  if (!track) return;
   const p = getPlace(id);
-  dialogAfter = null;
-  closeModal();
-  drive?.pause(true);
-  const { openPhotoExperience } = await import("./photo-drive.js");
-  await openPhotoExperience({
-    title: track.title,
-    subtitle: "Ảnh đường phố · " + (p?.country || ""),
-    images: track.frames,
-    projection: track.projection,
-    distance: track.distanceMeters,
-    credit: "roadview-credits.html#" + id,
-    onExit: () => drive?.pause(false),
-    onArrival: () => {
-      if (p) {
-        saved.stamps[id] = {
-          date: new Date().toISOString(),
-          distance: Math.round(track.distanceMeters),
-        };
-        persist();
-        if (currentPage === "passport") passport();
-      }
-    },
+  if (!photoRoutes[id] || !p) return;
+  await openPhotos(async () => {
+    photoData ??= readJSON("data/roadview.json").catch((err) => {
+      photoData = null;
+      throw err;
+    });
+    const track = (await photoData)[id];
+    return {
+      title: track.title,
+      subtitle: "Ảnh đường phố · " + (p?.country || ""),
+      images: track.frames,
+      projection: track.projection,
+      distance: track.distanceMeters,
+      credit: "roadview-credits.html#" + id,
+      onArrival: () => {
+        if (p) {
+          saved.stamps[id] = {
+            date: new Date().toISOString(),
+            distance: Math.round(track.distanceMeters),
+          };
+          persist();
+          if (currentPage === "passport") passport();
+        }
+      },
+    };
   });
+}
+async function openPhotos(options) {
+  photoController?.abort();
+  const controller = new AbortController();
+  photoController = controller;
+  const owner = drive;
+  owner?.pause(true);
+  modal(
+    '<div class="modal-content"><h2>Đang mở ảnh thực địa…</h2></div>',
+    () => {
+      controller.abort();
+      if (owner === drive) owner?.pause(false);
+    },
+  );
+  try {
+    const [settings, { openPhotoExperience }] = await Promise.all([
+      options(),
+      import("./photo-drive.js"),
+    ]);
+    if (controller.signal.aborted || !$("#dialog").open) return;
+    dialogAfter = null;
+    closeModal();
+    await openPhotoExperience({
+      ...settings,
+      signal: controller.signal,
+      onExit: () => {
+        if (owner === drive && !document.hidden) owner?.pause(false);
+      },
+    });
+  } catch {
+    if (controller.signal.aborted) return;
+    modal(
+      '<div class="modal-content"><h2>Chưa mở được ảnh thực địa</h2><p>Kiểm tra kết nối rồi thử lại.</p><button class="primary" id="retry-photos">Thử lại</button></div>',
+      () => {
+        if (owner === drive) owner?.pause(false);
+      },
+    );
+    $("#retry-photos").onclick = () => openPhotos(options);
+  }
 }
 function photoAtlas() {
   const keys = Object.keys(photoRoutes);
@@ -351,7 +494,7 @@ function photoAtlas() {
     b.className = "place-card";
     b.innerHTML =
       '<img loading="lazy" src="' +
-      safe(s.frames[Math.floor(s.frames.length * 0.4)].image) +
+      safe(s.cover) +
       '" alt=""><span class="card-text"><span><b>' +
       safe(s.title) +
       "</b><small>" +
@@ -369,22 +512,18 @@ function photoAtlas() {
 async function lookout(p) {
   drive?.pause(true);
   const pano = panos.find((v) => v.placeId === p.id);
-  if (p.id === "ha-long-bay") {
+  if (p.id === "ha-long-bay" && !usingOfflinePack()) {
     cruiseFilm();
     return;
   }
-  if (pano) {
-    dialogAfter = null;
-    closeModal();
-    const { openPhotoExperience } = await import("./photo-drive.js");
-    await openPhotoExperience({
+  if (pano && !usingOfflinePack()) {
+    await openPhotos(() => ({
       title: p.name,
       subtitle: "Ảnh toàn cảnh thực địa · " + p.country,
       images: [pano],
       projection: "equirectangular",
       credit: "credits.html#pano-" + p.id,
-      onExit: () => drive?.pause(false),
-    });
+    }));
     return;
   }
   $("#dialog").classList.add("lookout-wide");
@@ -452,7 +591,7 @@ function cruiseFilm() {
       }),
   );
 }
-function renderAtlas() {
+function atlasFilters() {
   const fs = ["Tất cả", ...new Set(places.map((p) => p.continent))];
   $("#atlas-filters").innerHTML = fs
     .map(
@@ -466,10 +605,20 @@ function renderAtlas() {
         "</button>",
     )
     .join("");
+}
+let foundIds = new Set();
+function syncMap() {
+  all("#world-map .point").forEach((dot) => {
+    dot.style.display = foundIds.has(dot.dataset.place) ? "" : "none";
+  });
+}
+function renderAtlas() {
   const query = normalize($("#place-search").value.trim()),
+    vehicle = $("#atlas-vehicle").value,
     found = places.filter(
       (p) =>
         (filter === "Tất cả" || p.continent === filter) &&
+        (!vehicle || scenes[p.id].vehicle === vehicle) &&
         normalize(
           p.name + " " + p.country + " " + modes[scenes[p.id].vehicle],
         ).includes(query),
@@ -477,11 +626,21 @@ function renderAtlas() {
   $("#atlas-count").textContent = found.length + " điểm đến";
   $("#atlas-grid").innerHTML = found.length
     ? found.map(tile).join("")
-    : '<p class="muted">Thử tên địa danh, quốc gia hoặc phương tiện khác.</p>';
-  const ids = new Set(found.map((p) => p.id));
-  all("#world-map .point").forEach((dot) => {
-    dot.style.display = ids.has(dot.dataset.place) ? "" : "none";
+    : '<div class="empty-state"><p>Chưa có điểm đến phù hợp.</p><button class="outline" id="reset-filters">Xóa bộ lọc</button></div>';
+  foundIds = new Set(found.map((p) => p.id));
+  syncMap();
+  all("#atlas-filters button").forEach((b) => {
+    b.classList.toggle("active", b.textContent === filter);
+    b.setAttribute("aria-pressed", String(b.textContent === filter));
   });
+  if (!found.length)
+    $("#reset-filters").onclick = () => {
+      filter = "Tất cả";
+      $("#atlas-vehicle").value = "";
+      $("#place-search").value = "";
+      renderAtlas();
+      $("#place-search").focus();
+    };
 }
 $("#atlas-filters").onclick = (e) => {
   if (e.target.tagName === "BUTTON") {
@@ -490,6 +649,7 @@ $("#atlas-filters").onclick = (e) => {
   }
 };
 $("#place-search").oninput = renderAtlas;
+$("#atlas-vehicle").onchange = renderAtlas;
 placeClicks($("#atlas-grid"));
 function passport() {
   const visited = places.filter((p) => saved.stamps[p.id]);
@@ -566,39 +726,77 @@ function hud(v) {
   $("#speed").textContent = v.speed;
   $(".meter span").style.width = v.ratio * 100 + "%";
   $("#bearing b").textContent = String(v.heading).padStart(3, "0") + "°";
-  $("#drive-state").textContent =
-    v.mode === "plane"
+  $("#drive-state").textContent = v.map
+    ? "Bản đồ vệ tinh"
+    : v.mode === "plane"
       ? Math.round(v.altitude).toLocaleString("vi-VN") + " m MSL"
       : modes[v.mode];
   $("#checkpoint").textContent = "Mốc " + v.gate + "/" + v.gates;
   $("#remaining").textContent = dist(v.distance);
+  activeLength = Math.max(v.distance, activeLength);
+  const percent = activeLength
+    ? Math.max(0, Math.min(100, (1 - v.distance / activeLength) * 100))
+    : 0;
+  $("#route-progress").value = percent;
+  $("#radar-progress").value = percent;
+  $("#progress-percent").textContent = Math.floor(percent) + "%";
+  $("#progress-label").textContent = "Còn " + dist(v.distance);
 }
-async function launch(p, keepDay = false, keepField = false) {
+async function launch(p, { kind = "free", engine = saved.engine } = {}) {
+  if (!p) return;
   const token = ++launchToken;
-  if (!keepDay) dayRun = null;
-  if (!keepField) fieldDesk?.reset();
+  photoController?.abort();
+  driveController?.abort();
+  driveController = new AbortController();
+  const { signal } = driveController;
+  if (kind !== "daily") dayRun = null;
+  if (kind !== "field") fieldDesk?.reset();
+  planRun = kind === "plan";
+  mapMode = engine === "map" || usingOfflinePack();
+  activeLength = 0;
   drive?.dispose();
   drive = null;
   dialogAfter = null;
   closeModal();
   currentPlace = p;
+  if ($("#game").hidden) launchFocus = document.activeElement;
+  all("body > header, body > main, body > footer").forEach((el) => {
+    el.inert = true;
+  });
   $("#game").hidden = false;
+  $("#game").classList.toggle("map-mode", mapMode);
   document.body.classList.add("playing");
   $("#loading").hidden = false;
   $("#loading").innerHTML =
-    '<div class="spinner"></div><p>Đang mở buồng lái…</p>';
+    '<div class="spinner"></div><p role="status">Đang mở ' +
+    (mapMode ? "bản đồ vệ tinh" : "buồng lái") +
+    '…</p><button class="outline" id="cancel-launch">Hủy khởi hành</button>';
+  $("#cancel-launch").onclick = leave;
+  $("#cancel-launch").focus({ preventScroll: true });
   $("#game-title").textContent = p.name;
   $("#game-subtitle").textContent =
-    p.country + " · " + vehicleNames[scenes[p.id].vehicle];
+    p.country +
+    " · " +
+    (mapMode ? "Bản đồ vệ tinh 2D" : vehicleNames[scenes[p.id].vehicle]);
   $("#instrument-icon").innerHTML = icon(scenes[p.id].vehicle);
-  all(".alt-btn").forEach((b) => (b.hidden = scenes[p.id].vehicle !== "plane"));
+  all(".alt-btn").forEach(
+    (b) => (b.hidden = mapMode || scenes[p.id].vehicle !== "plane"),
+  );
+  $("#view-mode").title = mapMode
+    ? "Theo phương tiện / Toàn tuyến (C)"
+    : "Đổi góc nhìn (C)";
+  $("#view-mode").setAttribute("aria-label", $("#view-mode").title);
   $("#game-notice").textContent = "";
   guideLabel(false);
   try {
-    const { startDrive } = await import("./drive.js");
+    const start = mapMode
+      ? (await import("./map-drive.js")).startMapDrive
+      : (await import("./drive.js")).startDrive;
     if (token !== launchToken) return;
-    const game = await startDrive({
+    const game = await start({
       container: $("#viewport"),
+      place: p,
+      signal,
       scene: scenes[p.id],
       sound: saved.sound,
       light: saved.light === "golden" ? "golden" : "day",
@@ -611,33 +809,55 @@ async function launch(p, keepDay = false, keepField = false) {
     drive = game;
     $("#loading").hidden = true;
     notice(
-      matchMedia("(pointer:coarse)").matches
-        ? "Dùng các nút dưới màn hình để cầm lái. Kéo để ngắm cảnh."
-        : "W/S tăng tốc, phanh · A/D đánh lái · Kéo chuột để ngắm cảnh",
+      mapMode
+        ? "Giữ nút tăng tốc hoặc phím W để đi dọc tuyến. Trợ lái sẽ đưa bạn đến đích."
+        : matchMedia("(pointer:coarse)").matches
+          ? "Dùng các nút dưới màn hình để cầm lái. Kéo để ngắm cảnh."
+          : "W/S tăng tốc, phanh · A/D đánh lái · Kéo chuột để ngắm cảnh",
     );
     $("#pause").focus({ preventScroll: true });
+    if (document.hidden) pauseMenu();
   } catch (e) {
     if (token !== launchToken) return;
     $("#loading").innerHTML =
       "<p>" +
-      safe(e.message) +
-      '</p><button id="retry" class="primary">Thử lại</button><button id="fail-exit" class="outline">Về điểm khởi hành</button>';
-    $("#retry").onclick = () => launch(p, !!dayRun, keepField);
+      safe(e.message || "Chưa tải được dữ liệu hành trình.") +
+      "</p>" +
+      (mapMode
+        ? ""
+        : '<button id="use-map" class="primary">Đi bằng bản đồ vệ tinh 2D</button>') +
+      '<button id="retry" class="outline">Thử lại</button><button id="fail-exit" class="outline">Rời hành trình</button>';
+    if ($("#use-map"))
+      $("#use-map").onclick = () => {
+        saved.engine = "map";
+        syncEngine();
+        persist();
+        launch(p, { kind, engine: "map" });
+      };
+    $("#retry").onclick = () => launch(p, { kind, engine });
     $("#fail-exit").onclick = leave;
+    ($("#use-map") || $("#retry")).focus();
   }
 }
 function leave() {
   ++launchToken;
+  photoController?.abort();
+  driveController?.abort();
   fieldDesk?.reset();
   drive?.dispose();
   drive = null;
   dayRun = null;
+  planRun = false;
   dialogAfter = null;
   closeModal();
   $("#game").hidden = true;
   $("#viewport").replaceChildren();
   document.body.classList.remove("playing");
+  all("body > header, body > main, body > footer").forEach((el) => {
+    el.inert = false;
+  });
   if (currentPage === "passport") passport();
+  if (launchFocus?.isConnected) launchFocus.focus({ preventScroll: true });
 }
 function pauseMenu() {
   if (!drive) return;
@@ -665,18 +885,27 @@ function pauseMenu() {
 }
 function controls() {
   drive?.pause(true);
+  const mapControls = drive && mapMode;
   modal(
     '<div class="modal-content"><span class="eyebrow">BUỒNG LÁI</span><h2>Cách điều khiển</h2>' +
-      [
-        ["Tăng tốc / phanh", "W / S"],
-        ["Rẽ trái / phải", "A / D"],
-        ["Thay đổi độ cao khi bay", "R / F"],
-        ["Nhìn quanh", "Kéo màn hình"],
-        ["Thu gần / lùi xa ở góc ngoài", "Cuộn chuột / chụm hai ngón"],
-        ["Góc sau / buồng lái / camera gắn ngoài", "C"],
-        ["Chụp bưu thiếp", "P"],
-        ["Tạm dừng", "Esc"],
-      ]
+      (mapControls
+        ? [
+            ["Đi dọc tuyến / phanh", "W / S"],
+            ["Theo phương tiện / toàn tuyến", "C"],
+            ["Chụp bưu thiếp", "P"],
+            ["Tạm dừng", "Esc"],
+          ]
+        : [
+            ["Tăng tốc / phanh", "W / S"],
+            ["Rẽ trái / phải", "A / D"],
+            ["Thay đổi độ cao khi bay", "R / F"],
+            ["Nhìn quanh", "Kéo màn hình"],
+            ["Thu gần / lùi xa ở góc ngoài", "Cuộn chuột / chụm hai ngón"],
+            ["Góc sau / buồng lái / camera gắn ngoài", "C"],
+            ["Chụp bưu thiếp", "P"],
+            ["Tạm dừng", "Esc"],
+          ]
+      )
         .map(
           ([a, b]) =>
             '<div class="control-row"><span>' +
@@ -728,16 +957,18 @@ function finished(distance, seconds) {
   persist();
   drive?.pause(true);
   if (fieldDesk?.atFinish()) return;
-  const next = dayRun?.stops[dayRun.i + 1];
+  const next = planRun ? planner.complete(p.id) : dayRun?.stops[dayRun.i + 1];
   modal(
     '<img class="modal-img" src="' +
       safe(p.image) +
       '" alt="' +
       safe(p.name) +
       '"><div class="modal-content"><span class="eyebrow">' +
-      (dayRun && !next
-        ? "HOÀN THÀNH HÀNH TRÌNH NGÀY"
-        : "ĐÃ NHẬN DẤU HỘ CHIẾU") +
+      (planRun && !next
+        ? "HOÀN THÀNH LỊCH TRÌNH"
+        : dayRun && !next
+          ? "HOÀN THÀNH HÀNH TRÌNH NGÀY"
+          : "ĐÃ NHẬN DẤU HỘ CHIẾU") +
       "</span><h2>" +
       safe(p.name) +
       "</h2><p>" +
@@ -759,8 +990,8 @@ function finished(distance, seconds) {
   $("#after-finish").onclick = () => {
     dialogAfter = null;
     if (next) {
-      dayRun.i++;
-      launch(next, true);
+      if (dayRun) dayRun.i++;
+      launch(next, { kind: planRun ? "plan" : "daily" });
     } else {
       leave();
       navigate("passport");
@@ -810,7 +1041,7 @@ async function daily() {
   );
   $("#tour-start").onclick = () => {
     dayRun = { ...tour, i: 0 };
-    launch(tour.stops[0], true);
+    launch(tour.stops[0], { kind: "daily" });
   };
 }
 $("#open-daily").onclick = daily;
@@ -827,7 +1058,9 @@ $("#cruise").onclick = () => {
     drive.guide(!drive.guided);
     notice(
       drive.guided
-        ? "Trợ lái đang theo tuyến. Kéo màn hình để ngắm cảnh."
+        ? mapMode
+          ? "Trợ lái đang theo tuyến vệ tinh."
+          : "Trợ lái đang theo tuyến. Kéo màn hình để ngắm cảnh."
         : "Bạn đã tiếp quản tay lái.",
     );
   }
@@ -860,32 +1093,61 @@ $("#slide-next").onclick = () => showSlide(slide + 1);
 $("#route-preview").onclick = () => detail(getPlace(slides[slide]));
 $("#depart").onclick = () => launch(getPlace(slides[slide]));
 decorate();
+const pageControls = all("body > header, body > main, body > footer");
+pageControls.forEach((el) => {
+  el.inert = true;
+});
+offlineAtlas($("#offline-atlas"));
 $("#departure-light").value = saved.light === "golden" ? "golden" : "day";
+syncEngine();
 paintSound();
+async function readJSON(url) {
+  const res = await fetch(url);
+  if (!res.ok) throw Error("Chưa tải được dữ liệu hành trình.");
+  return res.json();
+}
 try {
-  [places, scenes, panos, photoRoutes] = await Promise.all(
-    [
-      "data/places.json",
-      "assets/terrain/scenes.json",
-      "data/panoramas.json",
-      "data/roadview.json",
-    ].map((url) =>
-      fetch(url).then((r) => {
-        if (!r.ok) {
-          if (url.endsWith("panoramas.json")) return [];
-          if (url.endsWith("roadview.json")) return {};
-          throw Error();
-        }
-        return r.json();
-      }),
-    ),
-  );
+  [places, scenes, panos, photoRoutes] = await Promise.all([
+    readJSON("data/places.json"),
+    readJSON("assets/terrain/scenes.json"),
+    readJSON("data/panoramas.json").catch(() => []),
+    readJSON("data/roadview-index.json").catch(() => ({})),
+  ]);
+  function planBadges() {
+    all("[data-plan-count]").forEach((el) => {
+      el.textContent = planner.count();
+    });
+  }
+  planner = createPlanner({
+    places,
+    safe,
+    modal,
+    toast,
+    changed: planBadges,
+    navigate,
+    launch: (p) => launch(p, { kind: "plan" }),
+  });
+  planBadges();
+  pageControls.forEach((el) => {
+    el.inert = false;
+  });
+  atlasFilters();
   showSlide(0);
   fleet();
   photoAtlas();
+  const updateConnection = () => {
+    const section = $(".photo-dispatch");
+    if (section) section.hidden = usingOfflinePack();
+    document.body.classList.toggle("offline-travel", usingOfflinePack());
+    syncEngine();
+  };
+  updateConnection();
+  window.addEventListener("online", () => {
+    document.documentElement.removeAttribute("data-offline");
+    updateConnection();
+  });
+  window.addEventListener("offline", updateConnection);
   $("#total-places").textContent = places.length + " điểm đến";
-  page(location.hash.slice(1), false);
-  const query = new URLSearchParams(location.search);
   fieldDesk = createFieldDesk({
     places,
     scenes,
@@ -893,21 +1155,13 @@ try {
     safe,
     modal,
     toast,
-    launch: (p) => launch(p, false, true),
+    launch: (p) => launch(p, { kind: "field" }),
     leave,
     lightChoice,
     pause: (value) => drive?.pause(value),
   });
   $("#open-field").onclick = () => fieldDesk.teacher();
-  if (fieldDesk.openReportHash()) {
-    /* the report owns the dialog */
-  } else if (query.has("field"))
-    fieldDesk.brief(query.get("field"), query.get("group"));
-  else if (query.has("classroom") && query.has("ledger"))
-    fieldDesk.ledger(query.get("ledger"));
-  else if (query.has("classroom")) fieldDesk.teacher();
-  else if (query.get("tour") === "daily") daily();
-  else if (getPlace(query.get("place"))) detail(getPlace(query.get("place")));
+  openURL(false);
 } catch {
   modal(
     '<div class="modal-content"><h2>Không tải được bản đồ</h2><p>Mở trò chơi bằng máy chủ HTTP rồi tải lại trang.</p><button class="primary" id="reload">Tải lại</button></div>',

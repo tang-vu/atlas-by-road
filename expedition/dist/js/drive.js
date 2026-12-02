@@ -90,6 +90,7 @@ export async function startDrive({
   scene: spec,
   callbacks,
   sound,
+  signal,
   light = "day",
 }) {
   const mode = spec.vehicle,
@@ -99,7 +100,6 @@ export async function startDrive({
     renderer = new T.WebGLRenderer({
       antialias: true,
       powerPreference: "high-performance",
-      preserveDrawingBuffer: true,
     });
   } catch {
     throw new Error(
@@ -114,18 +114,45 @@ export async function startDrive({
     camera = new T.PerspectiveCamera(58, 1, 0.075, 36000),
     keys = new Set(),
     audio = engineAudio(mode);
-  const resources = new Set();
   let env, model;
+  function releaseScene() {
+    const resources = new Set();
+    model?.userData.dispose?.();
+    scene.traverse((o) => {
+      if (o.geometry) resources.add(o.geometry);
+      for (const m of [].concat(o.material || [])) {
+        resources.add(m);
+        for (const val of Object.values(m))
+          if (val?.isTexture) resources.add(val);
+      }
+    });
+    if (env?.sky) resources.add(env.sky);
+    if (env?.normal) resources.add(env.normal);
+    for (const r of resources) r.dispose();
+    renderer.dispose();
+    renderer.forceContextLoss();
+    renderer.domElement.remove();
+  }
   try {
-    [env, model] = await Promise.all([
+    const [terrain, vehicle] = await Promise.allSettled([
       landscape(spec, renderer, light),
       vehicleModel(mode),
     ]);
+    if (terrain.status === "fulfilled") {
+      env = terrain.value;
+      scene.add(env.group);
+    }
+    if (vehicle.status === "fulfilled") {
+      model = vehicle.value;
+      scene.add(model);
+    }
+    signal?.throwIfAborted();
+    if (terrain.status === "rejected") throw terrain.reason;
+    if (vehicle.status === "rejected") throw vehicle.reason;
   } catch (err) {
-    renderer.dispose();
+    releaseScene();
     throw err;
   }
-  scene.add(env.group);
   scene.background = env.sky;
   scene.environment = env.sky;
   scene.backgroundIntensity = env.golden ? 1.12 : 1.03;
@@ -788,11 +815,9 @@ export async function startDrive({
     });
   }
   function render(now) {
-    if (disposed) return;
-    frame = requestAnimationFrame(render);
+    if (disposed || paused) return;
     const dt = Math.min((now - last) / 1000, 0.09);
     last = now;
-    if (paused) return;
     elapsed += dt;
     let remaining = dt;
     while (remaining > 0.00001 && !paused) {
@@ -807,6 +832,7 @@ export async function startDrive({
       hudTime = now;
       updateHud();
     }
+    if (!paused && !disposed) frame = requestAnimationFrame(render);
   }
   // Position the craft on its physical surface before drawing the first frame.
   advance(0);
@@ -837,6 +863,11 @@ export async function startDrive({
     pause(on) {
       paused = on || ended;
       keys.clear();
+      cancelAnimationFrame(frame);
+      if (!paused) {
+        last = performance.now();
+        frame = requestAnimationFrame(render);
+      }
       audio.enable(sound && !paused).catch(() => {});
     },
     setSound(on) {
@@ -866,22 +897,7 @@ export async function startDrive({
       observer.disconnect();
       audio.stop();
       lighting.dispose();
-      model.userData.dispose?.();
-      scene.traverse((o) => {
-        if (o.geometry) resources.add(o.geometry);
-        if (o.material)
-          for (const m of [].concat(o.material)) {
-            resources.add(m);
-            for (const val of Object.values(m))
-              if (val?.isTexture) resources.add(val);
-          }
-      });
-      resources.add(env.sky);
-      if (env.normal) resources.add(env.normal);
-      for (const r of resources) r.dispose();
-      renderer.dispose();
-      renderer.forceContextLoss();
-      container.replaceChildren();
+      releaseScene();
     },
   };
 }

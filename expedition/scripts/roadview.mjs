@@ -1,8 +1,9 @@
 // Run with Node 22+ and ImageMagick 7. A normal run reuses existing frames.
 // Pass --refresh to download and rebuild every photograph.
+// Pass --index-only to rebuild the card index from the bundled routes offline.
 import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { mkdir, writeFile, rename, rm } from 'node:fs/promises';
+import { mkdir, readFile, writeFile, rename, rm } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -110,15 +111,28 @@ async function encode(frame, spec) {
   }
 }
 
-const routes = {};
-for (const spec of captures) {
-  const route = await readRoute(spec);
-  await mkdir(dirname(join(dist, route.frames[0].image)), {recursive:true});
-  let next = 0;
-  await Promise.all(Array.from({length:4}, async () => {
-    while (next < route.frames.length) await encode(route.frames[next++], spec);
-  }));
-  routes[spec.id] = route;
-  console.log(route.id, route.frames.length + ' photos', route.distanceMeters + ' m');
+const routeFile = join(dist, 'data/roadview.json');
+let routes;
+if (process.argv.includes('--index-only')) {
+  routes = JSON.parse(await readFile(routeFile, 'utf8'));
+} else {
+  routes = {};
+  for (const spec of captures) {
+    const route = await readRoute(spec);
+    await mkdir(dirname(join(dist, route.frames[0].image)), {recursive:true});
+    let next = 0;
+    await Promise.all(Array.from({length:4}, async () => {
+      while (next < route.frames.length) await encode(route.frames[next++], spec);
+    }));
+    routes[spec.id] = route;
+    console.log(route.id, route.frames.length + ' photos', route.distanceMeters + ' m');
+  }
+  await writeFile(routeFile, JSON.stringify(routes, null, 2) + '\n');
 }
-await writeFile(join(dist,'data/roadview.json'),JSON.stringify(routes, null, 2) + '\n');
+
+const index = {};
+for (const [id, route] of Object.entries(routes)) {
+  const { title, projection, distanceMeters, frames } = route;
+  index[id] = { title, projection, distanceMeters, cover: frames[Math.floor(frames.length * 0.4)].image };
+}
+await writeFile(join(dist, 'data/roadview-index.json'), JSON.stringify(index) + '\n');

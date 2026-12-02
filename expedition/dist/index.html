@@ -98,12 +98,30 @@
         </div>
       </section>
       <section class="fleet section-pad">
-        <div class="light-bar">
-          <label for="departure-light">Ánh sáng khi khởi hành</label>
-          <select id="departure-light" data-light>
-            <option value="day">Ban ngày</option>
-            <option value="golden">Hoàng hôn</option>
-          </select>
+        <div class="departure-options">
+          <div class="travel-links">
+            <button class="text-btn" data-plan-open>
+              <i data-i="route"></i>Lịch trình của tôi
+              <span data-plan-count></span>
+            </button>
+            <a class="text-btn" href="#offline"
+              ><i data-i="map"></i>Atlas ngoại tuyến</a
+            >
+          </div>
+          <label class="light-bar"
+            >Chế độ hành trình
+            <select data-engine>
+              <option value="3d">Buồng lái 3D</option>
+              <option value="map">Bản đồ vệ tinh 2D</option>
+            </select>
+          </label>
+          <div class="light-bar">
+            <label for="departure-light">Ánh sáng khi khởi hành</label>
+            <select id="departure-light" data-light>
+              <option value="day">Ban ngày</option>
+              <option value="golden">Hoàng hôn</option>
+            </select>
+          </div>
         </div>
         <div class="section-heading">
           <div>
@@ -163,7 +181,21 @@
       </div>
       <div id="world-map" aria-label="Bản đồ chọn điểm đến"></div>
       <div id="atlas-filters" class="filters"></div>
-      <p id="atlas-count" class="muted"></p>
+      <div class="atlas-tools">
+        <label class="light-bar"
+          >Phương tiện
+          <select id="atlas-vehicle">
+            <option value="">Tất cả</option>
+            <option value="car">Ô tô</option>
+            <option value="boat">Tàu thủy</option>
+            <option value="plane">Máy bay</option>
+          </select>
+        </label>
+        <button class="outline" data-plan-open>
+          <i data-i="route"></i>Lịch trình của tôi <span data-plan-count></span>
+        </button>
+      </div>
+      <p id="atlas-count" class="muted" role="status"></p>
       <div id="atlas-grid" class="place-grid"></div>
     </main>
     <main id="passport" class="workspace" hidden>
@@ -172,9 +204,37 @@
           <span class="eyebrow"><i></i>ATLAS BY ROAD</span>
           <h1>Hộ chiếu của bạn</h1>
         </div>
-        <i class="big-icon" data-i="passport"></i>
+        <button class="outline" data-plan-open>
+          <i data-i="route"></i>Lịch trình của tôi <span data-plan-count></span>
+        </button>
       </div>
       <div id="passport-content"></div>
+      <section
+        id="offline-atlas"
+        class="offline-atlas"
+        tabindex="-1"
+        aria-label="Atlas ngoại tuyến"
+      >
+        <div>
+          <h2>Atlas ngoại tuyến</h2>
+          <p>
+            Lưu bản đồ vệ tinh 2D, ảnh và phiếu thực địa của 46 điểm đến trên
+            thiết bị này. Gói tải khoảng 29 MB.
+          </p>
+        </div>
+        <div class="offline-actions">
+          <button class="outline" data-download>Tải bản đồ ngoại tuyến</button>
+          <button class="outline" data-cancel hidden>Hủy tải</button>
+          <button class="text-btn" data-remove hidden>Gỡ gói đã tải</button>
+        </div>
+        <progress
+          max="100"
+          value="0"
+          aria-label="Đang tải gói ngoại tuyến"
+          hidden
+        ></progress>
+        <p role="status"></p>
+      </section>
     </main>
     <footer>
       <span>ATLAS BY ROAD</span>
@@ -184,7 +244,7 @@
         ><a href="entry.html">Hackathon</a><button id="help">Cách chơi</button>
       </div>
     </footer>
-    <dialog id="dialog">
+    <dialog id="dialog" aria-label="Chi tiết hành trình">
       <button class="dialog-close icon-btn" aria-label="Đóng">
         <i data-i="close"></i>
       </button>
@@ -231,6 +291,17 @@
         </div>
       </div>
       <div id="bearing"><span>◂</span><b>000°</b><span>▸</span></div>
+      <div class="route-progress">
+        <div>
+          <span id="progress-label"></span><b id="progress-percent"></b>
+        </div>
+        <progress
+          id="route-progress"
+          max="100"
+          value="0"
+          aria-label="Tiến độ tuyến"
+        ></progress>
+      </div>
       <div id="game-notice" role="status"></div>
       <button id="field-observe" class="dark-btn" hidden disabled></button>
       <div class="hud-bottom">
@@ -256,6 +327,12 @@
         </div>
         <div class="game-map">
           <canvas width="320" height="160" id="radar"></canvas>
+          <progress
+            id="radar-progress"
+            max="100"
+            value="0"
+            aria-label="Tiến độ tuyến"
+          ></progress>
           <div><span id="checkpoint">Chặng 1</span><b id="remaining"></b></div>
         </div>
       </div>

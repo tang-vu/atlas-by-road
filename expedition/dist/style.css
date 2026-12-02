@@ -1,15 +1,18 @@
 @font-face {
   font-family: DM;
   src: url(assets/fonts/dm.ttf);
+  font-display: swap;
 }
 @font-face {
   font-family: Barlow;
   src: url(assets/fonts/barlow.ttf);
+  font-display: swap;
   font-weight: 700;
 }
 @font-face {
   font-family: Plex;
   src: url(assets/fonts/plex.ttf);
+  font-display: swap;
 }
 :root {
   color-scheme: dark;
@@ -677,7 +680,15 @@ footer button:hover {
 }
 #world-map {
   width: 100%;
-  background: radial-gradient(ellipse at 60% 50%, #26362d, #17231c);
+  background-color: #182923;
+  background-image:
+    linear-gradient(#98c6a610 1px, transparent 1px),
+    linear-gradient(90deg, #98c6a610 1px, transparent 1px),
+    radial-gradient(ellipse at center, #2d4033, transparent);
+  background-size:
+    36px 36px,
+    36px 36px,
+    auto;
   border: 1px solid var(--edge);
   border-radius: 10px;
   overflow: hidden;
@@ -688,7 +699,7 @@ footer button:hover {
   height: clamp(185px, 32vh, 370px);
 }
 #world-map .country {
-  fill: #3a4c3e;
+  fill: #4a604e;
   stroke: #223327;
   stroke-width: 0.6;
 }
@@ -1745,5 +1756,302 @@ body.playing {
   }
   .photo-head small {
     font-size: 11px;
+  }
+}
+
+.departure-options,
+.atlas-tools,
+.plan-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+}
+.fleet > .departure-options {
+  justify-content: flex-end;
+  margin-bottom: 20px;
+}
+.modal-content .departure-options {
+  display: grid;
+  margin: 16px 0;
+  gap: 8px;
+}
+.departure-options select,
+.atlas-tools select {
+  font: inherit;
+}
+.detail-route {
+  display: block;
+  margin: 12px 0;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  border: 1px solid var(--edge);
+}
+.atlas-tools {
+  justify-content: space-between;
+  margin: 15px 0;
+}
+[data-plan-count] {
+  font: 13px var(--mono);
+  border-radius: 5px;
+  background: #374833;
+  color: #dbf8aa;
+  padding: 3px 7px;
+}
+.plan-list {
+  padding: 0;
+  margin: 20px 0;
+  list-style: none;
+  border-top: 1px solid var(--edge);
+}
+.plan-list li {
+  display: flex;
+  align-items: center;
+  padding: 11px 0;
+  gap: 12px;
+  border-bottom: 1px solid var(--edge);
+}
+.plan-list img {
+  width: 62px;
+  height: 50px;
+  object-fit: cover;
+  border-radius: 5px;
+}
+.plan-list span {
+  flex: 1;
+  min-width: 0;
+}
+.plan-list b,
+.plan-list small {
+  display: block;
+}
+.plan-list small {
+  color: var(--muted);
+  margin-top: 4px;
+}
+.plan-tools {
+  display: flex;
+  gap: 3px;
+}
+.plan-tool {
+  background: #273329;
+  border: 1px solid var(--edge);
+  border-radius: 5px;
+  width: 32px;
+  height: 36px;
+}
+.plan-tool .ico {
+  width: 14px;
+  height: 14px;
+  margin: auto;
+}
+.plan-panel .plan-actions {
+  gap: 8px;
+  align-items: stretch;
+}
+.plan-panel .primary {
+  margin: 0;
+  width: auto;
+}
+#plan-link label {
+  display: grid;
+  gap: 6px;
+  color: var(--muted);
+  margin-top: 16px;
+}
+#plan-link input {
+  width: 100%;
+  color: inherit;
+  background: var(--bg);
+  border: 1px solid var(--edge);
+  border-radius: 5px;
+  padding: 9px;
+}
+#game.map-mode .touch-drive > div:first-child,
+#game.map-mode .game-map {
+  display: none;
+}
+#game.map-mode .touch-drive {
+  justify-content: flex-end;
+}
+#game.map-mode .game-controls {
+  margin-left: auto;
+}
+.route-progress {
+  position: absolute;
+  bottom: 126px;
+  left: 22px;
+  width: 177px;
+  background: #12221ce8;
+  border: 1px solid #b9ccba5e;
+  border-radius: 7px;
+  padding: 8px 10px;
+  color: #f6faef;
+  pointer-events: none;
+}
+.route-progress > div {
+  display: flex;
+  justify-content: space-between;
+  font: 12px var(--mono);
+}
+.route-progress progress {
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  display: block;
+  margin-top: 7px;
+  border: 0;
+  border-radius: 2px;
+  overflow: hidden;
+  background: #526357;
+}
+.route-progress progress::-webkit-progress-bar {
+  background: #526357;
+}
+.route-progress progress::-webkit-progress-value {
+  background: var(--lime);
+}
+.route-progress progress::-moz-progress-bar {
+  background: var(--lime);
+}
+#loading {
+  padding: 20px;
+  gap: 9px;
+  text-align: center;
+}
+#loading p {
+  margin: 0 0 10px;
+  max-width: 440px;
+}
+#loading button {
+  min-width: 160px;
+}
+@media (max-width: 650px) {
+  .fleet > .departure-options {
+    display: grid;
+    justify-content: stretch;
+  }
+  .departure-options .light-bar {
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .atlas-tools {
+    gap: 8px;
+  }
+  .atlas-tools .outline {
+    font-size: 14px;
+  }
+  #passport .workspace-head button {
+    margin-top: 16px;
+  }
+  .plan-list img {
+    width: 43px;
+    height: 43px;
+  }
+  .plan-list li {
+    gap: 7px;
+  }
+  .plan-tool {
+    width: 28px;
+  }
+  .route-progress {
+    bottom: 59px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 125px;
+  }
+  #game.map-mode .route-progress {
+    left: 9px;
+    bottom: 101px;
+    transform: none;
+  }
+  #bearing {
+    top: 51px;
+    font-size: 10px;
+    padding: 4px 8px;
+    gap: 5px;
+  }
+}
+@media (min-width: 651px) and (pointer: coarse) {
+  .route-progress {
+    bottom: 188px;
+  }
+}
+
+.offline-atlas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px 32px;
+  margin-top: 32px;
+  padding: clamp(18px, 3vw, 32px);
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  background: var(--panel);
+}
+.offline-atlas h2 {
+  margin: 0 0 8px;
+}
+.offline-atlas p {
+  color: var(--muted);
+  line-height: 1.55;
+  margin: 0;
+  max-width: 62ch;
+}
+.offline-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.offline-atlas progress,
+.offline-atlas [role="status"] {
+  grid-column: 1/-1;
+}
+.offline-atlas progress {
+  width: 100%;
+  height: 7px;
+  accent-color: var(--lime);
+}
+.offline-atlas [role="status"]:empty {
+  display: none;
+}
+.offline-travel a[href="entry.html"] {
+  display: none;
+}
+@media (max-width: 700px) {
+  .offline-atlas {
+    grid-template-columns: 1fr;
+  }
+}
+.travel-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  margin-right: auto;
+}
+.travel-links a {
+  text-decoration: none;
+}
+#game:not(.map-mode) .route-progress {
+  display: none;
+}
+#radar-progress {
+  display: block;
+  width: 100%;
+  height: 4px;
+  border: 0;
+  accent-color: var(--lime);
+}
+@media (max-width: 650px) {
+  .travel-links {
+    margin: 0 0 5px;
+    justify-content: space-between;
+  }
+  .travel-links .text-btn {
+    padding: 4px 0;
+    font-size: 14px;
   }
 }

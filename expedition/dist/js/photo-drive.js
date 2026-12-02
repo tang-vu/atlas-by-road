@@ -10,17 +10,25 @@ export async function openPhotoExperience({
   projection,
   distance = 0,
   credit,
+  signal,
   onExit,
   onArrival,
 }) {
-  const section = document.createElement("section");
+  if (signal?.aborted) return;
+  const section = document.createElement("dialog");
   section.className = "photo-experience";
+  // The photo surface uses the whole viewport, including inside the cockpit.
+  section.style.cssText =
+    "width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;border-radius:0";
   section.setAttribute("aria-label", title);
   section.innerHTML =
-    '<div class="photo-stage"></div><div class="photo-head"><button class="dark-btn photo-exit">Đóng</button><div><b></b><small></small></div></div><div class="photo-caption"></div><div class="photo-drive-hud"><button class="dark-btn photo-slow">−</button><button class="primary photo-motion">Khởi hành</button><button class="dark-btn photo-fast">＋</button><output></output></div><div class="photo-foot"><span></span><a target="_blank" rel="noopener">Nguồn ảnh</a></div>';
+    '<div class="photo-stage"></div><div class="photo-head"><button class="dark-btn photo-exit" autofocus>Đóng</button><div><b></b><small></small></div></div><div class="photo-caption" role="status">Đang tải ảnh…</div><div class="photo-drive-hud"><button class="dark-btn photo-slow" aria-label="Giảm tốc độ">−</button><button class="primary photo-motion">Khởi hành</button><button class="dark-btn photo-fast" aria-label="Tăng tốc độ">＋</button><output aria-live="off"></output></div><div class="photo-foot"><span></span><a target="_blank" rel="noopener">Nguồn ảnh</a></div>';
   document.body.append(section);
+  section.showModal();
   const get = (s) => section.querySelector(s),
     stage = get(".photo-stage"),
+    caption = get(".photo-caption"),
+    motion = get(".photo-motion"),
     out = get("output"),
     moving = images.length > 1;
   get(".photo-head b").textContent = title;
@@ -49,12 +57,19 @@ export async function openPhotoExperience({
     index = -1,
     latest = 0,
     frame = 0,
+    last = 0,
+    dirty = true,
     stopped = false,
     drag = null,
     texture = null,
     finished = false;
-  let previousOverflow = document.body.style.overflow;
+  const previousOverflow = document.body.style.overflow;
   document.body.style.overflow = "hidden";
+  function discard(i) {
+    const entry = cache.get(i);
+    cache.delete(i);
+    if (!entry.image.complete) entry.image.removeAttribute("src");
+  }
   function close() {
     if (stopped) return;
     stopped = true;
@@ -66,12 +81,22 @@ export async function openPhotoExperience({
     geometry?.dispose();
     renderer?.dispose();
     renderer?.forceContextLoss();
-    cache.clear();
+    for (const i of cache.keys()) discard(i);
+    section.close();
     section.remove();
     document.body.style.overflow = previousOverflow;
     onExit?.();
   }
   get(".photo-exit").onclick = close;
+  section.addEventListener(
+    "cancel",
+    (e) => {
+      e.preventDefault();
+      close();
+    },
+    opts,
+  );
+  section.addEventListener("close", close, opts);
   if (projection === "equirectangular") {
     try {
       renderer = new T.WebGLRenderer({
@@ -89,7 +114,12 @@ export async function openPhotoExperience({
       scene.add(new T.Mesh(geometry, material));
       stage.append(renderer.domElement);
     } catch {
+      geometry?.dispose();
+      material?.dispose();
+      renderer?.dispose();
+      renderer?.forceContextLoss();
       renderer = null;
+      camera = null;
     }
   }
   if (!renderer) {
@@ -106,24 +136,31 @@ export async function openPhotoExperience({
       camera.aspect = stage.clientWidth / Math.max(1, stage.clientHeight);
       camera.updateProjectionMatrix();
     }
+    invalidate();
   });
   resize.observe(stage);
+  signal?.addEventListener("abort", close, { ...opts, once: true });
   function preload(i) {
     if (i < 0 || i >= images.length) return null;
     if (!cache.has(i)) {
       const im = new Image();
       im.decoding = "async";
       im.src = images[i].image;
-      cache.set(
-        i,
-        im.decode().then(() => im),
-      );
+      const entry = { image: im };
+      entry.ready = im.decode()
+        .then(() => im)
+        .catch((err) => {
+          if (cache.get(i) === entry) cache.delete(i);
+          throw err;
+        });
+      cache.set(i, entry);
     }
-    return cache.get(i);
+    return cache.get(i).ready;
   }
   async function show(i) {
     const token = ++latest;
     index = i;
+    if (caption.childElementCount) caption.textContent = "Đang tải ảnh…";
     try {
       const im = await preload(i);
       if (stopped || token !== latest) return;
@@ -135,45 +172,59 @@ export async function openPhotoExperience({
         material.map = texture;
         material.needsUpdate = true;
       } else picture.src = im.src;
-      if (!finished) get(".photo-caption").textContent = "";
-      for (let j = i + 1; j <= i + 4; j++) preload(j)?.catch(() => {});
-      for (const j of cache.keys()) if (Math.abs(j - i) > 6) cache.delete(j);
+      caption.textContent = finished ? "Đã đến cuối tuyến · " + title : "";
+      invalidate();
+      const ahead = projection === "equirectangular" ? 2 : 3;
+      for (const j of cache.keys()) if (j < i - 1 || j > i + ahead) discard(j);
+      for (let j = i + 1; j <= i + ahead; j++) preload(j)?.catch(() => {});
     } catch {
-      if (!stopped)
-        get(".photo-caption").textContent =
-          "Ảnh này chưa tải được. Mở lại điểm ngắm để thử lại.";
+      if (stopped || token !== latest) return;
+      playing = false;
+      state();
+      const retry = document.createElement("button");
+      retry.className = "text-btn";
+      retry.textContent = "Thử tải lại";
+      retry.onclick = () => {
+        (moving ? motion : get(".photo-exit")).focus({ preventScroll: true });
+        show(i);
+      };
+      caption.replaceChildren("Chưa tải được ảnh. ", retry);
     }
   }
-  await show(0);
-  if (stopped) return;
   function state() {
-    get(".photo-motion").textContent = finished
-      ? "Lái lại"
-      : playing
-        ? "Dừng xe"
-        : "Khởi hành";
-    out.value =
+    const action = finished ? "Lái lại" : playing ? "Dừng xe" : "Khởi hành";
+    if (motion.textContent !== action) motion.textContent = action;
+    const reading =
       (playing ? kmh : 0) +
       " km/h · " +
       Math.round(at) +
       " / " +
       Math.round(distance) +
       " m";
+    if (out.value !== reading) out.value = reading;
+  }
+  function startMotion() {
+    if (!playing) last = performance.now();
+    playing = true;
+    schedule();
   }
   function toggle() {
     if (finished) {
       at = 0;
       finished = false;
+      caption.textContent = "";
+      show(0);
     }
-    playing = !playing;
+    if (playing) playing = false;
+    else startMotion();
     state();
   }
   function throttle(d) {
     kmh = clamp(kmh + d, 5, 55);
-    if (!finished) playing = true;
+    if (!finished) startMotion();
     state();
   }
-  get(".photo-motion").onclick = toggle;
+  motion.onclick = toggle;
   get(".photo-slow").onclick = () => throttle(-5);
   get(".photo-fast").onclick = () => throttle(5);
   stage.addEventListener(
@@ -191,6 +242,7 @@ export async function openPhotoExperience({
       yaw -= (e.clientX - drag[0]) * 0.004;
       pitch = clamp(pitch + (e.clientY - drag[1]) * 0.004, -1.38, 1.38);
       drag = [e.clientX, e.clientY];
+      invalidate();
     },
     opts,
   );
@@ -204,11 +256,12 @@ export async function openPhotoExperience({
       if (camera) {
         camera.fov = zoom;
         camera.updateProjectionMatrix();
+        invalidate();
       }
     },
     { ...opts, passive: false },
   );
-  window.addEventListener(
+  section.addEventListener(
     "keydown",
     (e) => {
       if (e.key === "Escape") {
@@ -217,6 +270,8 @@ export async function openPhotoExperience({
         close();
         return;
       }
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.code === "Space" && e.target.closest("button, a")) return;
       if (
         [
           "KeyW",
@@ -232,9 +287,13 @@ export async function openPhotoExperience({
       ) {
         e.preventDefault();
         e.stopImmediatePropagation();
-        if (["KeyA", "ArrowLeft"].includes(e.code)) yaw -= 0.09;
-        else if (["KeyD", "ArrowRight"].includes(e.code)) yaw += 0.09;
-        else if (moving) {
+        if (["KeyA", "ArrowLeft"].includes(e.code)) {
+          yaw -= 0.09;
+          invalidate();
+        } else if (["KeyD", "ArrowRight"].includes(e.code)) {
+          yaw += 0.09;
+          invalidate();
+        } else if (moving) {
           if (e.code === "Space" && !e.repeat) toggle();
           else if (["KeyW", "ArrowUp"].includes(e.code)) throttle(1);
           else if (["KeyS", "ArrowDown"].includes(e.code)) throttle(-1);
@@ -248,20 +307,29 @@ export async function openPhotoExperience({
     () => {
       if (document.hidden) {
         playing = false;
+        cancelAnimationFrame(frame);
+        frame = 0;
         state();
-      }
+      } else invalidate();
     },
     opts,
   );
   state();
-  get(".photo-exit").focus();
-  let last = performance.now();
+  if (moving) motion.focus({ preventScroll: true });
+  function schedule() {
+    if (!frame && !stopped && !document.hidden)
+      frame = requestAnimationFrame(render);
+  }
+  function invalidate() {
+    dirty = true;
+    schedule();
+  }
   function render(now) {
+    frame = 0;
     if (stopped) return;
-    const dt = Math.min((now - last) / 1000, 0.1);
-    last = now;
-    frame = requestAnimationFrame(render);
     if (playing && moving) {
+      const dt = clamp((now - last) / 1000, 0, 0.1);
+      last = now;
       at = Math.min(distance, at + (kmh / 3.6) * dt);
       let next = index;
       while (next + 1 < images.length && images[next + 1].distanceMeters <= at)
@@ -270,11 +338,14 @@ export async function openPhotoExperience({
       if (at >= distance) {
         playing = false;
         finished = true;
-        get(".photo-caption").textContent = "Đã đến cuối tuyến · " + title;
+        caption.textContent = "Đã đến cuối tuyến · " + title;
         onArrival?.();
       }
       state();
+      if (playing) schedule();
     }
+    if (!dirty || stopped) return;
+    dirty = false;
     if (renderer) {
       camera.lookAt(
         -Math.cos(pitch) * Math.cos(yaw),
@@ -289,6 +360,11 @@ export async function openPhotoExperience({
         "scale(1.12) translate(" + -yaw * 15 + "%, " + pitch * 20 + "%)";
     }
   }
-  frame = requestAnimationFrame(render);
+  await Promise.race([
+    show(0),
+    new Promise((resolve) =>
+      abort.signal.addEventListener("abort", resolve, { once: true }),
+    ),
+  ]);
   return close;
 }

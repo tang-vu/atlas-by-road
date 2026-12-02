@@ -1,12 +1,23 @@
-const imageCache = new Map();
-function imageAt(url, redraw) {
-  if (!imageCache.has(url)) {
-    const im = new Image();
-    im.onload = redraw;
-    im.src = url;
-    imageCache.set(url, im);
-  }
-  return imageCache.get(url);
+const layers = new WeakMap();
+const geometry = new WeakMap();
+function routeGeometry(scene) {
+  if (geometry.has(scene)) return geometry.get(scene);
+  const [west, south, east, north] = scene.bounds;
+  const route = scene.route.map(([lon, lat]) => [
+    (lon - west) / (east - west),
+    (north - lat) / (north - south),
+  ]);
+  const xs = route.map((p) => p[0]),
+    ys = route.map((p) => p[1]);
+  const bounds = [
+    Math.min(...xs),
+    Math.max(...xs),
+    Math.min(...ys),
+    Math.max(...ys),
+  ];
+  const value = { route, bounds };
+  geometry.set(scene, value);
+  return value;
 }
 export function routeMeters(s) {
   const [west, south, east, north] = s.bounds;
@@ -24,72 +35,90 @@ export function routeMeters(s) {
 }
 export function drawRoute(canvas, scene, pos) {
   if (!scene) return;
-  const ctx = canvas.getContext("2d"),
-    w = canvas.width,
-    h = canvas.height;
-  const [west, south, east, north] = scene.bounds;
-  const route = scene.route.map(([lon, lat]) => [
-    (lon - west) / (east - west),
-    (north - lat) / (north - south),
-  ]);
-  const xs = route.map((p) => p[0]),
-    ys = route.map((p) => p[1]);
-  if (pos) {
-    xs.push(pos.u);
-    ys.push(pos.v);
+  let layer = layers.get(canvas);
+  if (layer?.scene !== scene) {
+    const base = document.createElement("canvas"),
+      image = new Image();
+    layer = { scene, base, image, key: null };
+    layers.set(canvas, layer);
+    image.onload = () => {
+      if (layers.get(canvas) !== layer || !canvas.isConnected) return;
+      layer.key = null;
+      drawRoute(canvas, scene, layer.position);
+    };
+    image.src = scene.texture;
   }
-  const mx = (Math.min(...xs) + Math.max(...xs)) / 2,
-    my = (Math.min(...ys) + Math.max(...ys)) / 2;
+  layer.position = pos;
+  const w = canvas.width,
+    h = canvas.height;
+  const { route, bounds } = routeGeometry(scene);
+  const xmin = Math.min(bounds[0], pos?.u ?? Infinity),
+    xmax = Math.max(bounds[1], pos?.u ?? -Infinity);
+  const ymin = Math.min(bounds[2], pos?.v ?? Infinity),
+    ymax = Math.max(bounds[3], pos?.v ?? -Infinity);
+  const mx = (xmin + xmax) / 2,
+    my = (ymin + ymax) / 2;
   const dy = Math.max(
-      0.12,
-      (Math.max(...ys) - Math.min(...ys)) * 1.5,
-      ((((Math.max(...xs) - Math.min(...xs)) * 1.5 * h) / w) * scene.size[0]) /
-        scene.size[1],
-    ),
-    dx = (((dy * w) / h) * scene.size[1]) / scene.size[0];
+    0.12,
+    (ymax - ymin) * 1.5,
+    ((((xmax - xmin) * 1.5 * h) / w) * scene.size[0]) / scene.size[1],
+  );
+  const dx = (((dy * w) / h) * scene.size[1]) / scene.size[0];
   const X = (v) => (0.5 + (v - mx) / dx) * w,
     Y = (v) => (0.5 + (v - my) / dy) * h;
-  ctx.fillStyle = "#24372d";
-  ctx.fillRect(0, 0, w, h);
-  const im = imageAt(scene.texture, () => drawRoute(canvas, scene, pos));
-  if (im.complete && im.naturalWidth) {
-    ctx.globalAlpha = 0.48;
-    ctx.drawImage(im, X(0), Y(0), w / dx, h / dy);
-    ctx.globalAlpha = 1;
-  }
-  ctx.strokeStyle = "#e4edd51c";
-  ctx.lineWidth = 1;
-  for (let x = 0; x < w; x += 30) {
+  const key = [w, h, mx, my, dx, dy].join(",");
+  if (key !== layer.key) {
+    layer.key = key;
+    const base = layer.base;
+    if (base.width !== w || base.height !== h) {
+      base.width = w;
+      base.height = h;
+    }
+    const ctx = base.getContext("2d");
+    ctx.fillStyle = "#24372d";
+    ctx.fillRect(0, 0, w, h);
+    const im = layer.image;
+    if (im.complete && im.naturalWidth) {
+      ctx.globalAlpha = 0.48;
+      ctx.drawImage(im, X(0), Y(0), w / dx, h / dy);
+      ctx.globalAlpha = 1;
+    }
+    ctx.strokeStyle = "#e4edd51c";
+    ctx.lineWidth = 1;
+    for (let x = 0; x < w; x += 30) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, h);
+      ctx.stroke();
+    }
+    for (let y = 0; y < h; y += 30) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(w, y);
+      ctx.stroke();
+    }
     ctx.beginPath();
-    ctx.moveTo(x, 0);
-    ctx.lineTo(x, h);
+    route.forEach(([u, v], i) =>
+      i ? ctx.lineTo(X(u), Y(v)) : ctx.moveTo(X(u), Y(v)),
+    );
+    ctx.strokeStyle = "#152213";
+    ctx.lineWidth = 7;
     ctx.stroke();
-  }
-  for (let y = 0; y < h; y += 30) {
-    ctx.beginPath();
-    ctx.moveTo(0, y);
-    ctx.lineTo(w, y);
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "#cef87b";
     ctx.stroke();
+    for (const [i, p] of [route[0], route.at(-1)].entries()) {
+      ctx.beginPath();
+      ctx.arc(X(p[0]), Y(p[1]), i ? 6 : 5, 0, Math.PI * 2);
+      ctx.fillStyle = i ? "#e9e9de" : "#bdf36d";
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "#1a2a1d";
+      ctx.stroke();
+    }
   }
-  ctx.beginPath();
-  route.forEach(([u, v], i) =>
-    i ? ctx.lineTo(X(u), Y(v)) : ctx.moveTo(X(u), Y(v)),
-  );
-  ctx.strokeStyle = "#152213";
-  ctx.lineWidth = 7;
-  ctx.stroke();
-  ctx.lineWidth = 3;
-  ctx.strokeStyle = "#cef87b";
-  ctx.stroke();
-  for (const [i, p] of [route[0], route.at(-1)].entries()) {
-    ctx.beginPath();
-    ctx.arc(X(p[0]), Y(p[1]), i ? 6 : 5, 0, Math.PI * 2);
-    ctx.fillStyle = i ? "#e9e9de" : "#bdf36d";
-    ctx.fill();
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = "#1a2a1d";
-    ctx.stroke();
-  }
+  const ctx = canvas.getContext("2d");
+  ctx.drawImage(layer.base, 0, 0);
   if (pos) {
     ctx.save();
     ctx.translate(X(pos.u), Y(pos.v));

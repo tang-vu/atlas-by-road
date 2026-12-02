@@ -6,11 +6,19 @@ Atlas by Road is a Vietnamese-language browser travel game. Drive a Ferrari 458 
 
 Teachers can [create a field trip](https://atlas-by-road-expeditions.tang-vu.chatgpt.site/?classroom=1) at any destination. Learners drive a short transect and answer a sourced geography question. Their shareable result opens independently on the teacher's device, where it can be added to a class ledger and exported as CSV. The FabX adder recomputes the score from browser-reported observations. [Printable lesson](https://atlas-by-road-expeditions.tang-vu.chatgpt.site/field-guide.html)
 
+## Plan a trip and take it offline
+
+Open **Bản đồ**, filter by continent or vehicle, then select a destination and choose **Thêm vào lịch trình**. In **Lịch trình của tôi**, reorder the stops, start driving, or share the itinerary by link. Travellers can preview it before adopting it. Completed stages are saved on the device so the next visit can start at the next stop.
+
+Select **Bản đồ vệ tinh 2D** before departure to follow the measured route over local imagery. Hold W or the touch accelerator to travel, use S to brake, and press C to switch between a close view and the entire route. All 46 routes support postcards, passport stamps, daily tours and classroom observations in this mode. The 3D cockpit offers the same map option when the renderer cannot start.
+
+For a trip without connectivity, open **Hộ chiếu → Atlas ngoại tuyến** while online and download the roughly 29 MB pack on each device. Wait for the ready message. The pack includes 2D maps, location photos, the printable lesson and field questions. Open the game or a previously received class link on the same browser. Field reports use the bundled FabX circuit during an outage and can be shared once connected. The 3D models, films and street-photo sequences stream separately when online. Offline storage requires HTTPS or localhost.
+
 Choose daylight or golden hour before departure. Sun, scenery reflections and water highlights follow the selected light. C cycles through the chase camera, cockpit and a sightseeing camera on the hood, bow or wing. Each vehicle has its own procedural engine and airflow or spray sounds that respond to driving input.
 
 ## Play locally
 
-From this repository, run the static server and open the printed address in a WebGL 2 browser.
+From this repository, run the static server and open the printed address. The 3D cockpit uses WebGL 2.
 
 ```sh
 python -m http.server 4179 --bind 127.0.0.1 --directory expedition/dist
@@ -27,7 +35,7 @@ Open [the local game](http://127.0.0.1:4179). The game client is buildless. The 
 | Climb or descend in the aircraft | R / F |
 | Look around | Drag the scene |
 | Zoom the exterior camera | Mouse wheel or pinch |
-| Toggle cockpit and chase views | C |
+| Cycle camera views or toggle the 2D route overview | C |
 | Save a postcard | P |
 | Pause, recover the route or leave | Esc |
 
@@ -38,6 +46,8 @@ The touch controls expose steering, throttle, brake and aircraft altitude. **Tr�
 The 12 road drives follow OpenStreetMap geometry. Six cruises traverse coastal or fjord waters. The other 28 routes are flights over real relief. Each scene records its imagery sources, geographic extent and route coordinates. Trees, local surface detail, traffic, water, sky and vehicles are rendered additions. The resolution of the underlying terrain differs by location. [World data and credits](expedition/dist/data-credits.html) · [Photography credits](expedition/dist/credits.html)
 
 The daily three-stop itinerary is computed using FabX processor 323, circuit 24 on X Layer mainnet. The client shows its source block and verifies the returned circuit outputs against a captured netlist. The daily read also works in snapshot mode during an RPC outage. [Contract, netlist and verification details](expedition/docs/tapeout.md)
+
+After changing the client or offline assets, run `node expedition/scripts/offline-pack.mjs` to refresh the pack version. Check the release data with `node expedition/scripts/offline-pack.mjs --check`, `node expedition/scripts/verify-travel.mjs` and `node expedition/scripts/verify-field.mjs` (Node 24+).
 
 At Giza the road passes the three principal pyramids. The Agra flight crosses the gardens and banks past the Taj Mahal. The building meshes use OpenStreetMap footprints and height tags, with representative limestone courses, marble facades and dome profiles. The downloadable source extracts include the OSM object IDs and versions. [Building data and attribution](expedition/dist/data-credits.html)
 

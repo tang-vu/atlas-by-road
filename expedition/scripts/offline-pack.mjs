@@ -1,0 +1,79 @@
+import { createHash } from "node:crypto";
+import { readFile, writeFile } from "node:fs/promises";
+import assert from "node:assert/strict";
+
+const root = new URL("../dist/", import.meta.url);
+const read = (path) => readFile(new URL(path, root));
+const json = async (path) => JSON.parse(await read(path));
+const places = await json("data/places.json");
+const scenes = await json("assets/terrain/scenes.json");
+const photos = await json("data/roadview-index.json");
+const files = new Set([
+  "index.html",
+  "style.css",
+  "field-guide.html",
+  "credits.html",
+  "data-credits.html",
+  "assets/mark.svg",
+  "assets/terrain/scenes.json",
+  "data/places.json",
+  "data/field-notes.json",
+  "data/panoramas.json",
+  "data/roadview-index.json",
+  "data/world.json",
+  ...[
+    "app",
+    "engine-audio",
+    "field",
+    "icons",
+    "maps",
+    "map-drive",
+    "offline",
+    "planner",
+    "tapeout",
+    "tapeout-circuit",
+  ].map((f) => "js/" + f + ".js"),
+  ...["dm", "barlow", "plex"].map((f) => "assets/fonts/" + f + ".ttf"),
+  ...["boat", "car", "plane"].map((f) => "assets/fleet/ingame-" + f + ".webp"),
+  ...Object.values(photos).map((p) => p.cover),
+]);
+for (const p of places) {
+  files.add(p.image);
+  files.add("assets/place-cards/" + p.id + ".webp");
+  files.add(scenes[p.id].texture);
+}
+const hash = createHash("sha256");
+let bytes = 0;
+for (const file of files) {
+  const raw = await read(file);
+  // Make pack identity reproducible in LF and CRLF checkouts.
+  const data = /\.(html|css|js|json|svg)$/.test(file)
+    ? Buffer.from(raw.toString().replaceAll("\r\n", "\n"))
+    : raw;
+  bytes += data.length;
+  hash
+    .update(file + "\0")
+    .update(data)
+    .update("\0");
+}
+const manifest = {
+  version: hash.digest("hex").slice(0, 16),
+  bytes,
+  files: [...files],
+};
+if (process.argv.includes("--check"))
+  assert.deepEqual(await json("data/offline-pack.json"), manifest);
+else
+  await writeFile(
+    new URL("data/offline-pack.json", root),
+    JSON.stringify(manifest) + "\n",
+  );
+console.log(
+  "Offline atlas:",
+  places.length,
+  "routes,",
+  files.size,
+  "files,",
+  bytes,
+  "bytes",
+);
