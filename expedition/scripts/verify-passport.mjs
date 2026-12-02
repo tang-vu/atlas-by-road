@@ -1,0 +1,64 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {createPassportLog,validateRecord,recordChanges,combineRecords} from '../dist/js/passport-log.js';
+import {encodeHunt,encodeRival} from '../dist/js/hunt-codec.js';
+const data=async name=>JSON.parse(await readFile(new URL('../dist/data/'+name+'.json',import.meta.url),'utf8'));
+const [places,voyages,guide]=await Promise.all(['places','voyages','continent-guide'].map(data));
+assert.equal(guide.length,7);
+assert.equal(new Set(guide.map(g=>g.continent)).size,7);
+for (const g of guide) {
+  assert.equal(places.find(p=>p.id===g.starter)?.continent,g.continent);
+  for(const field of ['nameEn','vi','en','sourceTitle'])assert.ok(g[field].trim());
+  assert.equal(new URL(g.sourceUrl).protocol,'https:');
+}
+const db=new Map();
+let full=false;
+const storage={get length(){return db.size},key:i=>[...db.keys()][i],getItem:k=>db.get(k)??null,
+  setItem(k,v){if(full)throw Error('Quota');db.set(k,v)}};
+const log=createPassportLog(storage);
+const time='2026-12-02T00:00:00.000Z', giza={date:time,distance:882};
+const empty=log.capture(places,voyages);
+const ids=['pyramids','petra','mount-fuji'];
+db.set('atlas-road-v1',JSON.stringify({stamps:{pyramids:giza},tours:{'2026-12-02':true},photos:[{image:'local image'}]}));
+db.set('atlas.world-challenge.v1.2026-12-02',JSON.stringify({course:ids,step:1,guesses:[[0,0]]}));
+assert.equal(log.unfinished(places,'vi')[0].url,'challenge.html?lang=vi&date=2026-12-02');
+const title='Đường vòng',hunt=encodeHunt({title,stops:ids.map(id=>({id}))});
+const rival=encodeRival('hunt.'+hunt,[[0,0],[1,1],[2,2]]);
+db.set('atlas.world-challenge.v1.hunt.'+hunt+'.race.'+rival,JSON.stringify({course:ids,step:0,guesses:[[25,49]],lastPlayed:Date.now()}));
+const pending=log.unfinished(places,'en');
+assert.equal(pending.length,2);
+assert.equal(pending[0].title,title);
+assert.equal(new URL(pending[0].url,'https://atlas.test').searchParams.get('rival'),rival);
+log.discover('petra');log.setWish('petra',true);log.stamp('pyramids',giza);
+log.recordLookout(voyages[0].id,voyages[0].stops[0].place,time);
+const original=log.capture(places,voyages);
+assert.deepEqual(original.stamps,[{id:'pyramids',...giza}]);
+assert.deepEqual(original.discoveries,['petra','pyramids']);
+assert.deepEqual(original.wishlist,['petra']);
+assert.deepEqual(original.dailyTours,['2026-12-02']);
+assert.ok(!JSON.stringify(original).includes('local image'));
+assert.ok(!JSON.stringify(original).includes(hunt));
+assert.deepEqual(validateRecord(original,places,voyages),original);
+for (const bad of [{...original,format:'other'},{...original,version:2},{...original,wishlist:['missing']},
+  {...original,stamps:[{id:'pyramids',date:time,distance:-2}]},{...original,dailyTours:['2026-02-30']},
+  {...original,lookouts:[{voyage:'typo',id:'petra',date:time}]}]) assert.throws(()=>validateRecord(bad,places,voyages));
+const next=combineRecords(empty,{...empty,stamps:[{id:'pyramids',date:'2026-12-03T00:00:00.000Z',distance:1000}],wishlist:['iguazu'],discoveries:['iguazu']});
+assert.deepEqual(log.preview(next,places,voyages),{stamps:1,lookouts:0,wishlist:1,discoveries:1,dailyTours:0});
+await log.transfer(next,places,voyages);
+const merged=log.capture(places,voyages);
+assert.deepEqual(merged.stamps,next.stamps);
+assert.equal(merged.wishlist.length,2);
+await log.transfer(next,places,voyages);
+assert.deepEqual(log.capture(places,voyages),merged);
+log.setWish('iguazu',false);
+await log.transfer(next,places,voyages);
+assert.equal(log.wanted('iguazu'),false);
+assert.equal(log.preview(next,places,voyages).wishlist,0);
+const stable=log.capture(places,voyages);
+full=true;
+await assert.rejects(()=>log.transfer({...next,dailyTours:['2025-01-02']},places,voyages));
+assert.deepEqual(log.capture(places,voyages),stable);
+assert.equal(log.setWish('mount-fuji',true),false);
+assert.ok(log.wanted('mount-fuji'));
+assert.equal(recordChanges(empty,original).lookouts,1);
+console.log('Passport verified: seven sourced routes, legacy discoveries, resumable races, durable merge, local removals and quota failure.');

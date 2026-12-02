@@ -1,4 +1,5 @@
 import { encodeStory } from "./planner.js";
+import { passportLog } from "./passport-log.js";
 
 const keyFor = (voyage, stop) => "atlas-voyage-v1/" + voyage.id + "/" + stop.place;
 const progressInMemory = new Set();
@@ -14,8 +15,7 @@ export function createVoyages({ catalog, getPlace, scenes, en, safe, modal, laun
   let active, storageAvailable = true;
   const seen = (v, stop) => {
     const key = keyFor(v, stop);
-    try { return progressInMemory.has(key) || localStorage.getItem(key) !== null; }
-    catch { return progressInMemory.has(key); }
+    return progressInMemory.has(key) || passportLog.sawLookout(v.id,stop.place);
   };
   const count = v => v.stops.filter(s => seen(v, s)).length;
   function href(v) {
@@ -141,7 +141,7 @@ export function createVoyages({ catalog, getPlace, scenes, en, safe, modal, laun
     pause(true);
     const {v, index} = active, key = keyFor(v, v.stops[index]);
     progressInMemory.add(key);
-    try { localStorage.setItem(key, new Date().toISOString()); } catch { storageAvailable = false; }
+    storageAvailable = passportLog.recordLookout(v.id,v.stops[index].place,new Date().toISOString());
     readStop(v, index, true);
   }
   button.onclick = record;

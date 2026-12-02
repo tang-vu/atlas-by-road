@@ -6,6 +6,8 @@ import { createPlanner } from "./planner.js";
 import { createVoyages } from "./voyages.js";
 import { en, tr, localize, continentName, languageLink } from "./explorer-language.js";
 import { offlineAtlas } from "./offline.js";
+import { passportLog } from "./passport-log.js";
+import { createPassportDesk } from "./passport-desk.js";
 const $ = (s) => document.querySelector(s),
   all = (s) => [...document.querySelectorAll(s)];
 const escapeHTML = (s) =>
@@ -71,7 +73,7 @@ let places = [],
   dayRun = null,
   dialogAfter = null;
 let fieldDesk;
-let voyages, sourcePlaces;
+let voyages, sourcePlaces, passportDesk, voyageCatalog=[];
 const usingOfflinePack = () =>
   document.documentElement.hasAttribute("data-offline") ||
   (!navigator.onLine && !!navigator.serviceWorker?.controller);
@@ -85,8 +87,26 @@ try {
 if (!saved.stamps || typeof saved.stamps !== "object") saved.stamps = {};
 if (!Array.isArray(saved.photos)) saved.photos = [];
 if (!saved.tours || typeof saved.tours !== "object") saved.tours = {};
-function persist() {
+function mergeProfile(raw,changedSetting) {
+  let other;
+  try { other=JSON.parse(raw); } catch { return; }
+  if (!other || typeof other!=="object") return;
+  for(const key of ["engine","sound","light"]) {
+    if(key!==changedSetting && Object.hasOwn(other,key)) saved[key]=other[key];
+  }
+  for(const [id,s] of Object.entries(other.stamps||{})) {
+    if(s?.date && (!saved.stamps[id] || saved.stamps[id].date<s.date)) saved.stamps[id]=s;
+  }
+  saved.tours={...other.tours,...saved.tours};
+  const pictures=new Map();
+  for(const p of [...saved.photos,...(Array.isArray(other.photos)?other.photos:[])]) {
+    if(p?.id && typeof p.image==="string") pictures.set(p.id+'/'+(p.date||p.image),p);
+  }
+  saved.photos=[...pictures.values()].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).slice(0,8);
+}
+function persist(changedSetting) {
   try {
+    mergeProfile(localStorage.getItem("atlas-road-v1"),changedSetting);
     localStorage.setItem("atlas-road-v1", JSON.stringify(saved));
     return true;
   } catch {
@@ -333,6 +353,14 @@ function detail(p) {
   };
   update();
   group.append(save);
+  const wish=document.createElement("button");wish.className="outline";wish.id="detail-wish";
+  function paintWish() {
+    const wanted=passportLog.wanted(p.id);
+    wish.textContent=wanted?tr("Đã lưu vào nơi muốn đến","Saved to wishlist"):tr("Lưu để đi sau","Save for later");
+    wish.setAttribute("aria-pressed",String(wanted));
+  }
+  wish.onclick=()=>{const stored=passportLog.setWish(p.id,!passportLog.wanted(p.id));paintWish();if(currentPage==="passport")passport();if(!stored)toast(tr("Đã lưu cho lần mở này.","Saved for this visit."));};
+  paintWish();group.append(wish);
   const itinerary = document.createElement("button");
   itinerary.className = "text-btn";
   itinerary.textContent = tr("Mở lịch trình của tôi","Open my itinerary");
@@ -374,7 +402,7 @@ document.addEventListener("change", (event) => {
   if (event.target.matches("[data-engine]")) {
     saved.engine = event.target.value;
     syncEngine();
-    persist();
+    persist("engine");
     return;
   }
   if (!event.target.matches("[data-light]")) return;
@@ -382,7 +410,7 @@ document.addEventListener("change", (event) => {
   all("[data-light]").forEach((s) => {
     s.value = saved.light;
   });
-  persist();
+  persist("light");
 });
 function tile(p) {
   return (
@@ -451,6 +479,7 @@ async function photoRoad(id) {
             date: new Date().toISOString(),
             distance: Math.round(track.distanceMeters),
           };
+          passportLog.stamp(id,saved.stamps[id]);
           persist();
           if (currentPage === "passport") passport();
         }
@@ -671,7 +700,10 @@ $("#place-search").oninput = renderAtlas;
 $("#atlas-vehicle").onchange = renderAtlas;
 placeClicks($("#atlas-grid"));
 function passport() {
-  const visited = places.filter((p) => saved.stamps[p.id]);
+  const log=passportLog.capture(places,voyageCatalog,saved);
+  const stamps=new Set(log.stamps.map(s=>s.id));
+  const visited = places.filter((p) => stamps.has(p.id));
+  passportDesk?.render(log);
   const post = $("#passport-content");
   post.innerHTML =
     '<div class="passport-summary"><strong>' +
@@ -681,7 +713,7 @@ function passport() {
     "</strong><div><b>Dấu hành trình</b><p>" +
     new Set(visited.map((p) => p.continent)).size +
     tr(" châu lục đã ghé · "," continents visited · ") +
-    Object.keys(saved.tours).length +
+    log.dailyTours.length +
     tr(" hành trình ngày đã hoàn thành"," daily journeys completed") + "</p></div></div>" +
     (voyages?.journal() || "") +
     (visited.length
@@ -729,7 +761,7 @@ all(".sound").forEach(
     (b.onclick = () => {
       saved.sound = !saved.sound;
       paintSound();
-      persist();
+      persist("sound");
       drive?.setSound(saved.sound);
       if (!drive)
         toast(
@@ -860,7 +892,7 @@ async function launch(p, { kind = "free", engine = preferredEngine(kind) } = {})
       $("#use-map").onclick = () => {
         saved.engine = "map";
         syncEngine();
-        persist();
+        persist("engine");
         launch(p, { kind, engine: "map" });
       };
     $("#retry").onclick = () => launch(p, { kind, engine });
@@ -983,7 +1015,8 @@ function finished(distance, seconds) {
     date: new Date().toISOString(),
     distance: Math.round(distance),
   };
-  if (dayRun && dayRun.i === 2) saved.tours[dayRun.date] = true;
+  passportLog.stamp(p.id,saved.stamps[p.id]);
+  if (dayRun && dayRun.i === 2) {saved.tours[dayRun.date] = true;passportLog.completeTour(dayRun.date);}
   persist();
   drive?.pause(true);
   if (fieldDesk?.atFinish()) return;
@@ -1190,6 +1223,16 @@ try {
   ]);
   sourcePlaces = rawPlaces;
   places = en ? rawPlaces.map(p => ({...p, ...englishPlaces[p.id]})) : rawPlaces;
+  voyageCatalog=stories;
+  passportDesk=createPassportDesk({places,voyages:stories,en,safe,openPlace:detail,legacy:()=>saved,modal,closeModal,refresh:passport,toast});
+  $("#continent-passport").setAttribute("aria-label",tr("Hộ chiếu bảy châu lục","Seven-continent passport"));
+  window.addEventListener("storage",event=>{
+    if(event.key==="atlas-road-v1" && event.newValue) {
+      mergeProfile(event.newValue);
+      if(!drive) {paintSound();syncEngine();}
+    }
+    if(currentPage==="passport" && (event.key===null || event.key==="atlas-road-v1" || event.key.startsWith("atlas.passport.v1/") || event.key.startsWith("atlas-voyage-v1/")))passport();
+  });
   scenes = rawScenes; panos = rawPanos; photoRoutes = rawPhotos;
   localize(document.body);
   languageLink();

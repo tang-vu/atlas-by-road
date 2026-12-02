@@ -1,0 +1,65 @@
+[
+  {
+    "continent": "Châu Á",
+    "nameEn": "Asia",
+    "starter": "ha-long-bay",
+    "vi": "Từ trên thuyền, hãy tìm một tháp đá vôi đứng riêng giữa vịnh Hạ Long. Nước biển đã ngập vùng đất thấp quanh các tháp, để lại những hòn đảo vách dựng đứng.",
+    "en": "From the boat, pick out a limestone tower standing alone in Hạ Long Bay. The sea flooded the low ground around these towers, leaving steep-sided islands.",
+    "sourceTitle": "UNEP-WCMC · Ha Long Bay World Heritage Datasheet",
+    "sourceUrl": "https://world-heritage-datasheets.unep-wcmc.org/datasheet/output/site/ha-long-bay/"
+  },
+  {
+    "continent": "Châu Phi",
+    "nameEn": "Africa",
+    "starter": "sossusvlei",
+    "vi": "Từ trên cao, hãy lần theo những sống cát tỏa ra nhiều hướng ở Sossusvlei. Gió đổi hướng vun cát thành những đụn hình sao.",
+    "en": "From the air, trace the dune ridges that branch in several directions near Sossusvlei. Shifting winds pile sand into these star shapes.",
+    "sourceTitle": "NASA Earth Observatory · Tsauchab River and Sossus Vlei Lakebed",
+    "sourceUrl": "https://science.nasa.gov/earth/earth-observatory/tsauchab-river-and-sossus-vlei-lakebed-namibia-42396/"
+  },
+  {
+    "continent": "Châu Âu",
+    "nameEn": "Europe",
+    "starter": "sella-pass",
+    "vi": "Theo con đường qua khoảng trũng phủ cỏ giữa hai khối núi Sella và Sassolungo. Chính lối thấp này nối thung lũng Fassa với thung lũng Gardena.",
+    "en": "Follow the road to the grassy saddle between the Sella and Sassolungo massifs. This dip in the ridgeline connects the Fassa and Gardena valleys.",
+    "sourceTitle": "Visit Trentino · Passo Sella",
+    "sourceUrl": "https://www.visittrentino.info/en/trentino/villages-towns/passo-sella_md_180"
+  },
+  {
+    "continent": "Bắc Mỹ",
+    "nameEn": "North America",
+    "starter": "delicate-arch",
+    "vi": "Trong ảnh Delicate Arch, hãy nhìn khoảng trời giữa hai chân vòm. Khe hở ban đầu hình thành ở mặt tiếp giáp giữa hai lớp đá, rồi rộng dần do xói mòn.",
+    "en": "In the Delicate Arch photograph, look at the patch of sky between the two legs. The opening began where two rock layers meet, then widened through erosion.",
+    "sourceTitle": "US National Park Service · Geodiversity Atlas of Arches National Park",
+    "sourceUrl": "https://www.nps.gov/articles/nps-geodiversity-atlas-arches-national-park-utah.htm"
+  },
+  {
+    "continent": "Nam Mỹ",
+    "nameEn": "South America",
+    "starter": "machu-picchu",
+    "vi": "Hãy tìm những dải đất phẳng xếp tầng trên sườn núi Machu Picchu. Người Inca xây tường đá làm ruộng bậc thang để canh tác ngay trên sườn dốc.",
+    "en": "Look for the narrow, level strips stepping down the ridge at Machu Picchu. The Inca built stone terraces that gave them room to farm the steep slope.",
+    "sourceTitle": "Ministerio de Cultura del Perú · Machupicchu, sector agrícola (PDF)",
+    "sourceUrl": "https://www.machupicchu.gob.pe/documents/2020/5_mayo/Reglamento%20de%20Visita.pdf#page=16"
+  },
+  {
+    "continent": "Châu Đại Dương",
+    "nameEn": "Oceania",
+    "starter": "milford-sound",
+    "vi": "Khi thuyền đi qua Piopiotahi, hãy nhìn hai vách đá dựng lên từ mặt nước. Một sông băng đã khoét thung lũng này thành hình chữ U trước khi nước biển tràn vào.",
+    "en": "As you sail through Piopiotahi, look up at the walls rising straight from the water. A glacier carved this U-shaped valley before the sea filled it.",
+    "sourceTitle": "New Zealand Department of Conservation · Milford Sound/Piopiotahi",
+    "sourceUrl": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/fiordland/places/fiordland-national-park/places-to-go/milford-sound-piopiotahi-area/nature-and-history/"
+  },
+  {
+    "continent": "Nam Cực",
+    "nameEn": "Antarctica",
+    "starter": "lemaire-channel",
+    "vi": "Từ máy bay, hãy lần theo dải nước hẹp giữa đảo Booth và bán đảo Nam Cực. Eo Lemaire kéo dài khoảng 11 km giữa hai bờ này.",
+    "en": "From the cockpit, trace the narrow strip of water between Booth Island and the Antarctic Peninsula. Lemaire Channel runs for about 11 kilometres between those shores.",
+    "sourceTitle": "National Geographic Explorer · Lemaire Channel expedition log",
+    "sourceUrl": "https://world.expeditions.com/expedition-stories/daily-expedition-reports/lemaire-channel-and-neko-harbour-EX-2023-02-22"
+  }
+]

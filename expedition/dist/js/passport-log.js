@@ -1,0 +1,187 @@
+import {validPin,decodeHunt,decodeRival} from './hunt-codec.js';
+import {validTourDate} from './tapeout.js';
+
+const prefix = 'atlas.passport.v1/';
+const importKey = prefix + 'import';
+const format = 'atlas-by-road/passport';
+const blank = () => ({format,version:1,discoveries:[],wishlist:[],stamps:[],lookouts:[],dailyTours:[]});
+const words = list => [...new Set(list)].sort();
+const dateOK = date => typeof date === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(date) &&
+  Number.isFinite(Date.parse(date)) && new Date(date).toISOString() === date;
+const validStamp = s => s && dateOK(s.date) && Number.isSafeInteger(s.distance) && s.distance >= 0 && s.distance <= 50000000;
+const idOf = row => row.voyage ? row.voyage+'/'+row.id : row.id;
+function newest(a,b) {
+  const byId = new Map();
+  for (const row of [...a,...b]) {
+    const id = idOf(row), old = byId.get(id);
+    if (!old || row.date > old.date || (row.date === old.date && row.distance > old.distance)) byId.set(id,row);
+  }
+  return [...byId.values()].sort((x,y) => idOf(x).localeCompare(idOf(y),'en'));
+}
+export function combineRecords(a,b) {
+  return {format,version:1,discoveries:words([...a.discoveries,...b.discoveries]),wishlist:words([...a.wishlist,...b.wishlist]),
+    stamps:newest(a.stamps,b.stamps),lookouts:newest(a.lookouts,b.lookouts),dailyTours:words([...a.dailyTours,...b.dailyTours])};
+}
+export function validateRecord(value,places,voyages) {
+  const ids = new Set(places.map(p=>p.id));
+  const stops = new Set(voyages.flatMap(v=>v.stops.map(s=>v.id+'/'+s.place)));
+  if (!value || value.format !== format || value.version !== 1) throw Error('format');
+  const list = (key,limit,test) => {
+    const rows = value[key];
+    if (!Array.isArray(rows) || rows.length > limit || !rows.every(test)) throw Error('records');
+    return rows;
+  };
+  return combineRecords(blank(),{
+    discoveries:list('discoveries',ids.size,id=>ids.has(id)),wishlist:list('wishlist',ids.size,id=>ids.has(id)),
+    stamps:list('stamps',ids.size,s=>s && ids.has(s.id) && validStamp(s)).map(({id,date,distance})=>({id,date,distance})),
+    lookouts:list('lookouts',stops.size,s=>s && stops.has(s.voyage+'/'+s.id) && dateOK(s.date)).map(({voyage,id,date})=>({voyage,id,date})),
+    dailyTours:list('dailyTours',20000,day=>typeof day === 'string' && validTourDate(day)),
+  });
+}
+export function recordChanges(before,after) {
+  const changed = (a,b) => {
+    const old = new Map(a.map(row=>[idOf(row),row]));
+    return b.filter(row=>{const prior=old.get(idOf(row));return !prior || prior.date !== row.date || prior.distance !== row.distance}).length;
+  };
+  return {discoveries:after.discoveries.length-before.discoveries.length,wishlist:after.wishlist.length-before.wishlist.length,
+    stamps:changed(before.stamps,after.stamps),lookouts:changed(before.lookouts,after.lookouts),dailyTours:after.dailyTours.length-before.dailyTours.length};
+}
+
+export function createPassportLog(storage) {
+  const pending = new Map();
+  function get(key) {
+    if (pending.has(key)) return pending.get(key);
+    try { return storage?.getItem(key) ?? null; } catch { return null; }
+  }
+  function put(key,value) {
+    try { if (!storage) throw Error(); storage.setItem(key,value); pending.delete(key); return true; }
+    catch { pending.set(key,value); return false; }
+  }
+  function read(key) {
+    try { return JSON.parse(get(key)); } catch { return null; }
+  }
+  function keys() {
+    const result = new Set(pending.keys());
+    try { for (let i=0; i<storage.length; i++) result.add(storage.key(i)); } catch { /* Session-only play. */ }
+    return [...result].filter(Boolean);
+  }
+  function archived() { return read(importKey); }
+  function unfinished(places,language) {
+    const games=[];
+    const stem='atlas.world-challenge.v1.';
+    for (const key of keys()) {
+      if (!key.startsWith(stem) || key.includes('.best.')) continue;
+      const state=read(key);
+      if (!state || !Array.isArray(state.guesses) || !state.guesses.length || state.guesses.length>3 ||
+        !state.guesses.every(validPin) || !Number.isInteger(state.step) || state.step<0 || state.step>=3 ||
+        state.step>state.guesses.length || state.guesses.length-state.step>1 ||
+        !Array.isArray(state.course) || state.course.length!==3 || new Set(state.course).size!==3 || !state.course.every(id=>places.some(p=>p.id===id))) continue;
+      const [base,race,extra]=key.slice(stem.length).split('.race.');
+      if (extra!==undefined) continue;
+      const params=new URLSearchParams({lang:language});
+      let title='',day='';
+      if(base.startsWith('hunt.')) {
+        const code=base.slice(5), hunt=decodeHunt(code,places);
+        if(!hunt || hunt.stops.some((s,i)=>s.id!==state.course[i]))continue;
+        title=hunt.title;params.set('hunt',code);
+      } else {
+        if (!validTourDate(base))continue;
+        day=base;params.set('date',day);
+      }
+      if (race!==undefined) {
+        if(!decodeRival(title?base:day+'.'+state.course.join('.'),race))continue;
+        params.set('rival',race);
+        if(state.atlasReference===true && title==='Atlas · H₂O') {
+          params.delete('hunt');params.delete('rival');params.set('demo','waterlines');
+        }
+      } else if(day && Number.isInteger(state.resumeTarget) && state.resumeTarget>=0 && state.resumeTarget<=3000) params.set('target',String(state.resumeTarget));
+      games.push({url:'challenge.html?'+params.toString(),day,title,round:state.step+1,
+        at:Number.isSafeInteger(state.lastPlayed)?state.lastPlayed:Date.parse(day)||0,locked:state.guesses.length>state.step});
+    }
+    return games.sort((a,b)=>b.at-a.at).slice(0,3);
+  }
+  function wanted(id,archive = archived()) {
+    const value = get(prefix+'wish/'+id);
+    return value !== null ? value === '1' : Array.isArray(archive?.wishlist) && archive.wishlist.includes(id);
+  }
+  function discover(id) { return put(prefix+'seen/'+id,'1'); }
+  function stamp(id,value) {
+    const key=prefix+'stamp/'+id, current=read(key);
+    if (validStamp(current) && current.date > value.date) return true;
+    return put(key,JSON.stringify({date:value.date,distance:value.distance}));
+  }
+  function capture(places,voyages,legacy={}, archive = archived()) {
+    const local = blank(), ids = new Set(places.map(p=>p.id));
+    let imported = blank();
+    try { if (archive) imported = validateRecord(archive,places,voyages); } catch { /* Ignore an unreadable local import. */ }
+    const previous = read('atlas-road-v1');
+    for (const profile of [previous,legacy]) {
+      if (!profile || typeof profile !== 'object') continue;
+      for (const [id,s] of Object.entries(profile.stamps || {}))
+        if (ids.has(id) && validStamp(s)) local.stamps.push({id,date:s.date,distance:s.distance});
+      for (const [date,done] of Object.entries(profile.tours || {})) if (done && validTourDate(date)) local.dailyTours.push(date);
+    }
+    const wantedNow = [];
+    for (const id of ids) {
+      if (wanted(id,imported)) wantedNow.push(id);
+      if (get(prefix+'seen/'+id) === '1') local.discoveries.push(id);
+      const s = read(prefix+'stamp/'+id);
+      if (validStamp(s)) local.stamps.push({id,date:s.date,distance:s.distance});
+    }
+    for (const key of keys()) {
+      if (key.startsWith(prefix+'tour/')) {
+        const day=key.slice((prefix+'tour/').length);
+        if (validTourDate(day) && get(key)==='1') local.dailyTours.push(day);
+      }
+      if (!key.startsWith('atlas.world-challenge.v1.')) continue;
+      if (key.includes('.best.')) {
+        const tail=key.split('.best.')[1].split('.');
+        const pins=read(key), course=tail.slice(0,3);
+        if (tail.length===4 && /^(?:0|[1-9]\d{0,3})$/.test(tail[3]) && Number(tail[3])<=3000 &&
+          new Set(course).size===3 && course.every(id=>ids.has(id)) && Array.isArray(pins) && pins.length===3 && pins.every(validPin)) local.discoveries.push(...course);
+        continue;
+      }
+      const run = read(key);
+      if (!Array.isArray(run?.course) || run.course.length !== 3 || new Set(run.course).size !== 3 || !run.course.every(id=>ids.has(id))) continue;
+      const guesses = Array.isArray(run.best) && run.best.length === 3 && run.best.every(validPin) ? run.best : run.guesses;
+      if (Array.isArray(guesses) && guesses.length <= 3 && guesses.every(validPin)) local.discoveries.push(...run.course.slice(0,guesses.length));
+    }
+    for (const v of voyages) for (const s of v.stops) {
+      const date=get('atlas-voyage-v1/'+v.id+'/'+s.place);
+      if (dateOK(date)) local.lookouts.push({voyage:v.id,id:s.place,date});
+    }
+    const result = combineRecords(imported,local);
+    result.wishlist = words(wantedNow);
+    return result;
+  }
+  async function transfer(value,places,voyages) {
+    const file=validateRecord(value,places,voyages);
+    const save = () => {
+      const raw=get(importKey);
+      const old=raw===null ? blank() : validateRecord(JSON.parse(raw),places,voyages);
+      const merged=combineRecords(old,file);
+      if (!storage) throw Error('storage');
+      // A single write keeps the prior passport intact if the device runs out of space.
+      storage.setItem(importKey,JSON.stringify(merged));
+    };
+    if (globalThis.navigator?.locks) await navigator.locks.request(importKey,save);
+    else save();
+  }
+  return {capture,discover,wanted,stamp,transfer,unfinished,
+    preview(file,places,voyages,legacy) {
+      const before=capture(places,voyages,legacy);
+      return recordChanges(before,capture(places,voyages,legacy,combineRecords(before,file)));
+    },
+    setWish:(id,on)=>put(prefix+'wish/'+id,on?'1':'0'),
+    completeTour:day=>put(prefix+'tour/'+day,'1'),
+    recordLookout:(voyage,id,date)=>put('atlas-voyage-v1/'+voyage+'/'+id,date),
+    sawLookout(voyage,id) {
+      if (get('atlas-voyage-v1/'+voyage+'/'+id)!==null) return true;
+      const lookouts=archived()?.lookouts;
+      return Array.isArray(lookouts) && lookouts.some(s=>s?.voyage===voyage && s.id===id);
+    },
+  };
+}
+let local;
+try { local = globalThis.localStorage; } catch { /* Private browsing without storage. */ }
+export const passportLog = createPassportLog(local);

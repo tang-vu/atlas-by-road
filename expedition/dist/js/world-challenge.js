@@ -2,6 +2,7 @@ import {worldMap} from './maps.js';
 import {getDailyTour, tourReceipt, validTourDate} from './tapeout.js';
 import {decodeHunt, decodeRival, encodeHunt, encodeRival, validPin} from './hunt-codec.js';
 import {weekResults} from './challenge-week.js';
+import {passportLog} from './passport-log.js';
 export {validPin} from './hunt-codec.js';
 
 export function distanceKm(pin, target) {
@@ -66,6 +67,7 @@ export function mergeDailyBest(storage, prefix, candidate, score) {
 }
 
 const en = {
+  passport:'My passport',wish:'Save for later',wished:'Saved to wishlist',sessionWish:'Wishlist change kept for this visit.',
   week:'Your seven-day atlas',weekCount:n=>n+' of 7 courses completed on this device. Pick a date to play.',weekOffline:'Pick a UTC date to play.',weekPlay:'Play',weekToday:'Today',
   home:'Atlas home',title:'Where in the world?',intro:'Three photographs from three continents. Where will you put your pin?',
   score:'Score',best:'Daily best',clue:'Field clue',visit:'Explore this place',source:'Read about this place',credits:'Photo credits',
@@ -103,6 +105,7 @@ const en = {
   receipt:'Open the dated route and download its circuit receipt',
 };
 const vi = {
+  passport:'Hộ chiếu của tôi',wish:'Lưu để đi sau',wished:'Đã lưu vào nơi muốn đến',sessionWish:'Thay đổi được giữ trong lần mở này.',
   week:'Bảy ngày khám phá',weekCount:n=>'Bạn đã hoàn thành '+n+'/7 bộ ảnh trên thiết bị này. Chọn một ngày để chơi.',weekOffline:'Chọn một ngày UTC để chơi.',weekPlay:'Chơi',weekToday:'Hôm nay',
   home:'Khởi hành',title:'Nhận diện thế giới',intro:'Ba bức ảnh từ ba châu lục. Bạn sẽ đặt ghim ở đâu?',
   score:'Điểm',best:'Kỷ lục ngày',clue:'Gợi ý thực địa',visit:'Đến địa danh này',source:'Tìm hiểu địa danh',credits:'Nguồn ảnh',
@@ -261,6 +264,8 @@ async function play() {
   const fixed = n => new Intl.NumberFormat(lang,{maximumFractionDigits:2}).format(n);
   const coords = pin => fixed(pin[0]) + '°, ' + fixed(pin[1]) + '°';
   const home = english ? './?lang=en' : './';
+  byId('open-passport').href = home+'#passport';
+  byId('summary-passport').href = home+'#passport';
   const theDay = params.has('date') ? params.get('date') : new Date().toISOString().slice(0,10);
   const huntCode = sample ? encodeHunt({title:'Atlas · H₂O',stops:['ha-long-bay','iguazu','lemaire-channel'].map(id=>({id}))}) : params.get('hunt');
   let hunt = null, rival = null;
@@ -349,6 +354,9 @@ async function play() {
     if (saved) { try { stored = JSON.parse(saved); } catch { /* Start a fresh course. */ } }
   } catch { storageOK = false; }
   let state = restoreProgress(stored,ids);
+  if (Number.isSafeInteger(stored?.lastPlayed)) state.lastPlayed=stored.lastPlayed;
+  if (sample) state.atlasReference=true;
+  if (!rival && target!==null) state.resumeTarget=target;
   let pending = null, map = null, mapStatus = 'loading', hintRound = -1;
   const locked = () => state.step >= 3 || state.guesses.length > state.step;
   const currentPin = () => state.guesses[state.step] || pending;
@@ -382,7 +390,8 @@ async function play() {
     write('friend-score',(rival ? tr.ghostScore : tr.friendScore)(fmt.format(target)));
     write('friend-note',rival ? tr.ghostNote : tr.friendNote); show('friend-benchmark',true);
   }
-  function save() {
+  function save(interacted=false) {
+    if (interacted) state.lastPlayed=Date.now();
     if (storageOK) {
       try {
         state.best = mergeDailyBest(localStorage,bestPrefix,state.best,total);
@@ -472,6 +481,8 @@ async function play() {
     write('map-title',revealed ? tr.resultTitle : tr.mapTitle);
     describeMap();
     if (revealed) {
+      const wanted=passportLog.wanted(p.id);
+      write('wish-place',wanted?tr.wished:tr.wish);byId('wish-place').setAttribute('aria-pressed',String(wanted));
       write('country',info.country); write('landmark',info.name); write('fact',info.fact);
       byId('visit').href = placeUrl(p); byId('source').href = p.article || p.source;
       write('selection',tr.yourPin + ' · ' + coords(pin) + ' | ' + tr.actualPin + ' · ' + coords(actual(p)));
@@ -496,21 +507,29 @@ async function play() {
   };
   byId('confirm').onclick = () => {
     if (locked() || !validPin(pending)) return;
+    passportLog.discover(tour.stops[state.step].id);
     state.guesses.push(pending); pending = null;
     if (state.guesses.length === 3 && (!state.best || total(state.guesses) > total(state.best))) state.best = [...state.guesses];
-    save(); render(); byId('next').focus();
+    save(true); render(); byId('next').focus();
+  };
+  byId('wish-place').onclick = () => {
+    if(state.step>=3 || !locked())return;
+    const id=tour.stops[state.step].id, wanted=!passportLog.wanted(id);
+    const stored=passportLog.setWish(id,wanted);
+    write('wish-place',wanted?tr.wished:tr.wish);byId('wish-place').setAttribute('aria-pressed',String(wanted));
+    if(!stored)write('store-note',tr.sessionWish);
   };
   byId('next').onclick = () => {
     if (state.step >= 3 || !locked()) return;
     state.step++; pending = null;
-    save(); render();
+    save(true); render();
     (state.step === 3 ? byId('finish-title') : byId('map').querySelector('svg') || byId('round')).focus();
   };
   byId('round').tabIndex = -1;
   byId('replay').onclick = () => {
     state = {...state,step:0,guesses:[]}; pending = null;
     show('share-url',false); write('share-note',''); write('postcard-note',''); byId('postcard-reveal').checked = false;
-    save(); render(); byId('round').focus();
+    save(true); render(); byId('round').focus();
   };
   async function copyLink(url, message) {
     try { await navigator.clipboard.writeText(url); show('share-url',false); write('share-note',message); }
