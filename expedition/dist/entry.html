@@ -213,7 +213,7 @@
         try {
           // preload="none" leaves a fresh player with no seekable ranges.
           // Ask the native player to inspect the HTTP source before testing it.
-          if (!bufferedMovie && video.readyState === HTMLMediaElement.HAVE_NOTHING) {
+          if (cue.startTime > 0 && !bufferedMovie && video.readyState === HTMLMediaElement.HAVE_NOTHING) {
             video.preload = "auto";
             video.load();
             await metadata();
