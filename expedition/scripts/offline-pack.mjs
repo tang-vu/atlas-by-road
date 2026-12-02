@@ -121,6 +121,7 @@ for (const p of places) {
   files.add(scenes[p.id].texture);
 }
 const hash = createHash("sha256");
+const assets = {};
 let bytes = 0;
 for (const file of files) {
   const raw = await read(file);
@@ -129,6 +130,7 @@ for (const file of files) {
     ? Buffer.from(raw.toString().replaceAll("\r\n", "\n"))
     : raw;
   bytes += data.length;
+  assets[file] = { bytes:data.length, sha256:createHash("sha256").update(data).digest("hex") };
   hash
     .update(file + "\0")
     .update(data)
@@ -138,6 +140,7 @@ const manifest = {
   version: hash.digest("hex").slice(0, 16),
   bytes,
   files: [...files],
+  assets,
 };
 if (process.argv.includes("--check"))
   assert.deepEqual(await json("data/offline-pack.json"), manifest);

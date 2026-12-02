@@ -4,6 +4,8 @@ export function offlineAtlas(panel) {
   const messages={
     "Đã lưu bản đồ để dùng ngoại tuyến.":"The atlas is saved for offline use.",
     "Đã hủy tải gói.":"Download canceled.",
+    "Đã tạm dừng tải.":"Download paused.",
+    "Đã có phiên bản mới. Hãy tải tiếp để nhận bản mới nhất.":"A newer atlas is available. Resume to get the latest version.",
     "Tải chưa hoàn tất. Kiểm tra kết nối và dung lượng rồi thử lại.":"The download did not finish. Check your connection and storage, then retry.",
     "Đã gỡ gói bản đồ ngoại tuyến.":"Offline atlas removed.",
     "Chưa truy cập được bộ nhớ ngoại tuyến.":"Offline storage is unavailable."
@@ -12,9 +14,11 @@ export function offlineAtlas(panel) {
   const get = panel.querySelector("[data-download]");
   const remove = panel.querySelector("[data-remove]");
   const cancel = panel.querySelector("[data-cancel]");
+  const discard = panel.querySelector("[data-discard]");
   const progress = panel.querySelector("progress");
   get.textContent=t("Tải bản đồ ngoại tuyến","Download offline atlas");
   cancel.textContent=t("Hủy tải","Cancel download");
+  if(discard)discard.textContent=t("Xóa phần tải dở","Discard partial download");
   remove.textContent=t("Gỡ gói đã tải","Remove offline atlas");
   progress.setAttribute("aria-label",t("Đang tải gói ngoại tuyến","Offline download progress"));
   if (
@@ -28,24 +32,42 @@ export function offlineAtlas(panel) {
     get.hidden = true;
     return;
   }
-  let saved = null;
+  let saved = null, pending = null, resumable = false;
+  const mb = new Intl.NumberFormat(en?"en":"vi",{maximumFractionDigits:1});
   function paint(state) {
     if ("pack" in state) saved = state.pack;
-    progress.hidden = cancel.hidden = !state.busy;
+    if ("pending" in state) pending = state.pending;
+    if ("resumable" in state) resumable = state.resumable;
+    const stats = state.stats || pending;
+    progress.hidden = !state.busy && !pending;
+    cancel.hidden = !state.busy;
+    cancel.disabled = !!state.stopping;
+    cancel.textContent = resumable ? t("Tạm dừng","Pause download") : t("Hủy tải","Cancel download");
+    if(discard)discard.hidden = state.busy || !pending;
     get.hidden = !!state.busy;
     remove.hidden = state.busy || !saved;
+    remove.textContent = pending ? t("Gỡ cả hai gói","Remove both downloads") : t("Gỡ gói đã tải","Remove offline atlas");
     progress.value = state.percent || 0;
     get.disabled = false;
-    get.textContent = saved
+    get.textContent = pending ? t("Tải tiếp","Resume download") : saved
       ? t("Kiểm tra bản cập nhật","Check for updates")
       : t("Tải bản đồ ngoại tuyến","Download offline atlas");
     const ready = saved ? t("Gói 46 điểm đến đã sẵn sàng.","All 46 destinations are ready offline.") : "";
-    status.textContent = state.busy
-      ? t("Đang tải bản đồ · ","Downloading atlas · ") + progress.value + "%"
-      : state.message
-        ? (en ? messages[state.message] || state.message : state.message) +
-          (saved && !state.message.startsWith("Đã lưu") ? " " + ready : "")
-        : ready;
+    const parts=[];
+    if(state.busy){
+      parts.push(state.stopping ? t("Đang tạm dừng…","Pausing…") : t("Đang tải bản đồ","Downloading atlas"));
+      if(!stats)parts.push(progress.value+"%");
+    }else if(state.message){
+      parts.push(en ? messages[state.message] || state.message : state.message);
+    }
+    if(stats && (state.busy || pending)){
+      parts.push(t("Đã lưu "+stats.files+"/"+stats.totalFiles+" tệp","Saved "+stats.files+" of "+stats.totalFiles+" files")+
+        " · "+mb.format(stats.bytes/1e6)+" / "+mb.format(stats.totalBytes/1e6)+" MB.");
+    }
+    if(saved && (state.busy || pending)){
+      parts.push(t("Bản đồ đã tải vẫn chơi được.","Your installed atlas is still playable."));
+    }else if(saved && !state.message?.startsWith("Đã lưu"))parts.push(ready);
+    status.textContent = parts.join(" ");
   }
   function send(worker, command) {
     return new Promise((resolve) => {
@@ -92,7 +114,8 @@ export function offlineAtlas(panel) {
     status.textContent = t("Đang kiểm tra gói bản đồ…","Checking the offline atlas…");
     command("install");
   };
-  cancel.onclick = () => command("cancel");
+  cancel.onclick = () => command(resumable?"pause":"cancel");
+  if(discard)discard.onclick = () => command("discard");
   remove.onclick = () => command("remove");
   command("status");
 }

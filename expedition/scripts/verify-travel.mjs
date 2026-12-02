@@ -47,7 +47,7 @@ const worker = {
   URL, Response, Headers,
   fetch: async () => { throw Error("Offline"); },
   caches: { match: async key => {
-    if (key === scope + "offline-pack-state") return Response.json({ name: "saved" });
+    if (key === scope + "offline-pack-state") return Response.json({ name: "atlas-road-offline/" + scope + "/pack-saved" });
     const path = typeof key === "string" && key.slice(scope.length);
     if (!offlineHTML.has(path)) return undefined;
     const page = new Response("<html><title>" + path + "</title></html>");

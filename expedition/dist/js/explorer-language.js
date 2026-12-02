@@ -36,7 +36,7 @@ const labels = {
   "Lái đến cuối một tuyến để đóng dấu địa danh vào hộ chiếu trên thiết bị này.":"Reach the end of a full route to collect its stamp on this device.",
   "Chọn hành trình":"Choose a journey","Điểm đã đến":"Places visited","Dấu hành trình":"Passport stamps",
   "Bưu thiếp đã chụp":"Your postcards","Tải bản đồ ngoại tuyến":"Download offline atlas","Hủy tải":"Cancel download","Gỡ gói đã tải":"Remove download",
-  "Lưu bản đồ vệ tinh 2D, ảnh và phiếu thực địa của 46 điểm đến trên thiết bị này. Gói tải khoảng 29 MB.":"Save satellite routes, photos, voyages and the daily challenge for all 46 places on this device. About 30 MB.",
+  "Khám phá 46 điểm đến trên bản đồ vệ tinh, xem ảnh và chơi thử thách hằng ngày khi mất mạng. Gói tải khoảng 30 MB.":"Explore 46 destinations on the satellite map, view photos and play the daily challenge offline. About 30 MB.",
   "Đang đọc mạch FabX số 24…":"Reading FabX circuit 24…","Hành trình hôm nay":"Today’s itinerary",
   "Đã đọc trực tiếp trên X Layer":"Read live on X Layer","Đang dùng bản lưu mạch đã xác minh":"Replayed the saved circuit",
   "Cầm lái chặng đầu":"Drive the first leg","Tải ảnh":"Download image","BƯU THIẾP":"POSTCARD",
