@@ -20,6 +20,7 @@ const files = new Set([
   "credits.html",
   "data-credits.html",
   "assets/mark.svg",
+  "assets/verify-decision.mjs",
   "assets/terrain/scenes.json",
   "data/places.json",
   "data/field-notes.json",

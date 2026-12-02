@@ -71,6 +71,15 @@
         object-fit: contain;
       }
       .entry-caption { justify-content: space-between; padding-top: 8px; font-size: .875rem; color: #c6cec3; }
+      .entry .demo-chapters { margin-top: 12px; padding: 0; border: 1px solid var(--edge); border-radius: 8px; }
+      .demo-chapters summary { padding: .75rem 1rem; }
+      .chapter-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0 .4rem .4rem; }
+      .chapter-list button { display: flex; align-items: baseline; gap: .55rem; padding: .65rem; min-height: 44px; border-radius: .3rem; text-align: left; line-height: 1.3; }
+      .chapter-list button:hover, .chapter-list button:focus-visible { background: #263128; }
+      .chapter-list time { color: var(--lime); font: .8rem var(--mono); }
+      #chapter-status { margin: .4rem 0 0; font-size: .9rem; }
+      #chapter-status:empty { display: none; }
+      .entry .mission-hint { font-size: .95rem; }
       .entry-section { grid-template-columns: minmax(0, .6fr) minmax(0, 1.4fr); }
       .entry-copy > :first-child { margin-top: 0; }
       .entry-copy > :last-child { margin-bottom: 0; }
@@ -91,6 +100,7 @@
         .entry-network { display: block; }
         .entry-network dd { margin: 2px 0 10px; }
       }
+      @media (max-width: 450px) { .chapter-list { grid-template-columns: 1fr; } }
     </style>
   </head>
   <body>
@@ -103,20 +113,26 @@
       <section class="entry-hero" aria-labelledby="entry-title">
         <div>
           <h1 id="entry-title">Take your class to Hạ Long Bay.</h1>
-          <p>Give each pair a boat, a 70-metre survey and one question about the rock towers. The class can compare answers before the lesson ends.</p>
+          <p>Which rock forms the towers around your boat? Only three of eight example reports identified limestone. Check the teacher’s decision or take the 70-metre survey yourself.</p>
           <div class="entry-actions">
-            <a class="primary" href="./?field=ha-long-bay&amp;group=DEMO">Try the student mission</a>
-            <a class="outline" href="./?classroom=sample">View a sample class</a>
+            <a class="primary" href="./#decision=1.sample.ha-long-bay.5.3.0.75.review">Check the class decision</a>
+            <a class="outline" href="./?field=ha-long-bay&amp;group=DEMO">Try the student mission</a>
           </div>
+          <p class="mission-hint"><a href="./?classroom=sample">Compare the pairs’ first and final answers</a></p>
         </div>
         <figure>
-          <video controls playsinline preload="metadata" poster="assets/places/ha-long-bay.webp" aria-label="Narrated Atlas by Road demo">
+          <video id="demo" controls playsinline preload="none" poster="assets/places/ha-long-bay.webp" aria-label="Narrated Atlas by Road demo">
             <source src="assets/demo.mp4" type="video/mp4" />
             <track kind="captions" srclang="en" label="English" src="assets/demo-en.vtt" />
+            <track id="chapter-track" kind="chapters" srclang="en" label="Demo chapters" src="assets/demo-chapters.vtt" />
           </video>
-          <figcaption class="entry-caption">
-            <span>Browser demo · English narration and captions</span>
-            <a href="assets/demo.mp4" download>Download video</a>
+          <figcaption>
+            <div class="entry-caption"><span>2:44 · English narration and captions</span><a href="assets/demo.mp4" download>Download video</a></div>
+            <details id="chapter-menu" class="demo-chapters" hidden>
+              <summary>Jump to a scene</summary>
+              <div id="chapter-list" class="chapter-list"></div>
+            </details>
+            <p id="chapter-status" role="status"></p>
           </figcaption>
         </figure>
       </section>
@@ -126,7 +142,7 @@
         <div class="entry-copy">
           <ol>
             <li><strong>Assign a route.</strong> Open the teacher desk, pick a destination and send one group link through the class chat. A driver and an observer share a device. The activity and worksheet are in Vietnamese.</li>
-            <li><strong>Gather evidence.</strong> At Hạ Long, select <b lang="vi">Bắt đầu khảo sát</b>. Hold W or the touch accelerator to travel. <b lang="vi">Trợ lái</b> follows the route. Open the observation sheet when it unlocks, examine the photograph and identify the rock. The answer includes an explanation and its source.</li>
+            <li><strong>Survey 70 metres.</strong> A pair can make a prediction before choosing <b lang="vi">Bắt đầu khảo sát</b> (start). Hold W or the touch accelerator to travel. <b lang="vi">Trợ lái</b> follows the route. When the sheet unlocks, inspect the photograph and give a final answer. Driving options include <b lang="vi">Bản đồ vệ tinh 2D</b> (satellite map).</li>
             <li><strong>Collect and decide.</strong> Students show a QR code on their screens. The teacher scans the codes in sequence or selects several QR images, checks the import preview and saves the reports together. The camera and image reader run on the device. The sample class uses illustrative responses.</li>
           </ol>
           <p>All 46 routes work on the 2D satellite map. For a lesson with unreliable internet, download the offline atlas on each device before class. Teacher and learners can exchange report QR codes while offline.</p>
@@ -145,7 +161,12 @@
         <div class="entry-copy">
           <h3>Should this class revisit the rock towers?</h3>
           <p>Three of eight sample reports identified limestone. At a teacher-selected target of 75%, six correct reports are needed. FabX comparator circuit 81 returns “less than”. A colleague can independently reproduce this decision from the aggregate counts. The teacher chooses the instructional target and decides how to teach the next lesson.</p>
-          <p><a href="./#decision=1.sample.ha-long-bay.5.3.0.75.review">Reproduce the class decision and change the target</a></p>
+          <div class="entry-links"><a href="./#decision=1.sample.ha-long-bay.5.3.0.75.review">Open the worked decision</a><a href="assets/verify-decision.mjs" download>Download the independent verifier (.mjs)</a></div>
+          <p>Change the target under <b lang="vi">Ngưỡng giáo viên chọn</b>. Select <b lang="vi">Tải dữ liệu kiểm chứng</b> to download the receipt. From the folder containing both downloads, use Node.js 22 or later to check the result and its source block.</p>
+          <p><code>node verify-decision.mjs atlas-quyet-dinh-ha-long-bay.json</code></p>
+          <p>For a fixed reference, download the <a href="assets/ha-long-decision.json" download>Hạ Long sample receipt</a> and run <code>node verify-decision.mjs ha-long-decision.json</code>. Its eight example votes were evaluated on X Layer at <a href="https://www.oklink.com/x-layer/evm/block/77445397">block 77,445,397</a>.</p>
+          <h3>How many pairs changed their answer?</h3>
+          <p>Six illustrative reports include both answers. Two pairs changed from incorrect to correct and one changed from correct to incorrect. Correct answers went from 2/6 before the survey to 3/6 afterwards. The two reports without a first answer appear only in the final class tally. <a href="./?classroom=sample">Inspect the paired responses</a></p>
           <h3>Which three places will the class visit today?</h3>
           <p>Open the daily tour, inspect its three input/output pairs and copy the dated link into another browser. The UTC date supplies three inputs to FabX circuit 24. Its outputs select three stops on different continents from the same atlas release.</p>
           <div class="entry-links"><a href="./?tour=daily">Open today’s tour</a><a href="./?tour=2026-12-02&amp;receipt=v1.e200.b500.d400.twelve-apostles.mont-saint-michel.table-mountain">Verify the December 2 example</a></div>
@@ -167,7 +188,8 @@
         <h2 id="pilot-title">Would a teacher assign a second trip?</h2>
         <div class="entry-copy">
           <p>Our first experiment is to invite six Vietnamese geography teachers through subject-teacher groups to try the free Hạ Long lesson. Each teacher can record how many pairs were invited and how long preparation took, import the returned reports, add feedback and record a second assignment. Teachers can review the aggregate figures and voluntarily submit them to the project's private inbox. Classroom reports stay on their device. Reports count submitted attempts, so a teacher checks that each pair sends one.</p>
-          <p>We propose selling curriculum-aligned regional units to school geography departments. A unit would include a sequence of field missions, local-guide narration and discussion material that teachers can reuse across classes. After a second assignment, we would ask the department head whether they would buy the next unit and offer a paid trial. Willingness to pay and pricing remain untested.</p>
+          <p>Try the free <a href="landforms-unit.html">Hạ Long and Mount Fuji lesson unit</a>. Our research offer asks whether a geography department would budget <strong>300,000 VND</strong> for three two-lesson units for one school year. The survey records interest. Pricing and willingness to pay are still hypotheses.</p>
+          <a href="https://atlas-teacher-feedback.tang-vu.chatgpt.site/?offer=geo3-v1">Review the offer and answer the budget survey</a>
         </div>
       </section>
 
@@ -184,5 +206,95 @@
         </div>
       </section>
     </main>
+    <script type="module">
+      const video = document.querySelector("#demo");
+      const track = document.querySelector("#chapter-track");
+      const list = document.querySelector("#chapter-list");
+      const status = document.querySelector("#chapter-status");
+      const movie = video.querySelector("source").src;
+      let selected = 0;
+      let bufferedMovie;
+
+      function metadata() {
+        if (video.readyState >= HTMLMediaElement.HAVE_METADATA) return Promise.resolve();
+        if (video.error) return Promise.reject(video.error);
+        return new Promise((resolve, reject) => {
+          const events = new AbortController();
+          video.addEventListener("loadedmetadata", () => { events.abort(); resolve(); }, { signal: events.signal });
+          video.addEventListener("error", () => { events.abort(); reject(video.error); }, { signal: events.signal });
+        });
+      }
+
+      function seekable(time) {
+        for (let i = 0; i < video.seekable.length; i++) {
+          if (time >= video.seekable.start(i) && time <= video.seekable.end(i)) return true;
+        }
+        return false;
+      }
+
+      async function bufferForSeeking() {
+        // A static host can return the whole MP4 to range requests. Such streams
+        // play from the beginning but expose no seekable range in some browsers.
+        const response = await fetch(movie);
+        if (!response.ok) throw new Error("Video unavailable");
+        const url = URL.createObjectURL(await response.blob());
+        video.src = url;
+        video.load();
+        try {
+          await metadata();
+        } catch (error) {
+          video.removeAttribute("src");
+          video.load();
+          URL.revokeObjectURL(url);
+          throw error;
+        }
+      }
+
+      async function playScene(cue) {
+        const request = ++selected;
+        video.pause();
+        document.querySelector("#chapter-menu").open = false;
+        video.focus({ preventScroll: true });
+        video.scrollIntoView({ block: "nearest" });
+        status.textContent = "Opening " + cue.text + "…";
+        try {
+          if (bufferedMovie || (cue.startTime > 0 && !seekable(cue.startTime))) {
+            status.textContent = "Loading the video for chapter playback…";
+            bufferedMovie ??= bufferForSeeking().catch(error => { bufferedMovie = null; throw error; });
+            await bufferedMovie;
+          }
+          if (request !== selected) return;
+          video.currentTime = cue.startTime;
+          try {
+            await video.play();
+            if (request === selected) status.textContent = "";
+          } catch {
+            if (request === selected) status.textContent = "Scene selected. Press Play in the video.";
+          }
+        } catch {
+          if (request === selected) status.textContent = "Couldn’t open this scene. Try again or download the video.";
+        }
+      }
+
+      function showChapters() {
+        if (list.children.length || !track.track.cues?.length) return;
+        for (const cue of track.track.cues) {
+          const button = document.createElement("button");
+          const time = document.createElement("time");
+          const seconds = Math.round(cue.startTime);
+          time.dateTime = "PT" + cue.startTime + "S";
+          time.textContent = Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
+          button.type = "button";
+          button.setAttribute("aria-label", "Play at " + time.textContent + " · " + cue.text);
+          button.append(time, document.createTextNode(cue.text));
+          button.addEventListener("click", () => playScene(cue));
+          list.append(button);
+        }
+        document.querySelector("#chapter-menu").hidden = false;
+      }
+      track.addEventListener("load", showChapters);
+      track.track.mode = "hidden";
+      showChapters();
+    </script>
   </body>
 </html>

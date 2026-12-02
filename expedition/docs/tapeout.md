@@ -68,6 +68,20 @@ The sample's 3 correct versus 6 required packs as `0xeb` and yields `0x01`. A li
 cast call 0x87bfca3494aa228ff589ab9b642143a5e8c8f9a6 'eval(uint256,bytes)(bytes)' 81 0xeb --block 77442376 --rpc-url https://rpc.xlayer.tech
 ```
 
+#### Check a downloaded decision independently
+
+Open a class decision, choose **Tải dữ liệu kiểm chứng**, and save the JSON next to the [standalone Node verifier](../dist/assets/verify-decision.mjs). Node 22 or later runs it without installing packages. [Download the verifier from the game](https://atlas-by-road-expeditions.tang-vu.chatgpt.site/assets/verify-decision.mjs)
+
+```sh
+node verify-decision.mjs atlas-quyet-dinh-ha-long-bay.json
+```
+
+The verifier independently calculates the correct count from the three vote counts and the v1 answer key. The key is embedded in the script so a different answer in a receipt cannot change the calculation. Its source is the released UTF-8 field notes, SHA-256 `9caa16126d186ab6bc9e382d9d389a806fbd2ef608a0a7fa33dc6a610a6d1dab` after normalising line endings to LF. The group label (`sample` or `class`), votes, target and original RPC label are supplied by the sender. A consistent receipt can reproduce a teaching decision without establishing who submitted the votes or whether a class attended. [Released field notes](https://atlas-by-road-expeditions.tang-vu.chatgpt.site/data/field-notes.json)
+
+For a live receipt, the verifier checks the canonical hash at its recorded block number. It reads the factory registration, circuit dimensions, netlist and every reconstructed comparator call using that exact hash. A later matching block does not satisfy this check. A snapshot receipt is always labelled as a replay, even when an RPC corroborates its historical anchor.
+
+Exit code **0** means the check matched at the level printed. **1** means the file, its arithmetic, contract metadata or chain evidence failed validation. **2** means the network check was inconclusive, for example because a provider pruned that block's state. Supply `--rpc <archive-RPC-URL>` to use an X Layer endpoint that supports hash-pinned historical calls. With `--offline`, a matching snapshot returns 0 and a live receipt returns 2.
+
 From the repository root, run `node expedition/scripts/verify-field.mjs` with Node 24 or later. The check covers every destination's field note, all 2,501 accepted pairs of point values in the captured circuit and a daily tour during a simulated RPC outage.
 
 Live mode requires matching processor registration and ABI-encoded answers from a public RPC. The browser compares each answer to a local replay of the 980-byte netlist. The proof exposes the responding RPC, block hash, processor, calldata and returned bytes. Daily reads send the date-derived vectors. A field-score read sends the two awarded point values and a zero carry input. Both use the same public contract addresses.

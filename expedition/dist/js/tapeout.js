@@ -79,9 +79,10 @@ async function readCircuit(url, inputs, expected, signal, chip) {
     throw new Error('Unrecognized X Layer response');
   }
   const factoryCall = { to: FACTORY, data: '0x4bc7cbbd' + abiWord(PROCESSOR_INDEX) };
+  const pin = { blockHash: head.hash, requireCanonical: true };
   const calls = [
-    ['eth_call', [factoryCall, head.number]],
-    ...inputs.map(input => ['eth_call', [evalCall(input, chip), head.number]])
+    ['eth_call', [factoryCall, pin]],
+    ...inputs.map(input => ['eth_call', [evalCall(input, chip), pin]])
   ];
   const batches = [];
   for (let i = 0; i < calls.length; i += 3) batches.push(rpcBatch(url, calls.slice(i, i + 3), signal));

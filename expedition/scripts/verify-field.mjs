@@ -5,6 +5,7 @@ import { parseDecision, decisionFragment } from "../dist/js/field-decision.js";
 import { pilotEvidence } from "../dist/js/field-pilot.js";
 import {
   groupPrefix,
+  pairedAnswers,
   parseAssignment,
   parseReport,
   reportPrefix,
@@ -181,6 +182,19 @@ assert.deepEqual(evidence.localLedger, {
 assert.equal(evidence.teacherInput.preparationMinutes, 0);
 assert.equal(pilotEvidence(initialLesson, null, [], null).localLedger.followUp, null);
 assert.equal(pilotEvidence(initialLesson, followUp, [], null).localLedger.followUp.savedAttempts, 0);
+const sampleRows = [".0.1", ".0.0", ".1.0", ".0.0", ".1.0", ".1.1"].map((answers, i) =>
+  parse("2.ha-long-bay.LOP7.FFFFFFFFF" + i + ".70" + answers));
+const combined = [...sampleRows, parse(raws[0]), parse(raws[1])];
+const transitions = { pairedAttempts: 6, initiallyCorrect: 2, finallyCorrect: 3, correctedAttempts: 2, lostCorrectAttempts: 1 };
+assert.deepEqual(pairedAnswers(combined, notes), transitions);
+assert.equal(pairedAnswers(raws.map(parse), notes).pairedAttempts, 0);
+assert.deepEqual(pilotEvidence(initialLesson, null, [...combined, returned], null, notes).localLedger.firstTrip,
+  { destination: "ha-long-bay", savedAttempts: 8, paired: transitions });
+const conflictingPair = reviewReports([link(sampleRows[0].raw), link(sampleRows[0].raw.slice(0, -1) + "2")].join("\n"), parse, storage);
+assert.equal(conflictingPair.ready.length, 0);
+assert.deepEqual(conflictingPair.issues.map(issue => issue.line), [1, 2]);
+for (const invalid of [sampleRows[0].raw.slice(0, -2), sampleRows[0].raw + ".0", sampleRows[0].raw.slice(0, -1) + "3", raws[0] + ".1"])
+  assert.equal(parse(invalid), null);
 assert.ok(!JSON.stringify(evidence).includes(returned.id) && !JSON.stringify(evidence).includes("LOP7"));
 console.log(
   `Verified ${places.length} field notes, 2,501 scores, a three-continent tour and a 100-report ledger import.`,

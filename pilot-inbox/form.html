@@ -35,6 +35,10 @@
     .notice { border-left: 3px solid #c7f36c; background: #202920; padding: .8rem 1rem; margin: 1rem 0; }
     #status:empty { display: none; }
     .confirm { margin-top: .8rem; padding: .9rem; border: 1px solid #8a8573; border-radius: .4rem; }
+    .optional { margin-block: 1rem; padding: .6rem .85rem; border: 1px solid #60705c; border-radius: .4rem; }
+    .optional summary { padding: .2rem 0; font-weight: 650; cursor: pointer; }
+    .optional summary:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
+    .optional[open] summary { margin-bottom: .55rem; }
     @media (prefers-color-scheme: light) {
       :root { color-scheme: light; color: #1d281e; background: #f7f9f5; }
       a { color: #315921; } .intro, .hint { color: #435340; }
@@ -69,6 +73,15 @@
           <label class="control">Số lượt trả bài ở buổi đầu <input type="number" name="firstAttempts" min="0" max="999999" step="1" inputmode="numeric"></label>
           <label class="control">Số phút chuẩn bị thực tế <input type="number" name="preparationMinutes" min="0" max="1440" step="1" inputmode="numeric"></label>
         </div>
+        <details class="optional" id="paired-fields">
+          <summary>Đổi đáp án trong cùng một lượt · tùy chọn</summary>
+          <p class="hint">Chỉ đếm lượt có cả dự đoán ban đầu và đáp án cuối ở chuyến đầu. Điền cả ba ô nếu có số liệu. Ghi 0 khi đã đếm và không có lượt nào. Các số này mô tả việc đổi đáp án trong một lượt. Muốn kết luận hoạt động đã giúp học sinh tiến bộ, cần một đánh giá riêng.</p>
+          <div class="grid">
+            <label class="control">Lượt có đủ hai câu trả lời <input type="number" name="pairedAttempts" min="0" max="999999" step="1" inputmode="numeric"></label>
+            <label class="control">Lượt đổi từ sai sang đúng <input type="number" name="correctedAttempts" min="0" max="999999" step="1" inputmode="numeric"></label>
+            <label class="control">Lượt đổi từ đúng sang sai <input type="number" name="lostCorrectAttempts" min="0" max="999999" step="1" inputmode="numeric"></label>
+          </div>
+        </details>
         <label class="control">Tình trạng chuyến thứ hai
           <select name="followStatus">
             <option value="unknown">Chưa cung cấp</option>
@@ -95,6 +108,18 @@
           <select name="packInterest"><option value="unasked">Chưa trao đổi</option><option value="free">Chỉ cần các chuyến miễn phí</option><option value="preview">Muốn xem thử một bộ học liệu</option><option value="budget">Muốn trao đổi ngân sách với nhà trường</option></select>
         </label>
       </fieldset>
+      <details id="pack-offer" class="optional">
+        <summary>Khảo sát mức giá bộ ba chuyên đề · tùy chọn</summary>
+        <p><strong>300.000 đồng trọn bộ cho một tổ Địa lí trong một năm học.</strong> Atlas đề xuất ba chuyên đề. Mỗi chuyên đề có hai buổi học, kế hoạch cho giáo viên, phiếu học sinh để in và hướng dẫn chấm.</p>
+        <p><a href="https://atlas-by-road-expeditions.tang-vu.chatgpt.site/landforms-unit.html" target="_blank" rel="noopener noreferrer">Chuyên đề Hạ Long và Phú Sĩ</a> đã mở miễn phí. Hai chuyên đề còn lại đang ở bước kế hoạch. Các tài nguyên miễn phí hiện có vẫn mở như trước.</p>
+        <label class="control">Với mức giá và phạm vi này, thầy cô sẽ chọn phương án nào?
+          <select name="offerDecision"><option value="unasked">Bỏ qua câu hỏi này</option><option value="decline">Tôi sẽ không chọn mua ở mức giá này</option><option value="need_sample">Tôi muốn xem thêm chuyên đề mẫu trước khi quyết định</option><option value="seek_approval">Tôi sẽ xin ý kiến người duyệt ngân sách</option><option value="would_buy">Tôi sẽ chọn mua nếu đủ ba chuyên đề như mô tả</option></select>
+        </label>
+        <label class="control">Vai trò của thầy cô trong quyết định mua học liệu
+          <select name="buyerRole"><option value="unanswered">Bỏ qua câu hỏi này</option><option value="teacher">Giáo viên sử dụng học liệu</option><option value="department">Đại diện tổ chuyên môn đề xuất học liệu</option><option value="budget_holder">Người có quyền duyệt ngân sách</option><option value="other">Vai trò khác</option></select>
+        </label>
+        <p class="hint">Đây là câu hỏi về một mức giá đề xuất. Phản hồi không tạo đơn hàng, không thu tiền và không ràng buộc mua.</p>
+      </details>
       <div class="section">
         <p>Nhóm Atlas nhận các lựa chọn và số liệu tổng hợp trên phiếu. Phiếu không hỏi tên, email, tên trường hoặc thông tin từng học sinh. Trình duyệt lưu một mã riêng để thầy cô quay lại sửa hoặc rút phản hồi trên thiết bị này.</p>
         <label class="choice"><input type="checkbox" name="consent" required> Tôi đã xem nội dung trên và đồng ý gửi phản hồi này cho nhóm Atlas để đánh giá đợt dạy thử.</label>
@@ -176,6 +201,8 @@
     const $ = selector => document.querySelector(selector);
     const form = $("#feedback");
     const fields = form.elements;
+    const offerRequested = new URLSearchParams(location.search).get("offer") === "geo3-v1";
+    if (offerRequested) form.prepend($("#pack-offer"));
     const recordPrefix = "atlas-inbox-feedback-v1:";
     const activeKey = "atlas-inbox-active-v1";
     const validToken = value => typeof value === "string" && /^[a-f0-9]{64}$/.test(value);
@@ -184,7 +211,8 @@
     const empty = {
       experience: "", firstPlace: null, firstAttempts: null, followPlace: null, followStatus: "unknown",
       followAttempts: null, invitedPairs: null, preparationMinutes: null, repeatIntent: "undecided",
-      adjustment: "unanswered", packInterest: "unasked",
+      adjustment: "unanswered", packInterest: "unasked", offerDecision: "unasked", buyerRole: "unanswered",
+      pairedAttempts: null, correctedAttempts: null, lostCorrectAttempts: null,
     };
     let token, busy = false, storage, deferredLink = null;
     try {
@@ -222,7 +250,21 @@
       $("#class-fields").hidden = $("#class-fields").disabled = !inClass;
       $("#next-place").hidden = fields.followPlace.disabled = !inClass || !["created", "returned"].includes(follow);
       $("#next-count").hidden = fields.followAttempts.disabled = !inClass || follow !== "returned";
+      validatePaired();
     }
+    function validatePaired() {
+      const {pairedAttempts: paired, correctedAttempts: corrected, lostCorrectAttempts: lost} = fields;
+      for (const field of [paired, corrected, lost]) field.setCustomValidity("");
+      if (fields.experience.value !== "class" || [paired, corrected, lost].every(field => field.value === "")) return;
+      for (const field of [paired, corrected, lost]) {
+        if (field.value === "") field.setCustomValidity("Hãy điền cả ba số liệu hoặc để trống cả ba ô.");
+      }
+      if (corrected.valueAsNumber + lost.valueAsNumber > paired.valueAsNumber)
+        paired.setCustomValidity("Hai nhóm đổi đáp án cộng lại không thể vượt số lượt có đủ hai câu trả lời.");
+      else if (paired.valueAsNumber > fields.firstAttempts.valueAsNumber)
+        paired.setCustomValidity("Số lượt có đủ hai câu trả lời không thể vượt số lượt trả bài ở chuyến đầu.");
+    }
+    form.addEventListener("input", validatePaired);
     function readValues() {
       const values = { ...empty };
       const raw = new FormData(form);
@@ -272,6 +314,9 @@
       }
       fields.consent.checked = false;
       adaptFields();
+      $("#paired-fields").open = ["pairedAttempts", "correctedAttempts", "lostCorrectAttempts"].some(key => fields[key].value !== "");
+      $("#pack-offer").open = offerRequested ||
+        fields.offerDecision.value !== "unasked" || fields.buyerRole.value !== "unanswered";
       remember(stored?.state || "draft", values);
       controls();
       withdrawConfirm(false);

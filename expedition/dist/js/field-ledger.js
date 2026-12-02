@@ -15,11 +15,11 @@ export const surveyTarget = (scene) => targets[scene.vehicle];
 export function parseReport(raw, catalog, scenes) {
   if (typeof raw !== "string" || raw.length > 120) return null;
   const parts = raw.split(".");
-  const [version, place, group, id, meters, answer] = parts;
+  const [version, place, group, id, meters, answer, prediction] = parts;
   const p = catalog.get(place);
   if (
-    parts.length !== 6 ||
-    version !== "1" ||
+    !((version === "1" && parts.length === 6) ||
+      (version === "2" && parts.length === 7 && /^[012]$/.test(prediction))) ||
     !p ||
     !groupPattern.test(group) ||
     !/^[0-9A-F]{10}$/.test(id) ||
@@ -28,7 +28,8 @@ export function parseReport(raw, catalog, scenes) {
     !/^[012]$/.test(answer)
   )
     return null;
-  return { raw, p, group, id, manual: Number(meters), answer: Number(answer) };
+  return { raw, p, group, id, manual: Number(meters), answer: Number(answer),
+    prediction: version === "2" ? Number(prediction) : null };
 }
 
 const reportKey = (r) => reportPrefix + r.group + "-" + r.id;
@@ -121,6 +122,23 @@ export async function saveReports(text, parse, storage, filter = "") {
   };
   const locks = globalThis.navigator?.locks;
   return locks ? locks.request(reportPrefix, write) : write();
+}
+
+export function pairedAnswers(rows, bank) {
+  const result = { pairedAttempts: 0, initiallyCorrect: 0, finallyCorrect: 0,
+    correctedAttempts: 0, lostCorrectAttempts: 0 };
+  for (const row of rows) {
+    if (row.prediction == null) continue;
+    const answer = bank[row.p.id].answer;
+    const before = row.prediction === answer;
+    const after = row.answer === answer;
+    result.pairedAttempts++;
+    if (before) result.initiallyCorrect++;
+    if (after) result.finallyCorrect++;
+    if (!before && after) result.correctedAttempts++;
+    if (before && !after) result.lostCorrectAttempts++;
+  }
+  return result;
 }
 
 export function summarizeReports(rows, bank, points) {

@@ -54,7 +54,10 @@ export async function viewDecision({ info, notes, modal, title, safe, copyBox, w
       result.rounds.map(r => '<code>' + safe(r.input) + ' → ' + safe(r.output) + '</code>').join(" · ") + '</details>' +
       copyBox("decision-link", "Kiểm tra trên thiết bị khác · Chỉ chia sẻ số phiếu tổng hợp") +
       '<div class="field-links"><button class="text-btn" id="decision-download">Tải dữ liệu kiểm chứng</button>' +
-      '<a href="landforms-unit.html">Học liệu Hạ Long – Phú Sĩ</a></div></div>');
+      '<a href="assets/verify-decision.mjs" download>Tải công cụ kiểm chứng (.mjs)</a>' +
+      '<a href="landforms-unit.html">Học liệu Hạ Long – Phú Sĩ</a></div>' +
+      '<details><summary>Kiểm tra độc lập trên máy tính</summary><p>Lưu hai tệp vào cùng thư mục. Với Node.js 22 trở lên, chạy</p>' +
+      '<code>node verify-decision.mjs atlas-quyet-dinh-' + safe(place.id) + '.json</code></details></div>');
     wireCopy("#decision-link", link.href, toast);
     document.querySelector("#decision-download").onclick = () => download(JSON.stringify({
       format: "atlas-class-decision-v1", source, place: place.id, votes, result,

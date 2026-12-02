@@ -328,11 +328,15 @@ function detail(p) {
   itinerary.onclick = () => planner.open();
   group.after(itinerary);
 }
-function lightChoice() {
+function preferredEngine(kind) {
+  if (saved.engine === "map" || saved.engine === "3d") return saved.engine;
+  return kind === "field" && matchMedia("(max-width: 700px)").matches ? "map" : "3d";
+}
+function lightChoice(kind = "free") {
   const offline = usingOfflinePack();
-  const mapped = saved.engine === "map" || offline;
+  const mapped = preferredEngine(kind) === "map" || offline;
   return (
-    '<div class="departure-options"><label class="light-bar">Chế độ hành trình<select data-engine' +
+    '<div class="departure-options" data-kind="' + kind + '"><label class="light-bar">Chế độ hành trình<select data-engine' +
     (offline ? " disabled" : "") +
     '><option value="3d">Buồng lái 3D</option><option value="map"' +
     (mapped ? " selected" : "") +
@@ -346,13 +350,13 @@ function lightChoice() {
 }
 function syncEngine() {
   const offline = usingOfflinePack();
-  const mapped = saved.engine === "map" || offline;
+  const mapped = el => offline || preferredEngine(el.closest("[data-kind]")?.dataset.kind) === "map";
   all("[data-engine]").forEach((el) => {
-    el.value = mapped ? "map" : "3d";
+    el.value = mapped(el) ? "map" : "3d";
     el.disabled = offline;
   });
   all("[data-light]").forEach((el) => {
-    el.closest(".light-bar").hidden = mapped;
+    el.closest(".light-bar").hidden = mapped(el);
   });
 }
 document.addEventListener("change", (event) => {
@@ -745,7 +749,7 @@ function hud(v) {
   $("#progress-percent").textContent = Math.floor(percent) + "%";
   $("#progress-label").textContent = "Còn " + dist(v.distance);
 }
-async function launch(p, { kind = "free", engine = saved.engine } = {}) {
+async function launch(p, { kind = "free", engine = preferredEngine(kind) } = {}) {
   if (!p) return;
   const token = ++launchToken;
   photoController?.abort();

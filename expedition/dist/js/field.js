@@ -5,6 +5,7 @@ import { decisionFragment, parseDecision, viewDecision } from "./field-decision.
 import {
   groupPattern,
   groupPrefix,
+  pairedAnswers,
   parseAssignment,
   parseReport,
   reportPrefix,
@@ -129,10 +130,15 @@ export function createFieldDesk({
   const assignments = () => readEntries(groupPrefix).map(parseAssignment)
     .filter(a => a && byId.has(a.place));
   const reports = () => readEntries(reportPrefix).map(parse).filter(Boolean);
-  const pilot = (lesson) => openPilot({
-    lesson, places, assignments, reports, newCode, modal, title, safe,
-    ledger, copyBox, wireCopy, toast, recordUrl, download,
-  });
+  async function pilot(lesson) {
+    modal(title("BÀN GIÁO VIÊN", "Tổng kết buổi dạy") + '<p id="pilot-loading" role="status">Đang mở sổ chuyến đi…</p></div>');
+    const loading = $("#pilot-loading");
+    const bank = await notes().catch(() => null);
+    if (loading.isConnected && $("#dialog").open) openPilot({
+      lesson, places, assignments, reports, newCode, modal, title, safe,
+      ledger, copyBox, wireCopy, toast, recordUrl, download, bank,
+    });
+  }
 
   function points(r, n) {
     return {
@@ -236,18 +242,25 @@ export function createFieldDesk({
     history.replaceState(null, "", recordUrl(pid, group));
     const goal = target(p);
     modal(
-      placePhoto(p) +
-        title("CHUYẾN THỰC ĐỊA · " + group, p.name) +
-        "<p>" +
-        safe(p.clue) +
-        '</p><div class="field-facts"><span>Phương tiện<b>' +
+      title("CHUYẾN THỰC ĐỊA · " + group, p.name) +
+        '<div class="field-facts"><span>Phương tiện<b>' +
         safe(modes[scenes[pid].vehicle]) +
         "</b></span><span>Quãng khảo sát<b>" +
         goal +
-        " m</b></span></div><p>Đi dọc tuyến để mở phiếu quan sát (30 điểm). Giữ phím lái hoặc nút cảm ứng để nhận thêm tối đa 30 điểm. Bạn có thể bật trợ lái. Câu trả lời đúng được 40 điểm.</p>" +
-        lightChoice() +
-        '<button class="primary" id="field-start">Bắt đầu khảo sát</button></div>',
+        ' m</b></span></div><div id="field-prediction-box" aria-live="polite"></div>' +
+        '<button class="primary" id="field-start">Bắt đầu khảo sát</button>' +
+        '<details class="field-setup"><summary>Chế độ lái và cách tính điểm</summary>' + lightChoice("field") +
+        '<p>Hoàn thành quãng khảo sát được 30 điểm, tự lái được thêm tối đa 30 điểm. Đáp án cuối đúng được 40 điểm.</p></details></div>',
     );
+    const box = $("#field-prediction-box");
+    notes().then(bank => {
+      if (!box.isConnected) return;
+      const n = bank[pid];
+      box.innerHTML = '<label class="field-label" for="field-prediction">Dự đoán trước khi đi</label><p>' +
+        safe(n.question) + '</p><select id="field-prediction"><option value="">Chưa dự đoán</option>' +
+        n.options.map((s, i) => '<option value="' + i + '">' + safe(s) + '</option>').join("") +
+        '</select><small>Có thể bỏ qua. Sau khi quan sát, em sẽ chọn đáp án tính điểm.</small>';
+    }).catch(() => { if (box.isConnected) box.textContent = "Chưa tải được câu hỏi. Nhấn bắt đầu để thử tải lại."; });
     $("#field-start").onclick = async (e) => {
       const btn = e.currentTarget;
       btn.disabled = true;
@@ -255,7 +268,9 @@ export function createFieldDesk({
         const n = (await notes())[pid];
         if (!n) throw Error();
         if (!btn.isConnected || !$("#dialog").open) return;
-        activity = { p, group, n, goal, done: 0, manual: 0, id: newCode() };
+        const prediction = $("#field-prediction")?.value;
+        activity = { p, group, n, goal, done: 0, manual: 0, id: newCode(),
+          prediction: prediction === undefined || prediction === "" ? null : Number(prediction) };
         progress({ surveyMeters: 0, manualSurveyMeters: 0 });
         launch(p);
       } catch {
@@ -331,12 +346,13 @@ export function createFieldDesk({
     document.querySelectorAll("[data-answer]").forEach((b) => {
       b.onclick = () => {
         const raw = [
-          "1",
+          a.prediction === null ? "1" : "2",
           a.p.id,
           a.group,
           a.id,
           Math.min(a.goal, Math.round(a.manual)),
           b.dataset.answer,
+          ...(a.prediction === null ? [] : [a.prediction]),
         ].join(".");
         leave();
         showReport(raw);
@@ -371,6 +387,8 @@ export function createFieldDesk({
           " điểm khảo sát<br>" +
           observation +
           " điểm quan sát</span></div>" +
+          (r.prediction === null ? "" : '<p class="paired-results"><b>Dự đoán trước khảo sát</b><br>' +
+            safe(n.options[r.prediction]) + '<br><b>Đáp án sau khảo sát</b><br>' + safe(n.options[r.answer]) + '</p>') +
           "<p><b>" +
           (observation ? "Trả lời đúng. " : "Đáp án đúng · ") +
           safe(n.options[n.answer]) +
@@ -564,12 +582,20 @@ export function createFieldDesk({
     );
     const metric = (label, value) =>
       "<div><dt>" + label + "</dt><dd>" + value + "</dd></div>";
+    const pair = pairedAnswers(rows, bank);
+    const beforeAfter = pair.pairedAttempts
+      ? '<section class="paired-results"><h3>Trước và sau khảo sát</h3><p>Trong cùng <b>' + pair.pairedAttempts +
+        ' phiếu</b>, số đáp án đúng là <b>' + pair.initiallyCorrect + '</b> trước khi đi và <b>' +
+        pair.finallyCorrect + '</b> sau khi quan sát.</p><p><b>' + pair.correctedAttempts +
+        '</b> lượt đổi từ sai sang đúng · <b>' + pair.lostCorrectAttempts + '</b> lượt đổi từ đúng sang sai.</p>' +
+        (count > pair.pairedAttempts ? '<small>' + (count - pair.pairedAttempts) + ' phiếu khác chỉ có đáp án cuối.</small>' : '') + '</section>'
+      : '<p class="paired-results">Chưa có phiếu ghi cả hai đáp án. Học sinh có thể chọn dự đoán trước khi bắt đầu chuyến đi.</p>';
     return (
       '<dl class="ledger-metrics">' +
       metric("Phiếu đã nhận", count) +
       metric("Quan sát đúng", correct + "/" + count) +
       metric("Điểm trung bình", average.toLocaleString("vi") + "/100") +
-      "</dl>" +
+      "</dl>" + beforeAfter +
       '<details class="ledger-questions"' + (expanded ? " open" : "") + '><summary>Câu trả lời theo địa danh</summary>' +
       questions
         .map(
@@ -623,8 +649,12 @@ export function createFieldDesk({
     try {
       const bank = await notes();
       if (!loading.isConnected || !$("#dialog").open) return;
-      const rows = [0, 0, 1, 0, 1, 0, 0, 1].map((answer, i) =>
-        parse("1.ha-long-bay.SAMPLE." + String(i + 1).padStart(10, "0") + ".70." + answer));
+      const predictions = [1, 0, 0, 0, 0, null, null, 1];
+      const rows = [0, 0, 1, 0, 1, 0, 0, 1].map((answer, i) => {
+        const initial = predictions[i];
+        return parse([initial === null ? 1 : 2, "ha-long-bay", "SAMPLE",
+          String(i + 1).padStart(10, "0"), 70, answer, ...(initial === null ? [] : [initial])].join("."));
+      });
       modal(title("SỔ MINH HỌA · SAMPLE CLASSROOM", "Hạ Long · 8 phiếu minh họa") +
         '<p lang="en">Five of eight example reports chose basalt. Revisit the photograph with the class and ask how water shapes limestone towers.</p>' +
         summaryHTML(rows, bank, true) +
@@ -698,6 +728,8 @@ export function createFieldDesk({
           pt.navigation,
           pt.observation,
           pt.navigation + pt.observation,
+          r.prediction === null ? "" : bank[r.p.id].options[r.prediction],
+          bank[r.p.id].options[r.answer],
         ];
       });
       container.innerHTML =
@@ -745,6 +777,8 @@ export function createFieldDesk({
             "Điểm khảo sát",
             "Điểm quan sát",
             "Tổng",
+            "Dự đoán trước khảo sát",
+            "Đáp án sau khảo sát",
           ],
           ...data,
         ];

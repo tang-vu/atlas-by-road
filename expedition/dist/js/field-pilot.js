@@ -1,4 +1,4 @@
-import { groupPrefix } from "./field-ledger.js";
+import { groupPrefix, pairedAnswers } from "./field-ledger.js";
 
 const pilotPrefix = "atlas-field-pilot-v1-";
 const intentions = {
@@ -22,22 +22,28 @@ const packInterest = {
 };
 const $ = selector => document.querySelector(selector);
 
-export function pilotEvidence(lesson, next, reports, teacherInput) {
-  const count = assignment => reports.filter(r =>
-    r.group === assignment.group && r.p.id === assignment.place).length;
+export function pilotEvidence(lesson, next, reports, teacherInput, bank = null) {
+  const matching = assignment => reports.filter(r =>
+    r.group === assignment.group && r.p.id === assignment.place);
+  const rows = matching(lesson);
+  const firstTrip = { destination: lesson.place, savedAttempts: rows.length };
+  if (bank) {
+    const paired = pairedAnswers(rows, bank);
+    if (paired.pairedAttempts) firstTrip.paired = paired;
+  }
   return {
     format: "atlas-classroom-debrief-v1",
     teacherInput,
     localLedger: {
-      firstTrip: { destination: lesson.place, savedAttempts: count(lesson) },
-      followUp: next ? { destination: next.place, savedAttempts: count(next) } : null,
+      firstTrip,
+      followUp: next ? { destination: next.place, savedAttempts: matching(next).length } : null,
     },
   };
 }
 
 export function openPilot(options) {
   const { lesson, places, assignments, reports, newCode, modal, title, safe,
-    ledger, copyBox, wireCopy, toast, recordUrl, download } = options;
+    ledger, copyBox, wireCopy, toast, recordUrl, download, bank } = options;
   const url = new URL("./?classroom=1", location.href);
   url.searchParams.set("pilot", lesson.group);
   history.replaceState(null, "", url);
@@ -56,7 +62,7 @@ export function openPilot(options) {
     '<label class="field-label" for="' + id + '">' + name + '</label><select id="' + id + '">' +
     Object.entries(values).map(([k, v]) => '<option value="' + safe(k) + '"' +
       (k === value ? ' selected' : '') + '>' + safe(v) + '</option>').join("") + '</select>';
-  const evidence = pilotEvidence(lesson, next, reports(), null).localLedger;
+  const evidence = pilotEvidence(lesson, next, reports(), null, bank).localLedger;
   const nextProgress = next
     ? '<p><b>' + safe(placeName(next.place)) + '</b> · Đã tạo liên kết chuyến thứ hai. Sổ hiện có <b>' +
       evidence.followUp.savedAttempts + ' phiếu</b> của chuyến này.</p>' +
@@ -77,7 +83,7 @@ export function openPilot(options) {
     select("pilot-interest", "Nhu cầu học liệu của giáo viên", packInterest, stored?.packInterest) +
     '<button type="submit" class="outline">Lưu ghi nhận</button><p id="pilot-status" role="status"></p></fieldset></form>' +
     '<h3>Chuyến tiếp theo</h3>' + nextProgress +
-    '<p>Bản tổng kết chỉ xuất địa danh, số lượt làm bài và các lựa chọn ở trên. Bạn quyết định có chia sẻ tệp hay không.</p>' +
+    '<p>Bản tổng kết gồm địa danh, số lượt làm bài, thay đổi đáp án và các lựa chọn ở trên. Bạn quyết định có chia sẻ tệp hay không.</p>' +
     '<div class="field-links"><button class="primary" id="pilot-text">Tải tổng kết để chia sẻ (.txt)</button>' +
     '<button class="text-btn" id="pilot-export">Xuất số liệu (.json)</button>' +
     '<button class="text-btn" id="pilot-back">Về sổ chuyến này</button>' +
@@ -137,7 +143,7 @@ export function openPilot(options) {
       }
     };
   }
-  const currentEvidence = () => pilotEvidence(lesson, getNext(), reports(), values());
+  const currentEvidence = () => pilotEvidence(lesson, getNext(), reports(), values(), bank);
   function readable(result) {
     const { firstTrip, followUp } = result.localLedger;
     const input = result.teacherInput;
@@ -151,6 +157,11 @@ export function openPilot(options) {
       "Nhu cầu học liệu: " + packInterest[input.packInterest], "",
       "Số liệu trong sổ trên thiết bị",
       "Lượt làm bài đã nhận ở chuyến đầu: " + firstTrip.savedAttempts,
+      ...(firstTrip.paired ? [
+        "Lượt có cả dự đoán và đáp án cuối: " + firstTrip.paired.pairedAttempts,
+        "Đổi từ sai sang đúng: " + firstTrip.paired.correctedAttempts,
+        "Đổi từ đúng sang sai: " + firstTrip.paired.lostCorrectAttempts,
+      ] : []),
       followUp ? "Đã tạo liên kết chuyến thứ hai: " + placeName(followUp.destination) +
         ". Lượt làm bài đã nhận: " + followUp.savedAttempts : "Chưa tạo liên kết cho chuyến thứ hai.",
       "", "Sổ đếm lượt làm bài. Một cặp có thể làm nhiều lần.",
@@ -174,7 +185,12 @@ export function openPilot(options) {
     delivery.innerHTML = '<pre class="feedback-preview"></pre><p>Trong biểu mẫu tiếp theo, bạn có thể sửa số liệu, chọn đồng ý rồi nhấn gửi. ' +
       'Chỉ chủ dự án xem được phản hồi. Bạn có thể cập nhật hoặc rút lại trên thiết bị đã gửi.</p>' +
       '<a class="outline" id="pilot-submit-link" target="_blank" rel="noopener noreferrer">Mở biểu mẫu với số liệu trên</a>';
-    delivery.querySelector("pre").textContent = readable(evidence);
+    const teaching = use.value === "class";
+    const input = evidence.teacherInput;
+    delivery.querySelector("pre").textContent = teaching ? readable(evidence) : [
+      "Chỉ thử tính năng", "Dự định giao lại: " + intentions[input.repeatIntent],
+      "Điều cần cho buổi sau: " + adjustments[input.adjustment], "Nhu cầu học liệu: " + packInterest[input.packInterest],
+    ].join("\n");
     const tokenKey = "atlas-feedback-edit-v1-" + lesson.group;
     let token;
     try { token = localStorage.getItem(tokenKey); } catch { /* Allow one-time handoff. */ }
@@ -183,10 +199,14 @@ export function openPilot(options) {
       try { localStorage.setItem(tokenKey, token); } catch { /* Receiver can keep the edit key. */ }
     }
     const { firstTrip, followUp } = evidence.localLedger;
-    const data = { ...evidence.teacherInput, token, experience: use.value, firstPlace: firstTrip.destination,
-      firstAttempts: firstTrip.savedAttempts, followPlace: followUp?.destination ?? null,
+    const { pairedAttempts = null, correctedAttempts = null, lostCorrectAttempts = null } = firstTrip.paired || {};
+    const data = { token, experience: use.value, repeatIntent: input.repeatIntent,
+      adjustment: input.adjustment, packInterest: input.packInterest };
+    if (teaching) Object.assign(data, { firstPlace: firstTrip.destination, firstAttempts: firstTrip.savedAttempts,
+      invitedPairs: input.invitedPairs, preparationMinutes: input.preparationMinutes, pairedAttempts, correctedAttempts, lostCorrectAttempts,
+      followPlace: followUp?.destination ?? null,
       followAttempts: followUp?.savedAttempts ?? null,
-      followStatus: !followUp ? "none" : followUp.savedAttempts > 0 ? "returned" : "created" };
+      followStatus: !followUp ? "none" : followUp.savedAttempts > 0 ? "returned" : "created" });
     $("#pilot-submit-link").href = "https://atlas-teacher-feedback.tang-vu.chatgpt.site/#prefill=" +
       encodeURIComponent(JSON.stringify(data));
   };

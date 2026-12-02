@@ -75,6 +75,11 @@
     .fields dd { margin-top: 2px; }
     .pager { justify-content: flex-start; margin-top: 18px; }
     .empty { padding: 26px; margin-top: 12px; border: 1px dashed var(--edge); border-radius: 10px; }
+    .price-table { border-collapse: collapse; margin: .7rem 0; width: 100%; }
+    .price-table th, .price-table td { padding: .5rem; text-align: right; border-bottom: 1px solid var(--edge); }
+    .price-table th:first-child { text-align: left; }
+    .price-table tbody th { font-weight: 500; }
+    .price-table td { font-variant-numeric: tabular-nums; }
     @media (max-width: 650px) {
       .measures { grid-template-columns: minmax(0,1fr); }
       .measures div { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; padding: 9px 12px; }
@@ -116,6 +121,14 @@
           <p id="measure-note" class="note"></p>
           <dl id="measures" class="measures"></dl>
         </section>
+        <section id="price-section" class="section" aria-labelledby="price-title" hidden>
+          <h2 id="price-title">Khảo sát giá 300.000 đồng trên trang này</h2>
+          <p class="note" id="price-note">Gói đề xuất dành cho một tổ Địa lí trong một năm học, gồm ba chuyên đề, mỗi chuyên đề hai buổi. Bảng đếm ý định tự khai. Mục “Chưa trả lời” gồm cả phiếu cũ và người bỏ qua câu hỏi. Vai trò tự khai xuất hiện trong từng phản hồi. Khảo sát không ghi nhận giao dịch.</p>
+          <table class="price-table" aria-labelledby="price-title" aria-describedby="price-note">
+            <thead><tr><th scope="col">Lựa chọn</th><th scope="col">Đã dạy</th><th scope="col">Chỉ dùng thử</th></tr></thead>
+            <tbody id="price-rows"></tbody>
+          </table>
+        </section>
         <section id="page-section" class="section" aria-labelledby="page-title" hidden>
           <div class="section-head">
             <h2 id="page-title" tabindex="-1">Bản tổng kết đã nhận</h2>
@@ -144,6 +157,14 @@
     const interests = {
       free: "Chỉ cần chuyến miễn phí", preview: "Muốn xem thử học liệu theo chủ đề",
       budget: "Muốn trao đổi ngân sách với nhà trường", unasked: "Chưa trao đổi",
+    };
+    const decisions = {
+      decline: "Sẽ không mua ở giá này", need_sample: "Muốn xem thêm mẫu", seek_approval: "Sẽ xin duyệt ngân sách",
+      would_buy: "Sẽ mua nếu đủ nội dung", unasked: "Chưa trả lời",
+    };
+    const buyerRoles = {
+      teacher: "Giáo viên sử dụng", department: "Đại diện tổ đề xuất", budget_holder: "Người duyệt ngân sách",
+      other: "Vai trò khác", unanswered: "Chưa cung cấp",
     };
     const followLabels = {
       unknown: "Chưa rõ", none: "Chưa tạo chuyến", created: "Đã tạo chuyến",
@@ -191,6 +212,13 @@
         field(fields, "Phiếu chuyến thứ hai", format(record.followAttempts, " lượt"));
       field(fields, "Điều cần điều chỉnh", label(adjustments, record.adjustment));
       field(fields, "Nhu cầu học liệu", label(interests, record.packInterest));
+      field(fields, "Quyết định ở giá đề xuất", label(decisions, record.offerDecision ?? "unasked"));
+      field(fields, "Vai trò trong quyết định mua", label(buyerRoles, record.buyerRole ?? "unanswered"));
+      if (record.experience === "class") {
+        field(fields, "Lượt có hai câu trả lời", format(record.pairedAttempts, " lượt"));
+        field(fields, "Đổi từ sai sang đúng", format(record.correctedAttempts, " lượt"));
+        field(fields, "Đổi từ đúng sang sai", format(record.lostCorrectAttempts, " lượt"));
+      }
       details.append(summary, fields);
       return details;
     }
@@ -212,6 +240,17 @@
       field(list, "Chuẩn bị trung bình", minutesMean + " (" + minutes.length + " phản hồi)");
       field(list, "Chuyến thứ hai có phiếu", knownFollow.length ? returned + " / " + knownFollow.length : "Chưa ghi");
       field(list, "Muốn trao đổi ngân sách", stated.length ? interest + " / " + stated.length : "Chưa ghi");
+      const paired = records.filter(r => [r.pairedAttempts, r.correctedAttempts, r.lostCorrectAttempts].every(validNumber) &&
+        r.correctedAttempts + r.lostCorrectAttempts <= r.pairedAttempts &&
+        (!validNumber(r.firstAttempts) || r.pairedAttempts <= r.firstAttempts));
+      if (paired.length) {
+        const total = key => number.format(paired.reduce((sum, r) => sum + r[key], 0));
+        field(list, "Lượt có hai đáp án", total("pairedAttempts") + " lượt");
+        field(list, "Từ sai sang đúng", total("correctedAttempts") + " lượt");
+        field(list, "Từ đúng sang sai", total("lostCorrectAttempts") + " lượt");
+        byId("measure-note").textContent += " Có " + paired.length +
+          " phản hồi cung cấp đủ hai lần trả lời trong cùng một lượt. Để xác định tác động của hoạt động lên kết quả học tập, cần một đánh giá độc lập.";
+      }
     }
     function group(host, name, records) {
       if (!records.length) return;
@@ -219,6 +258,22 @@
       section.append(element("h3", name + " (" + number.format(records.length) + ")"));
       for (const record of records) section.append(row(record));
       host.append(section);
+    }
+    function priceTable(classes, previews) {
+      byId("price-section").hidden = !classes.length && !previews.length;
+      const body = byId("price-rows");
+      body.replaceChildren();
+      for (const [key, title] of Object.entries(decisions)) {
+        const tr = element("tr");
+        const th = element("th", title);
+        th.scope = "row";
+        tr.append(th);
+        for (const group of [classes, previews]) {
+          const n = group.filter(r => (r.offerDecision ?? "unasked") === key).length;
+          tr.append(element("td", number.format(n)));
+        }
+        body.append(tr);
+      }
     }
 
     let cursors = [null];
@@ -231,6 +286,7 @@
       const classes = data.rows.filter(r => r.experience === "class");
       const previews = data.rows.filter(r => r.experience === "preview");
       measures(classes);
+      priceTable(classes, previews);
       const host = byId("rows");
       host.replaceChildren();
       group(host, "Đã dạy một lớp", classes);
@@ -269,6 +325,7 @@
           byId("results").hidden = true;
           byId("rows").replaceChildren();
           byId("measures").replaceChildren();
+          byId("price-rows").replaceChildren();
           byId("count-class").textContent = byId("count-preview").textContent = "";
           cursors = [null];
           currentPage = 0;

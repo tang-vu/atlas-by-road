@@ -1608,6 +1608,15 @@ body.playing {
   width: 100%;
   color: #edf2e8;
 }
+#field-prediction-box p { margin: 4px 0 8px; }
+#field-prediction-box small { display: block; margin: 6px 0 14px; }
+.field-setup { margin-top: 12px; }
+.paired-results {
+  border-inline-start: 3px solid var(--lime, #bbdf85);
+  padding: 3px 14px;
+  margin: 16px 0;
+}
+.paired-results p { margin: 7px 0; }
 .receipt-status {
   border-inline-start: 3px solid var(--lime, #bbdf85);
   background: #213224;

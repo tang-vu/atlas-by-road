@@ -31,6 +31,19 @@ let body = await (await call("/api/owner/feedback", localOwner)).json();
 assert.deepEqual(body.totals, {class: 1, preview: 0});
 assert.equal(body.rows.length, 1);
 assert.equal(body.rows[0].followAttempts, 2);
+assert.equal(body.rows[0].offerDecision, "unasked");
+assert.equal(body.rows[0].offerId, null);
+const realClass = { ...data, experience: "class", firstAttempts: 8, pairedAttempts: 6,
+  correctedAttempts: 2, lostCorrectAttempts: 1, offerDecision: "decline", buyerRole: "department" };
+for (const changes of [{ pairedAttempts: null }, { firstAttempts: 5 }, { correctedAttempts: 6 },
+  { experience: "preview" }, { buyerRole: "all" }, { offerDecision: "order" }, { offerId: "custom" }])
+  assert.equal((await post("/api/feedback", { ...realClass, ...changes })).status, 400);
+assert.equal((await post("/api/feedback", realClass)).status, 200);
+body = await (await call("/api/owner/feedback", localOwner)).json();
+assert.deepEqual(body.totals, { class: 1, preview: 0 });
+assert.deepEqual(["geo3-v1", "decline", "department", 6, 2, 1], ["offerId", "offerDecision", "buyerRole",
+  "pairedAttempts", "correctedAttempts", "lostCorrectAttempts"].map(key => body.rows[0][key]));
+assert.equal((await post("/api/feedback", { ...realClass, pairedAttempts: 0, correctedAttempts: 0, lostCorrectAttempts: 0 })).status, 200);
 assert.ok(!JSON.stringify(body).includes(data.token));
 assert.equal((await post("/api/withdraw", {token:data.token})).status, 200);
 body = await (await call("/api/owner/feedback", localOwner)).json();

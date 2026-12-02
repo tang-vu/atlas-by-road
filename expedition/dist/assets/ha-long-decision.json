@@ -1,0 +1,37 @@
+{
+  "format": "atlas-class-decision-v1",
+  "source": "sample",
+  "place": "ha-long-bay",
+  "votes": [
+    5,
+    3,
+    0
+  ],
+  "result": {
+    "outputs": [
+      "01"
+    ],
+    "block": 77445397,
+    "blockHash": "0x676eff3f3a56c16cc510224397abb289235d05efaae2f1e66747fb4b161231dd",
+    "mode": "live",
+    "rpc": "https://rpc.xlayer.tech",
+    "rounds": [
+      {
+        "input": "0xeb",
+        "output": "0x01",
+        "calldata": "0x934d06ea000000000000000000000000000000000000000000000000000000000000005100000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000001eb00000000000000000000000000000000000000000000000000000000000000"
+      }
+    ],
+    "blockUrl": "https://www.oklink.com/x-layer/evm/block/77445397",
+    "correct": 3,
+    "attempts": 8,
+    "percent": 75,
+    "required": 6,
+    "reached": false,
+    "processor": "0x87bfca3494aa228ff589ab9b642143a5e8c8f9a6",
+    "factory": "0x1f09daefa827f02cbb40967cc91b259763760761",
+    "processorIndex": 323,
+    "chainId": 196,
+    "circuitId": 81
+  }
+}

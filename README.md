@@ -1,5 +1,7 @@
 # Atlas by Road
 
+Students can record a prediction before surveying a route. The teacher sees how often answers changed in either direction among attempts that supplied both answers. Each class decision can be independently checked at its X Layer block using a standalone Node.js verifier. One two-session unit is available free, and teachers can privately review a proposed three-unit department licence. [Try the judge walkthrough](https://atlas-by-road-expeditions.tang-vu.chatgpt.site/entry.html) · [Review the proposed licence](https://atlas-teacher-feedback.tang-vu.chatgpt.site/?offer=geo3-v1)
+
 *Pick a place on the globe. Take the scenic route.*
 
 Teachers can now collect reports by scanning student QR codes or selecting several screenshots. In the ledger, set a target percentage to decide whether to revisit a question and reproduce the result on a second device using FabX comparator 81. The paired Hạ Long and Mount Fuji lessons include a printable transfer task. [Teaching unit](https://atlas-by-road-expeditions.tang-vu.chatgpt.site/landforms-unit.html) · [Class decision example](https://atlas-by-road-expeditions.tang-vu.chatgpt.site/#decision=1.sample.ha-long-bay.5.3.0.75.review)

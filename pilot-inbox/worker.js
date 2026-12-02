@@ -16,8 +16,13 @@ const options = {
   packInterest: ["unasked", "free", "preview", "budget"],
 };
 const ranges = { invitedPairs: [1, 1000], preparationMinutes: [0, 1440],
-  firstAttempts: [0, 999999], followAttempts: [0, 999999] };
-const fields = new Set(["token", "consent", "firstPlace", "followPlace", ...Object.keys(options), ...Object.keys(ranges)]);
+  firstAttempts: [0, 999999], followAttempts: [0, 999999],
+  pairedAttempts: [0, 999999], correctedAttempts: [0, 999999], lostCorrectAttempts: [0, 999999] };
+const offerChoices = {
+  offerDecision: ["unasked", "decline", "need_sample", "seek_approval", "would_buy"],
+  buyerRole: ["unanswered", "teacher", "department", "budget_holder", "other"],
+};
+const fields = new Set(["token", "consent", "firstPlace", "followPlace", ...Object.keys(options), ...Object.keys(offerChoices), ...Object.keys(ranges)]);
 const places = new Set("angkor-wat bagan borobudur bromo great-wall ha-long-bay mount-fuji petra sigiriya taj-mahal ait-benhaddou avenue-baobabs kilimanjaro lalibela pyramids sossusvlei table-mountain victoria-falls geirangerfjord giants-causeway gullfoss matterhorn meteora mont-saint-michel neuschwanstein plitvice sella-pass chichen-itza delicate-arch grand-canyon moraine-lake niagara pitons tikal iguazu machu-picchu perito-moreno salar-uyuni torres-paine bora-bora milford-sound rano-raraku twelve-apostles uluru whitehaven lemaire-channel".split(" "));
 const validToken = value => typeof value === "string" && /^[0-9a-f]{64}$/.test(value);
 function clean(data) {
@@ -32,6 +37,12 @@ function clean(data) {
     if (value !== null && !places.has(value)) return null;
     result[key] = value;
   }
+  for (const [key, choices] of Object.entries(offerChoices)) {
+    const value = Object.hasOwn(data, key) ? data[key] : choices[0];
+    if (!choices.includes(value)) return null;
+    result[key] = value;
+  }
+  result.offerId = result.offerDecision === "unasked" ? null : "geo3-v1";
   for (const [key, [min, max]] of Object.entries(ranges)) {
     const n = data[key] ?? null;
     if (n !== null && (!Number.isInteger(n) || n < min || n > max)) return null;
@@ -40,6 +51,11 @@ function clean(data) {
   if (["none","unknown"].includes(result.followStatus) && (result.followPlace !== null || result.followAttempts !== null)) return null;
   if (result.followStatus === "returned" && result.followAttempts === 0) return null;
   if (result.followStatus === "created" && result.followAttempts > 0) return null;
+  const { pairedAttempts, correctedAttempts, lostCorrectAttempts, firstAttempts } = result;
+  if ([pairedAttempts, correctedAttempts, lostCorrectAttempts].some(n => n !== null) &&
+      (result.experience !== "class" || [pairedAttempts, correctedAttempts, lostCorrectAttempts].includes(null) ||
+       correctedAttempts + lostCorrectAttempts > pairedAttempts ||
+       (firstAttempts !== null && pairedAttempts > firstAttempts))) return null;
   return result;
 }
 async function smallBody(request) {
