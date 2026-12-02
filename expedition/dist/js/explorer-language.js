@@ -47,6 +47,7 @@ const labels = {
   "ĐÃ NHẬN DẤU HỘ CHIẾU":"PASSPORT STAMP COLLECTED","Quãng đường đã lái":"Distance travelled","Thời gian cầm lái":"Driving time",
   "Tải biên nhận JSON":"Download JSON receipt","Hủy khởi hành":"Cancel departure","Thử lại":"Try again",
   "Đi bằng bản đồ vệ tinh 2D":"Use the 2D satellite map","Rời hành trình":"Leave journey",
+  "Địa hình tại vị trí chụp đã thay đổi. Hãy xem đoạn tuyến trên bản đồ vệ tinh.":"The terrain at this viewpoint has changed. You can explore the corresponding route segment on the satellite map.",
   "Theo phương tiện":"Chase view","Toàn tuyến":"Route overview","Góc nhìn buồng lái":"Cockpit view","Góc nhìn phía sau":"Chase view",
   "Camera trên nắp ca-pô":"Bonnet camera","Camera ở mũi ca nô":"Bow camera","Camera trên cánh phải":"Right wing camera",
   "Trợ lái đang theo tuyến vệ tinh.":"Cruise is following the satellite route.","Trợ lái đang theo tuyến. Kéo màn hình để ngắm cảnh.":"Cruise is following the route. Drag to look around.",

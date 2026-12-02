@@ -18,7 +18,7 @@ function fingerprint(card) {
   for(let i=0;i<card.image.length;i++) hash=Math.imul(hash^card.image.charCodeAt(i),16777619);
   return card.id+'/'+card.date+'/'+card.image.length+'-'+(hash>>>0).toString(36);
 }
-const meta=(key,card)=>({key,id:card.id,date:card.date});
+const meta=(key,card)=>({key,id:card.id,date:card.date,...(card.view?{view:card.view}:{})});
 export function createCameraStore(onOtherTab=()=>{}) {
   let opening,channel;
   const temporary=new Map(), migrated=new WeakSet();
@@ -48,10 +48,12 @@ export function createCameraStore(onOtherTab=()=>{}) {
     try {
       for(const card of cards) {
         const {key,exists}=await locate(card,images);
+        const enriched=exists && !!card.view && !(await request(catalog.get(key)))?.view;
         if(!exists) {
-          images.put(card.image,key);catalog.put(meta(key,card));
+          images.put(card.image,key);
         }
-        result.push({key,added:!exists});
+        if(!exists || enriched) catalog.put(meta(key,card));
+        result.push({key,added:!exists,enriched});
       }
       await done;
     } catch(e) {
@@ -59,14 +61,14 @@ export function createCameraStore(onOtherTab=()=>{}) {
       await done.catch(()=>{});throw e;
     }
     for(const row of result)temporary.delete(row.key);
-    if(result.some(r=>r.added))channel?.postMessage('photos');
+    if(result.some(r=>r.added||r.enriched))channel?.postMessage('photos');
     return result;
   }
   function keepInSession(card) {
     const base=fingerprint(card);
     for(let i=0;;i++){
       const key=i ? base+'.'+i : base, old=temporary.get(key);
-      if(!old || old.image===card.image){temporary.set(key,card);return key}
+      if(!old || old.image===card.image){if(!old?.view)temporary.set(key,card);return key}
     }
   }
   async function migrate(rows,ids) {
@@ -92,11 +94,16 @@ export function createCameraStore(onOtherTab=()=>{}) {
     if(temporary.has(key))return temporary.get(key).image;
     const db=await database();return request(db.transaction('images').objectStore('images').get(key));
   }
-  async function contains(cards) {
-    const db=await database(),images=db.transaction('images').objectStore('images');
-    return Promise.all(cards.map(async card=>(await locate(card,images)).exists));
+  async function importStatus(cards) {
+    const db=await database(),tx=db.transaction(['catalog','images']);
+    return Promise.all(cards.map(async card=>{
+      const {key,exists}=await locate(card,tx.objectStore('images'));
+      if(!exists)return 'new';
+      if(card.view && !(await request(tx.objectStore('catalog').get(key)))?.view)return 'viewpoint';
+      return 'saved';
+    }));
   }
-  return {migrate,list,imageFor,contains,write,
+  return {migrate,list,imageFor,importStatus,write,
     async capture(card){try {await write([card]);return true;}catch{keepInSession(card);return false;}},
   };
 }

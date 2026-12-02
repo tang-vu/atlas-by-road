@@ -953,6 +953,17 @@ kbd {
 }
 #viewport { position:relative }
 .drive-surface { position:absolute;inset:0 }
+.photo-view-panel canvas { display:block;width:100%;height:auto;border-radius:9px;background:#23372e }
+.photo-view-panel #photo-location-coords { font-family:var(--mono);color:#e9f7da }
+.photo-view-links { display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px }
+.photo-view-panel .modal-actions,.post-view-actions { display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 }
+.post-view-actions input { font:inherit;width:100% }
+#game.photo-still > :not(#viewport):not(#photo-view-hold):not(#loading) { visibility:hidden }
+#game.photo-still #viewport { pointer-events:none }
+#photo-view-hold { position:absolute;z-index:2;bottom:max(16px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+  width:max-content;max-width:calc(100% - 24px);padding:12px;background:#101d18ed;color:white;border:1px solid #64786a;border-radius:12px }
+#photo-view-hold p { margin:0 0 8px;text-align:center;font-size:.95rem }
+#photo-view-hold > div { display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap }
 #switch-drive-mode { display:block;margin-top:10px }
 .hud-top,
 .hud-bottom {

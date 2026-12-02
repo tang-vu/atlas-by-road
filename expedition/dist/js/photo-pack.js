@@ -1,3 +1,4 @@
+import {readPhotoView} from './photo-view.js';
 /**
  * Atlas camera pack v1 is a single-disk, store-only ZIP. Its UTF-8 manifest is
  * {format:"atlas-by-road/photo-album",version:1,photos:[{id,date,file},…]}.
@@ -6,6 +7,7 @@
  * A UTC date normalizes to ISO milliseconds; an empty date means undated.
  * V1 uses ordinary files with ASCII paths, no ZIP extras, comments or descriptors.
  * A pack holds 1–32 stills, at most 2 MiB each and 32 MiB including ZIP overhead.
+ * Version 2 adds a view field to each manifest row (a local game viewpoint or null).
  * Image dimensions are limited to 8,192 per axis and 16,000,000 pixels overall.
  */
 const FORMAT = "atlas-by-road/photo-album";
@@ -172,6 +174,7 @@ export function encodePhotoPack(cards, validIds) {
   check(validIds === undefined || validIds instanceof Set, "invalid place catalog");
   check(Array.isArray(cards) && cards.length >= 1 && cards.length <= MAX_CARDS, "expected 1 to 32 photos");
   const photos = [];
+  const version=cards.some(card=>card?.view != null)?2:1;
   const entries = [];
   let imageBytes = 0;
   for (const card of cards) {
@@ -182,10 +185,11 @@ export function encodePhotoPack(cards, validIds) {
     imageBytes += bytes.length;
     check(imageBytes < MAX_ARCHIVE, "archive exceeds 32 MiB");
     const name = fileName(photos.length, ext);
-    photos.push({ id: card.id, date, file: name });
+    if(card.view!=null)check(readPhotoView(card.view,card.id),"invalid photo viewpoint");
+    photos.push({ id: card.id, date, file: name, ...(version===2?{view:card.view ?? null}:{}) });
     entries.push({ name, bytes });
   }
-  entries.unshift({ name: MANIFEST, bytes: encoder.encode(JSON.stringify({ format: FORMAT, version: 1, photos })) });
+  entries.unshift({ name: MANIFEST, bytes: encoder.encode(JSON.stringify({ format: FORMAT, version, photos })) });
   const parts = [], directory = [];
   let localSize = 0, centralSize = 0;
   for (const entry of entries) {
@@ -271,21 +275,23 @@ export function decodePhotoPack(arrayBuffer, validIds) {
   const entries = readEntries(bytes);
   const source = decoder.decode(entries.get(MANIFEST).bytes);
   const manifest = JSON.parse(source);
-  check(hasKeys(manifest, ["format", "version", "photos"]) && manifest.format === FORMAT && manifest.version === 1 &&
+  check(hasKeys(manifest, ["format", "version", "photos"]) && manifest.format === FORMAT && [1,2].includes(manifest.version) &&
     Array.isArray(manifest.photos) && manifest.photos.length === entries.size - 1, "invalid album manifest");
   // JSON.parse resolves duplicate object members silently. Count key tokens so every
   // required field can occur exactly once, while allowing reordered or pretty-printed JSON.
   const keyTokens = source.match(/"(?:[^"\\]|\\.)*"\s*:?/g) || [];
   const keyCount = keyTokens.filter(token => token.endsWith(":")).length;
-  check(keyCount === 3 + 3 * manifest.photos.length, "unexpected or repeated manifest field");
+  const keys=manifest.version===2?["id","date","file","view"]:["id","date","file"];
+  check(keyCount === 3 + keys.length * manifest.photos.length, "unexpected or repeated manifest field");
   return manifest.photos.map((photo, index) => {
-    check(hasKeys(photo, ["id", "date", "file"]) && typeof photo.file === "string", "invalid photo metadata");
+    check(hasKeys(photo, keys) && typeof photo.file === "string", "invalid photo metadata");
     checkId(photo.id, validIds);
+    if(photo.view!=null)check(readPhotoView(photo.view,photo.id),"invalid photo viewpoint");
     const date = normalizeDate(photo.date);
     const ext = photo.file.endsWith(".png") ? "png" : "jpg";
     check(photo.file === fileName(index, ext) && entries.has(photo.file), "missing or mismatched original photo");
     const image = entries.get(photo.file).bytes;
     checkImage(image, ext);
-    return { id: photo.id, date, image: toDataURL(image, ext) };
+    return { id: photo.id, date, image: toDataURL(image, ext), ...(photo.view?{view:photo.view}:{}) };
   });
 }

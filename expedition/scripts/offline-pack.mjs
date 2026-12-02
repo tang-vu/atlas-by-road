@@ -85,6 +85,8 @@ const files = new Set([
     "passport-log",
     "passport-desk",
     "camera-store",
+    "photo-view",
+    "photo-view-panel",
     "camera-album",
     "album-sheet",
     "photo-pack",

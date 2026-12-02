@@ -11,6 +11,7 @@ import { passportLog } from "./passport-log.js";
 import { createPassportDesk } from "./passport-desk.js";
 import { createCameraAlbum } from "./camera-album.js";
 import { checkpointPrefix, createDriveJournal, tripCheckpoint } from "./drive-journal.js";
+import {capturePhotoView,photoViewUrl,readPhotoView} from "./photo-view.js";
 const $ = (s) => document.querySelector(s),
   all = (s) => [...document.querySelectorAll(s)];
 const escapeHTML = (s) =>
@@ -243,7 +244,11 @@ function openURL(scroll = true) {
   page(location.hash.slice(1), scroll);
   if (location.hash || !fieldDesk) return;
   const query = new URLSearchParams(location.search);
-  if (query.has("voyage")) voyages.open(query.get("voyage"));
+  if (query.has("view")) {
+    const p=query.getAll("place").length===1?getPlace(query.get("place")):null;
+    openPhotoLocation(p,query.getAll("view").length===1?query.get("view"):null);
+  }
+  else if (query.has("voyage")) voyages.open(query.get("voyage"));
   else if (query.has("field"))
     fieldDesk.brief(query.get("field"), query.get("group"));
   else if (query.get("classroom") === "sample") fieldDesk.sample();
@@ -903,11 +908,30 @@ async function openDriveEngine(p, isMap, options) {
     throw error;
   }
 }
-async function launch(p, { kind = "free", engine = preferredEngine(kind), checkpoint = null, itinerary = null, preferred } = {}) {
+async function openPhotoLocation(place,code) {
+  modal('<div class="modal-content" id="photo-view-opening" role="status">'+tr("Đang mở vị trí chụp…","Opening photo location…")+'</div>');
+  const pending=$("#photo-view-opening");
+  try {
+    const {showPhotoView}=await import("./photo-view-panel.js");
+    if(!pending.isConnected || !$("#dialog").open)return;
+    showPhotoView({place,scene:place && scenes[place.id],code,en,modal,safe,offline:usingOfflinePack(),detail,
+      visit:(engine,checkpoint,frame)=>launch(place,{kind:"viewpoint",engine,checkpoint,viewpoint:{code,frame}})});
+  }catch{if(pending.isConnected)pending.textContent=tr("Chưa mở được vị trí chụp. Hãy thử tải lại.","Could not open the viewpoint. Try reloading.");}
+}
+function returnToPhoto(place,code) {
+  leave();
+  openPhotoLocation(place,code);
+}
+function holdPhoto(on) {
+  $("#game").classList.toggle("photo-still",on);
+  $("#photo-view-hold").hidden=!on;
+}
+async function launch(p, { kind = "free", engine = preferredEngine(kind), checkpoint = null, itinerary = null, preferred, viewpoint } = {}) {
   if (!p) return;
   saveDriveProgress();
   const light=checkpoint?.light ?? (saved.light==="golden"?"golden":"day");
   tripRun=null;
+  holdPhoto(false);
   const token = ++launchToken;
   switchController?.abort();switchController=null;
   photoController?.abort();
@@ -932,14 +956,15 @@ async function launch(p, { kind = "free", engine = preferredEngine(kind), checkp
   $("#game").hidden = false;
   showDriveMode(p,mapMode);
   document.body.classList.add("playing");
-  const useMap=()=>launch(p,{kind,engine:"map",checkpoint,itinerary,preferred:"map"});
-  openingDrive(mapMode,leave,mapMode?null:useMap);
+  const useMap=()=>launch(p,{kind,engine:"map",checkpoint,itinerary,preferred:"map",viewpoint});
+  const exit=()=>viewpoint?returnToPhoto(p,viewpoint.code):leave();
+  openingDrive(mapMode,exit,mapMode?null:useMap);
   $("#game-notice").textContent = "";
   guideLabel(false);
   try {
     const writer=kind==="free"?driveJournal.begin(p.id,scenes[p.id]):null;
     const game = await openDriveEngine(p,mapMode,{
-      signal, light, checkpoint,
+      signal, light, checkpoint, photoFrame:!mapMode && viewpoint?.frame,
       callbacks: { hud, guide: guideLabel, notice, finish: finished },
     });
     if (token !== launchToken) {
@@ -948,9 +973,22 @@ async function launch(p, { kind = "free", engine = preferredEngine(kind), checkp
     }
     drive = game;
     tripRun={writer,light,preferred:preferred ?? checkpoint?.preferredEngine ?? checkpoint?.engine ?? (mapMode?"map":"3d"),
-      origin:checkpoint,lastSave:performance.now()};
+      origin:checkpoint,lastSave:performance.now(),viewpoint};
     if(checkpoint)saveDriveProgress();
     loadingDrive(false);
+    if(viewpoint) {
+      game.pause(true);
+      holdPhoto(true);
+      $("#photo-view-caption").textContent=(mapMode && checkpoint.engine==="3d"?
+        tr("Đoạn tuyến gần vị trí chụp","Route segment near the photo location"):tr("Góc chụp","Photo viewpoint"))+" · "+p.name;
+      const go=$("#photo-view-go");
+      go.textContent=tr("Khám phá từ đây","Explore from here");
+      go.onclick=()=>{holdPhoto(false);game.pause(false);$("#pause").focus({preventScroll:true});};
+      $("#photo-view-back").textContent=tr("Về vị trí chụp","Back to photo location");
+      $("#photo-view-back").onclick=exit;
+      go.focus({preventScroll:true});
+      return;
+    }
     if (kind === "voyage") game.guide(true);
     notice(kind === "voyage" ? tr("Trợ lái đang bật. Mở điểm quan sát khi đến mốc, hoặc tắt trợ lái để tự đi.",
       "Cruise is on. Open the lookout when you reach the marker, or turn cruise off to steer.") :
@@ -974,8 +1012,8 @@ async function launch(p, { kind = "free", engine = preferredEngine(kind), checkp
       '<button id="retry" class="outline">Thử lại</button><button id="fail-exit" class="outline">Rời hành trình</button>';
     localize($("#loading"));
     if ($("#use-map")) $("#use-map").onclick = useMap;
-    $("#retry").onclick = () => launch(p, { kind, engine, checkpoint, itinerary, preferred });
-    $("#fail-exit").onclick = leave;
+    $("#retry").onclick = () => launch(p, { kind, engine, checkpoint, itinerary, preferred, viewpoint });
+    $("#fail-exit").onclick = exit;
     ($("#use-map") || $("#retry")).focus();
   }
 }
@@ -1049,6 +1087,7 @@ async function switchDriveMode() {
 }
 function leave() {
   saveDriveProgress();tripRun=null;
+  holdPhoto(false);
   ++launchToken;
   switchController?.abort();switchController=null;
   photoController?.abort();
@@ -1072,7 +1111,7 @@ function leave() {
   if (launchFocus?.isConnected) launchFocus.focus({ preventScroll: true });
 }
 function pauseMenu() {
-  if (!drive || switchController) return;
+  if (!drive || switchController || !$("#photo-view-hold").hidden) return;
   drive.pause(true);
   const parked=saveDriveProgress();
   const savedMessage=parked===null ? tr("Điểm dừng ở địa danh này đã thay đổi trong một thẻ khác.","This place’s stopping point changed in another tab.") :
@@ -1101,7 +1140,8 @@ function pauseMenu() {
     change.onclick=switchDriveMode;
     $("#resume").after(change);
   }
-  $("#quit").onclick = leave;
+  const point=tripRun?.viewpoint;
+  $("#quit").onclick = point?()=>returnToPhoto(currentPlace,point.code):leave;
   $("#recover").onclick = () => {
     drive.resetToRoute();
     closeModal();
@@ -1160,6 +1200,22 @@ function postcard(card, resume) {
   );
   $("#post-back").onclick = closeModal;
   if(!resume)$("#post-visit").onclick=()=>detail(place);
+  if(readPhotoView(card.view,place.id)) {
+    const url=photoViewUrl(place.id,card.view,en?"en":"vi");
+    const actions=document.createElement("div");actions.className="post-view-actions";
+    actions.innerHTML='<a class="outline" id="post-view-open" target="_blank" rel="noopener">'+tr("Mở vị trí chụp","Open photo location")+
+      '</a><button class="outline" id="post-view-copy">'+tr("Chép liên kết góc chụp","Copy viewpoint link")+'</button>'+
+      '<input type="text" readonly hidden aria-label="'+tr("Liên kết góc chụp","Viewpoint link")+'"><small role="status"></small>';
+    $("#post-back").closest(".modal-actions").before(actions);
+    $("#post-view-open").href=url.href;
+    const status=actions.querySelector("small"), field=actions.querySelector("input");
+    status.textContent=tr("Liên kết mở vị trí trong Atlas. Gửi kèm ảnh tải xuống nếu bạn muốn chia sẻ cả ảnh gốc.",
+      "The link opens this position in Atlas. Send the downloaded photo as well to share the original image.");
+    $("#post-view-copy").onclick=async()=>{
+      try {await navigator.clipboard.writeText(url.href);field.hidden=true;status.textContent=tr("Đã chép liên kết góc chụp.","Viewpoint link copied.");}
+      catch {field.value=url.href;field.hidden=false;field.focus();field.select();status.textContent=tr("Sao chép liên kết đã chọn.","Copy the selected link.");}
+    };
+  }
 }
 function snap() {
   if (!drive) return;
@@ -1167,11 +1223,25 @@ function snap() {
   let card;
   try {card={id:currentPlace.id,image:drive.photo(),date:new Date().toISOString()};}
   catch {drive.pause(false);toast(tr('Chưa chụp được ảnh. Hãy thử lại.','The camera could not take a photo. Try again.'));return;}
+  const view=capturePhotoView(card.id,scenes[card.id],drive.checkpoint(),tripRun?.light,drive.photoFrame?.());
+  if(view)card.view=view;
   cameraAlbum.capture(card);
   postcard(card, true);
 }
 function finished(distance, seconds) {
   const p = currentPlace;
+  const point=tripRun?.viewpoint;
+  if(point) {
+    drive?.pause(true);
+    const back=()=>returnToPhoto(p,point.code);
+    modal('<div class="modal-content"><h2>'+tr("Đã đến cuối tuyến","You reached the end of the route")+'</h2><p>'+
+      tr("Bạn vừa khám phá từ vị trí chụp. Khởi hành từ đầu tuyến để nhận dấu hộ chiếu.","You explored from a photo location. Start a full route to earn its passport stamp.")+
+      '</p><button class="primary" id="view-full">'+tr("Khởi hành từ đầu tuyến","Start a full route")+'</button>'+
+      '<button class="outline" id="view-return">'+tr("Về vị trí chụp","Back to photo location")+'</button></div>',back);
+    $("#view-full").onclick=()=>launch(p,{engine:mapMode?"map":"3d"});
+    $("#view-return").onclick=back;
+    return;
+  }
   if(tripRun) {tripRun.writer?.finish();tripRun=null;}
   saved.stamps[p.id] = {
     date: new Date().toISOString(),
@@ -1357,6 +1427,10 @@ all("[data-key]").forEach((b) => {
   b.onlostpointercapture = up;
 });
 window.addEventListener("keydown", (e) => {
+  if(!$("#photo-view-hold").hidden) {
+    if(e.code==="Escape") {e.preventDefault();$("#photo-view-back").click();}
+    return;
+  }
   if (!drive || switchController || $("#dialog").open || $(".photo-experience") || e.repeat) return;
   if (e.code === "Escape") {
     e.preventDefault();

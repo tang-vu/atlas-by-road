@@ -64,7 +64,7 @@ export function createCameraAlbum({places,en,safe,legacy,modal,closeModal,view,t
   async function full(row) {
     const p=placeMap.get(row.id), image=await store.imageFor(row.key);
     if(!image)throw Error('Missing image');
-    return {id:p.id,name:p.name,country:p.country,date:row.date,image};
+    return {id:p.id,name:p.name,country:p.country,date:row.date,image,...(row.view?{view:row.view}:{})};
   }
   async function exportSelected(sheet) {
     if(working || !selected.size || selected.size>(sheet?8:32))return;
@@ -106,20 +106,21 @@ export function createCameraAlbum({places,en,safe,legacy,modal,closeModal,view,t
         if(generation!==previewGeneration||!visible())return;
       }
       if(generation!==previewGeneration||!visible())return;
-      let have;
-      try{have=await store.contains(cards);}catch{status(t('Cần mở bộ nhớ trình duyệt để nhập album.','Browser storage must be available to import an album.'));return;}
+      let states;
+      try{states=await store.importStatus(cards);}catch{status(t('Cần mở bộ nhớ trình duyệt để nhập album.','Browser storage must be available to import an album.'));return;}
       if(generation!==previewGeneration||!visible())return;
+      const labels={new:t('Ảnh mới','New photo'),saved:t('Đã có','Already in album'),viewpoint:t('Bổ sung vị trí cho ảnh đã có','Add viewpoint to existing photo')};
       modal('<div class="modal-content" id="album-preview"><h2>'+t('Xem trước ảnh nhập','Preview imported photos')+'</h2><p>'+
-        t('Chọn ảnh để thêm vào album trên thiết bị này.','Choose photos to add to this device’s album.')+'</p><ul class="album-preview-grid">'+cards.map((c,i)=>
-          '<li><label><img alt="" loading="lazy"><input data-import-photo="'+i+'" type="checkbox" '+(have[i]?'disabled':'checked')+'><span><b>'+safe(placeMap.get(c.id).name)+'</b><small>'+
-          safe(dateText(c.date))+(have[i]?' · '+t('Đã có','Already in album'):'')+'</small></span></label></li>').join('')+
+        t('Chọn ảnh hoặc vị trí chụp để lưu vào album trên thiết bị này.','Choose photos or viewpoints to save to this device’s album.')+'</p><ul class="album-preview-grid">'+cards.map((c,i)=>
+          '<li><label><img alt="" loading="lazy"><input data-import-photo="'+i+'" type="checkbox" '+(states[i]==='saved'?'disabled':'checked')+'><span><b>'+safe(placeMap.get(c.id).name)+'</b><small>'+
+          safe(dateText(c.date))+' · '+labels[states[i]]+'</small></span></label></li>').join('')+
         '</ul><div class="album-actions"><button class="primary" id="album-apply"></button><button class="outline" id="album-cancel">'+t('Hủy','Cancel')+
         '</button></div><p id="album-import-status" role="status"></p></div>');
       const preview=q('album-preview'),apply=q('album-apply'),cancel=q('album-cancel');
       let importing=false;
       preview.querySelectorAll('img').forEach((img,i)=>{img.src=cards[i].image});
       const checked=()=>[...preview.querySelectorAll('[data-import-photo]:checked:not(:disabled)')].map(el=>cards[Number(el.dataset.importPhoto)]);
-      const count=()=>{const n=checked().length;apply.disabled=!n;apply.textContent=t('Nhập ','Import ')+n+t(' ảnh',n===1?' photo':' photos');};
+      const count=()=>{const n=checked().length;apply.disabled=!n;apply.textContent=t('Lưu mục đã chọn','Save selection')+' ('+n+')';};
       count();preview.onchange=()=>{if(!importing)count()};cancel.onclick=closeModal;
       apply.onclick=async()=>{
         const picked=checked();if(importing||!picked.length)return;
@@ -127,9 +128,10 @@ export function createCameraAlbum({places,en,safe,legacy,modal,closeModal,view,t
         const choices=preview.querySelectorAll('[data-import-photo]:not(:disabled)');
         for(const el of choices)el.disabled=true;
         try {
-          const result=await store.write(picked), n=result.filter(r=>r.added).length;
+          const result=await store.write(picked), n=result.filter(r=>r.added).length, enriched=result.filter(r=>r.enriched).length;
           if(preview.isConnected&&q('dialog').open)closeModal();
-          await refresh();status(t('Đã thêm ','Added ')+n+t(' ảnh vào album.',n===1?' photo to your album.':' photos to your album.'));
+          await refresh();status(t('Đã thêm ','Added ')+n+t(' ảnh vào album.',n===1?' photo to your album.':' photos to your album.')+
+            (enriched?' '+t('Đã bổ sung vị trí chụp cho '+enriched+' ảnh.','Added a viewpoint to '+enriched+' existing photo'+(enriched===1?'':'s')+'.'):''));
         } catch {
           if(preview.isConnected){importing=false;cancel.disabled=false;for(const el of choices)el.disabled=false;
             q('album-import-status').textContent=t('Chưa lưu được ảnh. Kiểm tra dung lượng rồi thử lại.','The photos could not be saved. Check device storage and try again.');count();}

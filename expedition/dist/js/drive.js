@@ -99,6 +99,7 @@ export async function startDrive({
   light = "day",
   checkpoint,
   survey,
+  photoFrame,
 }) {
   const mode = spec.vehicle,
     cfg = settings[mode];
@@ -246,6 +247,11 @@ export async function startDrive({
     Math.abs(pose.x) <= spec.size[0]*0.485 && Math.abs(pose.z) <= spec.size[1]*0.485 &&
     (mode !== 'boat' || env.ground(pose.x,pose.z) <= 2.5) &&
     (mode !== 'car' || !(env.structureTop?.(pose.x,pose.z) > env.ground(pose.x,pose.z)+0.7));
+  if (photoFrame && !onSurface) {
+    releaseScene();
+    throw Error("Địa hình tại vị trí chụp đã thay đổi. Hãy xem đoạn tuyến trên bản đồ vệ tinh.");
+  }
+  let stillFrame=photoFrame, readyForResize=false;
   const savedAlong = checkpoint ? total*checkpoint.fraction : defaultStart;
   const startDistance = checkpoint && !onSurface && savedAlong >= nextGate
     ? Math.max(0,Math.min(savedAlong,nextGate-Math.min(12,gateStep*0.04)-0.1)) : savedAlong;
@@ -388,6 +394,7 @@ export async function startDrive({
     renderer.setSize(container.clientWidth, container.clientHeight, false);
     camera.aspect = container.clientWidth / Math.max(1, container.clientHeight);
     camera.updateProjectionMatrix();
+    if(readyForResize && stillFrame)renderer.render(scene,camera);
   }
   const observer = new ResizeObserver(resize);
   observer.observe(container);
@@ -808,6 +815,10 @@ export async function startDrive({
         .add(vehicle.position);
       camera.lookAt(focus);
     }
+    if(stillFrame) {
+      camera.position.fromArray(stillFrame.offset).add(vehicle.position);
+      camera.quaternion.fromArray(stillFrame.rotation).normalize();
+    }
     renderer.render(scene, camera);
   }
   function updateHud() {
@@ -853,11 +864,16 @@ export async function startDrive({
   }
   // Position the craft on its physical surface before drawing the first frame.
   advance(0);
+  if(stillFrame){pitch=stillFrame.pitch;bank=stillFrame.bank;altitude=pose.altitude;}
   visual(0, true);
+  readyForResize=true;
   updateHud();
   frame = requestAnimationFrame(render);
   if (sound) audio.enable(true).catch(() => {});
   return {
+    photoFrame() {
+      return {offset:camera.position.clone().sub(vehicle.position).toArray(),rotation:camera.quaternion.toArray(),pitch,bank};
+    },
     survey() { return {frontier:surveyFrontier/total, meters:surveyMeters, manual:manualSurveyMeters}; },
     checkpoint() {
       return {engine:'3d',fraction:clamp(track.along/total,0,1),gate:gateIndex,travelled,elapsed,
@@ -884,6 +900,7 @@ export async function startDrive({
     sound: (on) => audio.enable(on).catch(() => {}),
     pause(on) {
       paused = on || ended;
+      if(!paused)stillFrame=null;
       keys.clear();
       cancelAnimationFrame(frame);
       if (!paused) {

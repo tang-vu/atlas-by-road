@@ -2,12 +2,43 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {encodePhotoPack, decodePhotoPack} from '../dist/js/photo-pack.js';
 import {legacyCard} from '../dist/js/camera-store.js';
+import {capturePhotoView,readPhotoView,resolvePhotoView,photoViewUrl} from '../dist/js/photo-view.js';
+import {surveyTrack} from '../dist/js/map-drive.js';
 
 const places=JSON.parse(await readFile(new URL('../dist/data/places.json',import.meta.url)));
 const ids=new Set(places.map(p=>p.id));
 const image='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAYAAAD0In+KAAAAEUlEQVR4nGOs2PriFwMDAwMAExcDESQdXDgAAAAASUVORK5CYII=';
 const undated={id:'ha-long-bay',date:'',image};
 const dated={id:'pyramids',date:'2026-12-02T00:00:00.000Z',image};
+const scenes=JSON.parse(await readFile(new URL('../dist/assets/terrain/scenes.json',import.meta.url)));
+const scene=scenes.pyramids, track=surveyTrack(scene);
+const frame={offset:[-4.321,1.2,-6.54],rotation:[0,0,0,1],pitch:.18,bank:-.24};
+const camera={engine:'3d',fraction:.65,pose:{x:scene.size[0]*.1,z:-scene.size[1]*.18,altitude:125.7,
+  heading:1.24,surface:'ab12',camera:'mount',yaw:.8,pitch:-.28,zoom:1.72}};
+const code=capturePhotoView(dated.id,scene,camera,'golden',frame);
+const resolved=resolvePhotoView(dated.id,code,scene,track);
+assert.equal(resolved.marker.u,.6);assert.equal(resolved.marker.v,.32);
+assert.equal(resolved.lat,scene.bounds[3]-.32*(scene.bounds[3]-scene.bounds[1]));
+assert.equal(resolved.checkpoint.pose.camera,'mount');
+assert.equal(resolved.checkpoint.pose.surface,'ab12');
+assert.equal(resolved.checkpoint.travelled,0);
+assert.deepEqual(resolved.view.frame,frame);
+const link=photoViewUrl(dated.id,code,'vi','https://example.com/game/?rival=private#album');
+assert.equal(link.pathname,'/game/');assert.equal(link.hash,'');
+assert.deepEqual([...link.searchParams],[['place',dated.id],['view',code],['lang','vi']]);
+for(const value of [code+'.',code.replace('.650000.','.1000001.'),code.replace('.600000.','.NaN.'),code.replace('.mount.','.unknown.'),code.replace('.ab12.','.***.'),code+'a'.repeat(321)])
+  assert.equal(readPhotoView(value,dated.id),null);
+assert.equal(readPhotoView(code,'unknown'),null);
+assert.equal(resolvePhotoView(dated.id,code,{...scene,heightmap:'updated.i16'},track),null);
+for(const fraction of [0,.3425,1]){
+  const mapCode=capturePhotoView(dated.id,scene,{engine:'map',fraction,overview:true},'day');
+  const {view,checkpoint,marker}=resolvePhotoView(dated.id,mapCode,scene,track);
+  assert.equal(view.fraction,fraction);assert.equal(checkpoint.overview,true);
+  assert.equal(marker.u,track.at(track.total*fraction).x/scene.size[0]);
+}
+const mixed=[undated,{...dated,view:code}];
+assert.deepEqual(decodePhotoPack(await encodePhotoPack(mixed,ids).arrayBuffer(),ids),mixed);
+assert.throws(()=>encodePhotoPack([{...undated,view:code}],ids));
 const old={...undated,date:'unknown',name:'An older local label'};
 assert.deepEqual(legacyCard(old,ids),undated);
 assert.equal(legacyCard({...old,id:'missing'},ids),null);
@@ -24,6 +55,8 @@ assert.throws(()=>decodePhotoPack(damaged,ids));
 
 const full=Array.from({length:32},(_,n)=>({...dated,date:new Date(Date.UTC(2026,0,1+n)).toISOString()}));
 assert.deepEqual(decodePhotoPack(await encodePhotoPack(full,ids).arrayBuffer(),ids),full);
+const fullViews=full.map(row=>({...row,view:code}));
+assert.deepEqual(decodePhotoPack(await encodePhotoPack(fullViews,ids).arrayBuffer(),ids),fullViews);
 assert.throws(()=>encodePhotoPack([...full,dated],ids));
 assert.throws(()=>encodePhotoPack([],ids));
 console.log('Camera originals, dates, catalog validation, integrity and album limits passed.');
