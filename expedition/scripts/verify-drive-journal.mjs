@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { checkpointPrefix, createDriveJournal, gateSpacing, sceneSignature, tripCheckpoint } from '../dist/js/drive-journal.js';
+import { checkpointPrefix, voyageCheckpointPrefix, createDriveJournal, gateSpacing, sceneSignature, tripCheckpoint } from '../dist/js/drive-journal.js';
 import { routeMeters } from '../dist/js/maps.js';
 const scenes=JSON.parse(await readFile(new URL('../dist/assets/terrain/scenes.json',import.meta.url)));
 const records=new Map();
@@ -70,4 +70,28 @@ for (const [id,s] of Object.entries(scenes)) {
   assert.equal(w.save({...state,gate}),true);
   assert.equal(w.save({...state,gate:gate+1}),undefined);
 }
-console.log('46 routes verified for checkpoint validation, isolated writes, geometry changes, quota fallback and stale-tab completion.');
+const journeys=createDriveJournal(storage,voyageCheckpointPrefix);
+const first='ice-and-water/pyramids', second='stone/pyramids';
+const leg=journeys.begin(first,scene), rival=journeys.begin(first,scene);
+const partial={...state,travelled:1.5,survey:{frontier:.001,meters:1.25,manual:.25},guided:false};
+const otherLeg=journeys.begin(second,scene);
+const freeBefore=journal.read('pyramids',scene);
+for (const invalid of [{guided:null},{survey:null},{survey:{...partial.survey,meters:3}},
+  {survey:{...partial.survey,frontier:1.1}},{survey:{...partial.survey,manual:NaN}},
+  {survey:{...partial.survey,manual:1.3}},{travelled:0}]) {
+  assert.equal(leg.save({...partial,...invalid}),undefined);
+}
+full=true;
+assert.equal(leg.save(partial),false);
+assert.equal(journeys.read(first,scene).durable,false);
+full=false;
+assert.equal(leg.save(partial),true);
+assert.equal(rival.save({...partial,guided:true}),null);
+assert.deepEqual(journeys.read(first,scene).state,partial);
+assert.equal(otherLeg.save({...partial,guided:true}),true);
+leg.finish();
+assert.equal(journeys.read(first,scene),null);
+assert.equal(leg.save(partial),null);
+assert.equal(journeys.read(second,scene).state.guided,true);
+assert.deepEqual(journal.read('pyramids',scene),freeBefore);
+console.log('Verified 46 route geometries, isolated free drives and voyages, survey distance, steering, quota fallback and stale-tab completion.');

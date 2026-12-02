@@ -50,6 +50,7 @@ export async function startMapDrive({
   place,
   checkpoint,
   survey,
+  en,
 }) {
   const track = surveyTrack(scene);
   const max = topSpeed[scene.vehicle], gate = gateSpacing[scene.vehicle];
@@ -65,7 +66,7 @@ export async function startMapDrive({
   const canvas = document.createElement("canvas");
   canvas.setAttribute(
     "aria-label",
-    "Ảnh địa hình và vị trí hiện tại trên tuyến " + place.name,
+    (en ? "Terrain and current position on the route at " : "Ảnh địa hình và vị trí hiện tại trên tuyến ") + place.name,
   );
   const ctx = canvas.getContext("2d");
   if (!ctx) throw Error("Trình duyệt chưa mở được bản đồ 2D.");
@@ -173,8 +174,8 @@ export async function startMapDrive({
     ctx.lineWidth = 2;
     ctx.stroke();
     ctx.fillStyle = "#14241eee";
-    const label =
-      goal === track.total ? "Đích đến" : "Mốc " + Math.ceil(goal / gate);
+    const label = goal === track.total ? (en ? "Destination" : "Đích đến") :
+      (en ? "Checkpoint " : "Mốc ") + Math.ceil(goal / gate);
     ctx.font = "bold 13px DM, sans-serif";
     const labelWidth = ctx.measureText(label).width + 18;
     ctx.fillRect(px - labelWidth / 2, py - 35, labelWidth, 22);

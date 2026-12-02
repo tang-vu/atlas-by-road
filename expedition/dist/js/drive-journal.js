@@ -1,7 +1,7 @@
 import { routeMeters } from './maps.js';
 
-// Checkpoints belong to free driving. Other modes keep their own journey rules.
 export const checkpointPrefix = 'atlas.free-drive.v1/';
+export const voyageCheckpointPrefix = 'atlas.voyage-drive.v1/';
 export const gateSpacing = Object.freeze({ car:160, boat:240, plane:750 });
 const finiteBetween = (value, low, high) => Number.isFinite(value) && value >= low && value <= high;
 const signatures = new WeakMap();
@@ -35,10 +35,13 @@ export function tripCheckpoint(current, origin, light, preferredEngine) {
   return result;
 }
 
-function validState(s, scene) {
+function validState(s, scene, voyage) {
   if (!s || !['map','3d'].includes(s.engine) || !finiteBetween(s.fraction,0,1) ||
-      !finiteBetween(s.elapsed,0,Number.MAX_SAFE_INTEGER) || !finiteBetween(s.travelled,3,Number.MAX_SAFE_INTEGER) ||
+      !finiteBetween(s.elapsed,0,Number.MAX_SAFE_INTEGER) || !finiteBetween(s.travelled,0,Number.MAX_SAFE_INTEGER) ||
       !Number.isInteger(s.gate) || s.gate < 1 || !['day','golden'].includes(s.light)) return false;
+  if (voyage ? s.travelled === 0 : s.travelled < 3) return false;
+  if (voyage && (typeof s.guided !== 'boolean' || !finiteBetween(s.survey?.frontier,0,1) ||
+      !finiteBetween(s.survey.meters,0,s.travelled+1e-6) || !finiteBetween(s.survey.manual,0,s.survey.meters))) return false;
   const gateStep = gateSpacing[scene.vehicle];
   if (!gateStep || s.gate > Math.ceil(routeMeters(scene)/gateStep)) return false;
   if (s.preferredEngine !== undefined && !['map','3d'].includes(s.preferredEngine)) return false;
@@ -50,7 +53,8 @@ function validState(s, scene) {
     validView(p);
 }
 
-export function createDriveJournal(storage) {
+export function createDriveJournal(storage, prefix = checkpointPrefix) {
+  const voyage = prefix === voyageCheckpointPrefix;
   const temporary = new Map();
   function raw(key) {
     try {
@@ -75,21 +79,21 @@ export function createDriveJournal(storage) {
     }
   }
   function read(id,scene) {
-    const key = checkpointPrefix + id;
+    const key = prefix + id;
     try {
       const record = JSON.parse(raw(key));
-      if (record?.signature === sceneSignature(scene) && Number.isFinite(record.updated) && validState(record.state,scene))
+      if (record?.signature === sceneSignature(scene) && Number.isFinite(record.updated) && validState(record.state,scene,voyage))
         return {...record, durable: !temporary.has(key)};
     } catch {}
     return null;
   }
   function begin(id,scene) {
-    const key = checkpointPrefix + id;
+    const key = prefix + id;
     let expected = raw(key), lastState, closed = false;
     return {
       save(state) {
         if (closed) return null;
-        if (!validState(state,scene)) return;
+        if (!validState(state,scene,voyage)) return;
         if (raw(key) !== expected) { closed = true; return null; }
         const contents = JSON.stringify(state);
         if (contents === lastState && !temporary.has(key)) return true;
