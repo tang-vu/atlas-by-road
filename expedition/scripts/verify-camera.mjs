@@ -3,6 +3,7 @@ import {readFile} from 'node:fs/promises';
 import {encodePhotoPack, decodePhotoPack} from '../dist/js/photo-pack.js';
 import {legacyCard} from '../dist/js/camera-store.js';
 import {capturePhotoView,readPhotoView,resolvePhotoView,photoViewUrl} from '../dist/js/photo-view.js';
+import {photoCardUrl,readCardLink} from '../dist/js/photo-card.js';
 import {surveyTrack} from '../dist/js/map-drive.js';
 
 const places=JSON.parse(await readFile(new URL('../dist/data/places.json',import.meta.url)));
@@ -26,6 +27,16 @@ assert.deepEqual(resolved.view.frame,frame);
 const link=photoViewUrl(dated.id,code,'vi','https://example.com/game/?rival=private#album');
 assert.equal(link.pathname,'/game/');assert.equal(link.hash,'');
 assert.deepEqual([...link.searchParams],[['place',dated.id],['view',code],['lang','vi']]);
+const readCard=value=>readCardLink(value,ids,'en',link.href);
+assert.equal(readCard(link.href).url.href,photoViewUrl(dated.id,code,'en',link.href).href);
+const published=photoCardUrl(dated.id,code,'vi','https://atlas-by-road-expeditions.tang-vu.chatgpt.site/');
+assert.equal(readCard(published.href).url.href,photoViewUrl(dated.id,code,'en',link.href).href);
+assert.equal(readCard(published.href.replace('/?','/other/?')),null);
+assert.equal(readCard(photoCardUrl(undated.id,null,'vi',link.href).href).view,null);
+for(const invalid of [link.href.replace('example.com','another.example'),link.href.replace('/game/','/elsewhere/'),link.href+'#report=1',
+  link.href+'&place=pyramids',link.href+'&tour=1',link.href+'&view=',link.href+'&lang=en',link.href.replace('lang=vi','lang=de'),
+  link.href.replace('place=pyramids','place=ha-long-bay'),link.href.replace('place=pyramids','place=unknown'),link.href.replace('https://','https://player@')])
+  assert.equal(readCard(invalid),null);
 for(const value of [code+'.',code.replace('.650000.','.1000001.'),code.replace('.600000.','.NaN.'),code.replace('.mount.','.unknown.'),code.replace('.ab12.','.***.'),code+'a'.repeat(321)])
   assert.equal(readPhotoView(value,dated.id),null);
 assert.equal(readPhotoView(code,'unknown'),null);

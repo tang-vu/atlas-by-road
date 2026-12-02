@@ -8,7 +8,7 @@ function clean(value) {
   return typeof value === "string" ? value.replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g, " ").trim() : "";
 }
 
-async function readPhoto(src) {
+export async function readPhoto(src) {
   // The original game camera produces base64 JPEG or PNG, both entirely local.
   if (typeof src !== "string" || !/^data:image\/(?:jpeg;base64,\/9j\/|png;base64,iVBORw0KGgo)/i.test(src))
     throw new TypeError("Expected a camera JPEG or PNG data URL.");
@@ -36,7 +36,7 @@ function label(ctx, text, x, y, size, color = ink, weight = 500, family = sans) 
   ctx.fillText(text, x, y);
 }
 
-function wrap(ctx, text, width) {
+export function wrap(ctx, text, width) {
   const lines = [];
   let line = "";
   for (const word of text.split(/\s+/)) {

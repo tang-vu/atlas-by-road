@@ -15,7 +15,10 @@ export function createCameraAlbum({places,en,safe,legacy,modal,closeModal,view,t
     a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
   }
   root.innerHTML='<header class="album-heading"><div><h2>'+t('Album máy ảnh','Camera album')+'</h2><p id="album-count"></p></div>'+
-    '<label class="album-import">'+t('Nhập album ZIP','Import album ZIP')+'<input type="file" id="album-file" accept=".zip,application/zip"></label></header>'+
+    '<div class="album-file-actions"><label class="outline album-file-action">'+t('Đọc bưu thiếp QR','Read a QR postcard')+
+    '<input type="file" id="postcard-file" accept="image/png,image/jpeg,image/webp"></label>'+
+    '<label class="outline album-file-action">'+t('Nhập album ZIP','Import album ZIP')+'<input type="file" id="album-file" accept=".zip,application/zip"></label></div></header>'+
+    '<p id="postcard-read-status" role="status"></p>'+
     '<p id="album-empty">'+t('Trong buồng lái, nhấn nút máy ảnh để chụp bức đầu tiên.','Use the camera in the cockpit to take your first photo.')+
     ' <a href="./?place=ha-long-bay&amp;lang='+(en?'en':'vi')+'">'+t('Khởi hành ở Vịnh Hạ Long','Set off in Hạ Long Bay')+'</a></p>'+
     '<div id="album-tools" hidden><label for="album-place">'+t('Địa danh trong album','Places in your album')+'</label> <select id="album-place"></select>'+
@@ -92,10 +95,40 @@ export function createCameraAlbum({places,en,safe,legacy,modal,closeModal,view,t
     const row=rows.find(r=>r.key===b.dataset.albumPhoto);if(!row)return;
     try {view(await full(row),false);} catch {status(t('Không mở được ảnh.','Could not open this photo.'));}
   };
+  q('postcard-file').onchange=async e=>{
+    const file=e.target.files?.[0];e.target.value='';
+    if(!file)return;
+    const generation=++previewGeneration, startUrl=location.href, message=q('postcard-read-status');
+    const current=()=>generation===previewGeneration&&location.href===startUrl&&visible()&&!q('dialog').open;
+    message.textContent=t('Đang đọc mã trên ảnh…','Reading the code in your image…');
+    try{
+      const {scanPhotoCard}=await import('./photo-card.js');
+      const {target,foundCode}=await scanPhotoCard(file,ids,en?'en':'vi');
+      if(!current())return;
+      if(!target){
+        message.textContent=foundCode?t('Mã này không dẫn đến bưu thiếp Atlas.','This code does not open an Atlas postcard.'):
+          t('Chưa thấy mã QR. Hãy chọn bưu thiếp có trọn ô QR, hoặc dùng ảnh lớn hơn.','No QR code found. Choose a larger postcard image with the entire code visible.');
+        return;
+      }
+      const p=placeMap.get(target.id);
+      message.textContent='';
+      modal('<div class="modal-content"><h2>'+safe(p.name)+'</h2><p>'+safe(p.country)+' · '+
+        (target.view?t('Bưu thiếp có vị trí chụp','Postcard with a viewpoint'):t('Bưu thiếp địa danh','Destination postcard'))+
+        '</p><div class="modal-actions"><a id="postcard-visit" class="primary">'+(target.view?t('Mở vị trí chụp','Open photo location'):
+        t('Mở địa danh','Open this place'))+'</a><button id="postcard-cancel" class="outline">'+t('Hủy','Cancel')+'</button></div></div>');
+      q('postcard-visit').href=target.url.href;
+      q('postcard-cancel').onclick=closeModal;
+    }catch{
+      if(current())message.textContent=t('Chưa đọc được ảnh. Hãy chọn PNG, JPEG hoặc WebP tối đa 16 MB.','Could not read the image. Choose a PNG, JPEG or WebP up to 16 MB.');
+    }finally{
+      if(generation===previewGeneration&&!current()&&message.textContent===t('Đang đọc mã trên ảnh…','Reading the code in your image…'))message.textContent='';
+    }
+  };
   q('album-file').onchange=async e=>{
     const file=e.target.files?.[0];e.target.value='';
     if(!file)return;
     const generation=++previewGeneration;
+    q('postcard-read-status').textContent='';
     try{
       if(file.size>32*1024*1024)throw Error('size');
       const {decodePhotoPack}=await import('./photo-pack.js');

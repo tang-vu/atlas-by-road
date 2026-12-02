@@ -87,6 +87,7 @@ const files = new Set([
     "camera-store",
     "photo-view",
     "photo-view-panel",
+    "photo-card",
     "camera-album",
     "album-sheet",
     "photo-pack",

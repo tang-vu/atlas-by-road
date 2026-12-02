@@ -1195,10 +1195,20 @@ function postcard(card, resume) {
       '</p><div class="modal-actions"><a class="primary" download="atlas-' +
       safe(card.id) + '.'+extension+'" href="' +
       safe(card.image) +
-      '">Tải ảnh</a>'+(!resume?'<button id="post-visit" class="outline">'+tr('Mở địa danh','Open this place')+'</button>':'')+'<button id="post-back" class="outline">Đóng</button></div></div>',
+      '">'+tr('Tải ảnh gốc','Download original')+'</a><button id="post-qr" class="outline">'+tr('Tạo bưu thiếp QR','Make QR postcard')+'</button>'+
+      (!resume?'<button id="post-visit" class="outline">'+tr('Mở địa danh','Open this place')+'</button>':'')+'<button id="post-back" class="outline">Đóng</button></div></div>',
     resume ? () => drive?.pause(false) : null,
   );
   $("#post-back").onclick = closeModal;
+  const createCard=$("#post-qr");
+  createCard.onclick=async()=>{
+    createCard.disabled=true;
+    try{
+      const {showCardExport}=await import("./photo-card.js");
+      if(createCard.isConnected && $("#dialog").open)await showCardExport({card,place,scene:scenes[place.id],en,modal,back:()=>postcard(card,resume),after:resume?()=>drive?.pause(false):null});
+    }catch{toast(tr('Chưa mở được bưu thiếp. Hãy thử lại.','Could not open the postcard. Try again.'));}
+    finally{createCard.disabled=false;}
+  };
   if(!resume)$("#post-visit").onclick=()=>detail(place);
   if(readPhotoView(card.view,place.id)) {
     const url=photoViewUrl(place.id,card.view,en?"en":"vi");
@@ -1209,8 +1219,8 @@ function postcard(card, resume) {
     $("#post-back").closest(".modal-actions").before(actions);
     $("#post-view-open").href=url.href;
     const status=actions.querySelector("small"), field=actions.querySelector("input");
-    status.textContent=tr("Liên kết mở vị trí trong Atlas. Gửi kèm ảnh tải xuống nếu bạn muốn chia sẻ cả ảnh gốc.",
-      "The link opens this position in Atlas. Send the downloaded photo as well to share the original image.");
+    status.textContent=tr("Liên kết mở vị trí trong Atlas. Bưu thiếp QR ghép ảnh và vị trí để gửi cùng nhau.",
+      "The link opens this position in Atlas. A QR postcard carries the photo and viewpoint together.");
     $("#post-view-copy").onclick=async()=>{
       try {await navigator.clipboard.writeText(url.href);field.hidden=true;status.textContent=tr("Đã chép liên kết góc chụp.","Viewpoint link copied.");}
       catch {field.value=url.href;field.hidden=false;field.focus();field.select();status.textContent=tr("Sao chép liên kết đã chọn.","Copy the selected link.");}
