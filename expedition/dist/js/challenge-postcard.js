@@ -1,5 +1,6 @@
 import { worldMap } from "./maps.js";
 import { validPin } from "./hunt-codec.js";
+import { pinDistanceText } from "./itinerary-overview.js";
 
 const WIDTH = 1080;
 const HEIGHT = 1350;
@@ -213,22 +214,22 @@ export async function challengePostcard({ en = false, date = "", title = "", rou
     const placeName = typeof r.name === "string" && r.name.trim() ? r.name.slice(0, 110) : t("Địa danh", "Landmark");
     const roundTitle = showAnswers ? placeName : format(r.points) + t(" điểm", r.points === 1 ? " point" : " points");
     fit(ctx, roundTitle, left, y + 102, room, 43);
-    const km = format(r.km) + " km", points = format(r.points) + t(" điểm", r.points === 1 ? " point" : " pts");
-    const detail = showAnswers ? t("Bạn", "You") + " · " + km + " · " + points : t("Cách đáp án ", "Off by ") + km;
+    const distance = pinDistanceText(r.km,en), points = format(r.points) + t(" điểm", r.points === 1 ? " point" : " pts");
+    const detail = showAnswers ? t("Bạn", "You") + " · " + distance + " · " + points : t("Cách đáp án ", "Off by ") + distance;
     fit(ctx, detail, left, y + 151, room, 31, muted, 500);
     if (validScore(r.friendPoints) || validKm(r.friendKm)) {
       const metrics = [];
-      if (validKm(r.friendKm)) metrics.push(format(r.friendKm) + " km");
+      if (validKm(r.friendKm)) metrics.push(pinDistanceText(r.friendKm,en));
       if (validScore(r.friendPoints)) metrics.push(format(r.friendPoints) + t(" điểm", " pts"));
       fit(ctx, rival.name + " · " + metrics.join(" · "), left, y + 190, room, 27, muted, 500);
     }
-    let a = stage + (showAnswers ? " · " + placeName : "") + ". " + points + ", " + km + ".";
+    let a = stage + (showAnswers ? " · " + placeName : "") + ". " + points + ", " + distance + ".";
     if (showAnswers) {
       a += " " + pinLabel + " " + coords(r.pin) + ". " + t("Đáp án ", "Landmark ") + coords(r.actual) + ".";
       if (r.friendPin) a += " " + friendLabel + " " + coords(r.friendPin) + ".";
     }
     if (validScore(r.friendPoints)) a += " " + rival.score + " · " + format(r.friendPoints) + t(" điểm.", " points.");
-    if (validKm(r.friendKm)) a += " " + rival.offBy + format(r.friendKm) + " km.";
+    if (validKm(r.friendKm)) a += " " + rival.offBy + pinDistanceText(r.friendKm,en) + ".";
     alt.push(a);
   });
   ctx.fillStyle = "#80978a"; ctx.fillRect(52, 1195, 976, 2);

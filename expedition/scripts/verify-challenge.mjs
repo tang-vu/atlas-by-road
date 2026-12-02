@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {pinDistanceText} from '../dist/js/itinerary-overview.js';
 import {readFile} from 'node:fs/promises';
 import {distanceKm, mergeDailyBest, pointsFor, readFriendTarget, restoreProgress, validPin} from '../dist/js/world-challenge.js';
 import {getDailyTour} from '../dist/js/tapeout.js';
@@ -15,6 +16,8 @@ import {indexPlaces,searchPlaces} from '../dist/js/map-place-finder.js';
 import {readMatch,matchUrl,rematchUrl,atlasHunt,atlasPins,raceKey} from '../dist/js/match-result.js';
 
 const read = async path => JSON.parse(await readFile(new URL('../dist/' + path,import.meta.url),'utf8'));
+for(const [km,en,label] of [[0,false,'0 m'],[.000123,true,'<1 m'],[.1242,false,'124 m'],[1,true,'1 km'],[1234.5,false,'1.235 km']])
+  assert.equal(pinDistanceText(km,en),label);
 const places = await read('data/places.json');
 const names = await read('data/challenge-en.json');
 {

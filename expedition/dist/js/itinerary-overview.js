@@ -4,6 +4,13 @@ export function kmText(km,en) {
   return new Intl.NumberFormat(en?"en":"vi-VN",{maximumFractionDigits:0}).format(km)+" km";
 }
 
+export function pinDistanceText(km,en) {
+  if (km>=1) return kmText(km,en);
+  const metres=Math.round(km*1000);
+  if (metres===0 && km>1e-8) return "<1 m";
+  return new Intl.NumberFormat(en?"en":"vi-VN").format(metres)+" m";
+}
+
 export function legText(leg,en,length=kmText(leg.km,en)) {
   if(leg.bearing===null)return length;
   const names=en?["N","NE","E","SE","S","SW","W","NW"]:["Bắc","Đông Bắc","Đông","Đông Nam","Nam","Tây Nam","Tây","Tây Bắc"];

@@ -1,6 +1,6 @@
 import {mountItineraryMap} from "./itinerary-map.js";
 import {routeSummary} from "./itinerary-geo.js";
-import {legText} from "./itinerary-overview.js";
+import {legText,pinDistanceText} from "./itinerary-overview.js";
 import {fullRun,samePins} from "./challenge-finish.js";
 
 const node=(tag,text)=>{
@@ -88,11 +88,7 @@ export function openPinReview({dialog,en,stops,names,latest,best,rival,atlas,fin
       dd.append(pos);
       if(m.id!=="actual"){
         const error=leg([m.lat,m.lon],p), score=pts.format(pointsFor(error.km));
-        let length;
-        if(error.km<1) {
-          const m=Math.round(error.km*1000), metres=m===0 && error.km>1e-8?"<1":pts.format(m);
-          length=metres+" m";
-        }
+        const length=pinDistanceText(error.km,en);
         const measure=node("span",legText(error,en,length)+" · "+score+t(" điểm"," pts"));
         dd.append(measure);
       }

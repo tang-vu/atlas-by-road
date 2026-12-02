@@ -115,6 +115,12 @@ body:has(#place-finder[open]) { overflow:hidden }
 body:has(#expanded-map[open]) { overflow:hidden }
 #expanded-map #play { grid-template-columns:minmax(180px,.34fr) minmax(0,1fr);gap:12px }
 #expanded-map #expand-map { display:none }
+#expanded-map[open][data-pinning] { display:flex;flex-direction:column;overflow:hidden }
+#expanded-map[data-pinning] #play { flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain }
+#expanded-map #close-map { flex:none }
+#expanded-map > #pin-action { flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:8px;border-top:1px solid var(--edge) }
+#expanded-map > #pin-action .selection { margin:0;line-height:1.3 }
+#expanded-map > #pin-action .primary { width:auto;flex:none }
 #close-map { display:block;margin:0 0 10px auto }
 #expanded-map .photo-wrap { aspect-ratio:auto;height:clamp(150px,36vh,340px);background:#10201b }
 #expanded-map #photo { object-fit:contain }
@@ -126,7 +132,7 @@ body:has(#expanded-map[open]) { overflow:hidden }
   #close-map { margin-bottom:6px }
   #expanded-map .photo-wrap { height:clamp(90px,19dvh,160px) }
   #expanded-map figcaption { padding-block:3px }
-  #expanded-map .photo-panel:has(#reveal[hidden]) figcaption { display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;column-gap:8px }
+  #expanded-map[data-pinning] figcaption { display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;column-gap:8px }
   #expanded-map #clue-wrap[open],#expanded-map #photo-text[open] { flex-basis:100% }
   #expanded-map .credit { margin-top:2px }
   #expanded-map .map-panel { padding:8px }
@@ -134,6 +140,11 @@ body:has(#expanded-map[open]) { overflow:hidden }
   #expanded-map .map-heading { margin-bottom:5px }
 }
 #map svg:focus-visible { outline-offset:-4px }
+@media(min-width:540px) and (max-width:760px) and (max-height:480px) {
+  #expanded-map #play { grid-template-columns:minmax(0,.65fr) minmax(0,1fr);align-content:start }
+  #expanded-map .photo-wrap { height:clamp(100px,38dvh,160px) }
+  #expanded-map .map-stage { height:clamp(125px,42dvh,180px) }
+}
 /* The same shapes paint in SVG use instances on either side of the date line. */
 path.country { fill:#78947c; stroke:#314f52; stroke-width:.6; vector-effect:non-scaling-stroke }
 path.grid-line { stroke:#a1bcb870; stroke-width:.6; vector-effect:non-scaling-stroke; fill:none; pointer-events:none }
@@ -152,6 +163,12 @@ input { display:block; width:100%; margin-top:3px; min-height:38px; background:v
 #round-draft {margin:4px 0 12px}
 #round-draft .hint {margin:0 0 4px}
 .distance { color:var(--lime); font-weight:750; font-size:1.15rem }
+#reveal { margin-top:12px;padding:14px clamp(12px,2vw,20px);border:1px solid #51654e;border-radius:10px;background:#202d24;overflow-wrap:anywhere }
+#reveal h3 { margin:.2rem 0;font:700 clamp(1.65rem,3vw,2.35rem)/1.1 Barlow,sans-serif }
+#reveal .distance { margin:.4rem 0 .75rem }
+#place-story { margin-top:.55rem }
+#place-story summary { padding-block:.4rem }
+#place-story p { margin-top:.25rem;color:var(--muted) }
 .selection { color:var(--amber); min-height:1.3em }
 .primary { width:100%; background:var(--lime); color:#152210; border:0 }
 .summary { max-width:900px }

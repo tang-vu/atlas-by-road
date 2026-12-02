@@ -13,7 +13,7 @@ import {passportLog} from './passport-log.js';
 import {fullRun,lastFinish,resultTripUrl} from './challenge-finish.js';
 export {validPin} from './hunt-codec.js';
 import {distanceKm,arcPoints,routeSummary,splitWrappedArc} from './itinerary-geo.js';
-import {legText} from './itinerary-overview.js';
+import {legText,pinDistanceText} from './itinerary-overview.js';
 export {distanceKm} from './itinerary-geo.js';
 
 export function readFriendTarget(params) {
@@ -69,7 +69,7 @@ export function mergeDailyBest(storage, prefix, candidate, score, persist = true
 
 const en = {
   inspectPhoto:'Inspect photo',recheckPhoto:'Check photo again',closePhoto:'Close photo',fitPhoto:'Fit photo',photoDescription:'Photo description',toMap:'Go to map',retryPhoto:'Retry photo',
-  photoKeys:'Pinch or use + and − to zoom. Drag or use the arrow keys to look around. Home fits the whole photo.',
+  aboutPlace:'Explore this landmark',photoKeys:'Pinch or use + and − to zoom. Drag or use the arrow keys to look around. Home fits the whole photo.',
   resultTrip:'Preview a three-stop trip',reviewPins:'Review pins',reviewHistory:'Review saved pins (reveals places)',reviewBest:'Review best',noHistory:'No complete set of pins for this course on this device.',
   passport:'My passport',wish:'Save for later',wished:'Saved to wishlist',sessionWish:'Wishlist change kept for this visit.',
   week:'Your seven-day atlas',weekCount:n=>n+' of 7 courses completed on this device. Pick a date to play.',weekOffline:'Pick a UTC date to play.',weekPlay:'Play',weekToday:'Today',
@@ -101,7 +101,7 @@ const en = {
   resultHelp:'The amber circle is your guess. The green diamond marks the landmark.',
   emptyPin:'Choose a point to enable your guess.',yourPin:'Your pin',actualPin:'Landmark',againNext:'Next photograph',
   finishNext:'See my results',missingPhoto:'Photo unavailable. Use the field clue below.',photoAlt:'Mystery landscape photograph',
-  round:'Photo',away:'km away',points:'points',copied:'Dated link copied, with no answers.',copyManually:'Copy the link below.',
+  round:'Photo',away:length=>length+' away',points:'points',copied:'Dated link copied, with no answers.',copyManually:'Copy the link below.',
   shareLabel:'Challenge link',store:'Progress and daily best are saved in this browser.',noStore:'Progress is available for this session only.',
   live:'FabX circuit #24 selected the three places from the UTC date. This browser read the circuit on X Layer.',
   checking:'The saved FabX #24 gate circuit selected these places from the UTC date. Checking the same outputs on X Layer…',
@@ -113,7 +113,7 @@ const en = {
 };
 const vi = {
   inspectPhoto:'Xem ảnh lớn',recheckPhoto:'Xem lại ảnh',closePhoto:'Đóng ảnh',fitPhoto:'Toàn ảnh',photoDescription:'Mô tả ảnh',toMap:'Đến bản đồ',retryPhoto:'Tải lại ảnh',
-  photoKeys:'Dùng hai ngón hoặc phím + và − để phóng ảnh. Kéo hoặc dùng phím mũi tên để xem xung quanh. Phím Home hiện toàn ảnh.',
+  aboutPlace:'Khám phá địa danh này',photoKeys:'Dùng hai ngón hoặc phím + và − để phóng ảnh. Kéo hoặc dùng phím mũi tên để xem xung quanh. Phím Home hiện toàn ảnh.',
   resultTrip:'Xem lịch trình ba điểm',reviewPins:'Xem lại ghim',reviewHistory:'Xem ghim đã lưu (hiện đáp án)',reviewBest:'Xem kỷ lục',noHistory:'Thiết bị này chưa lưu đủ ba ghim cho bộ ảnh này.',
   passport:'Hộ chiếu của tôi',wish:'Lưu để đi sau',wished:'Đã lưu vào nơi muốn đến',sessionWish:'Thay đổi được giữ trong lần mở này.',
   week:'Bảy ngày khám phá',weekCount:n=>'Bạn đã hoàn thành '+n+'/7 bộ ảnh trên thiết bị này. Chọn một ngày để chơi.',weekOffline:'Chọn một ngày UTC để chơi.',weekPlay:'Chơi',weekToday:'Hôm nay',
@@ -145,7 +145,7 @@ const vi = {
   resultHelp:'Hình tròn màu hổ phách là ghim của bạn. Hình thoi màu xanh là vị trí địa danh.',
   emptyPin:'Chọn một điểm để chốt vị trí.',yourPin:'Ghim của bạn',actualPin:'Địa danh',againNext:'Ảnh tiếp theo',
   finishNext:'Xem kết quả',missingPhoto:'Chưa tải được ảnh. Hãy dùng gợi ý bên dưới.',photoAlt:'Ảnh phong cảnh cần nhận diện',
-  round:'Ảnh',away:'km cách địa danh',points:'điểm',copied:'Đã sao chép liên kết theo ngày, không kèm đáp án.',copyManually:'Sao chép liên kết bên dưới.',
+  round:'Ảnh',away:length=>'Cách địa danh '+length,points:'điểm',copied:'Đã sao chép liên kết theo ngày, không kèm đáp án.',copyManually:'Sao chép liên kết bên dưới.',
   shareLabel:'Liên kết thử thách',store:'Tiến trình và kỷ lục ngày được lưu trong trình duyệt này.',noStore:'Tiến trình chỉ được giữ trong phiên này.',
   live:'Mạch FabX số 24 chọn ba địa danh từ ngày UTC. Trình duyệt đã đọc mạch trực tiếp trên X Layer.',
   checking:'Sơ đồ mạch FabX số 24 đã lưu chọn địa danh từ ngày UTC. Đang đối chiếu đầu ra trên X Layer…',
@@ -531,7 +531,10 @@ async function play() {
     if(location.hash==='#review-best'){const url=new URL(location.href);url.hash='';history.replaceState(history.state,'',url);}
   });
   window.addEventListener('hashchange',reviewFromLink);
-  const shortScore = (pin,i) => fmt.format(Math.round(delta(pin,i))) + ' ' + tr.away + ' · +' + fmt.format(pointsFor(delta(pin,i))) + ' ' + tr.points;
+  function shortScore(pin,i) {
+    const km=delta(pin,i), points=pointsFor(km);
+    return tr.away(pinDistanceText(km,english))+' · +'+fmt.format(points)+' '+(english&&points===1?'point':tr.points);
+  }
   function stopViewTimer(){clearTimeout(viewTimer);viewTimer=null;}
   function flushView() {
     if(viewTimer===null)return;
@@ -567,14 +570,14 @@ async function play() {
     let raw=savedRaw;
     if(storageOK)try{raw=storage.getItem(key);}catch{storageOK=false;}
     if(raw!==savedRaw){
-      const focusOnRound=byId('photo-inspector').open || byId('place-finder').open ||
-        byId('place-reference').contains(document.activeElement) || byId('next')===document.activeElement;
+      const focusOnRound=byId('photo-inspector').open || byId('place-finder').open || byId('expanded-map').open ||
+        byId('place-reference').contains(document.activeElement) || byId('reveal').contains(document.activeElement);
       inspector.close(false);
       stopViewTimer();savedRaw=raw;state=readRun(raw);draft=drafts.read(state);
       closeMap(false);save();render();
       if(focusOnRound){
         if(state.step===3)byId('finish-title').focus();
-        else if(locked())byId('next').focus();
+        else if(locked())focusResult();
         else focusPhoto();
       }
       write('challenge-update',english?'This game was updated in another tab.':'Lượt chơi đã được cập nhật từ thẻ khác.');
@@ -637,7 +640,7 @@ async function play() {
     if (target !== null) write('friend-outcome',tr.compare(score - target,fmt.format(Math.abs(score - target))));
     show('duel-distance',!!rival);
     if (rival) {
-      const kmTotal = pins => fmt.format(Math.round(pins.reduce((sum,pin,i) => sum + delta(pin,i),0))) + ' km';
+      const kmTotal = pins => pinDistanceText(pins.reduce((sum,pin,i) => sum + delta(pin,i),0),english);
       write('duel-distance',tr.distanceSum + ' · ' + tr.own + ' ' + kmTotal(state.guesses) + ' · ' + tr.other + ' ' + kmTotal(rival));
     }
     const items = tour.stops.map((p,i) => {
@@ -687,18 +690,19 @@ async function play() {
     const photo = byId('photo');
     if (photoPath !== p.image) {
       releasePhoto();photoPath=p.image;
-      show('inspect-photo',false);show('inspect-draft',false);show('photo',true); show('photo-missing',false); photo.src = p.image;
+      enablePhotoInspection(false);
+      show('photo',true); show('photo-missing',false); photo.src = p.image;
     }
     describePhoto();
     write('round',tr.round + ' ' + (i+1) + ' / 3');
     const creatorClue = hunt?.stops[i].clue;
     write('clue',creatorClue || info.clue);
     document.querySelector('#clue-wrap summary').textContent = creatorClue ? tr.authorClue : tr.clue;
-    if (hintRound !== i) { byId('photo-text').open=false;byId('clue-wrap').open = !!creatorClue; hintRound = i; }
+    if (hintRound !== i) { byId('photo-text').open=false;byId('place-story').open=false;byId('clue-wrap').open = !!creatorClue; hintRound = i; }
     show('clue-wrap',!revealed); show('reveal',revealed);
     byId('credit').href = revealed ? 'credits.html#' + p.id : 'credits.html';
     write('credit',revealed ? tr.credits + ' · ' + p.photo.author + ' · ' + p.photo.license : tr.credits);
-    show('confirm',!revealed); show('next',revealed); show('distance',revealed); show('manual',!revealed);show('fit-result',revealed);
+    show('confirm',!revealed);show('manual',!revealed);show('fit-result',revealed);
     show('rival-round',revealed && !!rival);
     byId('confirm').disabled = !pin;
     write('map-title',revealed ? tr.resultTitle : tr.mapTitle);
@@ -717,18 +721,24 @@ async function play() {
         const gap = delta(pin,i) - delta(rival[i],i);
         write('rival-round',tr.friendPin + ' · ' + coords(rival[i]) + ' · ' + shortScore(rival[i],i) + '. ' + (Math.abs(gap)<1e-8 ? tr.same : gap<0 ? tr.closer : tr.farther));
       }
-      byId('next').setAttribute('aria-describedby',rival ? 'distance rival-round' : 'distance');
+      const resultDescription=rival?'country distance rival-round':'country distance';
+      byId('landmark').setAttribute('aria-describedby',resultDescription);
+      byId('next').setAttribute('aria-describedby','landmark '+resultDescription);
       map?.draw(pin,actual(p),rival?.[i]);map?.fitResult();
     }else paintDraft(true);
   }
   const playArea = byId('play'), enlarged = byId('expanded-map'), expand = byId('expand-map');
   const inlinePosition = document.createComment('challenge play area');
   playArea.before(inlinePosition);
+  const pinAction=byId('pin-action'), inlineAction=document.createComment('inline pin action');
+  pinAction.before(inlineAction);
   expand.textContent = tr.expand;
   byId('close-map').textContent = tr.closeMap;
   enlarged.setAttribute('aria-label',tr.expand);
   function restoreMap() {
     if (playArea.parentNode !== enlarged) return;
+    inlineAction.after(pinAction);
+    delete enlarged.dataset.pinning;
     inlinePosition.after(playArea);
     expand.setAttribute('aria-expanded','false');
     map?.resize();
@@ -742,6 +752,10 @@ async function play() {
   expand.onclick = () => {
     if (enlarged.open) return;
     enlarged.append(playArea);
+    if(!locked()){
+      enlarged.dataset.pinning='';
+      enlarged.append(pinAction);
+    }
     expand.setAttribute('aria-expanded','true');
     enlarged.showModal();
     map?.resize();
@@ -755,15 +769,23 @@ async function play() {
     byId('round').focus({preventScroll:true});
     byId('photo').closest('figure').scrollIntoView({block:'start'});
   }
+  function focusResult() {
+    byId('landmark').focus({preventScroll:true});
+    if (byId('country').getBoundingClientRect().top<0 || byId('next').getBoundingClientRect().bottom>document.documentElement.clientHeight)
+      byId('reveal').scrollIntoView({block:'center'});
+  }
+  function enablePhotoInspection(available){
+    for(const id of ['inspect-photo','inspect-draft','inspect-result'])show(id,available);
+  }
   function photoUnavailable(){
     write('photo-error-text',tr.missingPhoto);byId('retry-photo').removeAttribute('aria-disabled');
-    inspector.close(false);show('inspect-photo',false);show('inspect-draft',false);show('photo',false);show('photo-missing',true);
+    inspector.close(false);enablePhotoInspection(false);show('photo',false);show('photo-missing',true);
     byId('photo-text').open=true;byId('clue-wrap').open=true;
   }
   byId('photo').onerror=photoUnavailable;
   byId('photo').onload = () => {
     const wasRetry=document.activeElement===byId('retry-photo');
-    show('inspect-photo',true);show('inspect-draft',true);show('photo',true);show('photo-missing',false);
+    enablePhotoInspection(true);show('photo',true);show('photo-missing',false);
     byId('retry-photo').removeAttribute('aria-disabled');
     if(wasRetry)byId('inspect-photo').focus({preventScroll:true});
   };
@@ -819,7 +841,7 @@ async function play() {
     save(true);
     if(storageOK)drafts.clear(previous,oldDraft);
     else drafts=createDraftStore(null,key);
-    render(); byId('next').focus();
+    render();focusResult();
   },true);
   byId('wish-place').onclick = () => {
     if(state.step>=3 || !locked())return;

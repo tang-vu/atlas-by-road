@@ -136,7 +136,7 @@ export function installPhotoInspection({en,goToMap}){
     image.src=original.currentSrc||original.src;
     dialog.showModal();paint();stage.focus({preventScroll:true});
   }
-  trigger.onclick=open;draftTrigger.onclick=open;
+  trigger.onclick=open;draftTrigger.onclick=open;id('inspect-result').onclick=open;
   function resize(){if(dialog.open){paint();startGesture(false);}}
   if(typeof ResizeObserver!=='undefined')new ResizeObserver(resize).observe(stage);
   else window.addEventListener('resize',resize);
