@@ -89,7 +89,7 @@ const en = {
   today:'Open today’s challenge',failed:'The course could not load. Retry when the atlas is available.',retry:'Retry',
   zoomIn:'Zoom in around your pin',zoomOut:'Zoom out',mapLabel:'World map for placing a guess',
   mapHelp:'Tap or click the map. Use arrows for 5°, Shift + arrows for 0.5°, and Enter to lock your pin.',
-  mapMissing:'The map could not load. Enter latitude and longitude to play.',resultTitle:'Your pin and the landmark',
+  mapLoading:'Loading country outlines. You can already place a pin or enter coordinates.',mapMissing:'Country outlines are unavailable. Use the grid or enter latitude and longitude.',resultTitle:'Your pin and the landmark',
   resultHelp:'The amber circle is your guess. The green diamond marks the landmark.',
   emptyPin:'Choose a point to enable your guess.',yourPin:'Your pin',actualPin:'Landmark',againNext:'Next photograph',
   finishNext:'See my results',missingPhoto:'Photo unavailable. Use the field clue below.',photoAlt:'Mystery landscape photograph',
@@ -126,7 +126,7 @@ const vi = {
   today:'Mở thử thách hôm nay',failed:'Chưa tải được bộ ảnh. Hãy thử lại khi truy cập được Atlas.',retry:'Thử lại',
   zoomIn:'Phóng to quanh ghim',zoomOut:'Thu nhỏ',mapLabel:'Bản đồ thế giới để đặt ghim',
   mapHelp:'Chạm hoặc nhấp lên bản đồ. Dùng mũi tên để dịch 5°, Shift + mũi tên để dịch 0,5° và Enter để chốt ghim.',
-  mapMissing:'Chưa tải được bản đồ. Bạn vẫn có thể nhập vĩ độ và kinh độ để chơi.',resultTitle:'Ghim và địa danh',
+  mapLoading:'Đang tải đường biên các nước. Bạn có thể đặt ghim hoặc nhập tọa độ ngay.',mapMissing:'Chưa tải được đường biên các nước. Hãy dùng lưới bản đồ hoặc nhập tọa độ.',resultTitle:'Ghim và địa danh',
   resultHelp:'Hình tròn màu hổ phách là ghim của bạn. Hình thoi màu xanh là vị trí địa danh.',
   emptyPin:'Chọn một điểm để chốt vị trí.',yourPin:'Ghim của bạn',actualPin:'Địa danh',againNext:'Ảnh tiếp theo',
   finishNext:'Xem kết quả',missingPhoto:'Chưa tải được ảnh. Hãy dùng gợi ý bên dưới.',photoAlt:'Ảnh phong cảnh cần nhận diện',
@@ -349,7 +349,7 @@ async function play() {
     if (saved) { try { stored = JSON.parse(saved); } catch { /* Start a fresh course. */ } }
   } catch { storageOK = false; }
   let state = restoreProgress(stored,ids);
-  let pending = null, map = null, hasMap = false, hintRound = -1;
+  let pending = null, map = null, mapStatus = 'loading', hintRound = -1;
   const locked = () => state.step >= 3 || state.guesses.length > state.step;
   const currentPin = () => state.guesses[state.step] || pending;
   const delta = (pin,i) => distanceKm(pin,actual(tour.stops[i]));
@@ -434,6 +434,11 @@ async function play() {
     });
     byId('recap').replaceChildren(...items);
   }
+  function describeMap() {
+    const guide = locked() ? tr.resultHelp + (rival ? ' ' + tr.rivalLegend : '') : tr.mapHelp;
+    const status = mapStatus === 'loading' ? tr.mapLoading : mapStatus === 'failed' ? tr.mapMissing : '';
+    write('map-description',status ? status + ' ' + guide : guide);
+  }
   function render() {
     const finished = state.step === 3;
     if (hunt) {
@@ -465,7 +470,7 @@ async function play() {
     show('rival-round',revealed && !!rival);
     byId('confirm').disabled = !pin;
     write('map-title',revealed ? tr.resultTitle : tr.mapTitle);
-    write('map-description',!hasMap ? tr.mapMissing : revealed ? tr.resultHelp + (rival ? ' ' + tr.rivalLegend : '') : tr.mapHelp);
+    describeMap();
     if (revealed) {
       write('country',info.country); write('landmark',info.name); write('fact',info.fact);
       byId('visit').href = placeUrl(p); byId('source').href = p.article || p.source;
@@ -560,15 +565,17 @@ async function play() {
     }).catch(() => displayProof(tour.proof,tr.unconfirmed));
   }
   save();
-  try {
-    await worldMap(byId('map'),[],() => {});
-    map = markerMap(byId('map').querySelector('svg'),tr,select,currentPin,locked); hasMap = true;
-  } catch {
-    byId('manual').open = true;
-    byId('in').disabled = true; byId('out').disabled = true;
-    show('stage',false);
-  }
+  const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+  byId('map').replaceChildren(svg);
+  map = markerMap(svg,tr,select,currentPin,locked);
   show('loading',false); show('scoreboard',true); show('tools',true); render();
+  const geography = document.createElement('div');
+  worldMap(geography,[],() => {}).then(() => {
+    svg.prepend(...geography.querySelectorAll('path.country'));
+    mapStatus = 'ready';
+  }).catch(() => {
+    mapStatus = 'failed'; byId('manual').open = true;
+  }).finally(describeMap);
 }
 
 if (typeof document !== 'undefined') play();
