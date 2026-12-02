@@ -211,6 +211,14 @@
         video.scrollIntoView({ block: "nearest" });
         status.textContent = "Opening " + cue.text + "…";
         try {
+          // preload="none" leaves a fresh player with no seekable ranges.
+          // Ask the native player to inspect the HTTP source before testing it.
+          if (!bufferedMovie && video.readyState === HTMLMediaElement.HAVE_NOTHING) {
+            video.preload = "auto";
+            video.load();
+            await metadata();
+            if (request !== selected) return;
+          }
           if (bufferedMovie || (cue.startTime > 0 && !seekable(cue.startTime))) {
             status.textContent = "Loading the video for chapter playback…";
             bufferedMovie ??= bufferForSeeking().catch(error => { bufferedMovie = null; throw error; });

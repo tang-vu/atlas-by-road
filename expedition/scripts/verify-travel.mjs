@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { readFile, stat } from "node:fs/promises";
+import { runInNewContext } from "node:vm";
 import { surveyTrack } from "../dist/js/map-drive.js";
 import { routeMeters } from "../dist/js/maps.js";
 
@@ -28,6 +29,36 @@ for (const voyage of voyages) {
 }
 for (const file of ["challenge.html", "trail-card.html", "data/voyages.json", "data/challenge-en.json",
   "js/voyage-postcard.js", "js/world-challenge.js", "assets/verify-course.mjs"]) assert.ok(cached.has(file),file);
+
+// Sites serves clean URLs. Cached HTML fetched through its redirect must be
+// reconstructed before it can satisfy an offline browser navigation.
+const scope = "https://example.test/atlas/";
+const listeners = new Map();
+const offlineHTML = new Set(["index.html", "challenge.html", "trail-card.html"]);
+const worker = {
+  self: { registration: { scope }, addEventListener: (name, fn) => listeners.set(name, fn) },
+  URL, Response, Headers,
+  fetch: async () => { throw Error("Offline"); },
+  caches: { match: async key => {
+    if (key === scope + "offline-pack-state") return Response.json({ name: "saved" });
+    const path = typeof key === "string" && key.slice(scope.length);
+    if (!offlineHTML.has(path)) return undefined;
+    const page = new Response("<html><title>" + path + "</title></html>");
+    Object.defineProperty(page, "redirected", {value: true});
+    return page;
+  } },
+};
+runInNewContext(await readFile(new URL("offline-sw.js",root),"utf8"), worker);
+for (const [path,file] of [["?voyage=ice-and-water","index.html"], ["challenge?date=2026-12-02","challenge.html"],
+  ["challenge.html?lang=en","challenge.html"], ["trail-card?trip=petra","trail-card.html"], ["trail-card.html?trip=petra","trail-card.html"]]) {
+  let result;
+  listeners.get("fetch")({ request: {method:"GET",mode:"navigate",url:scope+path}, respondWith: response => { result = response; } });
+  const page = await result;
+  assert.equal(page.redirected,false,path);
+  const html = await page.text();
+  assert.ok(html.includes("<title>" + file + "</title>"),path);
+  assert.equal(html.includes("<html data-offline"),file === "index.html",path);
+}
 for (const p of places) {
   const scene = scenes[p.id],
     trace = surveyTrack(scene);

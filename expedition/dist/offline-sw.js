@@ -165,30 +165,22 @@ self.addEventListener("fetch", (event) => {
       const pack = await activePack();
       if (pack) {
         const url = new URL(req.url);
-        // Teacher, report and itinerary links all enter through the same shell.
-        const isHome =
-          req.mode === "navigate" &&
-          [scope, new URL("index.html", scope).href].includes(
-            url.origin + url.pathname,
-          );
-        const pagePath = url.origin + url.pathname;
-        const offlineDocument = req.mode === "navigate" &&
-          ["challenge.html","trail-card.html"].some(path => new URL(path, scope).href === pagePath);
+        const path = url.pathname.slice(new URL(scope).pathname.length);
+        const page = req.mode === "navigate" && /^[a-z\d-]*(?:\.html)?$/i.test(path)
+          ? !path ? "index.html" : path.endsWith(".html") ? path : path + ".html"
+          : null;
         const cached = await caches.match(
-          isHome ? new URL("index.html", scope).href : offlineDocument ? pagePath : req,
+          page ? new URL(page, scope).href : req,
           { cacheName: pack.name },
         );
-        if (cached && isHome) {
-          // A device can stay connected to Wi-Fi while the host is unreachable.
-          // Tell this particular navigation that it came from the offline pack.
-          const html = (await cached.text()).replace(
-            /<html\b/i,
-            "<html data-offline",
-          );
+        if (cached && page) {
+          // Static hosting redirects .html to a clean URL. A cached followed
+          // redirect cannot be returned directly to a navigation in manual mode.
+          const html = await cached.text();
           const headers = new Headers(cached.headers);
           headers.delete("Content-Encoding");
           headers.delete("Content-Length");
-          return new Response(html, { headers });
+          return new Response(page === "index.html" ? html.replace(/<html\b/i,"<html data-offline") : html, { headers });
         }
         if (cached) return cached;
       }
