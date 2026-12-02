@@ -1,7 +1,9 @@
 import {validPin,decodeHunt,decodeRival} from './hunt-codec.js';
-import {validTourDate} from './tapeout.js';
+import {readCourseSource,validTourDate} from './tapeout.js';
 import {draftPrefix,validDraft,withRoundLock} from './challenge-draft.js';
-import {dailyBestRecords,passportImportKey,validateDailyBests} from './challenge-week.js';
+import {dailyBestRecords,passportImportKey,scoreGuess,validateDailyBests} from './challenge-week.js';
+import {atlasHunt,atlasPins,isFilmRace} from './match-result.js';
+import {samePins} from './challenge-finish.js';
 
 const prefix = 'atlas.passport.v1/';
 const importKey = passportImportKey;
@@ -101,7 +103,7 @@ export function createPassportLog(storage) {
       const [base,race,extra]=key.slice(stem.length).split('.race.');
       if (extra!==undefined) continue;
       const params=new URLSearchParams({lang:language});
-      let title='',day='';
+      let title='',day='',opponent=null,target=null;
       if(base.startsWith('hunt.')) {
         const code=base.slice(5), hunt=decodeHunt(code,places);
         if(!hunt || hunt.stops.some((s,i)=>s.id!==state.course[i]))continue;
@@ -109,22 +111,30 @@ export function createPassportLog(storage) {
       } else {
         if (!validTourDate(base))continue;
         day=base;params.set('date',day);
+        const draw=hasDraft && readCourseSource(draft.draw) ? draft.draw : state.draw;
+        if(readCourseSource(draw))params.set('draw',draw);
       }
       if (race!==undefined) {
-        if(!decodeRival(title?base:day+'.'+state.course.join('.'),race))continue;
+        const pins=decodeRival(title?base:day+'.'+state.course.join('.'),race);
+        if(!pins)continue;
+        opponent=isFilmRace(day,pins)?'film':'friend';
+        target=pins.reduce((sum,pin,i)=>sum+scoreGuess(pin,places.find(p=>p.id===state.course[i])),0);
         params.set('rival',race);
-        if((state.atlasReference===true || (hasDraft&&draft.atlasReference===true)) && title==='Atlas · H₂O') {
+        if((state.atlasReference===true || (hasDraft&&draft.atlasReference===true)) && base==='hunt.'+atlasHunt && samePins(pins,atlasPins)) {
+          opponent='atlas';
           params.delete('hunt');params.delete('rival');params.set('demo','waterlines');
         }
       } else if(day) {
-        const target=(hasDraft?draft.resumeTarget:undefined)??state.resumeTarget;
-        if(Number.isInteger(target)&&target>=0&&target<=3000)params.set('target',String(target));
+        const savedTarget=(hasDraft?draft.resumeTarget:undefined)??state.resumeTarget;
+        if(Number.isInteger(savedTarget)&&savedTarget>=0&&savedTarget<=3000){
+          target=savedTarget;opponent='target';params.set('target',String(target));
+        }
       }
-      games.push({url:'challenge.html?'+params.toString(),day,title,round:state.step+1,
+      games.push({url:'challenge.html?'+params.toString(),day,title,opponent,target,round:state.step+1,
         at:hasDraft?draft.at:Number.isSafeInteger(state.lastPlayed)?state.lastPlayed:Date.parse(day)||0,
         draft:hasDraft,locked:state.guesses.length>state.step});
     }
-    return games.sort((a,b)=>b.at-a.at).slice(0,3);
+    return games.sort((a,b)=>b.at-a.at);
   }
   function wanted(id,archive = archived()) {
     const value = get(prefix+'wish/'+id);

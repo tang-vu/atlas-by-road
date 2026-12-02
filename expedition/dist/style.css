@@ -747,7 +747,8 @@ footer button:hover {
 #continent-passport { margin:24px 0 }
 .journal-resume { margin:14px 0 18px; border-left:3px solid var(--lime); padding-left:12px }
 .journal-resume h3 { margin:0 0 6px }
-.journal-resume a { display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 12px; padding:5px 0; text-underline-offset:3px; overflow-wrap:anywhere }
+.journal-resume a { display:grid; align-content:center; gap:2px; min-height:44px; padding:6px 0; text-underline-offset:3px; overflow-wrap:anywhere }
+.journal-resume summary { padding:.65rem 0; cursor:pointer }
 .journal-resume a span { color:var(--muted) }
 .journal-heading,.region-actions { display:flex; align-items:center; flex-wrap:wrap; gap:12px }
 .journal-heading { justify-content:space-between; margin-bottom:15px }

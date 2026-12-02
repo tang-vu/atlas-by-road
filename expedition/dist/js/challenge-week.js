@@ -6,7 +6,7 @@ export function pointsFor(km) {
   return Math.round(1000 * Math.exp(-km / 1600));
 }
 
-const scoreGuess=(pin,p)=>pointsFor(distanceKm(pin,[p.lat,p.lon]));
+export const scoreGuess=(pin,p)=>pointsFor(distanceKm(pin,[p.lat,p.lon]));
 const dailyStem='atlas.world-challenge.v1.';
 export const passportImportKey='atlas.passport.v1/import';
 

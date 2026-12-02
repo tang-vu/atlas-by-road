@@ -8,6 +8,7 @@ export function createPassportDesk({places,voyages,en,safe,openPlace,legacy,moda
   const q=id=>document.getElementById(id);
   const read=()=>passportLog.capture(places,voyages,legacy());
   const fileLimit=8*1024*1024;
+  const numbers=new Intl.NumberFormat(en?'en':'vi');
   const groups=[...new Set(places.map(p=>p.continent))];
   let guide=[], selected='', guideLoading=false;
   const kinds={
@@ -41,17 +42,30 @@ export function createPassportDesk({places,voyages,en,safe,openPlace,legacy,moda
         (wish?'<button class="journal-remove" data-remove-wish="'+safe(id)+'" aria-label="'+safe(t('Bỏ khỏi nơi muốn đến','Remove from wishlist')+' · '+p.name)+'">'+t('Bỏ','Remove')+'</button>':'')+'</li>';
     }).join('');
   }
+  function resumeRow(game) {
+    const modes={film:t('Đấu với phim','Film challenge'),atlas:t('Đấu với Atlas','Race Atlas'),
+      friend:t('Đấu với bạn','Race a friend'),target:t('Mốc điểm của bạn chơi','Friend’s target')};
+    const mode=modes[game.opponent];
+    const label=mode?mode+' · '+numbers.format(game.target)+t(' điểm',game.target===1?' point':' points'):
+      t('Chơi một mình','Solo');
+    const action=game.draft?t('Tiếp tục chỉnh ghim','Continue your unconfirmed pin'):
+      game.locked?t('Xem kết quả lượt này','See this round’s result'):t('Đặt ghim','Place your pin');
+    return '<a href="'+safe(game.url)+'"><b>'+safe(game.title||game.day+' · UTC')+' · '+label+
+      '</b><span>'+t('Ảnh ','Photo ')+game.round+'/3 · '+action+'</span></a>';
+  }
   function render(record=read()) {
     const list=regions(record);
     const pending=passportLog.unfinished(places,en?'en':'vi');
+    const pendingOpen=q('more-pending-games')?.open;
     if (!selected) selected=(list.find(r=>r.visited===0)||list[0]).continent;
     const region=list.find(r=>r.continent===selected)||list[0];
     const discoveryOpen=q('journal-discoveries')?.open, toolsOpen=q('journal-transfer')?.open;
     root.innerHTML='<header class="journal-heading"><div><h2>'+t('Hộ chiếu bảy châu lục','Seven-continent passport')+'</h2><p>'+
       list.filter(r=>r.visited>0).length+'/7 '+t('châu lục có dấu. Hoàn thành một tuyến để đóng dấu nơi bạn đến.','continents stamped. Complete a route to collect its stamp.')+
       '</p></div><button id="passport-sheet" class="outline">'+t('Tải trang hộ chiếu PNG','Download passport PNG')+'</button></header>'+
-      (pending.length?'<section class="journal-resume"><h3>'+t('Chơi tiếp','Continue playing')+'</h3>'+pending.map(g=>'<a href="'+safe(g.url)+'"><b>'+
-        safe(g.title||g.day+' · UTC')+'</b><span>'+t('Ảnh ','Photo ')+g.round+'/3 · '+(g.draft?t('Tiếp tục chỉnh ghim','Continue your unconfirmed pin'):g.locked?t('Xem kết quả lượt này','See this round’s result'):t('Đặt ghim','Place your pin'))+'</span></a>').join('')+'</section>':'')+
+      (pending.length?'<section class="journal-resume"><h3>'+t('Chơi tiếp','Continue playing')+'</h3>'+pending.slice(0,3).map(resumeRow).join('')+
+        (pending.length>3?'<details id="more-pending-games"'+(pendingOpen?' open':'')+'><summary>'+
+          t('Các lượt chơi khác','More unfinished games')+' ('+(pending.length-3)+')</summary>'+pending.slice(3).map(resumeRow).join('')+'</details>':'')+'</section>':'')+
       '<p><a href="daily-history.html?lang='+(en?'en':'vi')+'">'+t('Lịch thử thách và kỷ lục từng ngày','Daily challenge calendar and personal bests')+'</a></p>'+
       '<div class="region-tabs" role="group" aria-label="'+t('Châu lục','Continents')+'">'+list.map(r=>'<button data-continent="'+safe(r.continent)+'" aria-pressed="'+(r===region)+'">'+
         safe(r.name)+'<small>'+r.visited+'/'+r.total+'</small></button>').join('')+'</div><div id="region-feature">'+card(region)+'</div>'+

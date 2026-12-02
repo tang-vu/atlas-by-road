@@ -47,6 +47,7 @@ export function createDraftStore(storage,gameKey) {
     if(validDraftView(view))record.view=view;
     if(run.atlasReference===true)record.atlasReference=true;
     if(Number.isInteger(run.resumeTarget))record.resumeTarget=run.resumeTarget;
+    if(run.draw)record.draw=run.draw;
     write(record);return record;
   }
   // A delayed pan or a pagehide from an older tab must not resurrect its discarded pin.

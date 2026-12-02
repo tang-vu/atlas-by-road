@@ -35,6 +35,7 @@ export function restoreProgress(raw, ids) {
   const state={...fresh,step:raw.step,guesses:raw.guesses};
   if(typeof raw.attempt==='string'&&/^[a-zA-Z0-9-]{1,64}$/.test(raw.attempt))state.attempt=raw.attempt;
   if(Number.isSafeInteger(raw.lastPlayed))state.lastPlayed=raw.lastPlayed;
+  if(readCourseSource(raw.draw))state.draw=raw.draw;
   return state;
 }
 
@@ -340,6 +341,7 @@ async function play() {
   }
   const ids = tour.stops.map(p => p.id);
   let activeProof=hunt?null:{...tour.proof,...sharedSource};
+  let drawFixed=!!sharedSource;
   const course = raceKey(huntCode,tour.date,ids);
   const courseUrl = (pins = null, score = null) => {
     const url = new URL('challenge.html',location.href);
@@ -482,7 +484,10 @@ async function play() {
     write('friend-note',rival ? tr.ghostNote : tr.friendNote); show('friend-benchmark',true);
   }
   function save(interacted=false) {
-    if (interacted) state.lastPlayed=Date.now();
+    if (interacted) {
+      state.lastPlayed=Date.now();
+      if(!hunt)state.draw=drawForMove();
+    }
     if (storageOK) {
       try {
         state.best = mergeDailyBest(localStorage,bestPrefix,state.best,total,interacted);
@@ -586,6 +591,7 @@ async function play() {
         byId('place-reference').contains(document.activeElement) || byId('reveal').contains(document.activeElement);
       inspector.close(false);
       stopViewTimer();savedRaw=raw;state=readRun(raw);draft=drafts.read(state);
+      restoreDraw();
       closeMap(false);save();render();
       if(focusOnRound){
         if(state.step===3)byId('finish-title').focus();
@@ -599,6 +605,7 @@ async function play() {
     if(draft?.edit!==next?.edit){
       stopViewTimer();draft=next;
       if(!locked()){
+        restoreDraw();
         const referenceFocused=byId('place-reference').contains(document.activeElement);
         finder.clear();
         paintDraft(true);
@@ -615,7 +622,8 @@ async function play() {
     if (busy||syncFromDisk()||locked()||!validPin(pin))return false;
     finder.clear();
     stopViewTimer();write('challenge-update','');
-    draft=drafts.place(state,pin.map(n=>Number(n.toFixed(5))),map?.snapshot());
+    const run=hunt?state:{...state,draw:drawForMove()};
+    draft=drafts.place(run,pin.map(n=>Number(n.toFixed(5))),map?.snapshot());
     paintDraft(false);return true;
   }
   byId('draft-clear').onclick=()=>{
@@ -927,6 +935,29 @@ async function play() {
     } catch { write('postcard-note',tr.postcardFail); }
     finally { button.disabled = false; }
   };
+  function displayProof(proof,status) {
+    activeProof=proof;
+    if(state.step===3)updateResultLinks();
+    byId('exact-block').href=exactReceiptUrl(courseRecord({...tour,proof}),english).href;
+    write('provenance',status+' '+tr.raw+' · '+proof.rounds.map(r=>r.output).join(' / '));
+    byId('block').href=proof.blockUrl;
+    write('block',(proof.mode==='live'?tr.readBlock:tr.savedBlock)+' '+fmt.format(proof.block));
+  }
+  function drawForMove() {
+    if(!drawFixed)displayProof(activeProof,activeProof.mode==='live'?tr.live:tr.snapshot);
+    drawFixed=true;
+    return courseSource(activeProof);
+  }
+  function restoreDraw() {
+    if(hunt)return false;
+    const source=sharedSource ?? readCourseSource(draft?.draw) ?? readCourseSource(state.draw);
+    if(!source)return false;
+    drawFixed=true;
+    displayProof({...tour.proof,...source},source.mode==='live'?
+      (english?'This course records a live X Layer read at the block below.':'Bộ ảnh này ghi nhận lượt đọc trực tiếp tại khối X Layer bên dưới.'):
+      (english?'This course uses the saved circuit at its capture block.':'Bộ ảnh này dùng bản mạch đã lưu tại khối chụp.'));
+    return true;
+  }
   if (hunt) {
     show('block-line',false); write('provenance',tr.customProof);
   } else {
@@ -936,26 +967,15 @@ async function play() {
     receiptUrl.searchParams.set('receipt',expectedReceipt);
     if (english) receiptUrl.searchParams.set('lang','en');
     byId('receipt').href = receiptUrl.href;
-    function displayProof(proof, status) {
-      activeProof=proof;
-      if (state.step===3) updateResultLinks();
-      byId('exact-block').href = exactReceiptUrl(courseRecord({...tour,proof}),english).href;
-      write('provenance',status + ' ' + tr.raw + ' · ' + proof.rounds.map(r => r.output).join(' / '));
-      byId('block').href = proof.blockUrl;
-      write('block',(proof.mode === 'live' ? tr.readBlock : tr.savedBlock) + ' ' + fmt.format(proof.block));
-    }
-    if (sharedSource) {
-      displayProof(activeProof, sharedSource.mode==='live'
-        ? (english?'The shared course records a live X Layer read at the block below.':'Bộ ảnh được chia sẻ ghi nhận lượt đọc trực tiếp tại khối X Layer bên dưới.')
-        : (english?'The shared course uses the saved circuit at its capture block.':'Bộ ảnh được chia sẻ dùng bản mạch đã lưu tại khối chụp.'));
-    } else {
+    if (!restoreDraw()) {
       displayProof(tour.proof,tr.checking);
       getDailyTour(places,at).then(checked => {
+        if(drawFixed)return;
         if (checked.date !== tour.date || tourReceipt(checked) !== expectedReceipt)
           displayProof(tour.proof,tr.unconfirmed);
         else if (checked.proof.mode === 'live') displayProof(checked.proof,tr.live);
         else displayProof(tour.proof,tr.snapshot);
-      }).catch(() => displayProof(tour.proof,tr.unconfirmed));
+      }).catch(() => {if(!drawFixed)displayProof(tour.proof,tr.unconfirmed);});
     }
   }
   save();
