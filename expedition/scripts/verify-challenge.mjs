@@ -9,7 +9,7 @@ import {recentUtcDates,weekResults} from '../dist/js/challenge-week.js';
 import {lastFinish,resultTripUrl,samePins} from '../dist/js/challenge-finish.js';
 import {decodeStory,encodeStory} from '../dist/js/itinerary-story.js';
 import {arcPoints,splitWrappedArc} from '../dist/js/itinerary-geo.js';
-import {mapFrame} from '../dist/js/challenge-map-view.js';
+import {comparisonFrame,mapFrame} from '../dist/js/challenge-map-view.js';
 
 const read = async path => JSON.parse(await readFile(new URL('../dist/' + path,import.meta.url),'utf8'));
 const places = await read('data/places.json');
@@ -19,12 +19,22 @@ for(const size of [{width:256,height:128}, {width:290,height:490}, {width:680,he
   for(const zoom of [1.25,2,5.38,8]){
     for(const focus of [[0,-16],[720,344],[365,165]]){
       const {bounds:[x,y,w,h],units,center}=mapFrame(size,zoom,focus);
-      assert.ok(x>=0 && y>=-16 && x+w<=720.000001 && y+h<=344.000001);
+      assert.ok(w<=720.000001 && y>=-16 && y+h<=344.000001);
       assert.ok(Math.abs(Math.max(w/size.width,h/size.height)-units)<1e-9);
       assert.deepEqual(center,[x+w/2,y+h/2]);
-      if(focus[0]===0)assert.deepEqual([x,y],[0,-16]);
-      if(focus[0]===720)assert.ok(Math.abs(x+w-720)<1e-9 && Math.abs(y+h-344)<1e-9);
+      assert.ok(Math.abs(center[0]-(focus[0]%720))<1e-9);
+      if(focus[0]===0)assert.equal(y,-16);
+      if(focus[0]===720)assert.ok(Math.abs(y+h-344)<1e-9);
     }
+  }
+  for(const points of [[[718,164],[2,164]],[[0,-16],[720,-16]],[[719,343],[718,332],[3,341]],[[180,295],[490,-10],[650,164]],[[0,164],[310,-16],[640,344]]]) {
+    const fit=comparisonFrame(size,points), {bounds:[left,top,w,h]}=mapFrame(size,fit.zoom,fit.center);
+    assert.ok(fit.zoom>=1&&fit.zoom<=16);
+    for(const [x,y] of points) {
+      assert.ok([x-720,x,x+720].some(v=>v>=left-1e-7&&v<=left+w+1e-7));
+      assert.ok(y>=top-1e-7&&y<=top+h+1e-7);
+    }
+    if(points[0][0]===718){assert.equal(fit.zoom,16);assert.ok(Math.abs(left+w/2)<1e-8);}
   }
 }
 const hunt = {title:'Qua biển 🧭',stops:places.slice(0,3).map((p,i)=>({id:p.id,clue:i ? '' : 'Tìm đường giữa hai vách đá.'}))};

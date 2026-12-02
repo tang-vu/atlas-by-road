@@ -1,20 +1,36 @@
+import {mapSeam} from './itinerary-geo.js';
+
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 const project = ([lat, lon]) => [(lon + 180) * 2, (82 - lat) * 2];
 const worldCenter = [360, 164];
+const worldWidth = 720, maxZoom = 16;
+const wrapX = x => ((x % worldWidth) + worldWidth) % worldWidth;
+const coordinates = ([x,y]) => [82-y/2,wrapX(x)/2-180];
 
 // Match SVG's xMidYMid meet scaling. At 1× the whole world is visible even on a tall screen.
 export function mapFrame(size, zoom, center = worldCenter) {
   const units = Math.max(720 / size.width, 360 / size.height) / zoom;
   const w = Math.min(720, size.width * units), h = Math.min(360, size.height * units);
-  const x = clamp(center[0] - w / 2, 0, 720 - w), y = clamp(center[1] - h / 2, -16, 344 - h);
+  const x = wrapX(center[0]) - w / 2, y = clamp(center[1] - h / 2, -16, 344 - h);
   return {units, bounds:[x, y, w, h], center:[x + w / 2, y + h / 2]};
 }
 
-export function installMapView(svg, {choose, getPin, isLocked, resolutionChanged}) {
+// Fit the drawn great-circle arcs as well as their markers, including across 180°.
+export function comparisonFrame(size,points) {
+  const seam=mapSeam(points,worldWidth);
+  const xs=points.map(([x])=>wrapX(x-seam)), ys=points.map(([,y])=>y);
+  const left=Math.min(...xs), right=Math.max(...xs), top=Math.min(...ys), bottom=Math.max(...ys);
+  const room=length=>Math.max(length*.6,length-50);
+  const units=Math.max((right-left)/room(size.width),(bottom-top)/room(size.height));
+  const zoom=clamp(mapFrame(size,1).units/units,1,maxZoom);
+  return {zoom,center:[wrapX(seam+(left+right)/2),(top+bottom)/2]};
+}
+
+export function installMapView(svg, {choose, getPin, isLocked, resolutionChanged, boundsChanged}) {
   const byId = id => document.getElementById(id);
   const zoomIn = byId('in'), zoomOut = byId('out'), label = byId('scale');
   const format = new Intl.NumberFormat(document.documentElement.lang, {maximumFractionDigits:1});
-  let zoom = 1, center = worldCenter, frame, followPin = true;
+  let zoom = 1, center = worldCenter, frame, followPin = true, fittedPoints=null;
   const pointers = new Map();
   let gesture = null;
 
@@ -31,22 +47,39 @@ export function installMapView(svg, {choose, getPin, isLocked, resolutionChanged
   }
   function show(value, focus = center) {
     const previousUnits = frame?.units;
-    zoom = clamp(value, 1, 8);
+    zoom = clamp(value, 1, maxZoom);
     frame = mapFrame(dimensions(), zoom, focus);
     center = frame.center;
     svg.setAttribute('viewBox', frame.bounds.join(' '));
+    boundsChanged(frame.bounds);
     svg.dataset.zoomed = String(zoom > 1);
     zoomOut.disabled = zoom <= 1;
-    zoomIn.disabled = zoom >= 8;
+    zoomIn.disabled = zoom >= maxZoom;
     label.textContent = format.format(zoom) + '×';
     if (previousUnits !== frame.units) resolutionChanged(frame.units);
   }
   function zoomButton(factor) {
+    fittedPoints=null;
     const pin = followPin && getPin();
     show(zoom * factor, pin ? project(pin) : center);
   }
   zoomIn.onclick = () => zoomButton(2);
   zoomOut.onclick = () => zoomButton(.5);
+  function zoomAt(point,anchor,value) {
+    const rect=dimensions(), delta=offset(point,rect);
+    const {units}=mapFrame(rect,value);
+    show(value,anchor.map((coordinate,i)=>coordinate-delta[i]*units));
+  }
+  svg.addEventListener('wheel',event=>{
+    if(!svg.closest('dialog[open]')||event.ctrlKey||event.metaKey||pointers.size||!event.deltaY)return;
+    const dy=event.deltaY*(event.deltaMode===1?16:event.deltaMode===2?dimensions().height:1);
+    const target=clamp(zoom*Math.exp(-clamp(dy,-240,240)/420),1,maxZoom);
+    if(zoom===target)return;
+    event.preventDefault();
+    followPin=false;fittedPoints=null;
+    const point=[event.clientX,event.clientY];
+    zoomAt(point,worldPoint(point),target);
+  },{passive:false});
   function midpoint(a, b) { return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; }
   function span(a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1]); }
   function begin(canTap) {
@@ -61,10 +94,9 @@ export function installMapView(svg, {choose, getPin, isLocked, resolutionChanged
     if (gesture.canTap && span(point, gesture.origin) < 6) return;
     gesture.canTap = false;
     followPin = false;
-    const target = b ? clamp(gesture.zoom * span(a, b) / gesture.span, 1, 8) : zoom;
-    const rect = dimensions(), delta = offset(point, rect);
-    const {units} = mapFrame(rect, target);
-    show(target, gesture.anchor.map((value, i) => value - delta[i] * units));
+    fittedPoints=null;
+    const target = b ? clamp(gesture.zoom * span(a, b) / gesture.span, 1, maxZoom) : zoom;
+    zoomAt(point,gesture.anchor,target);
   }
   svg.addEventListener('pointerdown', event => {
     if (event.button !== 0 || pointers.size >= 2) return;
@@ -85,9 +117,10 @@ export function installMapView(svg, {choose, getPin, isLocked, resolutionChanged
       move();
       if (gesture.canTap && !isLocked()) {
         const [x,y] = worldPoint(point);
-        if (x >= 0 && x <= 720 && y >= -16 && y <= 344) {
+        const [left,top,w,h]=frame.bounds;
+        if (x >= left && x <= left+w && y >= top && y <= top+h) {
           followPin = true;
-          choose([82 - y / 2, x / 2 - 180]);
+          choose(coordinates([x,y]));
         }
       }
     }
@@ -100,12 +133,13 @@ export function installMapView(svg, {choose, getPin, isLocked, resolutionChanged
     const axes = {ArrowUp:[1,0], ArrowDown:[-1,0], ArrowLeft:[0,-1], ArrowRight:[0,1]};
     if (Object.hasOwn(axes,event.key)) {
       event.preventDefault();
+      fittedPoints=null;
       const [dy,dx] = axes[event.key];
       if (isLocked() || event.altKey) {
         followPin = false;
         show(zoom,[center[0] + dx * frame.bounds[2] / 4, center[1] - dy * frame.bounds[3] / 4]);
       } else {
-        const [lat,lon] = getPin() || [0,0], step = event.shiftKey ? .5 : 5;
+        const [lat,lon] = getPin() || coordinates(center), step = (event.shiftKey ? .5 : 5)/zoom;
         const pin = [clamp(lat + dy * step,-90,90), ((lon + dx * step + 540) % 360) - 180];
         followPin = true; choose(pin);
         if (zoom > 1) show(zoom,project(pin));
@@ -113,15 +147,22 @@ export function installMapView(svg, {choose, getPin, isLocked, resolutionChanged
     } else if (['+','=','-','Home','Enter'].includes(event.key)) {
       event.preventDefault();
       if (event.key === 'Enter') { if (!isLocked() && getPin()) byId('confirm').click(); }
-      else if (event.key === 'Home') show(1,worldCenter);
+      else if (event.key === 'Home') { fittedPoints=null;show(1,worldCenter); }
       else zoomButton(event.key === '-' ? .5 : 2);
     }
   });
-  new ResizeObserver(() => { if (svg.getBoundingClientRect().width) show(zoom); }).observe(svg);
+  function resize() {
+    if(fittedPoints) {
+      const target=comparisonFrame(dimensions(),fittedPoints);
+      show(target.zoom,target.center);
+    }else show(zoom);
+  }
+  new ResizeObserver(() => { if (svg.getBoundingClientRect().width) resize(); }).observe(svg);
   show(1);
   return {
-    reset(){ pointers.clear(); gesture = null; followPin = true; show(1,worldCenter); },
+    reset(){ pointers.clear(); gesture = null; followPin = true; fittedPoints=null; show(1,worldCenter); },
     center(pin){ followPin = true; show(zoom,project(pin)); },
-    resize(){ show(zoom); }
+    fit(points){ if(points.length){fittedPoints=points;followPin=false;resize();} },
+    resize
   };
 }

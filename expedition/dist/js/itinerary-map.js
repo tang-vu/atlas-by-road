@@ -1,5 +1,5 @@
 import { worldMap } from "./maps.js";
-import { arcPoints, splitWrappedArc } from "./itinerary-geo.js";
+import { arcPoints, mapSeam, splitWrappedArc } from "./itinerary-geo.js";
 
 const NS = "http://www.w3.org/2000/svg";
 const WORLD = 720; // Same 2 units per degree and 82° north origin as worldMap.
@@ -26,18 +26,6 @@ function countries() {
   }
   return basemap;
 }
-
-// Place the map seam in the largest longitude gap among the sampled routes and stops.
-function findSeam(points) {
-  const xs = points.map(([x]) => x).sort((a, b) => a - b);
-  let seam = 0, largest = -1;
-  for (let i = 0; i < xs.length; i++) {
-    const gap = (xs[i + 1] ?? xs[0] + WORLD) - xs[i];
-    if (gap > largest) { largest = gap; seam = wrap(xs[i] + gap / 2); }
-  }
-  return seam;
-}
-
 
 function badgePositions(pins, width, height, radius) {
   const positions = [];
@@ -101,7 +89,7 @@ export function mountItineraryMap(container, places, { en = false, selected = 0,
 
   const pins = places.map(p => project([p.lon, p.lat]));
   const arcs = places.slice(1).map((p, i) => arcPoints(places[i], p).map(project));
-  const seam = findSeam([...pins, ...arcs.flat()]);
+  const seam = mapSeam([...pins, ...arcs.flat()],WORLD);
   const shift = ([x, y]) => [wrap(x - seam), y];
   const stops = pins.map(shift);
   const legs = arcs.map(arc => splitWrappedArc(arc.map(shift),WORLD));

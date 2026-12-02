@@ -56,7 +56,7 @@ figcaption p { margin:5px 0 }
 #map svg { touch-action:pan-y; cursor:crosshair; user-select:none; -webkit-user-select:none; background:#111e22 }
 #map svg[data-zoomed=true],#expanded-map #map svg { touch-action:none }
 #map svg[data-zoomed=true]:active { cursor:grabbing }
-#expand-map { margin:0 0 10px; padding:5px 10px; min-height:36px; font-size:.95rem }
+#expand-map,#fit-result { margin:0 0 10px; padding:5px 10px; min-height:36px; font-size:.95rem }
 #expanded-map { color:var(--ink);background:var(--bg);border:1px solid var(--edge);border-radius:12px;
   width:min(1320px,calc(100% - 24px));max-width:100%;max-height:94vh;max-height:94dvh;padding:14px;overflow:auto;overscroll-behavior:contain }
 #expanded-map::backdrop { background:#08100deb }
@@ -82,12 +82,13 @@ body:has(#expanded-map[open]) { overflow:hidden }
   #expanded-map .map-heading { margin-bottom:5px }
 }
 #map svg:focus-visible { outline-offset:-4px }
-#map svg .country { fill:#78947c; stroke:#314f52; stroke-width:.6; vector-effect:non-scaling-stroke }
-#map .grid-line { stroke:#a1bcb870; stroke-width:.6; vector-effect:non-scaling-stroke; fill:none; pointer-events:none }
-#map .guess,#map .actual { stroke:#101a16; stroke-width:2; vector-effect:non-scaling-stroke }
-#map .guess { fill:var(--amber) }
-#map .actual { fill:var(--lime) }
-#map .track { fill:none; stroke:#f5f2d8; stroke-width:1.5; stroke-dasharray:4 3; vector-effect:non-scaling-stroke }
+/* The same shapes paint in SVG use instances on either side of the date line. */
+path.country { fill:#78947c; stroke:#314f52; stroke-width:.6; vector-effect:non-scaling-stroke }
+path.grid-line { stroke:#a1bcb870; stroke-width:.6; vector-effect:non-scaling-stroke; fill:none; pointer-events:none }
+circle.guess,path.actual { stroke:#101a16; stroke-width:2; vector-effect:non-scaling-stroke }
+circle.guess { fill:var(--amber) }
+path.actual { fill:var(--lime) }
+path.track { fill:none; stroke:#f5f2d8; stroke-width:1.5; stroke-dasharray:4 3; vector-effect:non-scaling-stroke }
 .zoom-level { bottom:5px; right:5px; padding:2px 5px; font-size:.72rem }
 .hint { margin:9px 0 }
 details summary { width:fit-content; cursor:pointer; font-weight:650 }
@@ -101,8 +102,8 @@ input { display:block; width:100%; margin-top:3px; min-height:38px; background:v
 .summary { max-width:900px }
 .heading>div:first-child { min-width:0; overflow-wrap:anywhere }
 #clue { white-space:pre-line; overflow-wrap:anywhere }
-#map .rival-pin { stroke:#99e2ff; stroke-width:2.5; fill:none; vector-effect:non-scaling-stroke }
-#map .rival-track { stroke:#99e2ff; stroke-dasharray:2 4 }
+path.rival-pin { stroke:#99e2ff; stroke-width:2.5; fill:none; vector-effect:non-scaling-stroke }
+path.rival-track { stroke:#99e2ff; stroke-dasharray:2 4 }
 #rival-round { border-left:3px solid #99e2ff; color:#cef0ff; padding:5px 10px; margin:8px 0 14px; font-size:.95rem }
 #duel-distance { color:var(--muted); margin:0 0 12px }
 .finish-actions { display:flex; flex-wrap:wrap; gap:8px }

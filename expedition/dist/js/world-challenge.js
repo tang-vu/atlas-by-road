@@ -7,7 +7,8 @@ import {weekResults} from './challenge-week.js';
 import {passportLog} from './passport-log.js';
 import {fullRun,lastFinish,resultTripUrl} from './challenge-finish.js';
 export {validPin} from './hunt-codec.js';
-import {distanceKm,arcPoints,splitWrappedArc} from './itinerary-geo.js';
+import {distanceKm,arcPoints,routeSummary,splitWrappedArc} from './itinerary-geo.js';
+import {legText} from './itinerary-overview.js';
 export {distanceKm} from './itinerary-geo.js';
 
 export function pointsFor(km) {
@@ -87,8 +88,9 @@ const en = {
   loading:'Opening the challenge…',invalid:'That date is invalid. Use a real calendar date in YYYY-MM-DD format.',
   today:'Open today’s challenge',failed:'The course could not load. Retry when the atlas is available.',retry:'Retry',
   expand:'Expand map',closeMap:'Close expanded map',zoomIn:'Zoom in',zoomOut:'Zoom out',mapLabel:'World map for placing a guess',
-  mapHelp:'Tap to place a pin. Pinch or use + to zoom in, then drag to explore.',
-  mapKeys:'On the map, arrow keys move your pin 5°, or 0.5° with Shift. Alt + arrows pans. Use + and − to zoom, Home for the whole world and Enter to lock your guess.',
+  mapHelp:'Tap to place a pin. Pinch or use + to zoom. Drag across the Pacific in either direction. On the expanded map, the mouse wheel zooms where you point.',
+  mapKeys:'Arrow keys move your pin. Zoom in for smaller steps or hold Shift for a fine adjustment. Alt + arrows pans. Use + and − to zoom, Home for the whole world and Enter to lock your guess.',
+  fitPins:'Show all pins',
   mapLoading:'Loading country outlines. You can already place a pin or enter coordinates.',mapMissing:'Country outlines are unavailable. Use the grid or enter latitude and longitude.',resultTitle:'Your pin and the landmark',
   resultHelp:'The amber circle is your guess. The green diamond marks the landmark.',
   emptyPin:'Choose a point to enable your guess.',yourPin:'Your pin',actualPin:'Landmark',againNext:'Next photograph',
@@ -128,8 +130,9 @@ const vi = {
   loading:'Đang mở thử thách…',invalid:'Ngày không hợp lệ. Hãy dùng một ngày có thực theo định dạng YYYY-MM-DD.',
   today:'Mở thử thách hôm nay',failed:'Chưa tải được bộ ảnh. Hãy thử lại khi truy cập được Atlas.',retry:'Thử lại',
   expand:'Mở rộng bản đồ',closeMap:'Đóng bản đồ mở rộng',zoomIn:'Phóng to',zoomOut:'Thu nhỏ',mapLabel:'Bản đồ thế giới để đặt ghim',
-  mapHelp:'Chạm để đặt ghim. Dùng hai ngón hoặc nút + để phóng to, rồi kéo để xem vùng khác.',
-  mapKeys:'Trên bản đồ, phím mũi tên dịch ghim 5°, giữ Shift để dịch 0,5°. Alt và mũi tên để di chuyển bản đồ. Dùng + và − để thu phóng, Home để xem toàn thế giới, Enter để chốt ghim.',
+  mapHelp:'Chạm để đặt ghim. Dùng hai ngón hoặc nút + để phóng to. Kéo bản đồ qua hai bờ Thái Bình Dương. Trên bản đồ mở rộng, lăn chuột để phóng ngay chỗ đang trỏ.',
+  mapKeys:'Phím mũi tên dịch ghim. Phóng to để dịch từng bước nhỏ hơn hoặc giữ Shift để chỉnh chính xác. Alt và mũi tên di chuyển bản đồ. Dùng + và − để thu phóng, Home để xem toàn thế giới, Enter để chốt ghim.',
+  fitPins:'Xem tất cả ghim',
   mapLoading:'Đang tải đường biên các nước. Bạn có thể đặt ghim hoặc nhập tọa độ ngay.',mapMissing:'Chưa tải được đường biên các nước. Hãy dùng lưới bản đồ hoặc nhập tọa độ.',resultTitle:'Ghim và địa danh',
   resultHelp:'Hình tròn màu hổ phách là ghim của bạn. Hình thoi màu xanh là vị trí địa danh.',
   emptyPin:'Chọn một điểm để chốt vị trí.',yourPin:'Ghim của bạn',actualPin:'Địa danh',againNext:'Ảnh tiếp theo',
@@ -158,18 +161,31 @@ function markerMap(svg, tr, choose, getPin, isLocked) {
   };
   const grid = shape('path', {class:'grid-line','aria-hidden':'true'});
   const lines = [];
-  for (let x = 60; x < 720; x += 60) lines.push('M' + x + ' -16v360');
+  for (let x = 0; x < 720; x += 60) lines.push('M' + x + ' -16v360');
   for (let y = 44; y < 344; y += 60) lines.push('M0 ' + y + 'h720');
   grid.setAttribute('d', lines.join(''));
-  const pins = shape('g', {'aria-hidden':'true'});
-  svg.append(shape('rect', {x:0,y:-16,width:720,height:360,fill:'#1b3440','aria-hidden':'true'}), grid, pins);
+  const world={x:0,y:-16,width:720,height:360};
+  const defs=shape('defs',{}), tileClip=shape('clipPath',{id:'guess-tile-clip'}), viewClip=shape('clipPath',{id:'guess-view-clip'});
+  const viewRect=shape('rect',world);
+  tileClip.append(shape('rect',world)); viewClip.append(viewRect); defs.append(tileClip,viewClip);
+  const terrain=shape('g',{id:'guess-terrain','clip-path':'url(#guess-tile-clip)'});
+  terrain.append(shape('rect',{...world,fill:'#1b3440'}),grid);
+  const marks=shape('g',{id:'guess-marks'}), tracks=shape('g',{}), pins=shape('g',{});
+  marks.append(tracks,pins);
+  const layer=shape('g',{'aria-hidden':'true','clip-path':'url(#guess-view-clip)'});
+  // Repeat shapes across the date line without duplicating data or keyboard stops.
+  for(const group of [terrain,marks]) {
+    layer.append(shape('use',{href:'#'+group.id,x:-720}),group,shape('use',{href:'#'+group.id,x:720}));
+  }
+  svg.append(defs,layer);
   svg.setAttribute('tabindex', '0');
   svg.setAttribute('role', 'group');
   svg.setAttribute('aria-label', tr.mapLabel);
   svg.setAttribute('aria-describedby', 'round map-description selection');
-  let visiblePin, visibleTarget, visibleRival;
+  let visiblePin, visibleTarget, visibleRival, comparison=[];
   function track(start, target, className) {
     const arc=arcPoints({lat:start[0],lon:start[1]},{lat:target[0],lon:target[1]}).map(([lon,lat])=>xy([lat,lon]));
+    comparison.push(...arc);
     const d=splitWrappedArc(arc,720).map(line=>line.map(([x,y],i)=>(i?'L':'M')+x.toFixed(3)+' '+y.toFixed(3)).join('')).join('');
     return shape('path',{class:className,d});
   }
@@ -177,11 +193,16 @@ function markerMap(svg, tr, choose, getPin, isLocked) {
     visiblePin = pin;
     visibleTarget = target;
     visibleRival = rival;
+    comparison=[]; tracks.replaceChildren();
+    if (pin && target) tracks.append(track(pin,target,'track'));
+    if (pin && target && rival) tracks.append(track(rival,target,'track rival-track'));
+    drawMarkers();
+  }
+  function drawMarkers() {
     pins.replaceChildren();
-    if (!pin) return;
+    const pin=visiblePin,target=visibleTarget,rival=visibleRival;
+    if(!pin)return;
     const [x, y] = xy(pin);
-    if (target) pins.append(track(pin,target,'track'));
-    if (target && rival) pins.append(track(rival,target,'track rival-track'));
     pins.append(shape('circle', {class:'guess', cx:x, cy:y, r:(target ? 8 : 5.5) * unitsPerPixel}));
     if (target) {
       const [cx, cy] = xy(target);
@@ -193,11 +214,13 @@ function markerMap(svg, tr, choose, getPin, isLocked) {
       pins.append(shape('path',{class:'rival-pin',d:'M'+rx+' '+(ry-r)+'l'+r+' '+(r*1.8)+'h'+(-2*r)+'Z'}));
     }
   }
-  const view = installMapView(svg,{choose,getPin,isLocked,resolutionChanged(value) {
+  const view = installMapView(svg,{choose,getPin,isLocked,boundsChanged(bounds){
+    ['x','y','width','height'].forEach((key,i)=>viewRect.setAttribute(key,bounds[i]));
+  },resolutionChanged(value) {
     unitsPerPixel = value;
-    draw(visiblePin,visibleTarget,visibleRival);
+    drawMarkers();
   }});
-  return {...view,draw};
+  return {...view,draw,fitResult:()=>view.fit(comparison)};
 }
 
 async function readJson(path) {
@@ -486,7 +509,7 @@ async function play() {
     show('clue-wrap',!revealed); show('reveal',revealed);
     byId('credit').href = revealed ? 'credits.html#' + p.id : 'credits.html';
     write('credit',revealed ? tr.credits + ' · ' + p.photo.author + ' · ' + p.photo.license : tr.credits);
-    show('confirm',!revealed); show('next',revealed); show('distance',revealed); show('manual',!revealed);
+    show('confirm',!revealed); show('next',revealed); show('distance',revealed); show('manual',!revealed);show('fit-result',revealed);
     show('rival-round',revealed && !!rival);
     byId('confirm').disabled = !pin;
     write('map-title',revealed ? tr.resultTitle : tr.mapTitle);
@@ -497,7 +520,8 @@ async function play() {
       write('country',info.country); write('landmark',info.name); write('fact',info.fact);
       byId('visit').href = placeUrl(p); byId('source').href = p.article || p.source;
       write('selection',tr.yourPin + ' · ' + coords(pin) + ' | ' + tr.actualPin + ' · ' + coords(actual(p)));
-      write('distance',shortScore(pin,i)); write('next',i === 2 ? tr.finishNext : tr.againNext);
+      const [leg]=routeSummary([{lat:pin[0],lon:pin[1]},p]).legs;
+      write('distance',legText(leg,english,shortScore(pin,i))); write('next',i === 2 ? tr.finishNext : tr.againNext);
       if (rival) {
         const gap = delta(pin,i) - delta(rival[i],i);
         write('rival-round',tr.friendPin + ' · ' + coords(rival[i]) + ' · ' + shortScore(rival[i],i) + '. ' + (Math.abs(gap)<1e-8 ? tr.same : gap<0 ? tr.closer : tr.farther));
@@ -508,6 +532,7 @@ async function play() {
       write('selection',pin ? tr.yourPin + ' · ' + coords(pin) : tr.emptyPin);
     }
     map?.reset(); map?.draw(pin,revealed ? actual(p) : null,revealed && rival ? rival[i] : null);
+    if(revealed)map?.fitResult();
   }
   const playArea = byId('play'), enlarged = byId('expanded-map'), expand = byId('expand-map');
   const inlinePosition = document.createComment('challenge play area');
@@ -536,6 +561,7 @@ async function play() {
     byId('map').querySelector('svg')?.focus({preventScroll:true});
   };
   byId('close-map').onclick = () => closeMap();
+  byId('fit-result').onclick = () => {if(locked())map?.fitResult();};
   enlarged.addEventListener('cancel', event => { event.preventDefault(); closeMap(); });
   enlarged.addEventListener('close', () => { if (!enlarged.open) restoreMap(); });
   function focusPhoto() {

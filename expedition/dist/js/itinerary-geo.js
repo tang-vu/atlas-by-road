@@ -26,6 +26,17 @@ export function routeSummary(places) {
   return {legs,longest,km:legs.reduce((sum,leg)=>sum+leg.km,0)};
 }
 
+// Place the cut through the largest empty longitude gap among the sampled points.
+export function mapSeam(points,width) {
+  const xs=points.map(([x])=>((x%width)+width)%width).sort((a,b)=>a-b);
+  let seam=0, largest=-1;
+  for(let i=0;i<xs.length;i++) {
+    const gap=(xs[i+1]??xs[0]+width)-xs[i];
+    if(gap>largest){largest=gap;seam=(xs[i]+gap/2)%width;}
+  }
+  return seam;
+}
+
 function unit(place) {
   const lat=place.lat*radians, lon=place.lon*radians;
   return [Math.cos(lat)*Math.cos(lon), Math.cos(lat)*Math.sin(lon), Math.sin(lat)];
