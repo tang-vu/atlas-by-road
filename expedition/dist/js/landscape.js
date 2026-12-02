@@ -5,6 +5,13 @@ import { addRockDetail, addVegetation } from "./scenic-detail.js";
 import { installMonuments } from "./monuments.js";
 
 const clamp = T.MathUtils.clamp;
+function surfaceRevision(raster, buildings) {
+  let hash = 2166136261;
+  for (const byte of new Uint8Array(raster)) hash = Math.imul(hash ^ byte,16777619);
+  const features = JSON.stringify(buildings || []);
+  for (let i=0; i<features.length; i++) hash = Math.imul(hash ^ features.charCodeAt(i),16777619);
+  return (hash >>> 0).toString(36);
+}
 export async function landscape(s, renderer, light = "day") {
   const loader = new T.TextureLoader();
   let golden = light === "golden";
@@ -55,6 +62,7 @@ export async function landscape(s, renderer, light = "day") {
       fz,
     );
   }
+  const revision = surfaceRevision(raw,buildings);
   const structureTop = installMonuments(group, s, buildings, heights, ground);
   const geom = new T.PlaneGeometry(width, depth, cols - 1, rows - 1);
   geom.rotateX(-Math.PI / 2);
@@ -120,6 +128,7 @@ export async function landscape(s, renderer, light = "day") {
   const haze = s.vehicle === "boat" ? 0xa5c9c7 : 0xc8d2d4;
   return {
     group,
+    revision,
     ground,
     structureTop,
     route,

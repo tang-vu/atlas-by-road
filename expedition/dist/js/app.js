@@ -9,6 +9,7 @@ import { offlineAtlas } from "./offline.js";
 import { passportLog } from "./passport-log.js";
 import { createPassportDesk } from "./passport-desk.js";
 import { createCameraAlbum } from "./camera-album.js";
+import { checkpointPrefix, createDriveJournal } from "./drive-journal.js";
 const $ = (s) => document.querySelector(s),
   all = (s) => [...document.querySelectorAll(s)];
 const escapeHTML = (s) =>
@@ -67,7 +68,6 @@ let places = [],
   planner,
   planRun = false,
   launchFocus,
-  activeLength = 0,
   launchToken = 0,
   noticeTimer,
   toastTimer,
@@ -75,6 +75,8 @@ let places = [],
   dialogAfter = null;
 let fieldDesk;
 let voyages, sourcePlaces, passportDesk, cameraAlbum, detachSurvey, voyageCatalog=[];
+let tripRun;
+const driveJournal=createDriveJournal((()=>{try{return window.localStorage}catch{return null}})());
 const usingOfflinePack = () =>
   document.documentElement.hasAttribute("data-offline") ||
   (!navigator.onLine && !!navigator.serviceWorker?.controller);
@@ -339,6 +341,16 @@ function detail(p, routeQuery=null) {
       "Cầm lái</button></div>",
   );
   $("#detail-go").onclick = () => launch(p);
+  const parked=driveJournal.read(p.id,spec);
+  if (parked) {
+    const fresh=$("#detail-go"),resume=document.createElement("button");
+    fresh.className="outline";
+    fresh.textContent=tr("Đi lại từ đầu","Start from the beginning");
+    resume.id="detail-resume";resume.className="primary";
+    resume.textContent=tr("Đi tiếp từ ","Resume at ")+progressText(parked.state);
+    resume.onclick=()=>resumeTrip(p);
+    fresh.before(resume);
+  }
   const routeMap=$(".detail-route");
   drawRoute(routeMap, spec);
   import("./route-book.js").then(({attachRouteBook,surveyParam})=>{
@@ -760,6 +772,46 @@ function guideLabel(on) {
   $("#cruise").setAttribute("aria-pressed", String(on));
   $("#cruise span").textContent = on ? tr("Đang trợ lái","Cruise on") : tr("Trợ lái","Cruise");
 }
+function progressText(state) {
+  return Math.min(99,Math.floor(100*state.fraction))+"%";
+}
+function resumeTrip(place) {
+  const parked=driveJournal.read(place.id,scenes[place.id]);
+  if (parked) return launch(place,{engine:parked.state.preferredEngine ?? parked.state.engine,checkpoint:parked.state});
+  renderParkedTrips();
+  detail(place);
+}
+function renderParkedTrips() {
+  const panels=all("[data-parked-trips]");
+  const entries=places.map(p=>({p,record:driveJournal.read(p.id,scenes[p.id])})).filter(x=>x.record)
+    .sort((a,b)=>b.record.updated-a.record.updated || a.p.name.localeCompare(b.p.name));
+  function row({p,record}) {
+    const state=record.state,mode=(state.preferredEngine ?? state.engine)==="3d" && !usingOfflinePack()
+      ? tr("Buồng lái 3D","3D cockpit") : tr("Bản đồ vệ tinh","Satellite map");
+    const medium=record.durable?"":" · "+tr("Trong phiên này","This visit only");
+    return '<li><button data-resume-place="'+safe(p.id)+'"><img alt="" loading="lazy" src="'+safe(p.image)+'"><span><b>'+
+      safe(p.name)+'</b><small>'+safe(mode)+' · '+progressText(state)+medium+'</small></span><i aria-hidden="true">'+icon("play")+'</i></button></li>';
+  }
+  for(const panel of panels) {
+    const expanded=!!panel.querySelector("details[open]");
+    panel.hidden=!entries.length;
+    panel.innerHTML=entries.length?'<h2>'+tr("Chuyến đang đi","Continue your trip")+'</h2><ul>'+row(entries[0])+'</ul>'+
+      (entries.length>1?'<details'+(expanded?" open":"")+'><summary>'+tr("Các chuyến khác","Other trips")+' ('+(entries.length-1)+')</summary><ul>'+
+      entries.slice(1).map(row).join("")+'</ul></details>':""):"";
+  }
+}
+function saveDriveProgress() {
+  if (!tripRun || typeof drive?.checkpoint !== "function") return;
+  const state=drive.checkpoint(),previous=tripRun.origin;
+  // Opening an offline map without travelling keeps the original cockpit pose.
+  if (previous && state.engine!==previous.engine && state.travelled===previous.travelled)
+    return tripRun.writer.save(previous);
+  if (state.engine==="map" && tripRun.preferred==="3d") {
+    const view=previous?.pose ?? previous?.view;
+    if (view) state.view={camera:view.camera,yaw:view.yaw,pitch:view.pitch,zoom:view.zoom};
+  }
+  return tripRun.writer.save({...state,light:tripRun.light,preferredEngine:tripRun.preferred});
+}
 function hud(v) {
   fieldDesk?.progress(v);
   if (voyages?.active()) voyages.progress(v.surveyMeters);
@@ -773,17 +825,21 @@ function hud(v) {
       : modes[v.mode];
   $("#checkpoint").textContent = tr("Mốc ","Gate ") + v.gate + "/" + v.gates;
   $("#remaining").textContent = dist(v.distance);
-  activeLength = Math.max(v.distance, activeLength);
-  const percent = activeLength
-    ? Math.max(0, Math.min(100, (1 - v.distance / activeLength) * 100))
-    : 0;
+  const total = v.total ?? routeMeters(scenes[currentPlace.id]);
+  const percent = total ? Math.max(0, Math.min(100, (1 - v.distance / total) * 100)) : 0;
   $("#route-progress").value = percent;
   $("#radar-progress").value = percent;
   $("#progress-percent").textContent = Math.floor(percent) + "%";
   $("#progress-label").textContent = tr("Còn ","Remaining ") + dist(v.distance);
+  if(tripRun && performance.now()-tripRun.lastSave>=4000) {
+    tripRun.lastSave=performance.now();saveDriveProgress();
+  }
 }
-async function launch(p, { kind = "free", engine = preferredEngine(kind) } = {}) {
+async function launch(p, { kind = "free", engine = preferredEngine(kind), checkpoint = null } = {}) {
   if (!p) return;
+  saveDriveProgress();
+  const light=checkpoint?.light ?? (saved.light==="golden"?"golden":"day");
+  tripRun=null;
   const token = ++launchToken;
   photoController?.abort();
   driveController?.abort();
@@ -795,7 +851,6 @@ async function launch(p, { kind = "free", engine = preferredEngine(kind) } = {})
   $("#game").classList.toggle("in-voyage", kind === "voyage");
   planRun = kind === "plan";
   mapMode = engine === "map" || usingOfflinePack();
-  activeLength = 0;
   drive?.dispose();
   drive = null;
   dialogAfter = null;
@@ -833,6 +888,7 @@ async function launch(p, { kind = "free", engine = preferredEngine(kind) } = {})
   $("#game-notice").textContent = "";
   guideLabel(false);
   try {
+    const writer=kind==="free"?driveJournal.begin(p.id,scenes[p.id]):null;
     const start = mapMode
       ? (await import("./map-drive.js")).startMapDrive
       : (await import("./drive.js")).startDrive;
@@ -843,7 +899,7 @@ async function launch(p, { kind = "free", engine = preferredEngine(kind) } = {})
       signal,
       scene: scenes[p.id],
       sound: saved.sound,
-      light: saved.light === "golden" ? "golden" : "day",
+      light, checkpoint,
       callbacks: { hud, guide: guideLabel, notice, finish: finished },
     });
     if (token !== launchToken) {
@@ -851,6 +907,11 @@ async function launch(p, { kind = "free", engine = preferredEngine(kind) } = {})
       return;
     }
     drive = game;
+    if(writer) {
+      const preferred=checkpoint?.preferredEngine ?? checkpoint?.engine ?? (mapMode?"map":"3d");
+      tripRun={writer,light,preferred,origin:checkpoint,lastSave:performance.now()};
+      if(checkpoint)saveDriveProgress();
+    }
     $("#loading").hidden = true;
     if (kind === "voyage") game.guide(true);
     notice(kind === "voyage" ? tr("Trợ lái đang bật. Mở điểm quan sát khi đến mốc, hoặc tắt trợ lái để tự đi.",
@@ -879,14 +940,15 @@ async function launch(p, { kind = "free", engine = preferredEngine(kind) } = {})
         saved.engine = "map";
         syncEngine();
         persist("engine");
-        launch(p, { kind, engine: "map" });
+        launch(p, { kind, engine: "map", checkpoint });
       };
-    $("#retry").onclick = () => launch(p, { kind, engine });
+    $("#retry").onclick = () => launch(p, { kind, engine, checkpoint });
     $("#fail-exit").onclick = leave;
     ($("#use-map") || $("#retry")).focus();
   }
 }
 function leave() {
+  saveDriveProgress();tripRun=null;
   ++launchToken;
   photoController?.abort();
   driveController?.abort();
@@ -905,16 +967,21 @@ function leave() {
     el.inert = false;
   });
   if (currentPage === "passport") passport();
+  renderParkedTrips();
   if (launchFocus?.isConnected) launchFocus.focus({ preventScroll: true });
 }
 function pauseMenu() {
   if (!drive) return;
   drive.pause(true);
+  const parked=saveDriveProgress();
+  const savedMessage=parked===null ? tr("Điểm dừng ở địa danh này đã thay đổi trong một thẻ khác.","This place’s stopping point changed in another tab.") :
+    parked===true ? tr("Đã lưu điểm dừng trên thiết bị này.","Your stopping point is saved on this device.") :
+    parked===false ? tr("Điểm dừng chỉ được giữ trong lần mở này.","Your stopping point is available for this visit only.") : "";
   modal(
     '<div class="modal-content"><span class="eyebrow">' +
       safe(currentPlace.country.toUpperCase()) +
       "</span><h2>Tạm dừng hành trình</h2><p>" +
-      safe(currentPlace.name) +
+      safe(currentPlace.name) + (savedMessage?'<br><small>'+savedMessage+'</small>':"") +
       '</p><button class="primary" id="resume">' +
       icon("play") +
       'Tiếp tục cầm lái</button><div class="control-row"><button class="text-btn" id="recover">' +
@@ -996,6 +1063,7 @@ function snap() {
 }
 function finished(distance, seconds) {
   const p = currentPlace;
+  if(tripRun) {tripRun.writer.finish();tripRun=null;}
   saved.stamps[p.id] = {
     date: new Date().toISOString(),
     distance: Math.round(distance),
@@ -1177,7 +1245,13 @@ window.addEventListener("keydown", (e) => {
   if (e.code === "KeyP") snap();
 });
 document.addEventListener("visibilitychange", () => {
+  if (document.hidden) saveDriveProgress();
   if (document.hidden && drive && !$("#dialog").open) pauseMenu();
+});
+window.addEventListener("pagehide",saveDriveProgress);
+document.addEventListener("click",event=>{
+  const button=event.target.closest("[data-resume-place]");
+  if(button)resumeTrip(getPlace(button.dataset.resumePlace));
 });
 $("#slide-prev").onclick = () => showSlide(slide - 1);
 $("#slide-next").onclick = () => showSlide(slide + 1);
@@ -1214,6 +1288,7 @@ try {
   if(saved.photos.length)cameraAlbum.migrate();
   $("#continent-passport").setAttribute("aria-label",tr("Hộ chiếu bảy châu lục","Seven-continent passport"));
   window.addEventListener("storage",event=>{
+    if(event.key===null || event.key.startsWith(checkpointPrefix))renderParkedTrips();
     if(event.key==="atlas-road-v1" && event.newValue) {
       mergeProfile(event.newValue);
       if(!drive) {paintSound();syncEngine();}
@@ -1254,6 +1329,7 @@ try {
     if (section) section.hidden = usingOfflinePack();
     document.body.classList.toggle("offline-travel", usingOfflinePack());
     syncEngine();
+    renderParkedTrips();
   };
   updateConnection();
   window.addEventListener("online", () => {

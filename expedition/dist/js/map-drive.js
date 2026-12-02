@@ -1,4 +1,5 @@
 import { engineAudio } from "./engine-audio.js";
+import { gateSpacing } from "./drive-journal.js";
 
 // Work in metres east and south of the scene's north-west corner so the
 // distance, course, satellite image and scale bar use the same projection.
@@ -37,11 +38,7 @@ export function surveyTrack(scene) {
   return { points, total, at };
 }
 
-const limits = {
-  boat: { max: 20, gate: 240 },
-  car: { max: 43, gate: 160 },
-  plane: { max: 66, gate: 750 },
-};
+const topSpeed = { boat:20, car:43, plane:66 };
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
 export async function startMapDrive({
@@ -51,9 +48,10 @@ export async function startMapDrive({
   sound,
   signal,
   place,
+  checkpoint,
 }) {
   const track = surveyTrack(scene);
-  const { max, gate } = limits[scene.vehicle];
+  const max = topSpeed[scene.vehicle], gate = gateSpacing[scene.vehicle];
   const image = new Image();
   image.src = scene.texture;
   try {
@@ -83,14 +81,21 @@ export async function startMapDrive({
     i ? route.lineTo(p.x, p.y) : route.moveTo(p.x, p.y),
   );
   const keys = new Set();
-  let distance = 0,
+  const finalGate = Math.ceil(track.total / gate);
+  const gateAhead = Math.min(track.total, (checkpoint?.gate ?? 1) * gate);
+  const savedDistance = track.total * (checkpoint?.fraction ?? 0);
+  // A cockpit can stray beyond its next gate. Resume on the approach to that gate.
+  const startDistance = checkpoint?.engine === '3d' && savedDistance >= gateAhead
+    ? Math.max(0, gateAhead-Math.min(12,gate*0.04)-0.1) : savedDistance;
+  let distance = Math.min(startDistance,track.total-0.1),
+    travelled = checkpoint?.travelled ?? 0,
     manual = 0,
     speed = 0,
-    elapsed = 0;
+    elapsed = checkpoint?.elapsed ?? 0;
   let guided = false,
     paused = false,
     ended = false,
-    overview = false;
+    overview = checkpoint?.overview === true;
   let width = 1,
     height = 1,
     frame = 0,
@@ -259,6 +264,7 @@ export async function startMapDrive({
       ratio: speed / max,
       heading: (Math.round((heading * 180) / Math.PI) + 360) % 360,
       distance: track.total - distance,
+      total: track.total,
       surveyMeters: distance,
       manualSurveyMeters: manual,
       gate: Math.min(
@@ -283,6 +289,7 @@ export async function startMapDrive({
     speed += clamp(target - speed, -change, change);
     const step = Math.min(track.total - distance, speed * dt);
     distance += step;
+    travelled += step;
     if (!guided && (gas || brake)) manual += step;
     if (step) paint();
     audio.tick(speed, max, gas || guided ? 1 : 0, false);
@@ -292,7 +299,7 @@ export async function startMapDrive({
     }
     if (distance >= track.total) {
       ended = true;
-      callbacks.finish(distance, elapsed);
+      callbacks.finish(travelled, elapsed);
       return;
     }
     if (speed > 0 || gas || guided) frame = requestAnimationFrame(tick);
@@ -314,6 +321,10 @@ export async function startMapDrive({
   updateHud();
   pause(false);
   return {
+    checkpoint() {
+      return {engine:'map',fraction:distance/track.total,travelled,elapsed,overview,
+        gate:Math.min(finalGate,Math.floor(distance/gate)+1)};
+    },
     input,
     guide,
     pause,

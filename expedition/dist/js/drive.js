@@ -5,6 +5,7 @@ import { vehicleModel } from "./vehicles.js";
 import { lightVehicle } from "./vehicle-lighting.js";
 import { wakeFragment, displaceWater } from "./water-surface.js";
 import { drawRoute } from "./maps.js";
+import { gateSpacing } from "./drive-journal.js";
 import { addHaLongFleet } from "./harbour.js";
 
 const clamp = T.MathUtils.clamp,
@@ -70,7 +71,7 @@ function closest(route, lengths, x, z, hint, maxReach = 18) {
   }
   return best;
 }
-function trackPoint(route, lengths, d) {
+function segmentAt(lengths,d) {
   let lo = 0,
     hi = lengths.length - 1;
   while (lo + 1 < hi) {
@@ -78,6 +79,10 @@ function trackPoint(route, lengths, d) {
     if (lengths[m] < d) lo = m;
     else hi = m;
   }
+  return lo;
+}
+function trackPoint(route, lengths, d) {
+  const lo = segmentAt(lengths,d), hi = lo + 1;
   return route[lo]
     .clone()
     .lerp(
@@ -92,6 +97,7 @@ export async function startDrive({
   sound,
   signal,
   light = "day",
+  checkpoint,
 }) {
   const mode = spec.vehicle,
     cfg = settings[mode];
@@ -225,34 +231,47 @@ export async function startDrive({
     lengths = collectDistances(route),
     total = lengths.at(-1);
   // Leave camera room on the measured asphalt behind the starting car.
-  const startDistance =
+  const defaultStart =
     mode === "car" && !spec.roadApproach?.length
       ? Math.min(14, total * 0.03)
       : 0;
+  const gateStep = Math.min(total,gateSpacing[mode]);
+  const gatesTotal = Math.ceil(total/gateStep);
+  let gateIndex = Math.min(checkpoint?.gate ?? 1,gatesTotal);
+  let nextGate = Math.min(total,gateStep*gateIndex);
+  const pose = checkpoint?.pose;
+  const view = pose ?? checkpoint?.view;
+  const onSurface = pose && pose.surface === env.revision &&
+    Math.abs(pose.x) <= spec.size[0]*0.485 && Math.abs(pose.z) <= spec.size[1]*0.485 &&
+    (mode !== 'boat' || env.ground(pose.x,pose.z) <= 2.5) &&
+    (mode !== 'car' || !(env.structureTop?.(pose.x,pose.z) > env.ground(pose.x,pose.z)+0.7));
+  const savedAlong = checkpoint ? total*checkpoint.fraction : defaultStart;
+  const startDistance = checkpoint && !onSurface
+    ? Math.max(0,Math.min(savedAlong,nextGate-Math.min(12,gateStep*0.04)-0.1)) : savedAlong;
   const start = trackPoint(route, lengths, startDistance);
-  let x = start.x,
-    z = start.z,
-    track = closest(route, lengths, x, z, 0),
-    speed = cfg.initial,
+  let x = onSurface ? pose.x : start.x,
+    z = onSurface ? pose.z : start.z,
+    track = closest(route, lengths, x, z, segmentAt(lengths,startDistance), 0),
+    speed = checkpoint && mode !== 'plane' ? 0 : cfg.initial,
     heading = 0,
     altitude = 0,
     pitch = 0,
     bank = 0,
     paused = false,
     guided = false,
-    cockpit = false,
-    mounted = false,
+    cockpit = view?.camera === 'cockpit',
+    mounted = view?.camera === 'mount',
     ended = false,
     disposed = false;
   let frame = 0,
     last = performance.now(),
-    elapsed = 0,
+    elapsed = checkpoint?.elapsed ?? 0,
     hudTime = 0,
-    camYaw = 0,
-    camPitch = 0,
-    zoom = 1,
+    camYaw = view?.yaw ?? 0,
+    camPitch = view?.pitch ?? 0,
+    zoom = view?.zoom ?? 1,
     lastWarn = 0,
-    travelled = 0,
+    travelled = checkpoint?.travelled ?? 0,
     surveyFrontier = startDistance,
     surveyMeters = 0,
     manualSurveyMeters = 0,
@@ -262,8 +281,10 @@ export async function startDrive({
     lengths,
     startDistance + (mode === "car" ? 4 : 24),
   );
-  heading = Math.atan2(lookAhead.x - x, -(lookAhead.z - z));
+  heading = onSurface ? pose.heading : Math.atan2(lookAhead.x - x, -(lookAhead.z - z));
   altitude = env.ground(x, z) + spec.startAltitude;
+  if (onSurface && mode === 'plane') altitude = clamp(pose.altitude,
+    Math.max(env.ground(x,z)+35,(env.structureTop?.(x,z) ?? -Infinity)+4),Math.max(...spec.elevationRange)+3800);
   const lighting = lightVehicle(
     renderer,
     scene,
@@ -273,13 +294,6 @@ export async function startDrive({
     new T.Vector3(x, altitude, z),
     mode,
   );
-  let nextGate = Math.min(
-      total,
-      mode === "car" ? 160 : mode === "boat" ? 240 : 750,
-    ),
-    gateIndex = 1;
-  const gatesTotal = Math.ceil(total / nextGate),
-    gateStep = nextGate;
   const gate = new T.Group(),
     ring = new T.Mesh(
       new T.TorusGeometry(
@@ -660,6 +674,7 @@ export async function startDrive({
       bank = -lastSteer * 0.105 * planing + 0.013 * Math.sin(cross);
     }
     if (
+      dt > 0 && speed > 0 && !blocked &&
       track.along >= nextGate - Math.min(12, gateStep * 0.04) &&
       track.distance < (mode === "plane" ? 280 : mode === "boat" ? 65 : 11)
     ) {
@@ -800,6 +815,7 @@ export async function startDrive({
       ratio: speed / cfg.max,
       heading: ((Math.round(T.MathUtils.radToDeg(heading)) % 360) + 360) % 360,
       distance: Math.max(0, total - track.along),
+      total,
       surveyMeters,
       manualSurveyMeters,
       gate: Math.min(gateIndex, gatesTotal),
@@ -841,6 +857,10 @@ export async function startDrive({
   frame = requestAnimationFrame(render);
   if (sound) audio.enable(true).catch(() => {});
   return {
+    checkpoint() {
+      return {engine:'3d',fraction:clamp(track.along/total,0,1),gate:gateIndex,travelled,elapsed,
+        pose:{x,z,heading,altitude,surface:env.revision,camera:cockpit?'cockpit':mounted?'mount':'chase',yaw:camYaw,pitch:camPitch,zoom}};
+    },
     input,
     get guided() {
       return guided;
