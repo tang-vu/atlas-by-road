@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import assert from "node:assert/strict";
+import { destinationNames } from "./destination-names.mjs";
 
 const root = new URL("../dist/", import.meta.url);
 const read = (path) => readFile(new URL(path, root));
@@ -8,6 +9,10 @@ const json = async (path) => JSON.parse(await read(path));
 const places = await json("data/places.json");
 const scenes = await json("assets/terrain/scenes.json");
 const photos = await json("data/roadview-index.json");
+const catalog = destinationNames(structuredClone(places),await json("data/challenge-en.json"),scenes,(await json("data/map-places.json")).regions);
+if (process.argv.includes("--check")) assert.deepEqual(places,catalog);
+else if (JSON.stringify(places)!==JSON.stringify(catalog))
+  await writeFile(new URL("data/places.json",root),JSON.stringify(catalog,null,2)+"\n");
 const files = new Set([
   "index.html",
   "challenge.html",
@@ -87,6 +92,8 @@ const files = new Set([
     "map-drive",
     "drive-journal",
     "drive-controls",
+    "destination-search",
+    "catalog-map",
     "offline",
     "planner",
     "itinerary-story",

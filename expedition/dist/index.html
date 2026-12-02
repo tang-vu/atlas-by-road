@@ -177,11 +177,14 @@
           ><input
             id="place-search"
             type="search"
+            maxlength="120"
+            enterkeyhint="search"
             placeholder="Tìm địa danh, quốc gia"
             aria-label="Tìm địa danh, quốc gia"
         /></label>
       </div>
       <div id="world-map" aria-label="Bản đồ chọn điểm đến"></div>
+      <button class="text-btn" id="atlas-map-extent" type="button" aria-controls="world-map" hidden>Xem toàn thế giới</button>
       <div id="atlas-filters" class="filters"></div>
       <div class="atlas-tools">
         <label class="light-bar"
@@ -196,7 +199,10 @@
         <button class="outline" data-plan-open>
           <i data-i="route"></i>Lịch trình của tôi <span data-plan-count></span>
         </button>
+        <button class="outline" id="share-atlas-results" hidden>Chép liên kết kết quả</button>
+        <button class="text-btn" id="reset-filters" hidden>Xóa bộ lọc</button>
       </div>
+      <input id="atlas-share-url" type="url" readonly hidden aria-label="Liên kết kết quả tìm kiếm">
       <p id="atlas-count" class="muted" role="status"></p>
       <div id="atlas-grid" class="place-grid"></div>
     </main>

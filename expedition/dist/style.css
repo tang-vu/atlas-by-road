@@ -720,13 +720,16 @@ footer button:hover {
   fill: #4a604e;
   stroke: #223327;
   stroke-width: 0.6;
+  vector-effect:non-scaling-stroke;
 }
 #world-map .point {
   cursor: pointer;
   fill: var(--lime);
   stroke: #1b2b1c;
   stroke-width: 1.2;
+  vector-effect:non-scaling-stroke;
 }
+#atlas-map-extent { display:block;margin:4px 0 0 auto;min-height:36px }
 #world-map .point:hover,
 #world-map .point:focus {
   fill: white;
@@ -2039,9 +2042,11 @@ body.playing {
 #survey-message:empty { display:none }
 #survey-url { display:block; max-width:100%; width:100%; margin-top:8px; font:inherit }
 .atlas-tools {
+  flex-wrap:wrap;
   justify-content: space-between;
   margin: 15px 0;
 }
+#atlas-share-url { width:100%; margin-top:10px; padding:10px; font:inherit; color:inherit; background:var(--panel); border:1px solid var(--edge); border-radius:5px }
 [data-plan-count] {
   font: 13px var(--mono);
   border-radius: 5px;

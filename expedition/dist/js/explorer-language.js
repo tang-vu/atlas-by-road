@@ -77,21 +77,21 @@ export function localize(root) {
     }
   }
 }
+export function syncLanguageLink() {
+  const url=new URL(location.href);
+  url.searchParams.set("lang",en?"vi":"en");
+  document.querySelector("#language-link").href=url.href;
+}
 export function languageLink() {
   document.documentElement.lang = en ? "en" : "vi";
   const link = document.querySelector("#language-link");
   const other = en ? "vi" : "en";
-  function update() {
-    const url = new URL(location.href);
-    url.searchParams.set("lang",other);
-    link.href = url.href;
-  }
   link.textContent = other.toUpperCase();
   link.hreflang = other;
   link.setAttribute("aria-label", en ? "Chơi bằng tiếng Việt" : "Play in English");
-  update();
+  syncLanguageLink();
   link.addEventListener("click", () => {
-    update();
+    syncLanguageLink();
     try { localStorage.setItem("atlas-display-language-v1",other); } catch { /* The URL keeps the choice. */ }
   });
   for (const a of document.querySelectorAll(".challenge-link")) if (en) a.href = "challenge.html?lang=en";

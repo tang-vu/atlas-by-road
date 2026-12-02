@@ -1,6 +1,7 @@
 import { decodeHunt, encodeHunt, huntPlayUrl } from './hunt-codec.js';
 import {readHuntSeed} from './trip-hunt.js';
 import { en, tr, continentName } from './explorer-language.js';
+import {indexDestinations,regionKeys,searchDestinations} from './destination-search.js';
 
 const labels = {
   daily:tr('Thử thách ngày','Daily challenge'), heading:tr('Tạo thử thách ảnh','Make a mystery hunt'),
@@ -33,9 +34,7 @@ function route(page, language = lang) {
   url.searchParams.set('lang',language);
   return url;
 }
-function normalize(text) {
-  return text.toLocaleLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replaceAll('đ','d');
-}
+let photoIndex=[];
 async function json(url) {
   const response = await fetch(url);
   if (!response.ok) throw Error('Catalog unavailable');
@@ -120,8 +119,7 @@ function interleaveContinents(places) {
   return result;
 }
 function renderGallery() {
-  const term = normalize($('hunt-search').value.trim()), region = $('hunt-region').value;
-  const matches = catalog.filter(p => (!region || p.continent === region) && p.searchText.includes(term));
+  const matches=searchDestinations(photoIndex,$('hunt-search').value,regionKeys[$('hunt-region').value]);
   const buttons = matches.slice(0,visibleLimit).map(p=>{
     const b = node('button',undefined,'photo-card');
     b.type = 'button'; b.dataset.pick = p.id;
@@ -285,8 +283,9 @@ async function start() {
     const [places,translations]=await Promise.all([json('data/places.json'),json('data/challenge-en.json')]);
     catalog=interleaveContinents(places).map(p=>{
       const translation=translations[p.id] || p;
-      return {...p,...(en?translation:{}),searchText:normalize([p.name,p.country,translation.name,translation.country].join(' '))};
+      return {...p,...(en?translation:{})};
     });
+    photoIndex=indexDestinations(catalog);
     byId=new Map(catalog.map(p=>[p.id,p]));
     const regions=[...new Set(catalog.map(p=>p.continent))];
     const select=$('hunt-region');

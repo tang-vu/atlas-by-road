@@ -1,11 +1,12 @@
 import { bindDrivePad, driveHelp } from "./drive-controls.js";
 import { icon, decorate } from "./icons.js";
-import { drawRoute, routeMeters, worldMap } from "./maps.js";
+import { drawRoute, routeMeters } from "./maps.js";
 import { getDailyTour, validTourDate, tourReceipt, courseRecord } from "./tapeout.js";
 import { receiptUrl } from "./course-receipt-link.js";
 import { wireCopy } from "./copy-link.js";
 import { createPlanner } from "./planner.js";
-import { en, tr, localize, continentName } from "./explorer-language.js";
+import { en, tr, localize, continentName, syncLanguageLink } from "./explorer-language.js";
+import {atlasResultsUrl,indexDestinations,readAtlasFilters,regionKeys,searchDestinations} from "./destination-search.js";
 import { passportLog } from "./passport-log.js";
 import { draftPrefix } from "./challenge-draft.js";
 import { createCameraAlbum } from "./camera-album.js";
@@ -21,13 +22,7 @@ const escapeHTML = (s) =>
         c
       ],
   );
-const safe = (s) => escapeHTML(s),
-  normalize = (s) =>
-    s
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .replace(/đ/gi, "d")
-      .toLowerCase();
+const safe = (s) => escapeHTML(s);
 const modes = { car: tr("Ô tô","Car"), boat: tr("Tàu thủy","Boat"), plane: tr("Máy bay","Plane") },
   vehicleNames = {
     car: "Ferrari 458 Italia",
@@ -57,7 +52,9 @@ let places = [],
   panos = [],
   photoRoutes = {},
   slide = 0,
-  filter = "Tất cả",
+  atlasRegion = "",
+  destinationIndex = [],
+  catalogMap,
   worldReady = false,
   currentPage = "home",
   currentPlace,
@@ -185,6 +182,7 @@ $("#dialog").onclick = (e) => {
   }
 };
 function page(which, scroll = true) {
+  syncLanguageLink();
   const offline = which === "offline";
   const album = which === "album";
   const transfer = which === "journal-transfer";
@@ -210,10 +208,12 @@ function page(which, scroll = true) {
     renderAtlas();
     if (!worldReady) {
       worldReady = true;
-      worldMap($("#world-map"), places, detail)
-        .then(() => {
+      import("./catalog-map.js").then(({mountCatalogMap})=>
+        mountCatalogMap($("#world-map"),$("#atlas-map-extent"),places,detail,en))
+        .then(map => {
+          catalogMap=map;
           $("#world-map").hidden = false;
-          syncMap();
+          map.setResults(foundIds);
         })
         .catch(() => {
           worldReady = false;
@@ -235,7 +235,11 @@ function page(which, scroll = true) {
   else if (scroll) window.scrollTo(0, 0);
 }
 function navigate(which) {
-  if (location.search) {
+  if (which === "atlas") {
+    const url=atlasResultsUrl(location.href,atlasFiltersState(),en?"en":"vi");
+    if (url.href!==location.href) history.pushState(null,"",url);
+    page(which);
+  } else if (location.search) {
     history.pushState(null, "", new URL("./" + (en ? "?lang=en" : "") + "#" + which, location.href));
     page(which);
   } else if (location.hash === "#" + which) page(which);
@@ -246,6 +250,12 @@ function openURL(scroll = true) {
   if (drive || !$("#game").hidden) leave();
   closeModal();
   if (/^#(?:decision|report)=/.test(location.hash)) {openField(desk=>desk.openReportHash());return;}
+  if (location.hash==="#atlas") {
+    const filters=readAtlasFilters(new URL(location.href));
+    atlasRegion=filters.region;
+    $("#place-search").value=filters.text;
+    $("#atlas-vehicle").value=filters.vehicle;
+  }
   page(location.hash.slice(1), scroll);
   if (location.hash) return;
   const query = new URLSearchParams(location.search);
@@ -690,64 +700,74 @@ function cruiseFilm() {
   );
 }
 function atlasFilters() {
-  const fs = ["Tất cả", ...new Set(places.map((p) => p.continent))];
-  $("#atlas-filters").innerHTML = fs
-    .map(
-      (f) =>
-        '<button class="' +
-        (f === filter ? "active" : "") +
-        '" aria-pressed="' +
-        (f === filter) +
-        '">' +
-        safe(continentName(f)) +
-        "</button>",
-    )
-    .join("");
+  const continents = ["Tất cả", ...new Set(places.map(p=>p.continent))];
+  $("#atlas-filters").innerHTML = continents.map(label =>
+    '<button data-region="'+(regionKeys[label] || "")+'">'+safe(continentName(label))+"</button>").join("");
+  $("#share-atlas-results").textContent=tr("Chép liên kết kết quả","Copy results link");
+  $("#reset-filters").textContent=tr("Xóa bộ lọc","Clear filters");
+  $("#atlas-share-url").setAttribute("aria-label",tr("Liên kết kết quả tìm kiếm","Search results link"));
+  $("#world-map").setAttribute("aria-label",tr("Bản đồ chọn điểm đến","Destination map"));
+}
+function atlasFiltersState() {
+  return {text:$("#place-search").value,region:atlasRegion,vehicle:$("#atlas-vehicle").value};
 }
 let foundIds = new Set();
-function syncMap() {
-  all("#world-map .point").forEach((dot) => {
-    dot.style.display = foundIds.has(dot.dataset.place) ? "" : "none";
-  });
-}
 function renderAtlas() {
-  const query = normalize($("#place-search").value.trim()),
-    vehicle = $("#atlas-vehicle").value,
-    found = places.filter(
-      (p) =>
-        (filter === "Tất cả" || p.continent === filter) &&
-        (!vehicle || scenes[p.id].vehicle === vehicle) &&
-        normalize(
-          p.name + " " + p.country + " " + modes[scenes[p.id].vehicle],
-        ).includes(query),
-    );
-  $("#atlas-count").textContent = found.length + tr(" điểm đến"," destinations");
-  $("#atlas-grid").innerHTML = found.length
-    ? found.map(tile).join("")
-    : '<div class="empty-state"><p>Chưa có điểm đến phù hợp.</p><button class="outline" id="reset-filters">Xóa bộ lọc</button></div>';
-  foundIds = new Set(found.map((p) => p.id));
-  syncMap();
-  all("#atlas-filters button").forEach((b) => {
-    b.classList.toggle("active", b.textContent === continentName(filter));
-    b.setAttribute("aria-pressed", String(b.textContent === continentName(filter)));
-  });
-  if (!found.length)
-    $("#reset-filters").onclick = () => {
-      filter = "Tất cả";
-      $("#atlas-vehicle").value = "";
-      $("#place-search").value = "";
-      renderAtlas();
-      $("#place-search").focus();
-    };
+  const {text,region,vehicle}=atlasFiltersState();
+  const found=searchDestinations(destinationIndex,text,region,vehicle);
+  $("#atlas-count").textContent=en ? found.length+(found.length===1?" destination":" destinations") : found.length+" điểm đến";
+  $("#atlas-grid").innerHTML=found.length ? found.map(tile).join("") :
+    '<div class="empty-state"><p>'+tr("Chưa có điểm đến phù hợp. Hãy đổi từ khóa hoặc xóa bộ lọc.",
+      "No matching destinations. Try another search or clear the filters.")+"</p></div>";
+  foundIds=new Set(found.map(p=>p.id));
+  catalogMap?.setResults(foundIds);
+  for (const button of all("#atlas-filters [data-region]")) {
+    const selected=button.dataset.region===region;
+    button.classList.toggle("active",selected);
+    button.setAttribute("aria-pressed",String(selected));
+  }
+  const active=!!(text.trim() || region || vehicle);
+  $("#share-atlas-results").hidden=$("#reset-filters").hidden=!active;
+  $("#atlas-share-url").hidden=true;
 }
-$("#atlas-filters").onclick = (e) => {
-  if (e.target.tagName === "BUTTON") {
-    filter = ["Tất cả", ...new Set(places.map(p => p.continent))].find(c => continentName(c) === e.target.textContent) || "Tất cả";
-    renderAtlas();
+function changeAtlasFilters() {
+  renderAtlas();
+  const url=atlasResultsUrl(location.href,atlasFiltersState(),en?"en":"vi");
+  if (url.href!==location.href) history.replaceState(history.state,"",url);
+  syncLanguageLink();
+}
+$("#atlas-filters").onclick = event => {
+  const button=event.target.closest("button[data-region]");
+  if (!button) return;
+  atlasRegion=button.dataset.region;
+  changeAtlasFilters();
+};
+$("#place-search").oninput=changeAtlasFilters;
+$("#place-search").onkeydown=event=>{
+  if (event.key!=="Enter" || event.isComposing || !foundIds.size) return;
+  event.preventDefault();
+  if (foundIds.size===1) detail(getPlace(foundIds.values().next().value));
+  else $("#atlas-grid [data-place]").focus();
+};
+$("#atlas-vehicle").onchange=changeAtlasFilters;
+$("#reset-filters").onclick=()=>{
+  atlasRegion="";
+  $("#place-search").value=$("#atlas-vehicle").value="";
+  changeAtlasFilters();
+  $("#place-search").focus();
+};
+$("#share-atlas-results").onclick=async()=>{
+  const link=atlasResultsUrl(location.href,atlasFiltersState(),en?"en":"vi").href;
+  try {
+    await navigator.clipboard.writeText(link);
+    toast(tr("Đã chép liên kết kết quả.","Results link copied."));
+  } catch {
+    if (currentPage!=="atlas" || link!==atlasResultsUrl(location.href,atlasFiltersState(),en?"en":"vi").href) return;
+    const field=$("#atlas-share-url");
+    field.value=link;field.hidden=false;field.focus();field.select();
+    toast(tr("Liên kết đã được chọn để sao chép.","The results link is selected for copying."));
   }
 };
-$("#place-search").oninput = renderAtlas;
-$("#atlas-vehicle").onchange = renderAtlas;
 placeClicks($("#atlas-grid"));
 function passport() {
   if(!passportDesk){
@@ -1531,6 +1551,7 @@ function openField(action){
   ]);
   sourcePlaces = rawPlaces;
   places = en ? rawPlaces.map(p => ({...p, ...englishPlaces[p.id]})) : rawPlaces;
+  destinationIndex=indexDestinations(places, rawScenes);
   cameraAlbum=createCameraAlbum({places,en,safe,legacy:()=>saved.photos,modal,closeModal,view:postcard,toast});
   if(saved.photos.length)cameraAlbum.migrate();
   $("#continent-passport").setAttribute("aria-label",tr("Hộ chiếu bảy châu lục","Seven-continent passport"));

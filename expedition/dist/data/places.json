@@ -19,6 +19,19 @@
       "url": "https://commons.wikimedia.org/wiki/File:Ha_Long_Bay_in_2019.jpg",
       "changes": "Ảnh được chuyển sang WebP và thu nhỏ cho game.",
       "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/7/79/Ha_Long_Bay_in_2019.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+    },
+    "search": {
+      "names": [
+        "Vịnh Hạ Long",
+        "Hạ Long Bay"
+      ],
+      "countries": [
+        "Việt Nam",
+        "VNM",
+        "Vietnam",
+        "VN"
+      ],
+      "vehicle": "boat"
     }
   },
   {
@@ -41,6 +54,18 @@
       "url": "https://commons.wikimedia.org/wiki/File:Angkor_Wat.jpg",
       "changes": "Ảnh được chuyển sang WebP và thu nhỏ cho game.",
       "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/4/41/Angkor_Wat.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+    },
+    "search": {
+      "names": [
+        "Angkor Wat"
+      ],
+      "countries": [
+        "Campuchia",
+        "KHM",
+        "Cambodia",
+        "KH"
+      ],
+      "vehicle": "car"
     }
   },
   {
@@ -63,6 +88,19 @@
       "url": "https://commons.wikimedia.org/wiki/File:View_of_Mount_Fuji_from_%C5%8Cwakudani_20211202.jpg",
       "changes": "Ảnh được chuyển sang WebP và thu nhỏ cho game.",
       "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/f/f8/View_of_Mount_Fuji_from_%C5%8Cwakudani_20211202.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+    },
+    "search": {
+      "names": [
+        "Núi Phú Sĩ",
+        "Mount Fuji"
+      ],
+      "countries": [
+        "Nhật Bản",
+        "JPN",
+        "Japan",
+        "JP"
+      ],
+      "vehicle": "plane"
     }
   },
   {
@@ -85,6 +123,18 @@
       "url": "https://commons.wikimedia.org/wiki/File:Aks_The_Reflection_Taj_Mahal.jpg",
       "changes": "Ảnh được chuyển sang WebP và thu nhỏ cho game.",
       "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/a/af/Aks_The_Reflection_Taj_Mahal.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+    },
+    "search": {
+      "names": [
+        "Taj Mahal"
+      ],
+      "countries": [
+        "Ấn Độ",
+        "IND",
+        "India",
+        "IN"
+      ],
+      "vehicle": "plane"
     }
   },
   {
@@ -107,6 +157,18 @@
       "url": "https://commons.wikimedia.org/wiki/File:Al_khazneh.jpg",
       "changes": "Ảnh được chuyển sang WebP và thu nhỏ cho game.",
       "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/e/ed/Al_khazneh.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+    },
+    "search": {
+      "names": [
+        "Kho báu Al-Khazneh",
+        "Al-Khazneh, Petra"
+      ],
+      "countries": [
+        "Jordan",
+        "JOR",
+        "JO"
+      ],
+      "vehicle": "plane"
     }
   },
   {
@@ -129,6 +191,19 @@
       "url": "https://commons.wikimedia.org/wiki/File:Bagan,_Burma.jpg",
       "changes": "Ảnh được chuyển sang WebP và thu nhỏ cho game.",
       "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/8/89/Bagan%2C_Burma.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+    },
+    "search": {
+      "names": [
+        "Cố đô Bagan",
+        "Bagan"
+      ],
+      "countries": [
+        "Myanmar",
+        "MMR",
+        "Myanma",
+        "MM"
+      ],
+      "vehicle": "plane"
     }
   },
   {
@@ -151,6 +226,18 @@
       "url": "https://commons.wikimedia.org/wiki/File:Pradaksina.jpg",
       "changes": "Ảnh được chuyển sang WebP và thu nhỏ cho game.",
       "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/2/25/Pradaksina.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+    },
+    "search": {
+      "names": [
+        "Đền Borobudur",
+        "Borobudur"
+      ],
+      "countries": [
+        "Indonesia",
+        "IDN",
+        "ID"
+      ],
+      "vehicle": "plane"
     }
   },
   {
@@ -173,6 +260,20 @@
       "url": "https://commons.wikimedia.org/wiki/File:Great_Wall_of_China_July_2006.JPG",
       "changes": "Ảnh được chuyển sang WebP và thu nhỏ cho game.",
       "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/f/fa/Great_Wall_of_China_July_2006.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+    },
+    "search": {
+      "names": [
+        "Vạn Lý Trường Thành tại Mộ Điền Dục",
+        "Great Wall at Mutianyu"
+      ],
+      "countries": [
+        "Trung Quốc",
+        "CHN",
+        "People's Republic of China",
+        "CN",
+        "China"
+      ],
+      "vehicle": "plane"
     }
   },
   {
@@ -195,6 +296,18 @@
       "url": "https://commons.wikimedia.org/wiki/File:Sigiriya_(141688197).jpeg",
       "changes": "Ảnh được chuyển sang WebP và thu nhỏ cho game.",
       "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e6/Sigiriya_%28141688197%29.jpeg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+    },
+    "search": {
+      "names": [
+        "Pháo đài Sigiriya",
+        "Sigiriya"
+      ],
+      "countries": [
+        "Sri Lanka",
+        "LKA",
+        "LK"
+      ],
+      "vehicle": "plane"
     }
   },
   {
@@ -217,6 +330,18 @@
       "url": "https://commons.wikimedia.org/wiki/File:Bromo-Semeru-Batok-Widodaren.jpg",
       "changes": "Ảnh được chuyển sang WebP và thu nhỏ cho game.",
       "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/8/8e/Bromo-Semeru-Batok-Widodaren.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+    },
+    "search": {
+      "names": [
+        "Núi Bromo",
+        "Mount Bromo"
+      ],
+      "countries": [
+        "Indonesia",
+        "IDN",
+        "ID"
+      ],
+      "vehicle": "plane"
     }
   },
   {
@@ -239,6 +364,19 @@
       "url": "https://commons.wikimedia.org/wiki/File:Pyramids_of_the_Giza_Necropolis.jpg",
       "changes": "Ảnh được chuyển sang WebP và thu nhỏ cho game.",
       "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/9/96/Pyramids_of_the_Giza_Necropolis.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+    },
+    "search": {
+      "names": [
+        "Kim tự tháp Giza",
+        "Pyramids of Giza"
+      ],
+      "countries": [
+        "Ai Cập",
+        "EGY",
+        "Egypt",
+        "EG"
+      ],
+      "vehicle": "car"
     }
   },
   {
@@ -261,6 +399,21 @@
       "url": "https://commons.wikimedia.org/wiki/File:Aerial_view_of_Victoria_Falls,_August_2018.jpg",
       "changes": "Ảnh được chuyển sang WebP và thu nhỏ cho game.",
       "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/3/33/Aerial_view_of_Victoria_Falls%2C_August_2018.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+    },
+    "search": {
+      "names": [
+        "Thác Victoria",
+        "Victoria Falls"
+      ],
+      "countries": [
+        "Zambia",
+        "Zimbabwe",
+        "ZMB",
+        "ZM",
+        "ZWE",
+        "ZW"
+      ],
+      "vehicle": "plane"
     }
   },
   {
@@ -283,6 +436,20 @@
       "url": "https://commons.wikimedia.org/wiki/File:Table_Mountain_DanieVDM.jpg",
       "changes": "Ảnh được chuyển sang WebP và thu nhỏ cho game.",
       "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/d/dc/Table_Mountain_DanieVDM.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+    },
+    "search": {
+      "names": [
+        "Núi Bàn",
+        "Table Mountain"
+      ],
+      "countries": [
+        "Nam Phi",
+        "ZAF",
+        "South Africa",
+        "Cộng hòa Nam Phi",
+        "ZA"
+      ],
+      "vehicle": "car"
     }
   },
   {
@@ -305,6 +472,18 @@
       "url": "https://commons.wikimedia.org/wiki/File:Sossusvlei_Dune_Namib_Desert_Namibia_Luca_Galuzzi_2004.JPG",
       "changes": "Ảnh được chuyển sang WebP và thu nhỏ cho game.",
       "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/4/45/Sossusvlei_Dune_Namib_Desert_Namibia_Luca_Galuzzi_2004.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+    },
+    "search": {
+      "names": [
+        "Chảo đất sét Sossusvlei",
+        "Sossusvlei"
+      ],
+      "countries": [
+        "Namibia",
+        "NAM",
+        "NA"
+      ],
+      "vehicle": "plane"
     }
   },
   {
@@ -327,6 +506,19 @@
       "url": "https://commons.wikimedia.org/wiki/File:Kilimanjaro_from_Amboseli.jpg",
       "changes": "Ảnh được chuyển sang WebP và thu nhỏ cho game.",
       "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/6/6c/Kilimanjaro_from_Amboseli.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+    },
+    "search": {
+      "names": [
+        "Núi Kilimanjaro",
+        "Mount Kilimanjaro"
+      ],
+      "countries": [
+        "Tanzania",
+        "TZA",
+        "TZ",
+        "United Republic of Tanzania"
+      ],
+      "vehicle": "plane"
     }
   },
   {
@@ -349,6 +541,18 @@
       "url": "https://commons.wikimedia.org/wiki/File:Lalibela,_san_giorgio,_esterno_24.jpg",
       "changes": "Ảnh được chuyển sang WebP và thu nhỏ cho game.",
       "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/a/aa/Lalibela%2C_san_giorgio%2C_esterno_24.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+    },
+    "search": {
+      "names": [
+        "Nhà thờ Thánh George",
+        "Church of Saint George, Lalibela"
+      ],
+      "countries": [
+        "Ethiopia",
+        "ETH",
+        "ET"
+      ],
+      "vehicle": "plane"
     }
   },
   {
@@ -371,6 +575,19 @@
       "url": "https://commons.wikimedia.org/wiki/File:Ksar_A%C3%AFt_Benhaddou,_Marocco_(%D8%A3%D9%8A%D8%AA_%D8%A8%D9%86_%D8%AD%D8%AF%D9%88%D8%8C_%D8%A7%D9%84%D9%85%D8%BA%D8%B1%D8%A8,_%E2%B4%B0%E2%B5%A2%E2%B5%9C_%E2%B5%83%E2%B4%B0%E2%B4%B7%E2%B4%B7%E2%B5%93).jpg",
       "changes": "Ảnh được chuyển sang WebP và thu nhỏ cho game.",
       "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/d/d5/Ksar_A%C3%AFt_Benhaddou%2C_Marocco_%28%D8%A3%D9%8A%D8%AA_%D8%A8%D9%86_%D8%AD%D8%AF%D9%88%D8%8C_%D8%A7%D9%84%D9%85%D8%BA%D8%B1%D8%A8%2C_%E2%B4%B0%E2%B5%A2%E2%B5%9C_%E2%B5%83%E2%B4%B0%E2%B4%B7%E2%B4%B7%E2%B5%93%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+    },
+    "search": {
+      "names": [
+        "Làng thành Aït Ben Haddou",
+        "Aït Ben Haddou"
+      ],
+      "countries": [
+        "Maroc",
+        "MAR",
+        "Morocco",
+        "MA"
+      ],
+      "vehicle": "car"
     }
   },
   {
@@ -393,6 +610,18 @@
       "url": "https://commons.wikimedia.org/wiki/File:Adansonia_grandidieri_Pat_Hooper.jpg",
       "changes": "Ảnh được chuyển sang WebP và thu nhỏ cho game.",
       "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/3/38/Adansonia_grandidieri_Pat_Hooper.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+    },
+    "search": {
+      "names": [
+        "Đại lộ Bao báp",
+        "Avenue of the Baobabs"
+      ],
+      "countries": [
+        "Madagascar",
+        "MDG",
+        "MG"
+      ],
+      "vehicle": "car"
     }
   },
   {
@@ -415,6 +644,18 @@
       "url": "https://commons.wikimedia.org/wiki/File:Mont-Saint-Michel_vu_du_ciel.jpg",
       "changes": "Ảnh được chuyển sang WebP và thu nhỏ cho game.",
       "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/7/78/Mont-Saint-Michel_vu_du_ciel.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+    },
+    "search": {
+      "names": [
+        "Mont-Saint-Michel"
+      ],
+      "countries": [
+        "Pháp",
+        "FRA",
+        "France",
+        "FR"
+      ],
+      "vehicle": "plane"
     }
   },
   {
@@ -437,6 +678,19 @@
       "url": "https://commons.wikimedia.org/wiki/File:Geirangerfjord_from_%C3%98rnesvingen,_2013_June.jpg",
       "changes": "Ảnh được chuyển sang WebP và thu nhỏ cho game.",
       "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/2/2b/Geirangerfjord_from_%C3%98rnesvingen%2C_2013_June.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+    },
+    "search": {
+      "names": [
+        "Vịnh Geiranger",
+        "Geirangerfjord"
+      ],
+      "countries": [
+        "Na Uy",
+        "NOR",
+        "Norway",
+        "NO"
+      ],
+      "vehicle": "boat"
     }
   },
   {
@@ -459,6 +713,19 @@
       "url": "https://commons.wikimedia.org/wiki/File:Meteora%27s_monastery_2.jpg",
       "changes": "Ảnh được chuyển sang WebP và thu nhỏ cho game.",
       "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/7/7c/Meteora%27s_monastery_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+    },
+    "search": {
+      "names": [
+        "Tu viện Meteora",
+        "Meteora"
+      ],
+      "countries": [
+        "Hy Lạp",
+        "GRC",
+        "Greece",
+        "GR"
+      ],
+      "vehicle": "car"
     }
   },
   {
@@ -481,6 +748,23 @@
       "url": "https://commons.wikimedia.org/wiki/File:Matterhorn_from_Domh%C3%BCtte_-_2.jpg",
       "changes": "Ảnh được chuyển sang WebP và thu nhỏ cho game.",
       "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/6/60/Matterhorn_from_Domh%C3%BCtte_-_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+    },
+    "search": {
+      "names": [
+        "Đỉnh Matterhorn",
+        "Matterhorn"
+      ],
+      "countries": [
+        "Thụy Sĩ",
+        "Ý",
+        "CHE",
+        "Switzerland",
+        "CH",
+        "ITA",
+        "Italy",
+        "IT"
+      ],
+      "vehicle": "plane"
     }
   },
   {
@@ -503,6 +787,21 @@
       "url": "https://commons.wikimedia.org/wiki/File:Causeway-code_poet-4.jpg",
       "changes": "Ảnh được chuyển sang WebP và thu nhỏ cho game.",
       "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/c/c0/Causeway-code_poet-4.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+    },
+    "search": {
+      "names": [
+        "Ghềnh đá Giant’s Causeway",
+        "Giant’s Causeway"
+      ],
+      "countries": [
+        "Vương quốc Anh",
+        "GBR",
+        "United Kingdom",
+        "Vương quốc Liên hiệp Anh và Bắc Ireland",
+        "GB",
+        "UK"
+      ],
+      "vehicle": "plane"
     }
   },
   {
@@ -525,6 +824,18 @@
       "url": "https://commons.wikimedia.org/wiki/File:Gullfoss_from_the_Air_(cropped).jpg",
       "changes": "Ảnh được chuyển sang WebP và thu nhỏ cho game.",
       "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/1/18/Gullfoss_from_the_Air_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+    },
+    "search": {
+      "names": [
+        "Thác Gullfoss",
+        "Gullfoss"
+      ],
+      "countries": [
+        "Iceland",
+        "ISL",
+        "IS"
+      ],
+      "vehicle": "plane"
     }
   },
   {
@@ -547,6 +858,19 @@
       "url": "https://commons.wikimedia.org/wiki/File:Schloss_Neuschwanstein_(45_mm).jpg",
       "changes": "Ảnh được chuyển sang WebP và thu nhỏ cho game.",
       "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/e/ef/Schloss_Neuschwanstein_%2845_mm%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+    },
+    "search": {
+      "names": [
+        "Lâu đài Neuschwanstein",
+        "Neuschwanstein Castle"
+      ],
+      "countries": [
+        "Đức",
+        "DEU",
+        "Germany",
+        "DE"
+      ],
+      "vehicle": "plane"
     }
   },
   {
@@ -569,6 +893,18 @@
       "url": "https://commons.wikimedia.org/wiki/File:Cascade_of_waterfalls_in_Plitvice_Lakes_National_Park._Croatia.jpg",
       "changes": "Ảnh được chuyển sang WebP và thu nhỏ cho game.",
       "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/9/9f/Cascade_of_waterfalls_in_Plitvice_Lakes_National_Park._Croatia.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+    },
+    "search": {
+      "names": [
+        "Hồ Plitvice",
+        "Plitvice Lakes"
+      ],
+      "countries": [
+        "Croatia",
+        "HRV",
+        "HR"
+      ],
+      "vehicle": "plane"
     }
   },
   {
@@ -591,6 +927,21 @@
       "url": "https://commons.wikimedia.org/wiki/File:View_from_Mather_Point.jpg",
       "changes": "Ảnh được chuyển sang WebP và thu nhỏ cho game.",
       "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/c/c8/View_from_Mather_Point.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+    },
+    "search": {
+      "names": [
+        "Grand Canyon"
+      ],
+      "countries": [
+        "Hoa Kỳ",
+        "USA",
+        "United States of America",
+        "Hoa Kì",
+        "Mỹ",
+        "US",
+        "United States"
+      ],
+      "vehicle": "plane"
     }
   },
   {
@@ -613,6 +964,19 @@
       "url": "https://commons.wikimedia.org/wiki/File:Chichen_Itza_3.jpg",
       "changes": "Ảnh được chuyển sang WebP và thu nhỏ cho game.",
       "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/5/51/Chichen_Itza_3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+    },
+    "search": {
+      "names": [
+        "Kim tự tháp Kukulcán",
+        "Temple of Kukulcán"
+      ],
+      "countries": [
+        "Mexico",
+        "MEX",
+        "México",
+        "MX"
+      ],
+      "vehicle": "plane"
     }
   },
   {
@@ -635,6 +999,18 @@
       "url": "https://commons.wikimedia.org/wiki/File:Moraine_Lake_17092005.jpg",
       "changes": "Ảnh được chuyển sang WebP và thu nhỏ cho game.",
       "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/c/c5/Moraine_Lake_17092005.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+    },
+    "search": {
+      "names": [
+        "Hồ Moraine",
+        "Moraine Lake"
+      ],
+      "countries": [
+        "Canada",
+        "CAN",
+        "CA"
+      ],
+      "vehicle": "plane"
     }
   },
   {
@@ -657,6 +1033,25 @@
       "url": "https://commons.wikimedia.org/wiki/File:3Falls_Niagara.jpg",
       "changes": "Ảnh được chuyển sang WebP và thu nhỏ cho game.",
       "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/a/ab/3Falls_Niagara.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+    },
+    "search": {
+      "names": [
+        "Thác Niagara",
+        "Niagara Falls"
+      ],
+      "countries": [
+        "Canada",
+        "Hoa Kỳ",
+        "CAN",
+        "CA",
+        "USA",
+        "United States of America",
+        "Hoa Kì",
+        "Mỹ",
+        "US",
+        "United States"
+      ],
+      "vehicle": "plane"
     }
   },
   {
@@ -679,6 +1074,18 @@
       "url": "https://commons.wikimedia.org/wiki/File:Tikal_Temple_I,_Funerary_Pyramid_of_Hasaw_Chan_K%27awil_(9791284993).jpg",
       "changes": "Ảnh được chuyển sang WebP và thu nhỏ cho game.",
       "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/1/11/Tikal_Temple_I%2C_Funerary_Pyramid_of_Hasaw_Chan_K%27awil_%289791284993%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+    },
+    "search": {
+      "names": [
+        "Đền Báo Đốm tại Tikal",
+        "Temple of the Great Jaguar, Tikal"
+      ],
+      "countries": [
+        "Guatemala",
+        "GTM",
+        "GT"
+      ],
+      "vehicle": "plane"
     }
   },
   {
@@ -701,6 +1108,18 @@
       "url": "https://commons.wikimedia.org/wiki/File:Soufriere,_St._Lucia_Sunset_1.jpg",
       "changes": "Ảnh được chuyển sang WebP và thu nhỏ cho game.",
       "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/2/29/Soufriere%2C_St._Lucia_Sunset_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+    },
+    "search": {
+      "names": [
+        "Hai đỉnh Pitons",
+        "The Pitons"
+      ],
+      "countries": [
+        "Saint Lucia",
+        "LCA",
+        "LC"
+      ],
+      "vehicle": "boat"
     }
   },
   {
@@ -723,6 +1142,22 @@
       "url": "https://commons.wikimedia.org/wiki/File:Delicate_arch_sunset.jpg",
       "changes": "Ảnh được chuyển sang WebP và thu nhỏ cho game.",
       "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/f/f0/Delicate_arch_sunset.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+    },
+    "search": {
+      "names": [
+        "Vòm đá Delicate Arch",
+        "Delicate Arch"
+      ],
+      "countries": [
+        "Hoa Kỳ",
+        "USA",
+        "United States of America",
+        "Hoa Kì",
+        "Mỹ",
+        "US",
+        "United States"
+      ],
+      "vehicle": "car"
     }
   },
   {
@@ -745,6 +1180,17 @@
       "url": "https://commons.wikimedia.org/wiki/File:Machu_Picchu,_2023_(012).jpg",
       "changes": "Ảnh được chuyển sang WebP và thu nhỏ cho game.",
       "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/b/bb/Machu_Picchu%2C_2023_%28012%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+    },
+    "search": {
+      "names": [
+        "Machu Picchu"
+      ],
+      "countries": [
+        "Peru",
+        "PER",
+        "PE"
+      ],
+      "vehicle": "car"
     }
   },
   {
@@ -767,6 +1213,22 @@
       "url": "https://commons.wikimedia.org/wiki/File:Aerial_Foz_de_Igua%C3%A7u_26_Nov_2005.jpg",
       "changes": "Ảnh được chuyển sang WebP và thu nhỏ cho game.",
       "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/9/91/Aerial_Foz_de_Igua%C3%A7u_26_Nov_2005.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+    },
+    "search": {
+      "names": [
+        "Thác Iguazú",
+        "Iguazú Falls"
+      ],
+      "countries": [
+        "Argentina",
+        "Brazil",
+        "ARG",
+        "AR",
+        "BRA",
+        "Brasil",
+        "BR"
+      ],
+      "vehicle": "plane"
     }
   },
   {
@@ -789,6 +1251,18 @@
       "url": "https://commons.wikimedia.org/wiki/File:Salar_de_Uyuni,_Bolivia,_2016-02-04,_DD_10-12_HDR.JPG",
       "changes": "Ảnh được chuyển sang WebP và thu nhỏ cho game.",
       "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/6/64/Salar_de_Uyuni%2C_Bolivia%2C_2016-02-04%2C_DD_10-12_HDR.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+    },
+    "search": {
+      "names": [
+        "Đồng muối Uyuni",
+        "Salar de Uyuni"
+      ],
+      "countries": [
+        "Bolivia",
+        "BOL",
+        "BO"
+      ],
+      "vehicle": "plane"
     }
   },
   {
@@ -811,6 +1285,18 @@
       "url": "https://commons.wikimedia.org/wiki/File:Cerro_Paine_Grande_reflected_in_Grey_Lake.jpg",
       "changes": "Ảnh được chuyển sang WebP và thu nhỏ cho game.",
       "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/f/f1/Cerro_Paine_Grande_reflected_in_Grey_Lake.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+    },
+    "search": {
+      "names": [
+        "Vườn quốc gia Torres del Paine",
+        "Torres del Paine"
+      ],
+      "countries": [
+        "Chile",
+        "CHL",
+        "CL"
+      ],
+      "vehicle": "plane"
     }
   },
   {
@@ -833,6 +1319,18 @@
       "url": "https://commons.wikimedia.org/wiki/File:Perito_Moreno_Glacier_2023.jpg",
       "changes": "Ảnh được chuyển sang WebP và thu nhỏ cho game.",
       "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/c/c8/Perito_Moreno_Glacier_2023.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+    },
+    "search": {
+      "names": [
+        "Sông băng Perito Moreno",
+        "Perito Moreno Glacier"
+      ],
+      "countries": [
+        "Argentina",
+        "ARG",
+        "AR"
+      ],
+      "vehicle": "plane"
     }
   },
   {
@@ -855,6 +1353,18 @@
       "url": "https://commons.wikimedia.org/wiki/File:Rano-Raraku-Panorama-2013.jpg",
       "changes": "Ảnh được chuyển sang WebP và thu nhỏ cho game.",
       "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/a/a2/Rano-Raraku-Panorama-2013.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+    },
+    "search": {
+      "names": [
+        "Miệng núi lửa Rano Raraku",
+        "Rano Raraku"
+      ],
+      "countries": [
+        "Chile",
+        "CHL",
+        "CL"
+      ],
+      "vehicle": "car"
     }
   },
   {
@@ -877,6 +1387,19 @@
       "url": "https://commons.wikimedia.org/wiki/File:ULURU.jpg",
       "changes": "Ảnh được chuyển sang WebP và thu nhỏ cho game.",
       "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/a/a8/ULURU.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+    },
+    "search": {
+      "names": [
+        "Khối đá Uluru",
+        "Uluru"
+      ],
+      "countries": [
+        "Úc",
+        "AUS",
+        "Australia",
+        "AU"
+      ],
+      "vehicle": "car"
     }
   },
   {
@@ -899,6 +1422,18 @@
       "url": "https://commons.wikimedia.org/wiki/File:Milford_Sound_(New_Zealand).JPG",
       "changes": "Ảnh được chuyển sang WebP và thu nhỏ cho game.",
       "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/b/b6/Milford_Sound_%28New_Zealand%29.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+    },
+    "search": {
+      "names": [
+        "Vịnh Milford Sound",
+        "Milford Sound / Piopiotahi"
+      ],
+      "countries": [
+        "New Zealand",
+        "NZL",
+        "NZ"
+      ],
+      "vehicle": "boat"
     }
   },
   {
@@ -921,6 +1456,19 @@
       "url": "https://commons.wikimedia.org/wiki/File:The_Twelve_Apostles_2011.jpg",
       "changes": "Ảnh được chuyển sang WebP và thu nhỏ cho game.",
       "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e4/The_Twelve_Apostles_2011.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+    },
+    "search": {
+      "names": [
+        "Các trụ đá Mười Hai Tông Đồ",
+        "Twelve Apostles"
+      ],
+      "countries": [
+        "Úc",
+        "AUS",
+        "Australia",
+        "AU"
+      ],
+      "vehicle": "car"
     }
   },
   {
@@ -943,6 +1491,19 @@
       "url": "https://commons.wikimedia.org/wiki/File:Whitehaven_Beach,_Whitsunday_Island,_Queensland.jpg",
       "changes": "Ảnh được chuyển sang WebP và thu nhỏ cho game.",
       "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/8/8f/Whitehaven_Beach%2C_Whitsunday_Island%2C_Queensland.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+    },
+    "search": {
+      "names": [
+        "Bãi biển Whitehaven",
+        "Whitehaven Beach"
+      ],
+      "countries": [
+        "Úc",
+        "AUS",
+        "Australia",
+        "AU"
+      ],
+      "vehicle": "boat"
     }
   },
   {
@@ -965,6 +1526,19 @@
       "url": "https://commons.wikimedia.org/wiki/File:Bora_Bora_(16542797633).jpg",
       "changes": "Ảnh được chuyển sang WebP và thu nhỏ cho game.",
       "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/7/78/Bora_Bora_%2816542797633%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+    },
+    "search": {
+      "names": [
+        "Đảo Bora Bora",
+        "Bora Bora"
+      ],
+      "countries": [
+        "Polynésie thuộc Pháp",
+        "PYF",
+        "French Polynesia",
+        "PF"
+      ],
+      "vehicle": "boat"
     }
   },
   {
@@ -987,6 +1561,20 @@
       "url": "https://commons.wikimedia.org/wiki/File:00_2286_Lemaire_Channel_(Antarctic_Peninsula)_-_Fesformation.jpg",
       "changes": "Ảnh được chuyển sang WebP và thu nhỏ cho game.",
       "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/5/5b/00_2286_Lemaire_Channel_%28Antarctic_Peninsula%29_-_Fesformation.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+    },
+    "search": {
+      "names": [
+        "Eo biển Lemaire",
+        "Lemaire Channel"
+      ],
+      "countries": [
+        "Nam Cực",
+        "ATA",
+        "Antarctica",
+        "Châu Nam Cực",
+        "AQ"
+      ],
+      "vehicle": "plane"
     }
   },
   {
@@ -1009,6 +1597,19 @@
       "url": "https://commons.wikimedia.org/wiki/File:SS242_road_makes_a_bend_on_the_way_to_Passo_Sella,_Trentino-Alto_Adige,_Italy,_2025_October.jpg",
       "changes": "Ảnh được chuyển sang WebP và thu nhỏ cho game.",
       "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/2/27/SS242_road_makes_a_bend_on_the_way_to_Passo_Sella%2C_Trentino-Alto_Adige%2C_Italy%2C_2025_October.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+    },
+    "search": {
+      "names": [
+        "Đèo Sella",
+        "Sella Pass"
+      ],
+      "countries": [
+        "Ý",
+        "ITA",
+        "Italy",
+        "IT"
+      ],
+      "vehicle": "car"
     }
   }
 ]
