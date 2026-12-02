@@ -26,7 +26,7 @@ export function comparisonFrame(size,points) {
   return {zoom,center:[wrapX(seam+(left+right)/2),(top+bottom)/2]};
 }
 
-export function installMapView(svg, {choose, getPin, isLocked, resolutionChanged, boundsChanged, onNavigate}) {
+export function installMapView(svg, {choose, getPin, getReference, isLocked, resolutionChanged, boundsChanged, onNavigate}) {
   const byId = id => document.getElementById(id);
   const zoomIn = byId('in'), zoomOut = byId('out'), label = byId('scale');
   const format = new Intl.NumberFormat(document.documentElement.lang, {maximumFractionDigits:1});
@@ -140,14 +140,14 @@ export function installMapView(svg, {choose, getPin, isLocked, resolutionChanged
         followPin = false;
         show(zoom,[center[0] + dx * frame.bounds[2] / 4, center[1] - dy * frame.bounds[3] / 4],true);
       } else {
-        const [lat,lon] = getPin() || coordinates(center), step = (event.shiftKey ? .5 : 5)/zoom;
+        const [lat,lon] = getReference() || getPin() || coordinates(center), step = (event.shiftKey ? .5 : 5)/zoom;
         const pin = [clamp(lat + dy * step,-90,90), ((lon + dx * step + 540) % 360) - 180];
         followPin = true;
         if(choose(pin) && zoom > 1) show(zoom,project(pin),true);
       }
     } else if (['+','=','-','Home','Enter'].includes(event.key)) {
       event.preventDefault();
-      if (event.key === 'Enter') { if (!isLocked() && getPin()) byId('confirm').click(); }
+      if (event.key === 'Enter') { if (!isLocked() && !getReference() && getPin()) byId('confirm').click(); }
       else if (event.key === 'Home') { fittedPoints=null;show(1,worldCenter,true); }
       else zoomButton(event.key === '-' ? .5 : 2);
     }
@@ -163,6 +163,7 @@ export function installMapView(svg, {choose, getPin, isLocked, resolutionChanged
   return {
     reset(){ pointers.clear(); gesture = null; followPin = true; fittedPoints=null; show(1,worldCenter); },
     center(pin){ followPin = true; show(zoom,project(pin),true); },
+    locate(pin,scale){ followPin = false; fittedPoints=null; show(scale,project(pin),true); },
     snapshot(){return {zoom,center:[...center],followPin};},
     restore(view){fittedPoints=null;followPin=view.followPin;show(view.zoom,view.center);},
     fit(points){ if(points.length){fittedPoints=points;followPin=false;resize();} },

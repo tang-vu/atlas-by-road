@@ -59,11 +59,15 @@
         <div class="map-heading"><h2 id="map-title" data-t="mapTitle">Đặt ghim của bạn</h2>
           <div class="zoom"><button type="button" id="out" aria-label="Thu nhỏ">−</button><button type="button" id="in" aria-label="Phóng to">+</button></div>
         </div>
+        <button type="button" id="find-place" aria-haspopup="dialog" aria-controls="place-finder" hidden>Tìm địa danh</button>
         <button type="button" id="expand-map" aria-haspopup="dialog" aria-controls="expanded-map" aria-expanded="false">Mở rộng bản đồ</button>
         <button type="button" id="fit-result" data-t="fitPins" hidden>Xem tất cả ghim</button>
         <div class="map-stage" id="stage">
           <div id="map"></div>
           <span class="zoom-level" id="scale">1×</span>
+        </div>
+        <div id="place-reference" hidden><p id="reference-name" tabindex="-1"></p>
+          <button type="button" id="reference-pin"></button> <button type="button" id="reference-clear"></button>
         </div>
         <p class="selection" id="selection" role="status"></p>
         <div id="round-draft" hidden><p id="draft-note" class="hint"></p><div class="inline-links">
@@ -111,6 +115,16 @@
     </section>
     <dialog id="expanded-map" aria-label="Mở rộng bản đồ">
       <button type="button" id="close-map">Đóng bản đồ mở rộng</button>
+    </dialog>
+    <dialog id="place-finder" aria-labelledby="place-title" aria-describedby="place-hint">
+      <header><h2 id="place-title"></h2><button type="button" id="place-close"></button></header>
+      <label for="place-query" id="place-label"></label>
+      <input type="search" id="place-query" autofocus autocomplete="off" spellcheck="false" maxlength="100" aria-controls="place-results">
+      <p id="place-hint" class="hint"></p>
+      <p id="place-status" role="status"></p><button type="button" id="place-retry" hidden></button>
+      <ul id="place-results"></ul>
+      <button type="button" id="place-more" hidden></button>
+      <footer><a id="place-source" href="data-credits.html#map-search" target="_blank" rel="noopener"></a></footer>
     </dialog>
     <dialog id="pin-review"></dialog>
     <dialog id="photo-inspector" aria-labelledby="inspector-title">

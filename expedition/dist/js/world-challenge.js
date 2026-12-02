@@ -1,4 +1,5 @@
 import {installMapView} from './challenge-map-view.js';
+import {installPlaceFinder} from './map-place-finder.js';
 import {installPhotoInspection} from './challenge-photo.js';
 import {createDraftStore,validDraftView,withRoundLock} from './challenge-draft.js';
 import {worldMap} from './maps.js';
@@ -187,8 +188,8 @@ function markerMap(svg, tr, choose, getPin, isLocked, onNavigate) {
   svg.setAttribute('tabindex', '0');
   svg.setAttribute('role', 'group');
   svg.setAttribute('aria-label', tr.mapLabel);
-  svg.setAttribute('aria-describedby', 'round map-description selection');
-  let visiblePin, visibleTarget, visibleRival, comparison=[];
+  svg.setAttribute('aria-describedby', 'round map-description selection reference-name');
+  let visiblePin, visibleTarget, visibleRival, reference, comparison=[];
   function track(start, target, className) {
     const arc=arcPoints({lat:start[0],lon:start[1]},{lat:target[0],lon:target[1]}).map(([lon,lat])=>xy([lat,lon]));
     comparison.push(...arc);
@@ -207,6 +208,10 @@ function markerMap(svg, tr, choose, getPin, isLocked, onNavigate) {
   function drawMarkers() {
     pins.replaceChildren();
     const pin=visiblePin,target=visibleTarget,rival=visibleRival;
+    if(reference){
+      const [cx,cy]=xy(reference);
+      pins.append(shape('circle',{class:'reference-ring',cx,cy,r:10*unitsPerPixel}));
+    }
     if(!pin)return;
     const [x, y] = xy(pin);
     pins.append(shape('circle', {class:'guess', cx:x, cy:y, r:(target ? 8 : 5.5) * unitsPerPixel}));
@@ -220,13 +225,13 @@ function markerMap(svg, tr, choose, getPin, isLocked, onNavigate) {
       pins.append(shape('path',{class:'rival-pin',d:'M'+rx+' '+(ry-r)+'l'+r+' '+(r*1.8)+'h'+(-2*r)+'Z'}));
     }
   }
-  const view = installMapView(svg,{choose,getPin,isLocked,onNavigate,boundsChanged(bounds){
+  const view = installMapView(svg,{choose,getPin,getReference:()=>reference,isLocked,onNavigate,boundsChanged(bounds){
     ['x','y','width','height'].forEach((key,i)=>viewRect.setAttribute(key,bounds[i]));
   },resolutionChanged(value) {
     unitsPerPixel = value;
     drawMarkers();
   }});
-  return {...view,draw,fitResult:()=>view.fit(comparison)};
+  return {...view,draw,reference(pin){reference=pin;drawMarkers();},fitResult:()=>view.fit(comparison)};
 }
 
 async function readJson(path) {
@@ -379,6 +384,22 @@ async function play() {
   }});
   const locked = () => state.step >= 3 || state.guesses.length > state.step;
   const currentPin = () => state.guesses[state.step] || draft?.pin;
+  let beforeSearch = null;
+  const finder = installPlaceFinder({en:english,coords,load:()=>readJson('data/map-places.json'),
+    preview(item){
+      if(busy||syncFromDisk()||locked()||!map)return false;
+      flushView();beforeSearch ??= map.snapshot();
+      map.reference(item.pin);map.locate(item.pin,item.zoom);return true;
+    },
+    clearMarker(restore){
+      map?.reference(null);
+      if(restore&&beforeSearch)map.restore(beforeSearch);
+      beforeSearch=null;
+    },
+    usePin(pin){
+      if(select(pin)){map?.center(pin);byId('confirm').focus();}
+    }
+  });
   const delta = (pin,i) => distanceKm(pin,actual(tour.stops[i]));
   const total = pins => pins.reduce((sum,pin,i) => sum + pointsFor(delta(pin,i)),0);
   const readCarried=()=>hunt?null:importedDailyBest(storage,tour.date,tour.stops);
@@ -511,7 +532,7 @@ async function play() {
     }
   }
   function movedMap(){
-    if(!draft||locked())return;
+    if(beforeSearch||!draft||locked())return;
     stopViewTimer();viewTimer=setTimeout(flushView,160);
   }
   function showDraftLocation() {
@@ -535,11 +556,12 @@ async function play() {
     let raw=savedRaw;
     if(storageOK)try{raw=storage.getItem(key);}catch{storageOK=false;}
     if(raw!==savedRaw){
-      const wasInspecting=byId('photo-inspector').open;
+      const focusOnRound=byId('photo-inspector').open || byId('place-finder').open ||
+        byId('place-reference').contains(document.activeElement) || byId('next')===document.activeElement;
       inspector.close(false);
       stopViewTimer();savedRaw=raw;state=readRun(raw);draft=drafts.read(state);
       closeMap(false);save();render();
-      if(wasInspecting){
+      if(focusOnRound){
         if(state.step===3)byId('finish-title').focus();
         else if(locked())byId('next').focus();
         else focusPhoto();
@@ -551,7 +573,10 @@ async function play() {
     if(draft?.edit!==next?.edit){
       stopViewTimer();draft=next;
       if(!locked()){
+        const referenceFocused=byId('place-reference').contains(document.activeElement);
+        finder.clear();
         paintDraft(true);
+        if(referenceFocused)byId('map').querySelector('svg')?.focus({preventScroll:true});
         write('challenge-update',draft?(english?'Another tab moved the unconfirmed pin.':'Ghim chưa chốt vừa được di chuyển ở thẻ khác.'):
           (english?'Another tab cleared the unconfirmed pin.':'Ghim chưa chốt đã được bỏ ở thẻ khác.'));
       }
@@ -562,6 +587,7 @@ async function play() {
   }
   function select(pin) {
     if (busy||syncFromDisk()||locked()||!validPin(pin))return false;
+    finder.clear();
     stopViewTimer();write('challenge-update','');
     draft=drafts.place(state,pin.map(n=>Number(n.toFixed(5))),map?.snapshot());
     paintDraft(false);return true;
@@ -569,6 +595,7 @@ async function play() {
   byId('draft-clear').onclick=()=>{
     const expected=draft?.edit;
     if(busy||syncFromDisk()||locked()||!expected||draft?.edit!==expected)return;
+    finder.clear();
     stopViewTimer();drafts.clear(state,draft);draft=null;
     paintDraft(false);byId('map').querySelector('svg')?.focus();
   };
@@ -617,6 +644,8 @@ async function play() {
   }
   function render() {
     const finished = state.step === 3;
+    finder.reset();
+    show('find-place',!locked());
     updateHistory();
     if (hunt) {
       if (finished) studioUrl.searchParams.set('hunt',huntCode);

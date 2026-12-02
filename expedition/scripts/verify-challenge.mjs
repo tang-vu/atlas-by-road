@@ -11,11 +11,36 @@ import {decodeStory,encodeStory} from '../dist/js/itinerary-story.js';
 import {arcPoints,splitWrappedArc} from '../dist/js/itinerary-geo.js';
 import {comparisonFrame,mapFrame} from '../dist/js/challenge-map-view.js';
 import {photoFrame} from '../dist/js/challenge-photo.js';
+import {indexPlaces,searchPlaces} from '../dist/js/map-place-finder.js';
 
 const read = async path => JSON.parse(await readFile(new URL('../dist/' + path,import.meta.url),'utf8'));
 const places = await read('data/places.json');
 const names = await read('data/challenge-en.json');
 const descriptions=await read('data/photo-descriptions.json');
+const gazetteer=await read('data/map-places.json');
+assert.equal(Object.keys(gazetteer.regions).length,258);
+assert.equal(new Set(gazetteer.places.map(row=>row.id)).size,7342);
+for(const en of [true,false]){
+  const index=indexPlaces(gazetteer,en);
+  assert.equal(index.length,7600);
+  assert.ok(index.every(item=>item.name && validPin(item.pin) && item.zoom>=1 && item.zoom<=16));
+  assert.deepEqual(searchPlaces(index,' '),[]);
+  assert.deepEqual(searchPlaces(index,'a_place_that_does_not_exist'),[]);
+  const first=query=>searchPlaces(index,query)[0];
+  for(const term of ['vn','VNM','Việt Nam','Vietnam'])assert.deepEqual(first(term).pin,first('Viet Nam').pin);
+  for(const term of ['Hà Nội','hanoi','ha noi vietnam'])assert.deepEqual(first(term).pin,[21.0353,105.8481]);
+  assert.deepEqual(first('Sài Gòn').pin,first('HCMC').pin);
+  assert.deepEqual(first('FJ').pin,first('Fiji').pin);
+  assert.deepEqual(first('Mỹ').pin,first('USA').pin);
+  assert.deepEqual(first('MY').pin,first('Malaysia').pin);
+  assert.ok(first('Suva').pin[1]>178 && first('Tuvalu').zoom===16);
+  assert.equal(first('springfield illinois').area,'Illinois');
+  assert.ok(searchPlaces(index,'Springfield').filter(i=>i.area).length>=5);
+  const singapore=searchPlaces(index,'Singapore');
+  assert.equal(singapore[0].kind,'region');
+  assert.ok(singapore.some(item=>item.kind==='place'));
+  assert.equal(first('Palmer Station').kind,'station');
+}
 assert.deepEqual(Object.keys(descriptions).sort(),places.map(p=>p.id).sort());
 for(const lang of ['vi','en']){
   const published=new Set();

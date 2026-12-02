@@ -88,7 +88,25 @@ figcaption p { margin:5px 0 }
 #map svg { touch-action:pan-y; cursor:crosshair; user-select:none; -webkit-user-select:none; background:#111e22 }
 #map svg[data-zoomed=true],#expanded-map #map svg { touch-action:none }
 #map svg[data-zoomed=true]:active { cursor:grabbing }
-#expand-map,#fit-result { margin:0 0 10px; padding:5px 10px; min-height:36px; font-size:.95rem }
+#find-place,#expand-map,#fit-result { margin:0 0 10px; padding:5px 10px; min-height:40px; font-size:.95rem }
+#place-finder { width:min(30rem,calc(100% - 20px));max-height:84dvh;overflow:auto;overscroll-behavior:contain;
+  padding:clamp(14px,3vw,24px);border:1px solid var(--edge);border-radius:12px;color:var(--ink);background:var(--bg) }
+#place-finder::backdrop { background:#08100ddb }
+#place-finder header { display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px }
+#place-finder h2 { font:700 1.8rem/1.1 Barlow,sans-serif }
+#place-finder label { display:block;margin-bottom:5px }
+#place-query { display:block;width:100%;min-height:44px;border:1px solid #829388;border-radius:6px;background:#18241e;color:var(--ink);padding:8px 10px }
+#place-status,#place-finder footer { font-size:.9rem;color:var(--muted) }
+#place-finder footer { margin-top:12px }
+#place-results { list-style:none;margin:8px 0;padding:0 }
+#place-results li+li { margin-top:4px }
+#place-results button { width:100%;text-align:start }
+#place-results button span { display:block;color:var(--muted);font-size:.88rem;font-weight:400 }
+#place-reference { border-inline-start:3px solid #86e5f5;padding:4px 10px;margin-top:10px }
+#reference-name { margin-bottom:6px }
+#place-reference button { padding:5px 9px;margin:2px 0 }
+circle.reference-ring { fill:none;stroke:#98edff;stroke-width:2.5;stroke-dasharray:4 2;vector-effect:non-scaling-stroke;pointer-events:none }
+body:has(#place-finder[open]) { overflow:hidden }
 #expanded-map { color:var(--ink);background:var(--bg);border:1px solid var(--edge);border-radius:12px;
   width:min(1320px,calc(100% - 24px));max-width:100%;max-height:94vh;max-height:94dvh;padding:14px;overflow:auto;overscroll-behavior:contain }
 #expanded-map::backdrop { background:#08100deb }
