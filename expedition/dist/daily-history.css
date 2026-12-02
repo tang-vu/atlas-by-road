@@ -1,0 +1,32 @@
+.calendar-page { max-width:830px; padding-bottom:3rem }
+.calendar-intro { padding:clamp(24px,5vw,54px) 0 22px }
+.calendar-intro h1 { font:700 clamp(2.5rem,7vw,4.6rem)/1.02 Barlow,sans-serif; margin:0 }
+.calendar-intro p { max-width:60ch; margin:12px 0 18px }
+#today { background:var(--lime); color:#182110; font-weight:700; border-color:var(--lime) }
+.month-panel,.archive-records { background:var(--panel); border:1px solid var(--edge); border-radius:12px; padding:clamp(10px,3vw,24px) }
+.month-panel header,.months,#jump { display:flex; gap:10px 18px; align-items:center; flex-wrap:wrap }
+.month-panel header { justify-content:space-between; margin-bottom:16px }
+.month-panel h2 { margin:0; font:700 clamp(1.55rem,4vw,2.1rem)/1.15 Barlow,sans-serif }
+.months a,#jump button,#jump input { min-height:44px; display:inline-flex; align-items:center }
+.calendar-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px }
+#weekdays { margin-bottom:5px; color:var(--muted); font-size:.875rem; text-align:center }
+.calendar-day { display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:55px; text-decoration:none; color:var(--ink); border:1px solid var(--edge); border-radius:6px; font-variant-numeric:tabular-nums }
+.calendar-day[href]:hover,.calendar-day[href]:focus-visible { border-color:var(--lime); background:#243629 }
+.calendar-day[aria-current=date] { box-shadow:inset 0 -3px var(--lime) }
+.calendar-day.completed { background:#293d2a; border-color:#718c65 }
+.calendar-day small { font-size:.875rem; line-height:1.1; color:var(--lime) }
+span.calendar-day { border-color:transparent; color:var(--muted) }
+#month-status,#history-note { color:var(--muted); margin:12px 0 }
+#jump { padding-top:12px; border-top:1px solid var(--edge); gap:8px }
+#jump input { width:auto; max-width:100%; font:inherit }
+.archive-records { margin-top:16px }
+.archive-records summary { cursor:pointer; font-size:1.15rem; font-weight:700 }
+#history-list { margin:0; list-style:none; padding:0 }
+#history-list a { display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:46px; padding:4px 0; border-bottom:1px solid var(--edge); text-decoration:none }
+#history-list strong { flex:none; color:var(--lime) }
+#more { margin-top:12px }
+@media(max-width:390px) {
+  .calendar-page { padding-inline:10px }
+  .calendar-grid { gap:2px }
+  .calendar-day small { font-size:.8rem }
+}

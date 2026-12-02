@@ -4,17 +4,14 @@ import {worldMap} from './maps.js';
 import {getDailyTour, tourReceipt, validTourDate, courseRecord} from './tapeout.js';
 import {receiptUrl as exactReceiptUrl} from './course-receipt-link.js';
 import {decodeHunt, decodeRival, encodeHunt, encodeRival, validPin} from './hunt-codec.js';
-import {weekResults} from './challenge-week.js';
+import {pointsFor,watchUtcDay,weekResults} from './challenge-week.js';
+export {pointsFor} from './challenge-week.js';
 import {passportLog} from './passport-log.js';
 import {fullRun,lastFinish,resultTripUrl} from './challenge-finish.js';
 export {validPin} from './hunt-codec.js';
 import {distanceKm,arcPoints,routeSummary,splitWrappedArc} from './itinerary-geo.js';
 import {legText} from './itinerary-overview.js';
 export {distanceKm} from './itinerary-geo.js';
-
-export function pointsFor(km) {
-  return Math.round(1000 * Math.exp(-km / 1600));
-}
 
 export function readFriendTarget(params) {
   if (params.getAll('date').length !== 1 || !validTourDate(params.get('date')) ||
@@ -367,12 +364,15 @@ async function play() {
   const currentPin = () => state.guesses[state.step] || draft?.pin;
   const delta = (pin,i) => distanceKm(pin,actual(tour.stops[i]));
   const total = pins => pins.reduce((sum,pin,i) => sum + pointsFor(delta(pin,i)),0);
+  let weekVersion=0;
   async function showWeek() {
+    const version=++weekVersion;
     if (hunt || !byId('week').open) return;
     const scores = (pin,p) => pointsFor(distanceKm(pin,actual(p)));
     let days;
     try { days = await weekResults(places,window.localStorage,scores); }
     catch { days = await weekResults(places,null,scores); }
+    if(version!==weekVersion||!byId('week').open)return;
     const completed = days.filter(item => item.best !== null).length;
     write('week-status',storageOK ? tr.weekCount(completed) : tr.weekOffline);
     const dayFormat = new Intl.DateTimeFormat(lang,{month:'short',day:'numeric',timeZone:'UTC'});
@@ -391,6 +391,20 @@ async function play() {
   }
   show('week',!hunt);
   byId('week').addEventListener('toggle',showWeek);
+  if(!hunt){
+    const historyHref='daily-history.html?lang='+lang+'&month='+tour.date.slice(0,7);
+    for(const id of ['week-archive','result-archive']){
+      byId(id).href=historyHref;
+      write(id,english?'Daily challenge calendar':'Lịch thử thách ngày');
+    }
+    show('result-archive',true);
+    byId('new-daily').href='challenge.html?lang='+lang;
+    write('new-daily',tr.today);
+    watchUtcDay(day=>{
+      show('new-daily',day!==tour.date);
+      showWeek();
+    });
+  }
   if (rival) target = total(rival);
   if (target !== null) {
     write('friend-score',(rival ? tr.ghostScore : tr.friendScore)(fmt.format(target)));
