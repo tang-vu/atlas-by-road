@@ -1,11 +1,12 @@
-export async function qrCanvas(url, label) {
+export async function qrCanvas(url, label, correction="M") {
   const { default: qrCode } = await import("../vendor/qrcode.mjs");
-  const qr = qrCode(0, "M");
+  const qr = qrCode(0, correction);
   qr.addData(url);
   qr.make();
   const side = qr.getModuleCount();
   const canvas = document.createElement("canvas");
   const scale = 8;
+  canvas.dataset.moduleScale=String(scale);
   canvas.width = canvas.height = (side + 8) * scale;
   canvas.setAttribute("aria-label", label);
   canvas.setAttribute("role", "img");

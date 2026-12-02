@@ -3,10 +3,11 @@ import {readFile} from 'node:fs/promises';
 import {distanceKm, mergeDailyBest, pointsFor, readFriendTarget, restoreProgress, validPin} from '../dist/js/world-challenge.js';
 import {getDailyTour} from '../dist/js/tapeout.js';
 import {countryRingPath} from '../dist/js/maps.js';
-import {decodeHunt,decodeRival,encodeHunt,encodeRival} from '../dist/js/hunt-codec.js';
+import {decodeHunt,decodeRival,encodeHunt,encodeRival,huntPlayUrl} from '../dist/js/hunt-codec.js';
+import {huntSeedUrl,readHuntSeed} from '../dist/js/trip-hunt.js';
 import {recentUtcDates,weekResults} from '../dist/js/challenge-week.js';
 import {lastFinish,resultTripUrl,samePins} from '../dist/js/challenge-finish.js';
-import {decodeStory} from '../dist/js/itinerary-story.js';
+import {decodeStory,encodeStory} from '../dist/js/itinerary-story.js';
 import {arcPoints,splitWrappedArc} from '../dist/js/itinerary-geo.js';
 
 const read = async path => JSON.parse(await readFile(new URL('../dist/' + path,import.meta.url),'utf8'));
@@ -15,6 +16,32 @@ const names = await read('data/challenge-en.json');
 const hunt = {title:'Qua biển 🧭',stops:places.slice(0,3).map((p,i)=>({id:p.id,clue:i ? '' : 'Tìm đường giữa hai vách đá.'}))};
 const code = encodeHunt(hunt);
 assert.deepEqual(decodeHunt(code,places),hunt);
+const host = 'https://example.com/atlas/index.html?trip=private&leg=3#personal';
+const ids = hunt.stops.map(stop=>stop.id);
+const play = huntPlayUrl(code,'en',host);
+assert.equal(play.pathname,'/atlas/challenge.html');
+assert.deepEqual([...play.searchParams],[['hunt',code],['lang','en']]);
+assert.equal(play.hash,'');
+for(let count=1;count<=3;count++){
+  const picked=ids.slice(0,count);
+  const draft=huntSeedUrl(picked,'',{},false,host);
+  assert.equal(draft.pathname,'/atlas/hunt-studio.html');
+  assert.deepEqual([...draft.searchParams],[['fromTrip',picked.join(',')],['lang','vi']]);
+  assert.equal(draft.hash,'');
+  assert.deepEqual(readHuntSeed(draft.searchParams,places).stops,picked.map(id=>({id,clue:''})));
+}
+const approved=huntSeedUrl(ids,'道'.repeat(64),{[ids[1]]:'界'.repeat(96),unselected:'private'},true,host);
+const seed=readHuntSeed(approved.searchParams,places);
+assert.equal(seed.title,'道'.repeat(64));
+assert.deepEqual(seed.stops,ids.map((id,i)=>({id,clue:i===1?'界'.repeat(96):''})));
+assert.deepEqual(decodeStory(approved.searchParams.get('seed'),ids).notes,{[ids[1]]:'界'.repeat(96)});
+assert.notEqual(seed.identity,readHuntSeed(huntSeedUrl(ids,'Another hunt',{},true,host).searchParams,places).identity);
+for(const query of ['', 'fromTrip=', 'fromTrip=unknown', 'fromTrip='+ids[0]+','+ids[0],
+  'fromTrip='+ids.join(',')+','+places[3].id,'fromTrip='+ids[0]+'&fromTrip='+ids[1],
+  'fromTrip='+ids[0]+'&seed=a&seed=b','fromTrip='+ids[0]+'&hunt='+code,
+  'fromTrip='+ids[0]+'&seed='+encodeStory({title:'a'.repeat(65),notes:{}}),
+  'fromTrip='+ids[0]+'&seed='+encodeStory({title:'',notes:{[ids[0]]:'x'.repeat(97)}})])
+  assert.throws(()=>readHuntSeed(new URLSearchParams(query),places));
 assert.deepEqual(decodeHunt(encodeHunt({...hunt,title:'道'.repeat(64),stops:hunt.stops.map(s=>({...s,clue:'道'.repeat(96)}))}),places)?.title,'道'.repeat(64));
 for (const bad of [code+'=',code+'!',code+'A','',encodeHunt({...hunt,stops:[...hunt.stops.slice(0,2),{id:'unknown-place'}]})])
   assert.equal(decodeHunt(bad,places),null);

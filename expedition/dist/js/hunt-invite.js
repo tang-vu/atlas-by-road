@@ -1,0 +1,69 @@
+import {decodeHunt,huntPlayUrl} from "./hunt-codec.js";
+import {drawInvitation} from "./hunt-invitation-art.js";
+
+const $=id=>document.getElementById(id);
+const params=new URLSearchParams(location.search);
+const en=params.get("lang")==="en", lang=en?"en":"vi";
+const t=(vi,english)=>en?english:vi;
+const other=new URL(location.href);other.searchParams.set("lang",en?"vi":"en");
+$("language").href=other.href;$("language").lang=$("language").hreflang=en?"vi":"en";$("language").textContent=en?"Tiếng Việt":"English";
+document.documentElement.lang=lang;
+const heading=t("Thẻ mời thử thách","Mystery hunt invitation");
+document.title=heading+" · Atlas by Road";$("title").textContent=heading;
+$("home").href="./?lang="+lang;
+$("studio").href="hunt-studio.html?lang="+lang;$("studio").textContent=t("Mở Studio","Open the hunt studio");
+$("intro").textContent=t("In thẻ hoặc gửi ảnh cho bạn bè. Quét mã để mở bộ ba ảnh trên thiết bị của người chơi.",
+  "Print the card or send the picture to a friend. Scanning opens your three-photo hunt on their device.");
+$("title-label").textContent=t("Hiện tên do người tạo đặt trên thẻ","Include the creator’s hunt title on the card");
+$("download").textContent=t("Tải thẻ PNG","Download PNG");$("print").textContent=t("In thẻ","Print card");
+$("play").textContent=t("Chơi thử thách","Play this hunt");$("copy").textContent=t("Sao chép liên kết chơi","Copy play link");
+$("copy-url").setAttribute("aria-label",t("Liên kết chơi","Play link"));
+let revision=0,blobUrl=null;
+function resetCard() {
+  $("download").removeAttribute("href");$("download").setAttribute("aria-disabled","true");$("print").disabled=true;
+  $("card").closest("figure").hidden=true;
+  $("card").removeAttribute("src");
+  if(blobUrl){URL.revokeObjectURL(blobUrl);blobUrl=null;}
+}
+async function showCard(target,hunt) {
+  const run=++revision;
+  resetCard();$("status").textContent=t("Đang tạo thẻ mời…","Preparing invitation…");
+  const title=$("include-title").checked?hunt.title:"";
+  try {
+    const blob=await drawInvitation(target,title,en);
+    if(run!==revision)return;
+    blobUrl=URL.createObjectURL(blob);
+    const img=$("card");img.src=blobUrl;
+    img.alt=t("Thẻ mời Atlas by Road có mã QR để mở thử thách ba ảnh.","Atlas by Road invitation with a QR code to play the three-photo hunt.")+(title?" "+title:"");
+    await img.decode();
+    if(run!==revision)return;
+    img.closest("figure").hidden=false;
+    $("download").href=blobUrl;$("download").removeAttribute("aria-disabled");$("print").disabled=false;$("status").textContent="";
+  } catch {
+    if(run!==revision)return;
+    resetCard();$("status").textContent=t("Chưa tạo được ảnh QR. Bạn vẫn có thể chép liên kết đầy đủ để mời bạn bè.",
+      "Could not create the QR image. You can still send the complete play link.");
+  }
+}
+async function start(){
+  try {
+    const code=params.get("hunt");
+    if(params.getAll("hunt").length!==1)throw Error("hunt");
+    const res=await fetch("data/places.json");
+    if(!res.ok)throw Error("catalog");
+    const hunt=decodeHunt(code,await res.json());
+    if(!hunt)throw Error("hunt");
+    const url=huntPlayUrl(code,lang).href;
+    $("play").href=url;$("copy-url").value=url;$("options").hidden=false;
+    $("include-title").checked=false;
+    $("include-title").onchange=()=>showCard(url,hunt);
+    $("print").onclick=()=>window.print();
+    $("copy").onclick=async()=>{
+      try{await navigator.clipboard.writeText(url);$("copy-url").hidden=true;$("status").textContent=t("Đã sao chép liên kết chơi.","Play link copied.");}
+      catch{const input=$("copy-url");input.hidden=false;input.focus();input.select();$("status").textContent=t("Sao chép liên kết đã chọn.","Copy the selected play link.");}
+    };
+    await showCard(url,hunt);
+  }catch{$("status").textContent=t("Chưa mở được thẻ mời. Hãy tạo thẻ từ phần xem trước bộ ảnh trong Studio.",
+    "Could not open this invitation. Open the hunt preview in the studio to make a card.");}
+}
+start();

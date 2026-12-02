@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Thẻ mời thử thách · Atlas by Road</title>
+    <link rel="icon" href="assets/mark.svg"><link rel="stylesheet" href="hunt-invite.css">
+  </head>
+  <body>
+    <header class="mast"><nav><a href="./" id="home"><img src="assets/mark.svg" width="24" height="26" alt=""> Atlas by Road</a><a id="language" href="?lang=en" lang="en">English</a></nav></header>
+    <main>
+      <section class="tools" aria-labelledby="title">
+        <h1 id="title">Thẻ mời thử thách</h1>
+        <p id="intro">In thẻ hoặc gửi ảnh cho bạn bè. Quét mã để chơi ba lượt đoán địa danh.</p>
+        <div id="options" hidden>
+          <label><input type="checkbox" id="include-title"><span id="title-label">Hiện tên do người tạo đặt trên thẻ</span></label>
+          <div class="actions"><a id="download" class="primary" download="atlas-hunt-invitation.png">Tải thẻ PNG</a><button id="print" type="button" disabled>In thẻ</button></div>
+          <div class="links"><a id="play">Chơi thử thách</a><button id="copy" type="button">Sao chép liên kết chơi</button></div>
+          <input id="copy-url" type="text" readonly hidden>
+        </div>
+        <p id="status" role="status">Đang mở thẻ…</p>
+        <a href="hunt-studio.html" id="studio">Mở Studio</a>
+      </section>
+      <figure class="sheet" hidden><img id="card" alt="" width="1200" height="1520"></figure>
+    </main>
+    <script type="module" src="js/hunt-invite.js"></script>
+  </body>
+</html>

@@ -1,4 +1,5 @@
-import { decodeHunt, encodeHunt } from './hunt-codec.js';
+import { decodeHunt, encodeHunt, huntPlayUrl } from './hunt-codec.js';
+import {readHuntSeed} from './trip-hunt.js';
 import { en, tr, continentName } from './explorer-language.js';
 
 const labels = {
@@ -10,13 +11,14 @@ const labels = {
   noPhotos:tr('Không có ảnh phù hợp. Hãy đổi từ khóa hoặc châu lục.','No matching photographs. Try another search or continent.'),
   previewShare:tr('Xem trước và chia sẻ','Preview and share'), credits:tr('Tác giả và giấy phép ảnh','Photo credits and licences'),
   edit:tr('Sửa bộ ảnh','Back to editor'), prev:tr('Ảnh trước','Previous photo'), next:tr('Ảnh sau','Next photo'),
-  copy:tr('Sao chép liên kết','Copy hunt link'), open:tr('Chơi thử thách','Play this hunt'), link:tr('Liên kết thử thách','Hunt link')
+  copy:tr('Sao chép liên kết','Copy hunt link'), open:tr('Chơi thử thách','Play this hunt'), link:tr('Liên kết thử thách','Hunt link'),
+  invitation:tr('Tạo thẻ mời có mã QR','Make a QR invitation')
 };
 const $ = id => document.getElementById(id);
 const lang = en ? 'en' : 'vi';
 const params = new URLSearchParams(location.search);
 const legacyDraftKey = 'atlas.hunt.studio.v1';
-let source = null;
+let source = null, routeSeed = null;
 let catalog = [], byId = new Map(), stops = [], previewRound = 0, visibleLimit = 12;
 let storageOK = true;
 
@@ -59,6 +61,7 @@ function setupLanguage() {
 }
 
 function draftKey() {
+  if(routeSeed)return 'atlas.hunt.studio.v2/'+routeSeed.identity;
   return 'atlas.hunt.studio.v2/' + (source ? 'remix/' + source : 'original');
 }
 function showStorageStatus() {
@@ -73,15 +76,17 @@ function saveDraft() {
 }
 function restoreDraft(places) {
   const requested = params.get('hunt');
-  const remix = params.getAll('hunt').length === 1 && decodeHunt(requested,places);
-  source = remix ? requested : null;
-  if (requested !== null && !remix) {
+  const fromTrip=params.has('fromTrip') || params.has('seed');
+  if(fromTrip) {try{routeSeed=readHuntSeed(params,places);}catch{/* Show the invalid-source notice below. */}}
+  const remix = !fromTrip && params.getAll('hunt').length === 1 && decodeHunt(requested,places);
+  source = routeSeed ? routeSeed.identity : remix ? requested : null;
+  if ((fromTrip && !routeSeed) || (requested !== null && !remix)) {
     $('studio-notice').textContent = tr('Liên kết bộ ảnh chưa hợp lệ. Bạn vẫn có thể tạo thử thách ở đây.','This hunt link is incomplete. You can still make a hunt here.');
     $('studio-notice').hidden = false;
   }
   let raw, saved;
   try {
-    raw = localStorage.getItem(draftKey()) ?? localStorage.getItem(legacyDraftKey);
+    raw = localStorage.getItem(draftKey()) ?? (routeSeed ? null : localStorage.getItem(legacyDraftKey));
     // Some privacy modes permit reads while denying writes.
     const probe = 'atlas.hunt.studio.v2/write-check';
     localStorage.setItem(probe,'1');
@@ -92,9 +97,14 @@ function restoreDraft(places) {
   const safeSaved = saved && saved.source === source && typeof saved.title === 'string' && saved.title.length <= 64 &&
     Array.isArray(saved.stops) && saved.stops.length <= 3 && saved.stops.every(s => s && byId.has(s.id) && typeof s.clue === 'string' && s.clue.length <= 96) &&
     new Set(saved.stops.map(s=>s.id)).size === saved.stops.length;
-  const draft = safeSaved ? saved : remix;
+  const draft = safeSaved ? saved : routeSeed || remix;
   $('hunt-title').value = draft?.title || '';
   stops = (draft?.stops || []).map(({id,clue})=>({id,clue}));
+  if(routeSeed){
+    $('studio-notice').textContent=safeSaved?tr('Đã mở lại bản nháp cho các điểm bạn đã chọn.','Reopened your draft for these stops.'):
+      tr('Đã thêm các điểm từ lịch trình vào một bản nháp riêng.','Your selected stops are ready in a separate draft.');
+    $('studio-notice').hidden=false;
+  }
 }
 function interleaveContinents(places) {
   const groups = new Map();
@@ -210,10 +220,10 @@ function openPreview() {
     $('edit-hint').textContent = tr('Hãy kiểm tra tên và gợi ý. Chỉ dùng văn bản trên một dòng.','Check the hunt name and clues. Use a single line of text for each.');
     return;
   }
-  const url = new URL('challenge.html',location.href);
-  url.searchParams.set('hunt',encoded);
-  url.searchParams.set('lang',lang);
+  const url = huntPlayUrl(encoded,lang);
   $('hunt-open').href=url; $('hunt-link').value=url.href;
+  const invitation=route('hunt-invite.html');invitation.searchParams.set('hunt',encoded);
+  $('hunt-invitation').href=invitation.href;
   $('manual-share').hidden=true; $('share-status').textContent='';
   $('preview-title').textContent=title; previewRound=0; renderPreview();
   $('hunt-dialog').showModal();
@@ -286,6 +296,7 @@ async function start() {
     wire(); renderGallery(); selectionChanged();
     showStorageStatus();
     $('studio-loading').hidden=true; $('studio').hidden=false;
+    if(routeSeed && stops.length===3)switchPane('editor');
   } catch {
     $('studio-loading').textContent=tr('Chưa tải được thư viện ảnh. Hãy tải lại trang để thử lại.','The photo library could not load. Reload this page to try again.');
   }

@@ -14,7 +14,7 @@ The first audience is people who already enjoy geography puzzles or exploring di
 
 Our proposed first paid product is a commissioned regional voyage for a museum or visitor bureau. A partner would pay for sourced editorial work, local expertise, a bilingual route and a visitor-ready trail card. Players could discover a partner route through a printed QR at the venue or through the curator’s existing public channels. A later consumer experiment would offer additional specialist guide packs. Partner demand, repeat use and willingness to pay still need validation.
 
-A curator can test the workflow today. Choose places, add a title and short stop notes in **My itinerary**, then share the link or print its QR card. The recipient previews it before saving. A practical first pilot is to ask a venue to use one route, then see whether it chooses to commission a second. Existing Vietnamese classroom materials remain available for organised school groups. [Try authoring a route](https://atlas-by-road-expeditions.tang-vu.chatgpt.site/?lang=en#atlas) · [Classroom materials](https://atlas-by-road-expeditions.tang-vu.chatgpt.site/landforms-unit.html)
+A visitor can try both sides of the idea with the Pacific itinerary. Pick three stops, decide which notes to use as clues and send a friend a QR invitation. Scanning opens the first photograph for a guess. A curator could put the same invitation beside an exhibit. A first test with a venue would ask whether visitors finish the hunt and whether the curator wants a second route. [Try it with the Pacific itinerary](https://atlas-by-road-expeditions.tang-vu.chatgpt.site/?trip=mount-fuji,bora-bora,grand-canyon&lang=en)
 
 ## What TapeOut does
 

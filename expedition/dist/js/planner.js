@@ -255,6 +255,22 @@ export function createPlanner({ places, modal, safe, toast, launch, navigate, ch
           '</button><button class="outline" id="plan-share">' + t("Chia sẻ liên kết", "Share link") + "</button>" : "") +
         (canShorten?'<button class="outline" id="plan-shorten">'+t("Tìm thứ tự ngắn hơn","Find a shorter order")+'</button>':"") : "") +
       '</div><p id="plan-order-status" role="status"></p><div id="plan-link"></div></div>');
+    if(stops.length) {
+      const make=document.createElement("button");
+      make.className="outline";make.type="button";make.id="plan-make-hunt";
+      make.textContent=t("Tạo thử thách ảnh","Make a photo hunt");
+      document.querySelector(".plan-panel .plan-actions").append(make);
+      make.onclick=async()=>{
+        try {
+          const {pickHuntStops}=await import("./trip-hunt.js");
+          if(!make.isConnected || !make.closest("dialog")?.open)return;
+          const leg=preview?new URLSearchParams(location.search).get("leg"):null;
+          pickHuntStops({modal,places:displayedPlaces,story,en,back:()=>{
+            open(shared,payload,leg);document.getElementById("plan-make-hunt")?.focus();
+          }});
+        } catch {toast(t("Chưa mở được bộ chọn ảnh. Hãy thử lại.","Could not open the photo picker. Try again."));}
+      };
+    }
     const libraryButton=document.createElement("button");
     libraryButton.type="button";libraryButton.id="plan-library";libraryButton.className="text-btn";
     libraryButton.textContent=t("Bộ sưu tập lịch trình","My saved trips");

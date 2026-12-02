@@ -115,6 +115,19 @@
 #itinerary-library .shelf-delete:hover { background: #fac8b6; }
 #itinerary-library :focus-visible { outline: 3px solid var(--lime, #c7f36c); outline-offset: -3px; }
 #library-transfer { margin-bottom: 14px; }
+.hunt-pick-list { list-style:none; margin:12px 0; padding:0; }
+.hunt-pick-list li { padding:8px 0; border-top:1px solid #405045; }
+.hunt-picker .hunt-pick-place,.hunt-picker .hunt-opt { display:flex; gap:10px; align-items:center; min-height:40px; cursor:pointer; }
+.hunt-picker input[type=checkbox] { height:20px; width:20px; flex:none; accent-color:var(--lime); }
+.hunt-pick-place img { width:56px; height:40px; object-fit:cover; border-radius:5px; }
+.hunt-pick-place strong { overflow-wrap:anywhere; }
+.hunt-picker .hunt-opt { font-size:.9rem; color:#d0dbd0; }
+.hunt-picker .hunt-edit-seed { display:grid; gap:4px; }
+.hunt-picker [hidden] { display:none!important; }
+.hunt-edit-seed input { width:100%; color:inherit; font:inherit; padding:8px; border:1px solid #516656; border-radius:6px; background:#131e17; }
+.hunt-edit-seed input[aria-invalid=true] { border-color:#ffb68c; }
+.hunt-edit-seed span { font-size:.85rem; text-align:end; }
+.hunt-picker a.primary[aria-disabled=true] { opacity:.5; }
 .trip-transfer { overflow-wrap: anywhere; }
 .trip-transfer #transfer-back { margin-bottom: 14px; }
 .transfer-actions { display: flex; flex-wrap: wrap; gap: 8px; }

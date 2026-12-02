@@ -32,6 +32,12 @@ export function encodeHunt(value) {
   const {title,stops} = cleanHunt(value);
   return pack(utf8.encode(JSON.stringify([1,title,...stops.map(({id,clue}) => [id,clue])])));
 }
+export function huntPlayUrl(code,lang,base=location.href) {
+  const url=new URL("challenge.html",base);
+  url.searchParams.set("hunt",code);
+  url.searchParams.set("lang",lang==="en"?"en":"vi");
+  return url;
+}
 export function decodeHunt(value, places) {
   const bytes = unpack(value,3000);
   if (!bytes) return null;
