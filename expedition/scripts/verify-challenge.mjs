@@ -1,0 +1,79 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {distanceKm, mergeDailyBest, pointsFor, readFriendTarget, restoreProgress, validPin} from '../dist/js/world-challenge.js';
+import {getDailyTour} from '../dist/js/tapeout.js';
+import {countryRingPath} from '../dist/js/maps.js';
+
+const read = async path => JSON.parse(await readFile(new URL('../dist/' + path,import.meta.url),'utf8'));
+const places = await read('data/places.json');
+const names = await read('data/challenge-en.json');
+assert.equal(Object.keys(names).length,places.length);
+for (const p of places) {
+  for (const k of ['name','country','clue','fact']) assert.ok(names[p.id][k]?.trim(),p.id + ' ' + k);
+  assert.ok(validPin([p.lat,p.lon]));
+}
+assert.equal(distanceKm([0,0],[0,0]),0);
+assert.ok(Math.abs(distanceKm([0,0],[0,180])-20015.1144)<0.001);
+assert.ok(Math.abs(distanceKm([60,179],[60,-179])-111.1908)<0.01);
+assert.equal(pointsFor(0),1000);
+assert.equal(pointsFor(1600),368);
+assert.equal(pointsFor(20015),0);
+assert.equal(validPin([NaN,0]),false);
+assert.equal(validPin([0,-180.1]),false);
+assert.throws(()=>distanceKm([90.1,0],[0,0]),RangeError);
+const invite = query => readFriendTarget(new URLSearchParams(query));
+for (const score of [0,1,1840,3000]) assert.equal(invite('date=2026-12-01&target='+score),score);
+for (const value of ['','-1','1.0','1e3','00','3001','30000','NaN','12%20','2&target=3'])
+  assert.equal(invite('date=2026-12-01&target='+value),null);
+for (const query of ['target=100','date=2026-02-30&target=100','date=2026-12-01&date=2026-12-01&target=100'])
+  assert.equal(invite(query),null);
+// A country that straddles the dateline needs a piece at each map edge.
+const fiji = countryRingPath([[2,190],[718,193],[715,191],[2,190]]);
+assert.equal(fiji.split('M').length-1,2);
+assert.ok(fiji.includes('L-2.0 193.0'));
+assert.ok(fiji.includes('M722.0 190.0L718.0 193.0'));
+// The Antarctic coast must close at the south pole, beyond the coastline.
+assert.ok(countryRingPath([[0,330],[240,315],[480,310],[720,330],[0,330]]).endsWith('L720.0 344.0L0.0 344.0Z'));
+assert.equal(countryRingPath([[200,80],[210,75],[200,80]]),'M200.0 80.0L210.0 75.0L200.0 80.0Z');
+const fetchBefore = globalThis.fetch;
+let requests = 0;
+globalThis.fetch = () => { requests++; return Promise.reject(new Error('Offline test')); };
+try {
+  const local = await getDailyTour(places,'2026-12-01',{snapshotOnly:true});
+  assert.equal(requests,0);
+  assert.equal(local.proof.mode,'snapshot');
+  const historic = await getDailyTour(places,'2026-12-01');
+  assert.ok(requests > 0);
+  const course = historic.stops.map(p => p.id);
+  assert.deepEqual(local.stops.map(p=>p.id),course);
+  assert.deepEqual(local.proof.rounds,historic.proof.rounds);
+  assert.deepEqual(course,['lemaire-channel','pitons','salar-uyuni']);
+  assert.deepEqual(historic.proof.rounds.map(r=>r.output),['0xca00','0x5801','0x4100']);
+  assert.equal(historic.proof.mode,'snapshot');
+  for (let d=1;d<=31;d++) {
+    const tour = await getDailyTour(places,'2026-12-' + String(d).padStart(2,'0'));
+    assert.equal(new Set(tour.stops.map(p=>p.continent)).size,3);
+  }
+  const best = historic.stops.map(p=>[p.lat,p.lon]);
+  const session = {course,step:2,guesses:best,best};
+  assert.deepEqual(restoreProgress(session,course),session);
+  assert.deepEqual(restoreProgress({...session,step:1},course),{course,step:0,guesses:[],best});
+  assert.deepEqual(restoreProgress({...session,course:[...course].reverse()},course),{course,step:0,guesses:[],best:null});
+  const values = new Map();
+  const storage = {
+    get length() { return values.size; }, key:index=>[...values.keys()][index],
+    setItem:(key,value)=>values.set(key,value), getItem:key=>values.get(key) ?? null,
+    removeItem:key=>values.delete(key)
+  };
+  const score = pins => pins.reduce((sum,pin,i)=>sum + pointsFor(distanceKm(pin,best[i])),0);
+  const prior = best.map(([lat,lon],i)=>[lat,i === 2 ? lon + 10 : lon]);
+  const prefix = 'day.best.';
+  assert.deepEqual(mergeDailyBest(storage,prefix,restoreProgress({...session,best:prior},course).best,score),prior);
+  assert.deepEqual(mergeDailyBest(storage,prefix,best,score),best);
+  assert.deepEqual(mergeDailyBest(storage,prefix,prior,score),best);
+  assert.deepEqual(mergeDailyBest(storage,prefix,null,score),best);
+  assert.deepEqual([...values.keys()],[prefix+'3000']);
+} finally {
+  globalThis.fetch = fetchBefore;
+}
+console.log('Challenge verified: ' + places.length + ' translations, 31 three-continent courses, immediate replay, scoring, invitations and monotonic daily best.');

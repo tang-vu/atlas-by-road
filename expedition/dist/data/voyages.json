@@ -1,0 +1,110 @@
+[
+  {
+    "id": "ice-and-water",
+    "title": "Theo dấu sông băng",
+    "enTitle": "In the Footsteps of Glaciers",
+    "description": "Từ một mặt hồ soi bóng núi ở Canada, theo dấu băng qua vịnh hẹp Na Uy đến nơi sông băng chạm nước ở Patagonia.",
+    "enDescription": "Start with mountains reflected in a Canadian lake. Follow the trail of ice through a Norwegian fjord to the face of a glacier in Patagonia.",
+    "stops": [
+      {
+        "place": "moraine-lake",
+        "enPlace": "Moraine Lake",
+        "enCountry": "Canada",
+        "note": "Một dải rừng ven hồ ngăn những đỉnh núi thật với bóng núi lộn ngược trong nước. Từ đường mòn dọc bờ hồ Moraine, người đi bộ có thể nhìn lên sông băng Fay.",
+        "enNote": "A band of forest separates the peaks from their upside-down reflections. From the trail along Moraine Lake, walkers can look up to the Fay Glacier.",
+        "source": "https://parks.canada.ca/pn-np/ab/banff/activ/randonnee-hiking",
+        "sourceName": "Parks Canada"
+      },
+      {
+        "place": "geirangerfjord",
+        "enPlace": "Geirangerfjord",
+        "enCountry": "Norway",
+        "note": "Dải nước uốn khúc như một dòng sông rồi khuất sau sườn núi. Nước biển đã theo thung lũng sâu mà băng từng bào mòn để tiến vào tận đây.",
+        "enNote": "The water bends out of sight behind a mountainside. It looks like a winding river. This far inland, seawater fills a valley carved by ice.",
+        "source": "https://whc.unesco.org/en/list/1195/",
+        "sourceName": "UNESCO World Heritage Centre"
+      },
+      {
+        "place": "perito-moreno",
+        "enPlace": "Perito Moreno Glacier",
+        "enCountry": "Argentina",
+        "note": "Mép sông băng dựng thành một vách lởm chởm giữa hồ Argentino. Những đường nứt chia mặt băng thành từng khối. Ở rìa vách, các khối băng có thể tách ra và rơi xuống hồ.",
+        "enNote": "A jagged wall of ice rises from Lago Argentino. Cracks divide the glacier into blocks. At the water’s edge, pieces can break free and tumble into the lake.",
+        "source": "https://eol.jsc.nasa.gov/collections/earthobservatory/articles/AnIceTongueReachingforLand.htm",
+        "sourceName": "NASA Earth Observatory"
+      }
+    ]
+  },
+  {
+    "id": "cities-in-stone",
+    "title": "Bàn tay người thợ đá",
+    "enTitle": "In the Hands of Stoneworkers",
+    "description": "Ở Petra, mặt vách núi trở thành mặt tiền. Tại Lalibela, mái nhà thờ nằm ngang tầm đất. Trên dãy Andes, cả sườn núi xếp thành bậc.",
+    "enDescription": "In Petra, a cliff becomes a façade. In Lalibela, a church roof sits at ground level. In the Andes, stone terraces turn a mountainside into steps.",
+    "stops": [
+      {
+        "place": "petra",
+        "enPlace": "The Treasury at Petra",
+        "enCountry": "Jordan",
+        "note": "Ở rìa mặt tiền Al-Khazneh, những đường chạm thẳng tắp gặp vách đá gồ ghề. Người Nabataea đã đục mặt tiền và cả những hàng cột vào vách sa thạch ở Petra.",
+        "enNote": "At the edge of the Treasury, the straight lines of the façade give way to rough cliff. Nabataean stoneworkers carved the whole front, columns and all, into Petra’s sandstone.",
+        "source": "https://whc.unesco.org/en/list/326/",
+        "sourceName": "UNESCO World Heritage Centre"
+      },
+      {
+        "place": "lalibela",
+        "enPlace": "Church of Saint George, Lalibela",
+        "enCountry": "Ethiopia",
+        "note": "Từ mép rãnh đá có thể nhìn xuống các cửa sổ nhà thờ Thánh George. Thợ đá ở Lalibela đã khoét quanh một khối đá liền để tạo nhà thờ có mặt bằng hình chữ thập.",
+        "enNote": "From the rim of the trench, you can look down at the windows of Saint George’s. The builders cut away the rock around a single block to shape this cross-shaped church.",
+        "source": "https://whc.unesco.org/en/list/18/",
+        "sourceName": "UNESCO World Heritage Centre"
+      },
+      {
+        "place": "machu-picchu",
+        "enPlace": "Machu Picchu",
+        "enCountry": "Peru",
+        "note": "Những dải xanh hẹp chạy ngang sườn núi như các đường đồng mức. Mỗi dải là một bậc thềm có tường đá nâng đỡ. Người Inca dành một phần sườn núi này để trồng trọt.",
+        "enNote": "Thin green bands run across the slope like contour lines on a map. Each is a terrace held up by a stone wall. The Inca used part of this steep ridge to grow crops.",
+        "source": "https://whc.unesco.org/en/list/274/",
+        "sourceName": "UNESCO World Heritage Centre"
+      }
+    ]
+  },
+  {
+    "id": "volcanic-silhouettes",
+    "title": "Ba dáng hình của núi lửa",
+    "enTitle": "Volcanoes in Profile",
+    "description": "Bắt đầu ở đỉnh Phú Sĩ phủ tuyết, nhìn xuống những ô đá ở Bắc Ireland, rồi ngẩng lên trước hai chóp núi bên bờ Caribe.",
+    "enDescription": "Start at Fuji’s snowy summit, look down at a pavement of stone in Northern Ireland, then lift your gaze to twin peaks above the Caribbean.",
+    "stops": [
+      {
+        "place": "mount-fuji",
+        "enPlace": "Mount Fuji",
+        "enCountry": "Japan",
+        "note": "Hai sườn dài của Phú Sĩ gặp nhau ở chóp phủ tuyết. Dáng núi dễ nhận ra đến mức người xem tranh khắc gỗ Nhật Bản thế kỷ 19 có thể bắt gặp nó từ đủ góc nhìn.",
+        "enNote": "Fuji’s long slopes meet at a snowy crown. The volcano’s outline is so distinctive that you can pick it out from all sorts of viewpoints in nineteenth-century Japanese woodblock prints.",
+        "source": "https://whc.unesco.org/en/list/1418/",
+        "sourceName": "UNESCO World Heritage Centre"
+      },
+      {
+        "place": "giants-causeway",
+        "enPlace": "Giant’s Causeway",
+        "enCountry": "United Kingdom",
+        "note": "Những ô đá ghép sát nhau chạy ra tận mép sóng. Mỗi ô là đầu một cột bazan. Khi khối dung nham ở đây nguội và co lại, các vết nứt chia nó thành hàng nghìn cột.",
+        "enNote": "Close-fitting stone tiles run right to the surf. Each tile is the top of a basalt column. As the lava here cooled and shrank, cracks split it into thousands of columns.",
+        "source": "https://www.bgs.ac.uk/discovering-geology/maps-and-resources/office-geology/the-giants-causeway-and-causeway-coast/",
+        "sourceName": "British Geological Survey"
+      },
+      {
+        "place": "pitons",
+        "enPlace": "Gros Piton and Petit Piton",
+        "enCountry": "Saint Lucia",
+        "note": "Phía sau thị trấn Soufrière, một chóp núi nổi bật sát biển, chóp kia lùi sâu hơn trong ảnh. Hai đỉnh núi lửa Gros Piton và Petit Piton nối với nhau bằng sống núi Piton Mitan.",
+        "enNote": "Behind Soufrière, one peak stands out by the sea and another sits farther back in the view. A ridge called Piton Mitan links the two volcanic spires, Gros Piton and Petit Piton.",
+        "source": "https://whc.unesco.org/en/list/1161/",
+        "sourceName": "UNESCO World Heritage Centre"
+      }
+    ]
+  }
+]

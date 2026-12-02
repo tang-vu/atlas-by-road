@@ -3,131 +3,92 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="theme-color" content="#111512" />
-    <meta name="description" content="Try a Hạ Long Bay geography mission, read a sample class ledger and reproduce a FabX itinerary on X Layer." />
-    <title>Atlas by Road · Classroom field trips</title>
+    <meta name="theme-color" content="#101810" />
+    <meta name="description" content="Place a mystery landmark on the world map. Drive, sail and fly through 46 destinations, or follow a three-stop voyage from Canada to Patagonia." />
+    <title>Atlas by Road · Play the daily map challenge</title>
     <link rel="icon" href="assets/mark.svg" />
     <link rel="stylesheet" href="style.css" />
     <style>
-      .entry {
-        width: min(1190px, 100%);
-        margin-inline: auto;
-        padding: 0 clamp(20px, 4.5vw, 68px) 48px;
-      }
-      .entry a { color: var(--lime); text-underline-offset: 0.18em; }
-      .entry-bar, .entry-brand, .entry-actions, .entry-caption, .entry-links {
-        display: flex;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 12px;
-      }
-      .entry-bar {
-        justify-content: space-between;
-        padding-block: 18px;
-        border-bottom: 1px solid var(--edge);
-      }
-      .entry-brand {
-        font: 700 1.42rem Barlow, sans-serif;
-        text-transform: uppercase;
-        letter-spacing: .025em;
-        gap: 8px;
-      }
-      .entry-hero, .entry-section {
-        display: grid;
-        align-items: start;
-        gap: clamp(22px, 3.4vw, 48px);
-        padding-block: clamp(30px, 5vw, 62px);
-        border-bottom: 1px solid var(--edge);
-      }
-      .entry-hero { grid-template-columns: 1fr 1.1fr; align-items: center; }
+      .entry { width: min(1250px, 100%); margin: auto; padding: 0 clamp(18px, 4.5vw, 66px) 42px; }
+      .entry a { color: var(--lime); text-underline-offset: .2em; }
+      .entry p { margin: .65rem 0 1rem; color: #c7d2c6; line-height: 1.6; }
       .entry h1, .entry h2, .entry h3 { margin: 0; text-wrap: balance; }
-      .entry h1 {
-        font: 700 clamp(2.9rem, 5.7vw, 5.2rem)/.98 Barlow, sans-serif;
-        letter-spacing: -.035em;
-      }
-      .entry h2 {
-        font: 700 clamp(1.85rem, 3.4vw, 2.8rem)/1.05 Barlow, sans-serif;
-        letter-spacing: -.025em;
-      }
-      .entry p, .entry li { color: #c6cec3; line-height: 1.6; max-width: 72ch; }
-      .entry p { margin: .6em 0 1em; }
-      .entry-hero p { font-size: 1.12rem; }
-      .entry .primary, .entry .outline {
-        display: inline-flex;
-        text-decoration: none;
-        justify-content: center;
-        text-align: center;
-        padding: 12px 16px;
-      }
-      .entry .primary { color: #172110; }
-      .entry .outline { color: #eef5e6; }
-      .entry figure { margin: 0; min-width: 0; }
-      .entry video {
-        width: 100%;
-        display: block;
-        border-radius: 10px;
-        aspect-ratio: 16 / 9;
-        background: #070d0a;
-        object-fit: contain;
-      }
-      .entry-caption { justify-content: space-between; padding-top: 8px; font-size: .875rem; color: #c6cec3; }
-      .entry .demo-chapters { margin-top: 12px; padding: 0; border: 1px solid var(--edge); border-radius: 8px; }
-      .demo-chapters summary { padding: .75rem 1rem; }
-      .chapter-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0 .4rem .4rem; }
-      .chapter-list button { display: flex; align-items: baseline; gap: .55rem; padding: .65rem; min-height: 44px; border-radius: .3rem; text-align: left; line-height: 1.3; }
-      .chapter-list button:hover, .chapter-list button:focus-visible { background: #263128; }
-      .chapter-list time { color: var(--lime); font: .8rem var(--mono); }
-      #chapter-status { margin: .4rem 0 0; font-size: .9rem; }
-      #chapter-status:empty { display: none; }
-      .entry .mission-hint { font-size: .95rem; }
-      .entry-section { grid-template-columns: minmax(0, .6fr) minmax(0, 1.4fr); }
-      .entry-copy > :first-child { margin-top: 0; }
-      .entry-copy > :last-child { margin-bottom: 0; }
-      .entry ol { padding-inline-start: 1.4em; }
-      .entry li { padding-inline-start: .25em; margin-bottom: .8em; }
-      .entry li::marker { color: var(--lime); }
+      .entry h1, .entry h2 { font-family: Barlow, Arial, sans-serif; }
+      .entry h1 { max-width: 13ch; font-size: clamp(3.3rem, 6vw, 5.55rem); line-height: .96; letter-spacing: -.03em; }
+      .entry h2 { font-size: clamp(2rem, 3.35vw, 3rem); line-height: 1.05; }
       .entry h3 { font-size: 1.12rem; }
-      .entry details { border-left: 2px solid #566b47; padding-left: 14px; }
+      .entry-bar, .entry-brand, .entry-actions, .entry-caption, .entry-links {
+        display: flex; align-items: center; flex-wrap: wrap; gap: .65rem 1rem;
+      }
+      .entry-bar { justify-content: space-between; padding: 17px 0; border-bottom: 1px solid var(--edge); }
+      .entry-bar .entry-brand { text-decoration: none; text-transform: uppercase; color: #f6f9ed; font: 700 1.45rem Barlow, sans-serif; gap: .5rem; }
+      .entry-hero { display: grid; grid-template-columns: minmax(0,.93fr) minmax(0,1.12fr); align-items: center; gap: clamp(22px,3.5vw,54px); padding: clamp(33px,5vw,68px) 0; }
+      .entry-hero p { max-width: 46ch; font-size: 1.12rem; }
+      .entry .primary, .entry .outline { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: .65rem 1rem; text-decoration: none; text-align: center; }
+      .entry .primary { color: #182110; }
+      .entry .outline { color: #f0f5ea; }
+      .entry figure { margin: 0; min-width: 0; }
+      .entry video { width: 100%; display: block; border-radius: 10px; aspect-ratio:16/9; background: #090e0c; object-fit: cover; }
+      .entry-caption { justify-content: space-between; gap: .3rem .6rem; padding-top: .55rem; font-size: .9rem; color: #c6d2c6; }
+      .entry .demo-chapters { margin-top: .65rem; border: 1px solid var(--edge); border-radius: 8px; }
       .entry summary { cursor: pointer; font-weight: 700; }
       .entry summary:focus-visible { outline: 2px solid var(--lime); }
-      .entry code { overflow-wrap: anywhere; color: #e2eecf; }
-      .entry-network { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; font-size: .92rem; }
-      .entry-network dt { color: #c6cec3; }
-      .entry-network dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
-      .entry-links { row-gap: 6px; font-size: .95rem; }
-      @media (max-width: 760px) {
-        .entry-hero, .entry-section { grid-template-columns: minmax(0, 1fr); }
-        .entry-network { display: block; }
-        .entry-network dd { margin: 2px 0 10px; }
+      .demo-chapters summary { padding: .75rem 1rem; }
+      .chapter-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); padding: 0 .4rem .4rem; }
+      .chapter-list button { display: flex; align-items: baseline; gap: .55rem; padding: .65rem; min-height: 44px; border-radius: .3rem; text-align: left; line-height: 1.3; }
+      .chapter-list button:hover, .chapter-list button:focus-visible { background: #263128; }
+      .chapter-list time { color: var(--lime); font: .85rem var(--mono); }
+      .entry #chapter-status { font-size: .95rem; margin: .35rem 0 0; }
+      #chapter-status:empty { display:none; }
+      .entry-band { padding: clamp(28px,4vw,52px) 0; border-top: 1px solid var(--edge); }
+      .entry-intro { max-width: 68ch; }
+      .voyage-cards { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 15px; margin-top: 1.35rem; }
+      .voyage-cards a { position: relative; display: flex; align-items: end; min-height: clamp(175px,19vw,230px); overflow: hidden; isolation: isolate; border: 1px solid #40503d; border-radius: 9px; color: #fff; text-decoration: none; }
+      .voyage-cards img { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; object-fit: cover; }
+      .voyage-cards a::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg,#07150cfa 0%,#07130db0 32%,transparent 80%); }
+      .voyage-cards a:hover, .voyage-cards a:focus-visible { border-color: var(--lime); }
+      .voyage-cards span { display: block; padding: 14px 16px; font-size: .9rem; color: #e3ecdf; }
+      .voyage-cards strong { display: block; margin-bottom: .12rem; color: #fff; font: 700 1.85rem/1.1 Barlow, sans-serif; }
+      .entry-split { display: grid; grid-template-columns: minmax(0,.7fr) minmax(0,1.3fr); gap: clamp(22px,4.5vw,68px); align-items: start; }
+      .entry-split .entry-body > :first-child { margin-top: 0; }
+      .entry-links { row-gap: .35rem; }
+      .proof-box { border-left: 2px solid #607c45; padding-left: 1rem; }
+      .proof-box code { overflow-wrap: anywhere; color: #e5f3d1; }
+      .proof-box p { margin: .6rem 0; }
+      .entry-footer { align-items: center; justify-content: space-between; }
+      @media (max-width:760px) {
+        .entry-hero,.entry-split { grid-template-columns:minmax(0,1fr); }
+        .entry-hero { gap: 24px; }
+        .voyage-cards { grid-template-columns:minmax(0,1fr); gap: 10px; }
+        .voyage-cards a { min-height: 145px; }
       }
-      @media (max-width: 450px) { .chapter-list { grid-template-columns: 1fr; } }
+      @media (max-width:450px) { .chapter-list { grid-template-columns:1fr; } }
     </style>
   </head>
   <body>
     <main class="entry">
       <header class="entry-bar">
-        <div class="entry-brand"><img src="assets/mark.svg" alt="" width="28" height="30" />Atlas by Road</div>
-        <a href="./#atlas">Explore the world atlas</a>
+        <a class="entry-brand" href="./?lang=en"><img src="assets/mark.svg" alt="" width="28" height="30" />Atlas by Road</a>
+        <a href="./?lang=en#atlas">Explore the atlas</a>
       </header>
 
       <section class="entry-hero" aria-labelledby="entry-title">
         <div>
-          <h1 id="entry-title">Take your class to Hạ Long Bay.</h1>
-          <p>Which rock forms the towers around your boat? Only three of eight example reports identified limestone. Check the teacher’s decision or take the 70-metre survey yourself.</p>
+          <h1 id="entry-title">Where would you put the pin?</h1>
+          <p>Look for a clue in the landscape, then mark your guess on the world map. Today’s three stops take you across three continents. Pick a voyage when you want to explore at the controls.</p>
           <div class="entry-actions">
-            <a class="primary" href="./#decision=1.sample.ha-long-bay.5.3.0.75.review">Check the class decision</a>
-            <a class="outline" href="./?field=ha-long-bay&amp;group=DEMO">Try the student mission</a>
+            <a class="primary" href="challenge.html?lang=en">Play the daily challenge</a>
+            <a class="outline" href="./?voyage=ice-and-water&amp;lang=en">Start the glacier voyage</a>
           </div>
-          <p class="mission-hint"><a href="./?classroom=sample">Compare the pairs’ first and final answers</a></p>
         </div>
         <figure>
-          <video id="demo" controls playsinline preload="none" poster="assets/places/ha-long-bay.webp" aria-label="Narrated Atlas by Road demo">
+          <video id="demo" controls playsinline preload="none" poster="assets/places/twelve-apostles.webp" aria-label="Atlas by Road gameplay demo with English narration">
             <source src="assets/demo.mp4" type="video/mp4" />
             <track kind="captions" srclang="en" label="English" src="assets/demo-en.vtt" />
-            <track id="chapter-track" kind="chapters" srclang="en" label="Demo chapters" src="assets/demo-chapters.vtt" />
+            <track id="chapter-track" kind="chapters" srclang="en" label="Gameplay chapters" src="assets/demo-chapters.vtt" />
           </video>
           <figcaption>
-            <div class="entry-caption"><span>2:44 · English narration and captions</span><a href="assets/demo.mp4" download>Download video</a></div>
+            <div class="entry-caption"><span>1 min 47 sec · English audio and captions</span><a href="assets/demo.mp4" download>Download video</a></div>
             <details id="chapter-menu" class="demo-chapters" hidden>
               <summary>Jump to a scene</summary>
               <div id="chapter-list" class="chapter-list"></div>
@@ -137,74 +98,66 @@
         </figure>
       </section>
 
-      <section class="entry-section" aria-labelledby="lesson-title">
-        <h2 id="lesson-title">Run a 10–15 minute geography lesson</h2>
-        <div class="entry-copy">
-          <ol>
-            <li><strong>Assign a route.</strong> Open the teacher desk, pick a destination and send one group link through the class chat. A driver and an observer share a device. The activity and worksheet are in Vietnamese.</li>
-            <li><strong>Survey 70 metres.</strong> A pair can make a prediction before choosing <b lang="vi">Bắt đầu khảo sát</b> (start). Hold W or the touch accelerator to travel. <b lang="vi">Trợ lái</b> follows the route. When the sheet unlocks, inspect the photograph and give a final answer. Driving options include <b lang="vi">Bản đồ vệ tinh 2D</b> (satellite map).</li>
-            <li><strong>Collect and decide.</strong> Students show a QR code on their screens. The teacher scans the codes in sequence or selects several QR images, checks the import preview and saves the reports together. The camera and image reader run on the device. The sample class uses illustrative responses.</li>
-          </ol>
-          <p>All 46 routes work on the 2D satellite map. For a lesson with unreliable internet, download the offline atlas on each device before class. Teacher and learners can exchange report QR codes while offline.</p>
-          <div class="entry-actions">
-            <a class="primary" href="./?classroom=1">Create a class trip</a>
-            <a href="field-guide.html">Print the worksheet</a>
-            <a href="landforms-unit.html">Teach the Hạ Long and Fuji unit</a>
-            <a href="https://atlas-teacher-feedback.tang-vu.chatgpt.site/">Give private pilot feedback</a>
-            <a href="./#offline">Prepare offline devices</a>
+      <section class="entry-band" aria-labelledby="voyage-title">
+        <h2 id="voyage-title">Pick a voyage</h2>
+        <p class="entry-intro">Follow a short leg at each destination, spot the landmark and keep the completed voyage in your passport. The glacier voyage links a lake in the Canadian Rockies, a Norwegian fjord and a Patagonian glacier.</p>
+        <div class="voyage-cards">
+          <a href="./?voyage=ice-and-water&amp;lang=en"><img src="assets/place-cards/moraine-lake.webp" alt="" loading="lazy"><span><strong>In the Footsteps of Glaciers</strong>Travel from the Rockies to Patagonia</span></a>
+          <a href="./?voyage=cities-in-stone&amp;lang=en"><img src="assets/place-cards/petra.webp" alt="" loading="lazy"><span><strong>In the Hands of Stoneworkers</strong>Look for traces of their builders</span></a>
+          <a href="./?voyage=volcanic-silhouettes&amp;lang=en"><img src="assets/place-cards/mount-fuji.webp" alt="" loading="lazy"><span><strong>Volcanoes in Profile</strong>Read the shape of a volcano</span></a>
+        </div>
+        <p class="entry-links"><span>Glacier voyage field notes</span><a href="https://parks.canada.ca/pn-np/ab/banff/activ/randonnee-hiking">Parks Canada</a><a href="https://whc.unesco.org/en/list/1195/">UNESCO World Heritage Centre</a><a href="https://science.nasa.gov/earth/earth-observatory/an-ice-tongue-reaching-for-land-149111/">NASA Earth Observatory</a></p>
+      </section>
+
+      <section class="entry-band entry-split" aria-labelledby="drive-title">
+        <h2 id="drive-title">What does the route look like from the driver’s seat?</h2>
+        <div class="entry-body">
+          <p>Take a Ferrari through the switchbacks of Sella Pass, guide a bowrider between Hạ Long’s limestone islands or fly a Cessna over the Grand Canyon. The 3D routes use local terrain and imagery. Lookouts open photographs taken at the destination.</p>
+          <div class="entry-links"><a href="./?place=sella-pass&amp;lang=en">Drive in Italy</a><a href="./?place=ha-long-bay&amp;lang=en">Sail in Vietnam</a><a href="./?place=grand-canyon&amp;lang=en">Fly in Arizona</a></div>
+          <p>The free atlas includes 46 destinations on seven continents. The satellite map also works on devices without WebGL.</p>
+        </div>
+      </section>
+
+      <section class="entry-band entry-split" aria-labelledby="proof-title">
+        <h2 id="proof-title">How are today’s stops selected?</h2>
+        <div class="entry-body">
+          <p>The UTC date supplies three inputs to FabX circuit 24 on X Layer. The game uses its outputs to pick three destinations from different continents. Everyone opening the same date can reproduce the route.</p>
+          <div class="proof-box">
+            <h3>Try the 2 December 2026 example</h3>
+            <p>The first call sends <code>0x37ab00</code> and returns <code>0xe200</code>. The three stops are the Twelve Apostles in Australia, Mont-Saint-Michel in France and Table Mountain in South Africa.</p>
+            <div class="entry-links"><a href="challenge.html?date=2026-12-02&amp;lang=en&amp;target=2739">Beat the demo’s 2,739 points</a><a href="./?tour=2026-12-02&amp;receipt=v1.e200.b500.d400.twelve-apostles.mont-saint-michel.table-mountain&amp;lang=en">Recompute the three stops</a></div>
+            <details>
+              <summary>Verify the saved block with Node.js</summary>
+              <p>Download both files into the same folder. The verifier checks the course recorded at X Layer block 77,452,048.</p>
+              <div class="entry-links"><a href="assets/verify-course.mjs" download>Download verifier (.mjs)</a><a href="assets/daily-course-2026-12-02.json" download>Download course receipt (.json)</a></div>
+              <p><code>node verify-course.mjs daily-course-2026-12-02.json</code></p>
+            </details>
           </div>
+          <p>Live mode checks the registered processor and the results at one block. If the RPC is unavailable, the browser runs the saved circuit and labels the replay. The receipt shows its source block. Guess distances are calculated on the player’s device.</p>
+          <div class="entry-links"><a href="https://www.oklink.com/x-layer/evm/address/0x87bfca3494aa228ff589ab9b642143a5e8c8f9a6">FabX processor 323</a><a href="https://www.oklink.com/x-layer/evm/address/0x1f09daefa827f02cbb40967cc91b259763760761">TapeOut factory</a></div>
         </div>
       </section>
 
-      <section class="entry-section" aria-labelledby="proof-title">
-        <h2 id="proof-title">Repeat the calculation on X Layer</h2>
-        <div class="entry-copy">
-          <h3>Should this class revisit the rock towers?</h3>
-          <p>Three of eight sample reports identified limestone. At a teacher-selected target of 75%, six correct reports are needed. FabX comparator circuit 81 returns “less than”. A colleague can independently reproduce this decision from the aggregate counts. The teacher chooses the instructional target and decides how to teach the next lesson.</p>
-          <div class="entry-links"><a href="./#decision=1.sample.ha-long-bay.5.3.0.75.review">Open the worked decision</a><a href="assets/verify-decision.mjs" download>Download the independent verifier (.mjs)</a></div>
-          <p>Change the target under <b lang="vi">Ngưỡng giáo viên chọn</b>. Select <b lang="vi">Tải dữ liệu kiểm chứng</b> to download the receipt. From the folder containing both downloads, use Node.js 22 or later to check the result and its source block.</p>
-          <p><code>node verify-decision.mjs atlas-quyet-dinh-ha-long-bay.json</code></p>
-          <p>For a fixed reference, download the <a href="assets/ha-long-decision.json" download>Hạ Long sample receipt</a> and run <code>node verify-decision.mjs ha-long-decision.json</code>. Its eight example votes were evaluated on X Layer at <a href="https://www.oklink.com/x-layer/evm/block/77445397">block 77,445,397</a>.</p>
-          <h3>How many pairs changed their answer?</h3>
-          <p>Six illustrative reports include both answers. Two pairs changed from incorrect to correct and one changed from correct to incorrect. Correct answers went from 2/6 before the survey to 3/6 afterwards. The two reports without a first answer appear only in the final class tally. <a href="./?classroom=sample">Inspect the paired responses</a></p>
-          <h3>Which three places will the class visit today?</h3>
-          <p>Open the daily tour, inspect its three input/output pairs and copy the dated link into another browser. The UTC date supplies three inputs to FabX circuit 24. Its outputs select three stops on different continents from the same atlas release.</p>
-          <div class="entry-links"><a href="./?tour=daily">Open today’s tour</a><a href="./?tour=2026-12-02&amp;receipt=v1.e200.b500.d400.twelve-apostles.mont-saint-michel.table-mountain">Verify the December 2 example</a></div>
-          <h3>How did this pair get its score?</h3>
-          <p>Open a student's result link on a second device and expand the FabX details. The learner's browser reports the distance driven under manual control and the answer selected. The receiving browser derives the navigation and observation points and asks the circuit to add them. The check verifies the arithmetic. Evidence of driving comes from the learner's device.</p>
-          <details>
-            <summary>Inspect the contracts and read modes</summary>
-            <p>In live mode the browser checks the factory registration, reads the processor at a single block and compares the returned bytes with a replay of its captured netlist. The receipt shows the block and packed inputs and outputs. If the public RPCs are unavailable, the app labels the local replay and identifies the netlist's capture block. These read-only calls work without a wallet.</p>
-            <dl class="entry-network">
-              <dt>Network</dt><dd>X Layer mainnet · chain 196</dd>
-              <dt>Factory</dt><dd><a href="https://www.oklink.com/x-layer/evm/address/0x1f09daefa827f02cbb40967cc91b259763760761"><code>0x1f09daefa827f02cbb40967cc91b259763760761</code></a></dd>
-              <dt>FabX processor 323</dt><dd><a href="https://www.oklink.com/x-layer/evm/address/0x87bfca3494aa228ff589ab9b642143a5e8c8f9a6"><code>0x87bfca3494aa228ff589ab9b642143a5e8c8f9a6</code></a></dd>
-            </dl>
-          </details>
+      <section class="entry-band entry-split" aria-labelledby="return-title">
+        <h2 id="return-title">What brings a traveller back?</h2>
+        <div class="entry-body">
+          <p>The daily challenge and the open atlas are free. Send a friend your score to beat, or pick places from the atlas, write your own stop notes and print a QR trail card to share.</p>
+          <p>We propose optional guided regional voyages for travellers and curator packs for cultural partners. A museum or local guide could connect three sites with commentary and a task at each stop. We would test completion, return visits and interest in a paid pack before setting a price.</p>
         </div>
       </section>
 
-      <section class="entry-section" aria-labelledby="pilot-title">
-        <h2 id="pilot-title">Would a teacher assign a second trip?</h2>
-        <div class="entry-copy">
-          <p>Our first experiment is to invite six Vietnamese geography teachers through subject-teacher groups to try the free Hạ Long lesson. Each teacher can record how many pairs were invited and how long preparation took, import the returned reports, add feedback and record a second assignment. Teachers can review the aggregate figures and voluntarily submit them to the project's private inbox. Classroom reports stay on their device. Reports count submitted attempts, so a teacher checks that each pair sends one.</p>
-          <p>Try the free <a href="landforms-unit.html">Hạ Long and Mount Fuji lesson unit</a>. Our research offer asks whether a geography department would budget <strong>300,000 VND</strong> for three two-lesson units for one school year. The survey records interest. Pricing and willingness to pay are still hypotheses.</p>
-          <a href="https://atlas-teacher-feedback.tang-vu.chatgpt.site/?offer=geo3-v1">Review the offer and answer the budget survey</a>
+      <section class="entry-band entry-split" aria-labelledby="build-title">
+        <h2 id="build-title">Built for TapeOut Accelerate</h2>
+        <div class="entry-body">
+          <p>The project began with a concept README. During the event we built the browser game, three vehicle systems, 46 georeferenced routes, photo drives, the passport, daily itineraries and field missions. The daily game reads existing FabX hardware logic through X Layer’s public RPC.</p>
+          <div class="entry-links"><a href="data-credits.html">Terrain, models and geographic sources</a><a href="credits.html">Photo credits</a><a href="roadview-credits.html">Street photography</a><a href="https://web3.okx.com/xlayer/build-x-series">Official event</a></div>
+          <p>The gameplay recording is shared under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. See the source credits for the licences of individual assets.</p>
         </div>
       </section>
-
-      <section class="entry-section" aria-labelledby="credits-title">
-        <h2 id="credits-title">Built for TapeOut Accelerate</h2>
-        <div class="entry-copy">
-          <p>The project began with a concept README. During the event we built the driving, boating and flight systems, 46 georeferenced routes, classroom missions and ledger, and the FabX workflows for itineraries, scores and class decisions. The registered processor and circuits 24 and 81 come from the TapeOut ecosystem.</p>
-          <p>The demo recording is shared under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. The underlying imagery, models, terrain and field film have their own source records and licences.</p>
-          <div class="entry-links">
-            <a href="credits.html">Destination photos</a><a href="data-credits.html">Terrain and models</a>
-            <a href="roadview-credits.html">Street photography</a><a href="field-film.html">Hạ Long film</a>
-            <a href="https://web3.okx.com/xlayer/build-x-series">Official event and judging criteria</a>
-          </div>
-        </div>
-      </section>
+      <footer class="entry-band entry-footer entry-links">
+        <a href="challenge.html?lang=en">Play the daily challenge</a>
+        <a href="./?classroom=1">Teacher field trips (Vietnamese)</a>
+      </footer>
     </main>
     <script type="module">
       const video = document.querySelector("#demo");

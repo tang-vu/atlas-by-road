@@ -3,6 +3,8 @@ import { drawRoute, routeMeters, worldMap } from "./maps.js";
 import { getDailyTour, validTourDate, tourReceipt } from "./tapeout.js";
 import { createFieldDesk, wireCopy } from "./field.js";
 import { createPlanner } from "./planner.js";
+import { createVoyages } from "./voyages.js";
+import { en, tr, localize, continentName, languageLink } from "./explorer-language.js";
 import { offlineAtlas } from "./offline.js";
 const $ = (s) => document.querySelector(s),
   all = (s) => [...document.querySelectorAll(s)];
@@ -21,16 +23,16 @@ const safe = (s) => escapeHTML(s),
       .replace(/[\u0300-\u036f]/g, "")
       .replace(/đ/gi, "d")
       .toLowerCase();
-const modes = { car: "Ô tô", boat: "Tàu thủy", plane: "Máy bay" },
+const modes = { car: tr("Ô tô","Car"), boat: tr("Tàu thủy","Boat"), plane: tr("Máy bay","Plane") },
   vehicleNames = {
     car: "Ferrari 458 Italia",
-    boat: "Ca nô Bowrider",
+    boat: tr("Ca nô Bowrider","Bowrider"),
     plane: "Cessna 172P",
   },
   region = {
-    "ha-long-bay": "Hạ Long, Việt Nam",
-    "sella-pass": "Dolomites, Ý",
-    "grand-canyon": "Arizona, Hoa Kỳ",
+    "ha-long-bay": tr("Hạ Long, Việt Nam","Hạ Long, Vietnam"),
+    "sella-pass": tr("Dolomites, Ý","Dolomites, Italy"),
+    "grand-canyon": tr("Arizona, Hoa Kỳ","Arizona, United States"),
   };
 const flagship = {
     boat: "ha-long-bay",
@@ -69,6 +71,7 @@ let places = [],
   dayRun = null,
   dialogAfter = null;
 let fieldDesk;
+let voyages, sourcePlaces;
 const usingOfflinePack = () =>
   document.documentElement.hasAttribute("data-offline") ||
   (!navigator.onLine && !!navigator.serviceWorker?.controller);
@@ -122,6 +125,7 @@ function modal(html, after = null) {
   const d = $("#dialog");
   d._request = null;
   $("#dialog-body").innerHTML = html;
+  localize($("#dialog-body"));
   d.setAttribute(
     "aria-label",
     $("#dialog-body h2")?.textContent || "Chi tiết hành trình",
@@ -156,6 +160,7 @@ $("#dialog").onclick = (e) => {
 };
 function page(which, scroll = true) {
   const offline = which === "offline";
+  const browseVoyages = which === "voyages";
   if (offline) which = "passport";
   if (!["home", "atlas", "passport"].includes(which)) which = "home";
   currentPage = which;
@@ -168,7 +173,7 @@ function page(which, scroll = true) {
   });
   document.title =
     "Atlas by Road · " +
-    { home: "Khởi hành", atlas: "Bản đồ thế giới", passport: "Hộ chiếu" }[
+    { home: tr("Khởi hành","Departure"), atlas: tr("Bản đồ thế giới","World atlas"), passport: tr("Hộ chiếu","Passport") }[
       which
     ];
   if (which === "atlas") {
@@ -190,11 +195,12 @@ function page(which, scroll = true) {
   if (offline) {
     $("#offline-atlas").focus({ preventScroll: true });
     $("#offline-atlas").scrollIntoView({ block: "center" });
-  } else if (scroll) window.scrollTo(0, 0);
+  } else if (browseVoyages) $("#voyages").scrollIntoView({ block: "start" });
+  else if (scroll) window.scrollTo(0, 0);
 }
 function navigate(which) {
   if (location.search) {
-    history.pushState(null, "", new URL("./#" + which, location.href));
+    history.pushState(null, "", new URL("./" + (en ? "?lang=en" : "") + "#" + which, location.href));
     page(which);
   } else if (location.hash === "#" + which) page(which);
   else location.hash = which;
@@ -207,7 +213,8 @@ function openURL(scroll = true) {
   page(location.hash.slice(1), scroll);
   if (location.hash || !fieldDesk) return;
   const query = new URLSearchParams(location.search);
-  if (query.has("field"))
+  if (query.has("voyage")) voyages.open(query.get("voyage"));
+  else if (query.has("field"))
     fieldDesk.brief(query.get("field"), query.get("group"));
   else if (query.get("classroom") === "sample") fieldDesk.sample();
   else if (query.has("classroom") && query.has("pilot"))
@@ -215,7 +222,7 @@ function openURL(scroll = true) {
   else if (query.has("classroom") && query.has("ledger"))
     fieldDesk.ledger(query.get("ledger"));
   else if (query.has("classroom")) fieldDesk.teacher(getPlace(query.get("place"))?.id);
-  else if (query.has("trip")) planner.open(query.get("trip"));
+  else if (query.has("trip")) planner.open(query.get("trip"), query.get("story"));
   else if (query.has("tour")) daily(query.get("tour"), query.get("receipt"));
   else if (getPlace(query.get("place"))) detail(getPlace(query.get("place")));
 }
@@ -239,9 +246,13 @@ function showSlide(n) {
   $("#hero-loc").textContent =
     p.country.toLocaleUpperCase("vi") +
     "  /  " +
-    p.continent.toLocaleUpperCase("vi");
+    continentName(p.continent).toUpperCase();
   $("#hero-title").textContent = p.name;
-  $("#hero-desc").textContent = descriptions[p.id];
+  $("#hero-desc").textContent = en ? {
+    "ha-long-bay": "Take a boat between limestone towers in the Gulf of Tonkin.",
+    "sella-pass": "Steer through hairpin bends beneath the cliffs of the Dolomites.",
+    "grand-canyon": "Follow the Colorado River through the red rock of the Grand Canyon.",
+  }[p.id] : descriptions[p.id];
   $("#hero-coords").textContent = coords(p);
   $("#route-km").textContent = dist(routeMeters(s));
   $("#slide-index").textContent = "0" + (slide + 1);
@@ -283,7 +294,7 @@ function detail(p) {
       '"><div class="modal-content"><span class="eyebrow">' +
       safe(p.country.toUpperCase()) +
       " · " +
-      safe(p.continent.toUpperCase()) +
+      safe(continentName(p.continent).toUpperCase()) +
       "</span><h2>" +
       safe(p.name) +
       "</h2><p>" +
@@ -313,8 +324,8 @@ function detail(p) {
   save.className = "outline";
   function update() {
     save.textContent = planner.has(p.id)
-      ? "Bỏ khỏi lịch trình"
-      : "Thêm vào lịch trình";
+      ? tr("Bỏ khỏi lịch trình","Remove from itinerary")
+      : tr("Thêm vào lịch trình","Add to itinerary");
   }
   save.onclick = () => {
     planner.toggle(p.id);
@@ -324,13 +335,13 @@ function detail(p) {
   group.append(save);
   const itinerary = document.createElement("button");
   itinerary.className = "text-btn";
-  itinerary.textContent = "Mở lịch trình của tôi";
+  itinerary.textContent = tr("Mở lịch trình của tôi","Open my itinerary");
   itinerary.onclick = () => planner.open();
   group.after(itinerary);
 }
 function preferredEngine(kind) {
   if (saved.engine === "map" || saved.engine === "3d") return saved.engine;
-  return kind === "field" && matchMedia("(max-width: 700px)").matches ? "map" : "3d";
+  return ["field","voyage"].includes(kind) && matchMedia("(max-width: 700px)").matches ? "map" : "3d";
 }
 function lightChoice(kind = "free") {
   const offline = usingOfflinePack();
@@ -413,10 +424,10 @@ function addExperiences(p) {
     add("Ngắm ảnh thực địa", () => lookout(p));
     return;
   }
-  if (photoRoutes[p.id]) add("Lái qua ảnh thực địa", () => photoRoad(p.id));
-  if (p.id === "ha-long-bay") add("Xem hải trình từ boong tàu", cruiseFilm);
+  if (photoRoutes[p.id]) add(tr("Lái qua ảnh thực địa","Follow the street photography"), () => photoRoad(p.id));
+  if (p.id === "ha-long-bay") add(tr("Xem hải trình từ boong tàu","Watch from the boat deck"), cruiseFilm);
   if (panos.some((v) => v.placeId === p.id))
-    add("Ngắm ảnh toàn cảnh 360°", () => lookout(p));
+    add(tr("Ngắm ảnh toàn cảnh 360°","Open the 360° panorama"), () => lookout(p));
 }
 async function photoRoad(id) {
   const p = getPlace(id);
@@ -493,7 +504,7 @@ function photoAtlas() {
   section.className = "photo-dispatch section-pad";
   section.innerHTML =
     '<div class="section-heading"><div><span class="eyebrow"><i></i>ẢNH ĐƯỜNG PHỐ</span><h2>Lái qua ảnh thực địa</h2></div></div><div class="photo-route-cards"></div>';
-  $(".daily").before(section);
+  $(".fleet").after(section);
   for (const id of keys) {
     const s = photoRoutes[id],
       p = getPlace(id),
@@ -503,7 +514,7 @@ function photoAtlas() {
       '<img loading="lazy" src="' +
       safe(s.cover) +
       '" alt=""><span class="card-text"><span><b>' +
-      safe(s.title) +
+      safe(en ? (id === "sella-pass" ? "Sella Pass road" : "Niagara riverside") : s.title) +
       "</b><small>" +
       safe(p?.country || "") +
       " · " +
@@ -515,6 +526,7 @@ function photoAtlas() {
     b.onclick = () => photoRoad(id);
     section.querySelector(".photo-route-cards").append(b);
   }
+  localize(section);
 }
 async function lookout(p) {
   drive?.pause(true);
@@ -608,7 +620,7 @@ function atlasFilters() {
         '" aria-pressed="' +
         (f === filter) +
         '">' +
-        safe(f) +
+        safe(continentName(f)) +
         "</button>",
     )
     .join("");
@@ -630,15 +642,15 @@ function renderAtlas() {
           p.name + " " + p.country + " " + modes[scenes[p.id].vehicle],
         ).includes(query),
     );
-  $("#atlas-count").textContent = found.length + " điểm đến";
+  $("#atlas-count").textContent = found.length + tr(" điểm đến"," destinations");
   $("#atlas-grid").innerHTML = found.length
     ? found.map(tile).join("")
     : '<div class="empty-state"><p>Chưa có điểm đến phù hợp.</p><button class="outline" id="reset-filters">Xóa bộ lọc</button></div>';
   foundIds = new Set(found.map((p) => p.id));
   syncMap();
   all("#atlas-filters button").forEach((b) => {
-    b.classList.toggle("active", b.textContent === filter);
-    b.setAttribute("aria-pressed", String(b.textContent === filter));
+    b.classList.toggle("active", b.textContent === continentName(filter));
+    b.setAttribute("aria-pressed", String(b.textContent === continentName(filter)));
   });
   if (!found.length)
     $("#reset-filters").onclick = () => {
@@ -651,7 +663,7 @@ function renderAtlas() {
 }
 $("#atlas-filters").onclick = (e) => {
   if (e.target.tagName === "BUTTON") {
-    filter = e.target.textContent;
+    filter = ["Tất cả", ...new Set(places.map(p => p.continent))].find(c => continentName(c) === e.target.textContent) || "Tất cả";
     renderAtlas();
   }
 };
@@ -668,9 +680,10 @@ function passport() {
     places.length +
     "</strong><div><b>Dấu hành trình</b><p>" +
     new Set(visited.map((p) => p.continent)).size +
-    " châu lục đã ghé · " +
+    tr(" châu lục đã ghé · "," continents visited · ") +
     Object.keys(saved.tours).length +
-    " hành trình ngày đã hoàn thành</p></div></div>" +
+    tr(" hành trình ngày đã hoàn thành"," daily journeys completed") + "</p></div></div>" +
+    (voyages?.journal() || "") +
     (visited.length
       ? '<h2 class="collection-title">Điểm đã đến</h2><div class="place-grid" id="visited">' +
         visited.map(tile).join("") +
@@ -694,6 +707,7 @@ function passport() {
           .join("") +
         "</div>"
       : "");
+  localize(post);
   if ($("#visited")) placeClicks($("#visited"));
   post
     .querySelectorAll("[data-picture]")
@@ -726,19 +740,20 @@ all(".sound").forEach(
 function guideLabel(on) {
   $("#cruise").classList.toggle("on", on);
   $("#cruise").setAttribute("aria-pressed", String(on));
-  $("#cruise span").textContent = on ? "Đang trợ lái" : "Trợ lái";
+  $("#cruise span").textContent = on ? tr("Đang trợ lái","Cruise on") : tr("Trợ lái","Cruise");
 }
 function hud(v) {
   fieldDesk?.progress(v);
+  if (voyages?.active()) voyages.progress(v.surveyMeters);
   $("#speed").textContent = v.speed;
   $(".meter span").style.width = v.ratio * 100 + "%";
   $("#bearing b").textContent = String(v.heading).padStart(3, "0") + "°";
   $("#drive-state").textContent = v.map
-    ? "Bản đồ vệ tinh"
+    ? tr("Bản đồ vệ tinh","Satellite map")
     : v.mode === "plane"
       ? Math.round(v.altitude).toLocaleString("vi-VN") + " m MSL"
       : modes[v.mode];
-  $("#checkpoint").textContent = "Mốc " + v.gate + "/" + v.gates;
+  $("#checkpoint").textContent = tr("Mốc ","Gate ") + v.gate + "/" + v.gates;
   $("#remaining").textContent = dist(v.distance);
   activeLength = Math.max(v.distance, activeLength);
   const percent = activeLength
@@ -747,7 +762,7 @@ function hud(v) {
   $("#route-progress").value = percent;
   $("#radar-progress").value = percent;
   $("#progress-percent").textContent = Math.floor(percent) + "%";
-  $("#progress-label").textContent = "Còn " + dist(v.distance);
+  $("#progress-label").textContent = tr("Còn ","Remaining ") + dist(v.distance);
 }
 async function launch(p, { kind = "free", engine = preferredEngine(kind) } = {}) {
   if (!p) return;
@@ -758,6 +773,8 @@ async function launch(p, { kind = "free", engine = preferredEngine(kind) } = {})
   const { signal } = driveController;
   if (kind !== "daily") dayRun = null;
   if (kind !== "field") fieldDesk?.reset();
+  if (kind !== "voyage") voyages?.reset();
+  $("#game").classList.toggle("in-voyage", kind === "voyage");
   planRun = kind === "plan";
   mapMode = engine === "map" || usingOfflinePack();
   activeLength = 0;
@@ -778,20 +795,22 @@ async function launch(p, { kind = "free", engine = preferredEngine(kind) } = {})
     '<div class="spinner"></div><p role="status">Đang mở ' +
     (mapMode ? "bản đồ vệ tinh" : "buồng lái") +
     '…</p><button class="outline" id="cancel-launch">Hủy khởi hành</button>';
+  if (en) $("#loading p").textContent = mapMode ? "Opening satellite map…" : "Opening cockpit…";
+  localize($("#loading"));
   $("#cancel-launch").onclick = leave;
   $("#cancel-launch").focus({ preventScroll: true });
   $("#game-title").textContent = p.name;
   $("#game-subtitle").textContent =
     p.country +
     " · " +
-    (mapMode ? "Bản đồ vệ tinh 2D" : vehicleNames[scenes[p.id].vehicle]);
+    (mapMode ? tr("Bản đồ vệ tinh 2D","Satellite map") : vehicleNames[scenes[p.id].vehicle]);
   $("#instrument-icon").innerHTML = icon(scenes[p.id].vehicle);
   all(".alt-btn").forEach(
     (b) => (b.hidden = mapMode || scenes[p.id].vehicle !== "plane"),
   );
   $("#view-mode").title = mapMode
-    ? "Theo phương tiện / Toàn tuyến (C)"
-    : "Đổi góc nhìn (C)";
+    ? tr("Theo phương tiện / Toàn tuyến (C)","Chase view / route overview (C)")
+    : tr("Đổi góc nhìn (C)","Change camera (C)");
   $("#view-mode").setAttribute("aria-label", $("#view-mode").title);
   $("#game-notice").textContent = "";
   guideLabel(false);
@@ -815,12 +834,14 @@ async function launch(p, { kind = "free", engine = preferredEngine(kind) } = {})
     }
     drive = game;
     $("#loading").hidden = true;
-    notice(
+    if (kind === "voyage") game.guide(true);
+    notice(kind === "voyage" ? tr("Trợ lái đang bật. Mở điểm quan sát khi đến mốc, hoặc tắt trợ lái để tự đi.",
+      "Cruise is on. Open the lookout when you reach the marker, or turn cruise off to steer.") :
       mapMode
-        ? "Giữ nút tăng tốc hoặc phím W để đi dọc tuyến. Trợ lái sẽ đưa bạn đến đích."
+        ? tr("Giữ nút tăng tốc hoặc phím W để đi dọc tuyến. Trợ lái sẽ đưa bạn đến đích.","Hold W or the accelerator to travel. Cruise follows the route for you.")
         : matchMedia("(pointer:coarse)").matches
-          ? "Dùng các nút dưới màn hình để cầm lái. Kéo để ngắm cảnh."
-          : "W/S tăng tốc, phanh · A/D đánh lái · Kéo chuột để ngắm cảnh",
+          ? tr("Dùng các nút dưới màn hình để cầm lái. Kéo để ngắm cảnh.","Use the on-screen controls to steer. Drag to look around.")
+          : tr("W/S tăng tốc, phanh · A/D đánh lái · Kéo chuột để ngắm cảnh","W/S accelerate and brake · A/D steer · Drag to look around"),
     );
     $("#pause").focus({ preventScroll: true });
     if (document.hidden) pauseMenu();
@@ -834,6 +855,7 @@ async function launch(p, { kind = "free", engine = preferredEngine(kind) } = {})
         ? ""
         : '<button id="use-map" class="primary">Đi bằng bản đồ vệ tinh 2D</button>') +
       '<button id="retry" class="outline">Thử lại</button><button id="fail-exit" class="outline">Rời hành trình</button>';
+    localize($("#loading"));
     if ($("#use-map"))
       $("#use-map").onclick = () => {
         saved.engine = "map";
@@ -851,6 +873,7 @@ function leave() {
   photoController?.abort();
   driveController?.abort();
   fieldDesk?.reset();
+  voyages?.reset();
   drive?.dispose();
   drive = null;
   dayRun = null;
@@ -964,6 +987,7 @@ function finished(distance, seconds) {
   persist();
   drive?.pause(true);
   if (fieldDesk?.atFinish()) return;
+  if (voyages?.finish()) return;
   const next = planRun ? planner.complete(p.id) : dayRun?.stops[dayRun.i + 1];
   modal(
     '<img class="modal-img" src="' +
@@ -987,13 +1011,19 @@ function finished(distance, seconds) {
       "′ " +
       String(Math.floor(seconds % 60)).padStart(2, "0") +
       '″</b></div><button class="primary" id="after-finish">' +
-      (next ? "Chặng tiếp · " + safe(next.name) : "Mở hộ chiếu") +
+      (next ? tr("Chặng tiếp · ","Next leg · ") + safe(next.name) : tr("Mở hộ chiếu","Open passport")) +
       "</button></div>",
     () => {
       leave();
       navigate("passport");
     },
   );
+  if (planRun && planner.noteFor(p.id)) {
+    const paragraph = document.createElement("p");
+    paragraph.className = "paired-results";
+    paragraph.textContent = planner.noteFor(p.id);
+    $("#after-finish").before(paragraph);
+  }
   $("#after-finish").onclick = () => {
     dialogAfter = null;
     if (next) {
@@ -1017,7 +1047,8 @@ async function daily(day = "daily", receipt = null) {
   $("#dialog")._request = tag;
   let tour;
   try {
-    tour = await getDailyTour(places, day === "daily" ? new Date() : day);
+    tour = await getDailyTour(sourcePlaces, day === "daily" ? new Date() : day);
+    tour = { ...tour, stops: tour.stops.map(p => getPlace(p.id)) };
   } catch {
     if ($("#dialog").open && $("#dialog")._request === tag)
       modal('<div class="modal-content"><h2>Chưa dựng được hành trình</h2><p>Hãy mở lại atlas để tải đủ danh mục điểm đến.</p></div>');
@@ -1030,13 +1061,14 @@ async function daily(day = "daily", receipt = null) {
   const url = new URL("./", location.href);
   url.searchParams.set("tour", tour.date);
   url.searchParams.set("receipt", computed);
+  if (en) url.searchParams.set("lang", "en");
   const status = receipt === null ? "" : matches
     ? '<p class="receipt-status" id="receipt-status" lang="en">Match · All three circuit outputs and stops match the shared itinerary.</p>'
     : '<p class="receipt-status mismatch" id="receipt-status">Không khớp · Mã đã chia sẻ khác kết quả tính lại. Bên dưới là các chặng do thiết bị này tính.</p>';
   modal(
     '<div class="modal-content field-panel"><span class="eyebrow">TAPEOUT · ' +
       tour.date +
-      " UTC</span><h2>" + (day === "daily" ? "Hành trình hôm nay" : "Hành trình ngày " + tour.date) + "</h2>" +
+      " UTC</span><h2>" + (day === "daily" ? tr("Hành trình hôm nay","Today’s itinerary") : tr("Hành trình ngày ","Itinerary for ") + tour.date) + "</h2>" +
       status +
       tour.stops
         .map(
@@ -1060,18 +1092,21 @@ async function daily(day = "daily", receipt = null) {
       safe(pf.explorerUrl) +
       '" target="_blank" rel="noopener">FabX #24</a> · <a href="' +
       safe(pf.blockUrl) +
-      '" target="_blank" rel="noopener">Khối ' +
+      '" target="_blank" rel="noopener">' + tr("Khối ","Block ") +
       pf.block +
       '</a></p><button class="primary" id="tour-start">' +
       icon("play") +
       'Cầm lái chặng đầu</button><details id="tour-proof"' + (receipt === null ? "" : " open") + '><summary>Kiểm chứng hành trình · Verify itinerary</summary>' +
       '<p lang="en">Open the dated link on another device. It calculates the route again from the UTC date, FabX circuit 24 and the same 46-stop catalog.</p>' +
       '<p id="tour-mode">' + (pf.mode === "live"
-        ? "Live X Layer · Đã đọc và đối chiếu tại khối " + pf.block
-        : "Offline replay · Chưa xác nhận được RPC. Máy chạy lại bản mạch đã lưu tại khối " + pf.block) + '.</p>' +
+        ? tr("Live X Layer · Đã đọc và đối chiếu tại khối ","Live X Layer · Read and checked at block ") + pf.block
+        : tr("Offline replay · Chưa xác nhận được RPC. Máy chạy lại bản mạch đã lưu tại khối ","Offline replay · RPC unavailable. Replayed the circuit captured at block ") + pf.block) + '.</p>' +
       '<ol class="tour-rounds">' + pf.rounds.map((r, i) => '<li><b>' + safe(tour.stops[i].name) + '</b><code>' + safe(r.input) + ' → ' + safe(r.output) + '</code></li>').join("") + '</ol>' +
       '<label class="field-label" for="tour-link">Liên kết có ngày và kết quả để đối chiếu</label><div class="field-copy"><input id="tour-link" readonly spellcheck="false"><button class="outline">Sao chép</button></div>' +
-      '<div class="field-links"><a id="tour-check" target="_blank" rel="noopener">Mở lại để kiểm chứng</a><a id="tour-json" download="atlas-tour-' + tour.date + '.json">Tải dữ liệu kiểm chứng (.json)</a></div></details></div>',
+      '<div class="field-links"><a id="tour-check" target="_blank" rel="noopener">Mở lại để kiểm chứng</a><a id="tour-json" download="atlas-tour-' + tour.date + '.json">Tải dữ liệu kiểm chứng (.json)</a>' +
+      '<a href="assets/verify-course.mjs" download>' + tr("Tải công cụ kiểm chứng","Download course verifier") + '</a></div>' +
+      '<p>' + tr("Lưu cả hai tệp và chạy trên Node.js 22 trở lên.","Save both files and run with Node.js 22 or later.") +
+      '</p><code>node verify-course.mjs atlas-tour-' + tour.date + '.json</code></details></div>',
   );
   wireCopy("#tour-link", url.href, toast);
   $("#tour-check").href = url.href;
@@ -1145,18 +1180,29 @@ async function readJSON(url) {
   return res.json();
 }
 try {
-  [places, scenes, panos, photoRoutes] = await Promise.all([
+  const [rawPlaces, rawScenes, rawPanos, rawPhotos, stories, englishPlaces] = await Promise.all([
     readJSON("data/places.json"),
     readJSON("assets/terrain/scenes.json"),
     readJSON("data/panoramas.json").catch(() => []),
     readJSON("data/roadview-index.json").catch(() => ({})),
+    readJSON("data/voyages.json").catch(() => []),
+    en ? readJSON("data/challenge-en.json").catch(() => ({})) : {},
   ]);
+  sourcePlaces = rawPlaces;
+  places = en ? rawPlaces.map(p => ({...p, ...englishPlaces[p.id]})) : rawPlaces;
+  scenes = rawScenes; panos = rawPanos; photoRoutes = rawPhotos;
+  localize(document.body);
+  languageLink();
+  voyages = createVoyages({ catalog: stories, getPlace, scenes, en, safe, modal, lightChoice, toast,
+    launch: p => launch(p, {kind:"voyage"}), leave, pause: value => drive?.pause(value) });
+  voyages.gallery();
   function planBadges() {
     all("[data-plan-count]").forEach((el) => {
       el.textContent = planner.count();
     });
   }
   planner = createPlanner({
+    en,
     places,
     safe,
     modal,
@@ -1185,7 +1231,7 @@ try {
     updateConnection();
   });
   window.addEventListener("offline", updateConnection);
-  $("#total-places").textContent = places.length + " điểm đến";
+  $("#total-places").textContent = places.length + tr(" điểm đến"," destinations");
   fieldDesk = createFieldDesk({
     places,
     scenes,

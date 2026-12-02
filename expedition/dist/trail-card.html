@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>Atlas by Road · Thẻ hành trình</title>
+<style>
+  @font-face{font-family:DM;src:url(assets/fonts/dm.ttf)}*{box-sizing:border-box}
+  body{margin:0;background:#e4eae1;color:#14271d;font:17px/1.5 DM,system-ui,sans-serif}
+  main{max-width:820px;margin:28px auto;padding:clamp(22px,5vw,52px);background:white}
+  header,nav,footer{display:flex;flex-wrap:wrap;align-items:center;gap:16px;justify-content:space-between}
+  .brand{font-weight:bold;letter-spacing:.14em}.brand img{width:24px;vertical-align:middle;margin-right:8px}
+  a{color:#244f3b}h1{font-size:clamp(32px,6vw,58px);line-height:1.05;margin:34px 0 22px;overflow-wrap:anywhere}
+  figure{margin:0}figure img{width:100%;height:clamp(130px,31vw,245px);object-fit:cover}figcaption{font-size:13px;color:#415b4e}
+  ol{padding-left:1.8em}li{padding:11px 0 10px 5px;border-bottom:1px solid #ccd5ca;break-inside:avoid}
+  li b{font-size:1.2em}li small{display:block;color:#4c6354}li p{margin:5px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+  footer{flex-wrap:nowrap;justify-content:start;break-inside:avoid}footer canvas{width:clamp(99px,26vw,168px);height:auto;flex:none;image-rendering:pixelated}
+  button{font:inherit;padding:7px 13px;cursor:pointer;border:1px solid #244f3b;border-radius:4px;background:white;color:#244f3b}
+  [hidden]{display:none!important}@page{size:A4;margin:14mm}@media print{body,main{background:white}main{margin:0;padding:0;max-width:none}
+  nav{display:none}h1{margin-top:14px}figure img{height:42mm}footer canvas{width:44mm}a{color:inherit}}
+</style>
+<main>
+  <header><div class="brand"><img src="assets/mark.svg" alt="">ATLAS BY ROAD</div><nav><a id="open" href="./">Mở trong Atlas</a><button id="print" disabled>In thẻ</button></nav></header>
+  <h1 id="title">Thẻ hành trình</h1><p id="status" role="status">Đang mở hành trình…</p>
+  <figure hidden><img id="photo" alt=""><figcaption><a id="credit"></a></figcaption></figure>
+  <ol id="stops"></ol><footer id="code"></footer>
+</main>
+<script type="module">
+  import {decodeStory} from "./js/planner.js";
+  import {qrCanvas} from "./js/field-qr.js";
+  const $ = s => document.querySelector(s), params = new URLSearchParams(location.search);
+  const en = params.get("lang") === "en", t = (vi,eng) => en ? eng : vi;
+  document.documentElement.lang = en ? "en" : "vi";
+  $("#open").textContent = t("Mở trong Atlas","Open in Atlas");
+  $("#print").textContent = t("In thẻ","Print trail card");
+  try {
+    const raw = params.get("trip") || "";
+    if (!raw || raw.length > 1000) throw Error();
+    const ids = raw.split(",");
+    const [catalog, names] = await Promise.all([fetch("data/places.json").then(r => r.json()),
+      en ? fetch("data/challenge-en.json").then(r => r.json()) : {}]);
+    const places = ids.map(id => catalog.find(p => p.id === id));
+    if (places.some(p => !p) || new Set(ids).size !== ids.length) throw Error();
+    const story = decodeStory(params.get("story"), ids);
+    const url = new URL("./", location.href);
+    url.searchParams.set("trip",raw);
+    if (params.has("story")) url.searchParams.set("story",params.get("story"));
+    if (en) url.searchParams.set("lang","en");
+    $("#open").href = url.href;
+    const title = story.title || t("Hành trình của tôi","My itinerary");
+    $("#title").textContent = title;
+    document.title = title + " · Atlas by Road";
+    const first = places[0];
+    $("#photo").src = first.image; $("#photo").alt = names[first.id]?.name || first.name;
+    $("#credit").href = "credits.html#" + first.id;
+    $("#credit").textContent = first.photo.author + " · " + first.photo.license;
+    $("figure").hidden = false;
+    for (const place of places) {
+      const li = document.createElement("li"), heading = document.createElement("b"), location = document.createElement("small");
+      heading.textContent = names[place.id]?.name || place.name;
+      location.textContent = names[place.id]?.country || place.country;
+      li.append(heading,location);
+      if (story.notes[place.id]) { const note = document.createElement("p"); note.textContent = story.notes[place.id]; li.append(note); }
+      $("#stops").append(li);
+    }
+    const label = t("Mã QR mở hành trình","QR code to open itinerary");
+    let qr, full = true;
+    try { qr = await qrCanvas(url.href,label); }
+    catch {
+      url.searchParams.delete("story");
+      qr = await qrCanvas(url.href,label); full = false;
+    }
+    const caption = document.createElement("p");
+    caption.textContent = full ? t("Quét để mở các chặng và ghi chú trên thiết bị của bạn.","Scan to open these stops and notes on your device.") :
+      t("Quét để mở các điểm dừng. Ghi chú dài nằm trên thẻ in này.","Scan to open the stops. The longer notes are printed on this card.");
+    $("#code").append(qr,caption);
+    $("#status").hidden = true;
+    $("#print").disabled = false; $("#print").onclick = () => window.print();
+  } catch {
+    $("#title").textContent = t("Chưa mở được hành trình","Could not open this itinerary");
+    $("#status").textContent = t("Kiểm tra lại liên kết hoặc mở Atlas để chọn điểm dừng.","Check the link or open Atlas to choose stops.");
+  }
+</script>
+</html>

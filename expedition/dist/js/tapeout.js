@@ -146,24 +146,21 @@ export function tourReceipt(tour) {
   return ['v1', ...outputs, ...tour.stops.map(place => place.id)].join('.');
 }
 
-async function evaluateInputs(inputs, chip = adder) {
+async function evaluateInputs(inputs, chip = adder, snapshotOnly = false) {
   const expected = inputs.map(input => replay(input, chip));
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 4800);
-  let result;
-  try {
-    result = await Promise.any(ENDPOINTS.map(url => readCircuit(url, inputs, expected, controller.signal, chip)));
-  } catch {
-    result = {
-      outputs: expected,
-      mode: 'snapshot',
-      block: chip.snapshot.block,
-      blockHash: chip.snapshot.blockHash,
-      rpc: null
-    };
-  } finally {
-    clearTimeout(timer);
-    controller.abort();
+  let result = { outputs: expected, mode: 'snapshot', block: chip.snapshot.block,
+    blockHash: chip.snapshot.blockHash, rpc: null };
+  if (!snapshotOnly) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 4800);
+    try {
+      result = await Promise.any(ENDPOINTS.map(url => readCircuit(url, inputs, expected, controller.signal, chip)));
+    } catch {
+      // The captured circuit remains usable when the public endpoints are unreachable.
+    } finally {
+      clearTimeout(timer);
+      controller.abort();
+    }
   }
   const rounds = inputs.map((input, i) => ({
     input: '0x' + input,
@@ -217,9 +214,9 @@ export async function evaluateFieldScore(navigation, observation) {
  * Three stops selected by FabX circuit #24. Pass the full release catalog.
  * The date argument is a Date, a timestamp or an ISO date. All players use UTC.
  */
-export async function getDailyTour(places, at = new Date()) {
+export async function getDailyTour(places, at = new Date(), { snapshotOnly = false } = {}) {
   const date = new Date(at).toISOString().slice(0, 10);
-  const result = await evaluateInputs(calendarInputs(date));
+  const result = await evaluateInputs(calendarInputs(date), adder, snapshotOnly);
   const { rounds } = result;
   return {
     date,

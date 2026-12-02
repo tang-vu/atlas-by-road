@@ -136,6 +136,32 @@ export function drawRoute(canvas, scene, pos) {
     ctx.restore();
   }
 }
+// The map is 720 projected units wide. Unwrap each country ring before
+// closing it, then repeat overflow at the other edge of the map.
+export function countryRingPath(points) {
+  if (!points.length) return "";
+  const width = 720;
+  let previousX = points[0][0];
+  let left = previousX, right = previousX;
+  const ring = points.map(([rawX, y]) => {
+    const x = rawX + width * Math.round((previousX - rawX) / width);
+    previousX = x;
+    left = Math.min(left, x);
+    right = Math.max(right, x);
+    return [x, y];
+  });
+  const [startX, startY] = ring[0];
+  if (Math.abs(previousX - startX) > width / 2) {
+    // A full turn encloses a pole. Complete its area along the map edge.
+    const poleY = startY > 164 ? 344 : -16;
+    ring.push([previousX, poleY], [startX, poleY]);
+  }
+  const path = offset => ring.map(([x, y], i) =>
+    (i ? "L" : "M") + (x + offset).toFixed(1) + " " + y.toFixed(1)
+  ).join("") + "Z";
+  return path(0) + (left < 0 ? path(width) : "") + (right > width ? path(-width) : "");
+}
+
 export async function worldMap(container, places, openPlace) {
   const data = await fetch("data/world.json").then((r) => r.json());
   const [sx, sy] = data.transform.scale,
@@ -149,11 +175,9 @@ export async function worldMap(container, places, openPlace) {
       return [(x * sx + tx + 180) * 2, (82 - (y * sy + ty)) * 2];
     });
   });
-  const line = (ring) =>
-    ring
-      .flatMap((n) => (n < 0 ? [...arcs[~n]].reverse() : arcs[n]))
-      .map(([x, y], i) => (i ? "L" : "M") + x.toFixed(1) + " " + y.toFixed(1))
-      .join("") + "Z";
+  const line = (ring) => countryRingPath(
+    ring.flatMap((n) => (n < 0 ? [...arcs[~n]].reverse() : arcs[n]))
+  );
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   svg.setAttribute("viewBox", "0 0 720 312");
   for (const g of data.objects.countries.geometries) {

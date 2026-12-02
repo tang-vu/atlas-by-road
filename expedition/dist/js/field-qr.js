@@ -1,4 +1,4 @@
-export async function displayReportQR(container, url) {
+export async function qrCanvas(url, label) {
   const { default: qrCode } = await import("../vendor/qrcode.mjs");
   const qr = qrCode(0, "M");
   qr.addData(url);
@@ -7,7 +7,7 @@ export async function displayReportQR(container, url) {
   const canvas = document.createElement("canvas");
   const scale = 8;
   canvas.width = canvas.height = (side + 8) * scale;
-  canvas.setAttribute("aria-label", "Mã QR chứa liên kết phiếu kết quả");
+  canvas.setAttribute("aria-label", label);
   canvas.setAttribute("role", "img");
   const pen = canvas.getContext("2d");
   pen.fillStyle = "white";
@@ -16,6 +16,11 @@ export async function displayReportQR(container, url) {
   for (let row = 0; row < side; row++)
     for (let col = 0; col < side; col++)
       if (qr.isDark(row, col)) pen.fillRect((col + 4) * scale, (row + 4) * scale, scale, scale);
+  return canvas;
+}
+
+export async function displayReportQR(container, url) {
+  const canvas = await qrCanvas(url, "Mã QR chứa liên kết phiếu kết quả");
   const link = document.createElement("a");
   link.href = canvas.toDataURL("image/png");
   link.download = "atlas-phieu-qr.png";

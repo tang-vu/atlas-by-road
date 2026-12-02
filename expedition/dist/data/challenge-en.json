@@ -1,0 +1,278 @@
+{
+    "ha-long-bay":  {
+                        "name":  "Hạ Long Bay",
+                        "country":  "Vietnam",
+                        "clue":  "Limestone islands rise from a gulf on the northeastern coast of an S-shaped country.",
+                        "fact":  "Rain and seawater have sculpted the limestone into towers and caves."
+                    },
+    "angkor-wat":  {
+                       "name":  "Angkor Wat",
+                       "country":  "Cambodia",
+                       "clue":  "North of Siem Reap, five towers rise above a temple moat.",
+                       "fact":  "Built under Suryavarman II, the temple was originally dedicated to Vishnu."
+                   },
+    "mount-fuji":  {
+                       "name":  "Mount Fuji",
+                       "country":  "Japan",
+                       "clue":  "Look for a cone-shaped volcano on Honshū, southwest of Tokyo.",
+                       "fact":  "A crater sits at the summit of Japan’s tallest mountain. Its Hōei eruption began in 1707."
+                   },
+    "taj-mahal":  {
+                      "name":  "Taj Mahal",
+                      "country":  "India",
+                      "clue":  "A white marble mausoleum overlooks the Yamuna River.",
+                      "fact":  "From the opposite bank of the Yamuna in Agra, visitors can look directly across at the main tomb."
+                  },
+    "petra":  {
+                  "name":  "Al-Khazneh, Petra",
+                  "country":  "Jordan",
+                  "clue":  "A narrow gorge opens onto a carved pink sandstone façade.",
+                  "fact":  "Nabataean craftspeople carved Al-Khazneh into the cliff. Its Arabic name means “the Treasury.”"
+              },
+    "bagan":  {
+                  "name":  "Bagan",
+                  "country":  "Myanmar",
+                  "clue":  "Thousands of brick temples dot a plain beside the Irrawaddy River.",
+                  "fact":  "Bagan was the capital of the Pagan kingdom. Many surviving temples date to its prosperous centuries."
+              },
+    "borobudur":  {
+                      "name":  "Borobudur",
+                      "country":  "Indonesia",
+                      "clue":  "On Java, a winding path ascends to tiers of bell-shaped stone stupas.",
+                      "fact":  "The circular terraces hold perforated stupas. Many shelter a seated Buddha."
+                  },
+    "great-wall":  {
+                       "name":  "Great Wall at Mutianyu",
+                       "country":  "China",
+                       "clue":  "This wall follows a mountain ridge northeast of Beijing.",
+                       "fact":  "Watchtowers line the stretch of wall rebuilt at Mutianyu during the Ming dynasty."
+                   },
+    "sigiriya":  {
+                     "name":  "Sigiriya",
+                     "country":  "Sri Lanka",
+                     "clue":  "A sheer rock rises above forest in the middle of an island south of India.",
+                     "fact":  "Two brick lion’s paws survive at the old gateway on the climb to the summit."
+                 },
+    "bromo":  {
+                  "name":  "Mount Bromo",
+                  "country":  "Indonesia",
+                  "clue":  "Look for a smoking crater in a sea of sand in the Tengger highlands of East Java.",
+                  "fact":  "Bromo lies inside a larger caldera. From viewpoints around its rim, Semeru rises in the distance."
+              },
+    "pyramids":  {
+                     "name":  "Pyramids of Giza",
+                     "country":  "Egypt",
+                     "clue":  "Three pyramids stand on a desert plateau west of the Nile near Cairo.",
+                     "fact":  "The three largest pyramids are associated with the pharaohs Khufu, Khafre and Menkaure."
+                 },
+    "victoria-falls":  {
+                           "name":  "Victoria Falls",
+                           "country":  "Zambia / Zimbabwe",
+                           "clue":  "The Zambezi plunges over a long rock ledge on an international border.",
+                           "fact":  "Spray rises from the gorge. A local name, Mosi-oa-Tunya, refers to “the smoke that thunders.”"
+                       },
+    "table-mountain":  {
+                           "name":  "Table Mountain",
+                           "country":  "South Africa",
+                           "clue":  "A flat-topped mountain overlooks a port on the southwestern coast of Africa.",
+                           "fact":  "Moist air condenses at the summit and cloud can spill over the cliffs like a tablecloth."
+                       },
+    "sossusvlei":  {
+                       "name":  "Sossusvlei",
+                       "country":  "Namibia",
+                       "clue":  "Tall dunes encircle a clay pan in a desert along the Atlantic coast.",
+                       "fact":  "Only occasionally does the Tsauchab River carry water through the dunes to the pan."
+                   },
+    "kilimanjaro":  {
+                        "name":  "Mount Kilimanjaro",
+                        "country":  "Tanzania",
+                        "clue":  "An isolated volcano rises from the plains south of the equator near Kenya.",
+                        "fact":  "Kilimanjaro has three volcanic cones. Uhuru Peak, its summit, stands on Kibo."
+                    },
+    "lalibela":  {
+                     "name":  "Church of Saint George, Lalibela",
+                     "country":  "Ethiopia",
+                     "clue":  "On the Ethiopian plateau, a cross-shaped church has been carved down into bedrock.",
+                     "fact":  "Looking over the edge of the excavation, visitors see the roof before they see the entrance."
+                 },
+    "ait-benhaddou":  {
+                          "name":  "Aït Ben Haddou",
+                          "country":  "Morocco",
+                          "clue":  "Earthen walls stand on a route across the Atlas Mountains from Marrakesh toward the Sahara.",
+                          "fact":  "This fortified settlement, or ksar, clusters on a hillside beside the Ounila valley."
+                      },
+    "avenue-baobabs":  {
+                           "name":  "Avenue of the Baobabs",
+                           "country":  "Madagascar",
+                           "clue":  "Trees with swollen trunks line a dirt road near Morondava.",
+                           "fact":  "Many of the trees here are Grandidier’s baobabs, a species found naturally only on Madagascar."
+                       },
+    "mont-saint-michel":  {
+                              "name":  "Mont-Saint-Michel",
+                              "country":  "France",
+                              "clue":  "An abbey rises from the tidal flats of Normandy.",
+                              "fact":  "High tides can encircle the rocky island. Its abbey occupies the highest ground."
+                          },
+    "geirangerfjord":  {
+                           "name":  "Geirangerfjord",
+                           "country":  "Norway",
+                           "clue":  "A narrow inlet on Norway’s west coast passes the Seven Sisters waterfall.",
+                           "fact":  "Old farms cling to ledges above the fjord. Some are reached only by steep paths from the water."
+                       },
+    "meteora":  {
+                    "name":  "Meteora",
+                    "country":  "Greece",
+                    "clue":  "Monasteries sit on isolated rock pillars above the plain of Thessaly.",
+                    "fact":  "Before steps were cut into the rock, some monasteries used ladders and hoisted nets to move people and supplies."
+                },
+    "matterhorn":  {
+                       "name":  "Matterhorn",
+                       "country":  "Switzerland / Italy",
+                       "clue":  "A pyramid-shaped peak straddles a national border near Zermatt.",
+                       "fact":  "Its four main faces point roughly toward the four compass directions. In Italy it is called Cervino."
+                   },
+    "giants-causeway":  {
+                            "name":  "Giant’s Causeway",
+                            "country":  "United Kingdom",
+                            "clue":  "Stone columns form steps into the sea on the north coast of Northern Ireland.",
+                            "fact":  "Cooling lava contracted and cracked, dividing the basalt into polygonal columns."
+                        },
+    "gullfoss":  {
+                     "name":  "Gullfoss",
+                     "country":  "Iceland",
+                     "clue":  "The Hvítá drops in two steps in the southwest of a volcanic North Atlantic island.",
+                     "fact":  "The two steps turn the flowing water before it enters a narrow gorge. Gullfoss means “golden falls.”"
+                 },
+    "neuschwanstein":  {
+                           "name":  "Neuschwanstein Castle",
+                           "country":  "Germany",
+                           "clue":  "A 19th-century castle crowns a hill on the Bavarian edge of the Alps.",
+                           "fact":  "Ludwig II commissioned the castle near Hohenschwangau. Medieval legends inspired many of its rooms."
+                       },
+    "plitvice":  {
+                     "name":  "Plitvice Lakes",
+                     "country":  "Croatia",
+                     "clue":  "Waterfalls link a staircase of lakes in mountains near Bosnia and Herzegovina.",
+                     "fact":  "Mineral-rich water builds porous limestone barriers that continue to change the boundaries of the lakes."
+                 },
+    "grand-canyon":  {
+                         "name":  "Grand Canyon",
+                         "country":  "United States",
+                         "clue":  "The Colorado River winds through exposed rock layers in Arizona.",
+                         "fact":  "From the canyon rims, layers of rock reveal different periods of geological history."
+                     },
+    "chichen-itza":  {
+                         "name":  "Temple of Kukulcán",
+                         "country":  "Mexico",
+                         "clue":  "Look for a stepped Maya temple on the Yucatán Peninsula.",
+                         "fact":  "Each face of the temple has a staircase. Two stone serpent heads flank the foot of the northern stairs."
+                     },
+    "moraine-lake":  {
+                         "name":  "Moraine Lake",
+                         "country":  "Canada",
+                         "clue":  "A blue glacial lake lies in the Valley of the Ten Peaks in the Rocky Mountains.",
+                         "fact":  "Fine rock particles ground by glaciers help give this lake its distinctive blue colour."
+                     },
+    "niagara":  {
+                    "name":  "Niagara Falls",
+                    "country":  "Canada / United States",
+                    "clue":  "These falls lie on the river connecting Lake Erie with Lake Ontario.",
+                    "fact":  "The river drops over three waterfalls. The broad curve of Horseshoe Falls lies beside the international border."
+                },
+    "tikal":  {
+                  "name":  "Temple of the Great Jaguar, Tikal",
+                  "country":  "Guatemala",
+                  "clue":  "A Maya temple rises above the Petén forest.",
+                  "fact":  "Temple I and Temple II face one another across Tikal’s Great Plaza."
+              },
+    "pitons":  {
+                   "name":  "The Pitons",
+                   "country":  "Saint Lucia",
+                   "clue":  "Two volcanic peaks rise beside the Caribbean Sea near Soufrière.",
+                   "fact":  "Gros Piton and Petit Piton rise from the island’s southwest coast and are easily recognised from offshore."
+               },
+    "delicate-arch":  {
+                          "name":  "Delicate Arch",
+                          "country":  "United States",
+                          "clue":  "A freestanding sandstone arch stands on a slope in eastern Utah.",
+                          "fact":  "Erosion by wind and water gradually hollowed out a sandstone fin, leaving the arch."
+                      },
+    "machu-picchu":  {
+                         "name":  "Machu Picchu",
+                         "country":  "Peru",
+                         "clue":  "An Inca stone settlement occupies a ridge high above the Urubamba River.",
+                         "fact":  "Terraces made farming possible and helped drain water from the steep slopes."
+                     },
+    "iguazu":  {
+                   "name":  "Iguazú Falls",
+                   "country":  "Argentina / Brazil",
+                   "clue":  "A series of waterfalls curves along an international border near Paraguay.",
+                   "fact":  "Part of the Iguazú River funnels into a narrow gorge called Garganta del Diablo, the Devil’s Throat."
+               },
+    "salar-uyuni":  {
+                        "name":  "Salar de Uyuni",
+                        "country":  "Bolivia",
+                        "clue":  "A vast white plain stretches across the Altiplano.",
+                        "fact":  "After rain, a thin sheet of water can cover the salt and reflect the sky to the horizon."
+                    },
+    "torres-paine":  {
+                         "name":  "Torres del Paine",
+                         "country":  "Chile",
+                         "clue":  "Three rock towers rise in Patagonia near Puerto Natales.",
+                         "fact":  "Glaciers carved the valleys and lakes around the Paine massif. The three towers are granite."
+                     },
+    "perito-moreno":  {
+                          "name":  "Perito Moreno Glacier",
+                          "country":  "Argentina",
+                          "clue":  "A blue wall of ice meets Lake Argentino in southern Patagonia.",
+                          "fact":  "The glacier’s front ends in the lake, where blocks of ice can break off into the water."
+                      },
+    "rano-raraku":  {
+                        "name":  "Rano Raraku",
+                        "country":  "Chile",
+                        "clue":  "Moai stand on the slopes of an ancient quarry on Rapa Nui in the Pacific.",
+                        "fact":  "Most of the island’s moai were carved from volcanic tuff here. Some are still attached to the bedrock."
+                    },
+    "uluru":  {
+                  "name":  "Uluru",
+                  "country":  "Australia",
+                  "clue":  "A red sandstone monolith stands in an arid continental interior.",
+                  "fact":  "Its watercourses, shallow caves and rock paintings are part of the cultural landscape of the Aṉangu people."
+              },
+    "milford-sound":  {
+                          "name":  "Milford Sound / Piopiotahi",
+                          "country":  "New Zealand",
+                          "clue":  "A narrow inlet cuts into Fiordland on the southwest of the South Island.",
+                          "fact":  "Glaciers carved the valley before the sea flooded it. Its Māori name is Piopiotahi."
+                      },
+    "twelve-apostles":  {
+                            "name":  "Twelve Apostles",
+                            "country":  "Australia",
+                            "clue":  "Waves erode the limestone cliffs beside Victoria’s Great Ocean Road.",
+                            "fact":  "Caves and arches form in the cliffs. When an arch collapses, a rock stack can remain offshore."
+                        },
+    "whitehaven":  {
+                       "name":  "Whitehaven Beach",
+                       "country":  "Australia",
+                       "clue":  "White sand lines an island in the Whitsundays off Queensland.",
+                       "fact":  "At Hill Inlet, near the northern end of the beach, tides reshape bands of sand and turquoise water."
+                   },
+    "bora-bora":  {
+                      "name":  "Bora Bora",
+                      "country":  "French Polynesia",
+                      "clue":  "A blue lagoon surrounds a volcanic core in the Society Islands.",
+                      "fact":  "Mount Otemanu and Mount Pahia are remnants of an ancient volcano. A coral reef encloses the lagoon."
+                  },
+    "lemaire-channel":  {
+                            "name":  "Lemaire Channel",
+                            "country":  "Antarctica",
+                            "clue":  "A narrow passage separates Booth Island from the west coast of the Antarctic Peninsula.",
+                            "fact":  "Steep cliffs constrict the passage. Drifting ice can obstruct ships."
+                        },
+    "sella-pass":  {
+                       "name":  "Sella Pass",
+                       "country":  "Italy",
+                       "clue":  "This pass links the Gardena and Fassa valleys under the cliffs of the Dolomites.",
+                       "fact":  "The road winds between the Sella massif and the Sassolungo peaks in northern Italy."
+                   }
+}

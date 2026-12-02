@@ -1,155 +1,214 @@
 import { icon } from "./icons.js";
 
 const key = "atlas-itinerary-v1";
-export function createPlanner({
-  places,
-  modal,
-  safe,
-  toast,
-  launch,
-  navigate,
-  changed,
-}) {
-  const catalog = new Map(places.map((p) => [p.id, p]));
-  const valid = (ids) =>
-    Array.isArray(ids) ? [...new Set(ids.filter((id) => catalog.has(id)))] : [];
-  let state = { stops: [], done: [] };
+const titleLimit = 72;
+const noteLimit = 200;
+const byteLimit = 4000;
+const utf8 = new TextEncoder();
+
+function cleanText(value) {
+  return value.normalize("NFC").replace(/[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, "")
+    .replace(/[\s\u0000-\u001f\u007f-\u009f]+/g, " ").trim();
+}
+
+function storyFor(stops, title, notes) {
+  const text = typeof title === "string" ? cleanText(title) : "";
+  const entries = [];
+  for (const id of stops) {
+    const value = notes && Object.hasOwn(notes, id) ? notes[id] : null;
+    if (typeof value !== "string") continue;
+    const note = cleanText(value);
+    if (note && note.length <= noteLimit) entries.push([id, note]);
+  }
+  return { title: text.length <= titleLimit ? text : "", notes: Object.fromEntries(entries) };
+}
+
+export function encodeStory(story) {
+  if (!story.title && !Object.keys(story.notes).length) return "";
+  const bytes = utf8.encode(JSON.stringify(story));
+  if (bytes.length > byteLimit) throw new RangeError("story-size");
+  return "1." + btoa(String.fromCharCode(...bytes))
+    .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+export function decodeStory(payload, stops) {
+  if (payload == null) return { title: "", notes: {} };
+  if (typeof payload !== "string" || payload.length > 2 + Math.ceil(byteLimit * 4 / 3) ||
+      !/^1\.[A-Za-z0-9_-]+$/.test(payload)) throw new Error("story-format");
+  const bytes = Uint8Array.from(atob(payload.slice(2).replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+  const value = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+  if (!value || typeof value !== "object" || typeof value.title !== "string" || value.title.length > titleLimit ||
+      !value.notes || typeof value.notes !== "object" || Array.isArray(value.notes) ||
+      Object.keys(value).some(k => k !== "title" && k !== "notes") ||
+      Object.entries(value.notes).some(([id, note]) => !stops.includes(id) || typeof note !== "string" || note.length > noteLimit)) {
+    throw new Error("story-fields");
+  }
+  return storyFor(stops, value.title, value.notes);
+}
+
+export function createPlanner({ places, modal, safe, toast, launch, navigate, changed, en = false }) {
+  const t = (vi, english) => en ? english : vi;
+  const catalog = new Map(places.map(p => [p.id, p]));
+  const maxTripLength = places.reduce((length, p) => length + p.id.length + 1, 0);
+  const valid = ids => Array.isArray(ids) ? [...new Set(ids.filter(id => catalog.has(id)))] : [];
+  const empty = () => ({ stops: [], done: [], title: "", notes: {} });
+  let state = empty();
+
   function read() {
     try {
-      const data = JSON.parse(localStorage.getItem(key) || "{}");
+      const data = JSON.parse(localStorage.getItem(key) || "{}") || {};
       const stops = valid(data.stops);
       state = {
-        stops,
-        done: valid(data.done).filter((id) => stops.includes(id)),
+        stops, done: valid(data.done).filter(id => stops.includes(id)),
+        ...storyFor(stops, data.title, data.notes),
       };
     } catch {
-      /* Use the in-memory itinerary when storage is unavailable. */
+      /* The current in-memory plan remains usable with restricted storage. */
     }
   }
   read();
-  function save(stops, done) {
-    state = { stops, done: done.filter((id) => stops.includes(id)) };
+  function save(stops, done, story = state) {
+    state = {
+      stops, done: done.filter(id => stops.includes(id)),
+      ...storyFor(stops, stops.length ? story.title : "", story.notes),
+    };
     try {
       localStorage.setItem(key, JSON.stringify(state));
     } catch {
-      toast(
-        "Lịch trình chỉ được giữ trong lần mở này. Bạn có thể sao chép liên kết.",
-      );
+      toast(t("Lịch trình chỉ được giữ trong lần mở này. Bạn có thể sao chép liên kết.",
+        "This itinerary will last for this visit. Copy the link to keep it."));
     }
     changed();
   }
   function toggle(id) {
+    if (!catalog.has(id)) return;
     const { stops, done } = state;
-    save(
-      stops.includes(id) ? stops.filter((s) => s !== id) : [...stops, id],
-      done,
-    );
+    save(stops.includes(id) ? stops.filter(s => s !== id) : [...stops, id], done);
   }
   function next() {
-    return catalog.get(state.stops.find((id) => !state.done.includes(id)));
+    return catalog.get(state.stops.find(id => !state.done.includes(id)));
   }
-  function open(shared) {
-    const preview = shared !== undefined;
-    const stops = preview ? shared.split(",") : state.stops;
-    if (
-      preview &&
-      (stops.length > catalog.size || valid(stops).length !== stops.length)
-    ) {
-      modal(
-        '<div class="modal-content"><h2>Liên kết lịch trình chưa hợp lệ</h2><p>Hãy kiểm tra lại liên kết đã nhận.</p><button class="primary" data-nav="atlas">Mở bản đồ</button></div>',
-      );
+  function samePlan(stops, story) {
+    return stops.length === state.stops.length && story.title === state.title &&
+      stops.every((id, i) => id === state.stops[i] && (story.notes[id] || "") === (state.notes[id] || ""));
+  }
+  function edit() {
+    const snapshot = state;
+    const rows = snapshot.stops.map(id =>
+      '<label>' + safe(catalog.get(id).name) + '<textarea rows="2" maxlength="' + noteLimit +
+      '" data-story-stop="' + safe(id) + '"></textarea></label>').join("");
+    modal('<div class="modal-content plan-panel"><h2>' + t("Viết câu chuyện hành trình", "Write your travel story") +
+      '</h2><p>' + t("Đặt tên và thêm một điều bạn muốn người đi cùng nhìn thấy ở mỗi chặng. Có thể bỏ trống bất kỳ ô nào.",
+        "Give the trip a name and share something to look for at each stop. Every field is optional.") +
+      '</p><form id="plan-story-editor"><label>' + t("Tên hành trình", "Trip title") +
+      '<input id="plan-title" type="text" maxlength="' + titleLimit + '"></label>' + rows +
+      '<p id="plan-error" role="status"></p><div class="plan-actions"><button class="primary" type="submit">' +
+      t("Lưu câu chuyện", "Save story") + '</button><button class="outline" type="button" id="plan-cancel">' +
+      t("Quay lại", "Go back") + '</button></div></form></div>');
+    const editor = document.querySelector("#plan-story-editor");
+    const title = editor.querySelector("#plan-title");
+    const inputs = [...editor.querySelectorAll("[data-story-stop]")];
+    title.value = snapshot.title;
+    for (const input of inputs) input.value = snapshot.notes[input.dataset.storyStop] || "";
+    for (const field of [title, ...inputs]) {
+      field.parentElement.style.cssText = "display:grid;gap:6px;margin:15px 0;color:var(--text)";
+      field.style.cssText = "width:100%;min-width:0;box-sizing:border-box;padding:10px;color:inherit;background:var(--bg);border:1px solid var(--edge);border-radius:5px;font:inherit;resize:vertical";
+    }
+    editor.onsubmit = event => {
+      event.preventDefault();
+      const error = editor.querySelector("#plan-error");
+      if (!samePlan(snapshot.stops, snapshot)) {
+        error.textContent = t("Lịch trình đã đổi ở một thẻ khác. Hãy quay lại để mở bản mới.",
+          "Your itinerary changed in another tab. Go back to open the latest version.");
+        return;
+      }
+      const notes = Object.fromEntries(inputs.map(input => [input.dataset.storyStop, input.value]));
+      const story = storyFor(snapshot.stops, title.value, notes);
+      try { encodeStory(story); } catch {
+        error.textContent = t("Câu chuyện quá dài để chia sẻ bằng liên kết. Hãy rút ngắn vài ghi chú.",
+          "This story is too long to share in a link. Shorten a few notes.");
+        return;
+      }
+      save(state.stops, state.done, story);
+      open();
+      document.querySelector("#plan-edit")?.focus();
+    };
+    editor.querySelector("#plan-cancel").onclick = () => {
+      open();
+      document.querySelector("#plan-edit")?.focus();
+    };
+    title.focus();
+  }
+  function open(shared, payload) {
+    const preview = shared != null;
+    let stops, story;
+    try {
+      if (preview && (typeof shared !== "string" || shared.length > maxTripLength))
+        throw new Error("trip-size");
+      stops = preview ? shared.split(",") : state.stops;
+      if (preview && (stops.length > catalog.size || valid(stops).length !== stops.length))
+        throw new Error("stops");
+      story = preview ? decodeStory(payload, stops) : state;
+    } catch {
+      modal('<div class="modal-content"><h2>' + t("Liên kết lịch trình chưa hợp lệ", "This itinerary link is invalid") +
+        '</h2><p>' + t("Hãy kiểm tra lại liên kết đã nhận.", "Check that you have the complete link.") +
+        '</p><button class="primary" data-nav="atlas">' + t("Mở bản đồ", "Open map") + '</button></div>');
       return;
     }
-    const rows = stops
-      .map((id, i) => {
-        const p = catalog.get(id);
-        const button = (action, label, symbol, disabled = false) =>
-          '<button class="plan-tool" data-plan-action="' +
-          action +
-          '" aria-label="' +
-          label +
-          " " +
-          safe(p.name) +
-          '" ' +
-          (disabled ? "disabled" : "") +
-          ">" +
-          symbol +
-          "</button>";
-        const controls = preview
-          ? ""
-          : '<div class="plan-tools">' +
-            button("up", "Xếp sớm hơn", "↑", i === 0) +
-            button("down", "Xếp muộn hơn", "↓", i === stops.length - 1) +
-            button("remove", "Bỏ điểm", icon("close")) +
-            "</div>";
-        return (
-          '<li data-stop="' +
-          id +
-          '"><img src="assets/place-cards/' +
-          id +
-          '.webp" alt="">' +
-          "<span><b>" +
-          safe(p.name) +
-          "</b><small>" +
-          safe(p.country) +
-          (!preview && state.done.includes(id) ? " · Đã hoàn thành" : "") +
-          "</small></span>" +
-          controls +
-          "</li>"
-        );
-      })
-      .join("");
+    const rows = stops.map((id, i) => {
+      const p = catalog.get(id);
+      const button = (action, label, symbol, disabled = false) =>
+        '<button class="plan-tool" data-plan-action="' + action + '" aria-label="' + label + " " + safe(p.name) +
+        '" ' + (disabled ? "disabled" : "") + ">" + symbol + "</button>";
+      const controls = preview ? "" : '<div class="plan-tools">' +
+        button("up", t("Xếp sớm hơn", "Move up"), "↑", i === 0) +
+        button("down", t("Xếp muộn hơn", "Move down"), "↓", i === stops.length - 1) +
+        button("remove", t("Bỏ điểm", "Remove"), icon("close")) + "</div>";
+      return '<li data-stop="' + safe(id) + '"><img src="assets/place-cards/' + safe(id) +
+        '.webp" alt=""><span><b>' + safe(p.name) + "</b><small>" + safe(p.country) +
+        (!preview && state.done.includes(id) ? t(" · Đã hoàn thành", " · Completed") : "") +
+        '</small><small data-plan-note style="overflow-wrap:anywhere" hidden></small></span>' + controls + "</li>";
+    }).join("");
     const allDone = stops.length && !next();
-    const launchLabel = state.done.length
-      ? allDone
-        ? "Đi lại từ đầu"
-        : "Tiếp tục lịch trình"
-      : "Khởi hành";
-    const different = preview && stops.join(",") !== state.stops.join(",");
-    modal(
-      '<div class="modal-content plan-panel"><span class="eyebrow">SỔ HÀNH TRÌNH</span><h2>' +
-        (preview ? "Lịch trình được chia sẻ" : "Lịch trình của tôi") +
-        "</h2>" +
-        (stops.length
-          ? "<p>" +
-            stops.length +
-            " điểm đến · " +
-            (preview
-              ? new Set(stops.map((id) => catalog.get(id).continent)).size +
-                " châu lục"
-              : state.done.length + " chặng đã hoàn thành") +
-            '</p><ol class="plan-list">' +
-            rows +
-            "</ol>"
-          : "<p>Chọn một địa danh trên bản đồ rồi nhấn “Thêm vào lịch trình”. Các chặng sẽ được lưu trên trình duyệt này.</p>") +
-        (preview && different && state.stops.length
-          ? "<p>Lưu lịch trình này sẽ thay thế lịch trình đang có trên thiết bị.</p>"
-          : "") +
-        '<div class="plan-actions">' +
-        (stops.length
-          ? '<button class="primary" id="plan-start">' +
-            icon(preview ? "passport" : "play") +
-            (preview
-              ? different
-                ? "Dùng lịch trình này"
-                : "Mở lịch trình của tôi"
-              : launchLabel) +
-            "</button>"
-          : "") +
-        (!preview
-          ? '<button class="outline" data-nav="atlas">Chọn điểm đến</button>' +
-            (stops.length
-              ? '<button class="outline" id="plan-share">Chia sẻ liên kết</button>'
-              : "")
-          : "") +
-        '</div><div id="plan-link"></div></div>',
-    );
-    document.querySelector(".plan-list")?.addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-plan-action]");
+    const launchLabel = state.done.length ? allDone ? t("Đi lại từ đầu", "Start again") :
+      t("Tiếp tục lịch trình", "Continue itinerary") : t("Khởi hành", "Set off");
+    const different = preview && !samePlan(stops, story);
+    const defaultTitle = preview ? t("Lịch trình được chia sẻ", "Shared itinerary") : t("Lịch trình của tôi", "My itinerary");
+    const continents = new Set(stops.map(id => catalog.get(id).continent)).size;
+    const summary = preview
+      ? continents + t(" châu lục", continents === 1 ? " continent" : " continents")
+      : state.done.length + t(" chặng đã hoàn thành", state.done.length === 1 ? " stop completed" : " stops completed");
+    modal('<div class="modal-content plan-panel" data-plan-mode="' + (preview ? "preview" : "local") +
+      '"><span class="eyebrow">' + (preview ? t("LỊCH TRÌNH ĐƯỢC CHIA SẺ", "SHARED ITINERARY") : t("SỔ HÀNH TRÌNH", "TRAVEL JOURNAL")) +
+      '</span><h2 id="plan-heading" style="overflow-wrap:anywhere">' + defaultTitle + '</h2>' +
+      (stops.length ? "<p>" + stops.length + t(" điểm đến · ", stops.length === 1 ? " destination · " : " destinations · ") + summary +
+        '</p><ol class="plan-list">' + rows + "</ol>" :
+        "<p>" + t("Chọn một địa danh trên bản đồ rồi nhấn “Thêm vào lịch trình”. Các chặng sẽ được lưu trên trình duyệt này.",
+          "Open a place on the map and add it to your itinerary. Your stops are saved in this browser.") + "</p>") +
+      (different && state.stops.length ? "<p>" + t("Dùng lịch trình này sẽ thay thế các chặng và ghi chú trên thiết bị, rồi bắt đầu lại tiến độ.",
+        "Using this itinerary will replace the stops and notes on this device and start its progress from zero.") + "</p>" : "") +
+      '<div class="plan-actions">' + (stops.length ? '<button class="primary" id="plan-start">' +
+        icon(preview ? "passport" : "play") + (preview ? different ? t("Dùng lịch trình này", "Use this itinerary") :
+          t("Mở lịch trình của tôi", "Open my itinerary") : launchLabel) + "</button>" : "") +
+      (!preview ? '<button class="outline" data-nav="atlas">' + t("Chọn điểm đến", "Choose a destination") + "</button>" +
+        (stops.length ? '<button class="outline" id="plan-edit">' + t("Sửa tên và ghi chú", "Edit title and notes") +
+          '</button><button class="outline" id="plan-share">' + t("Chia sẻ liên kết", "Share link") + "</button>" : "") : "") +
+      '</div><div id="plan-link"></div></div>');
+    // Render the author's words verbatim after the app localizes the surrounding interface.
+    if (story.title) {
+      document.querySelector("#plan-heading").textContent = story.title;
+      document.querySelector("#dialog")?.setAttribute("aria-label", story.title);
+    }
+    for (const node of document.querySelectorAll("[data-plan-note]")) {
+      const note = story.notes[node.closest("[data-stop]").dataset.stop];
+      if (note) { node.textContent = note; node.hidden = false; }
+    }
+    document.querySelector("#plan-edit")?.addEventListener("click", edit);
+    document.querySelector(".plan-list")?.addEventListener("click", event => {
+      const btn = event.target.closest("[data-plan-action]");
       if (!btn) return;
       const id = btn.closest("[data-stop]").dataset.stop;
-      const order = [...state.stops],
-        i = order.indexOf(id);
+      const order = [...state.stops], i = order.indexOf(id);
       if (i < 0) return;
       const action = btn.dataset.planAction;
       if (action === "remove") order.splice(i, 1);
@@ -160,65 +219,77 @@ export function createPlanner({
       }
       save(order, state.done);
       open();
-      const remaining =
-        document.querySelector('[data-stop="' + id + '"]') ||
+      const remaining = document.querySelector('[data-stop="' + id + '"]') ||
         document.querySelectorAll("[data-stop]")[Math.min(i, order.length - 1)];
-      (
-        remaining?.querySelector(
-          '[data-plan-action="' + action + '"]:enabled',
-        ) ||
-        remaining?.querySelector("button:enabled") ||
-        document.querySelector(".plan-actions button")
-      )?.focus();
+      (remaining?.querySelector('[data-plan-action="' + action + '"]:enabled') ||
+        remaining?.querySelector("button:enabled") || document.querySelector(".plan-actions button"))?.focus();
     });
-    const start = document.getElementById("plan-start");
-    if (start)
-      start.onclick = () => {
-        if (preview) {
-          if (different) save(stops, []);
-          history.replaceState(null, "", new URL("./#atlas", location.href));
-          navigate("atlas");
-          open();
-          return;
-        }
-        if (!next()) save(stops, []);
-        launch(next());
-      };
-    const share = document.getElementById("plan-share");
-    if (share)
-      share.onclick = async () => {
+    const start = document.querySelector("#plan-start");
+    if (start) start.onclick = () => {
+      if (preview) {
+        if (!samePlan(stops, story)) save(stops, [], story);
         const url = new URL("./", location.href);
-        url.searchParams.set("trip", stops.join(","));
-        const box = document.getElementById("plan-link");
-        box.innerHTML =
-          '<label>Liên kết lịch trình<input type="text" readonly></label>';
-        const input = box.querySelector("input");
-        input.value = url.href;
-        try {
-          await navigator.clipboard.writeText(url.href);
-          toast("Đã sao chép liên kết lịch trình.");
-        } catch {
-          input.focus();
-          input.select();
-        }
-      };
+        if (en) url.searchParams.set("lang", "en");
+        url.hash = "atlas";
+        history.replaceState(null, "", url);
+        navigate("atlas");
+        open();
+        return;
+      }
+      if (!next()) save(stops, []);
+      launch(next());
+    };
+    const share = document.querySelector("#plan-share");
+    if (share) share.onclick = async () => {
+      const url = new URL("./", location.href);
+      url.searchParams.set("trip", stops.join(","));
+      let encoded;
+      try { encoded = encodeStory(storyFor(stops, state.title, state.notes)); } catch {
+        toast(t("Hãy rút ngắn ghi chú trước khi chia sẻ.", "Shorten your notes before sharing."));
+        return;
+      }
+      if (encoded) url.searchParams.set("story", encoded);
+      if (en) url.searchParams.set("lang", "en");
+      const box = document.querySelector("#plan-link");
+      box.innerHTML = '<label>' + t("Liên kết lịch trình", "Itinerary link") + '<input type="text" readonly></label>';
+      const input = box.querySelector("input");
+      input.value = url.href;
+      const sheet = new URL("trail-card.html", location.href);
+      sheet.search = url.search;
+      const print = document.createElement("a");
+      print.href = sheet.href;
+      print.target = "_blank";
+      print.rel = "noopener";
+      print.className = "outline";
+      print.textContent = t("Mở thẻ hành trình để in (QR)", "Open printable trail card (QR)");
+      box.append(print);
+      try {
+        await navigator.clipboard.writeText(url.href);
+        toast(t("Đã sao chép liên kết lịch trình.", "Itinerary link copied."));
+      } catch {
+        input.focus();
+        input.select();
+      }
+    };
   }
-  window.addEventListener("storage", (e) => {
-    if (e.key === key || e.key === null) {
-      read();
-      changed();
-      if (document.querySelector("#dialog[open] #plan-share")) open();
+  window.addEventListener("storage", event => {
+    if (event.key !== key && event.key !== null) return;
+    read();
+    changed();
+    if (document.querySelector('#dialog[open] [data-plan-mode="local"]')) open();
+    else if (document.querySelector('#dialog[open] [data-plan-mode="preview"]')) {
+      const params = new URLSearchParams(location.search);
+      if (params.has("trip")) open(params.get("trip"), params.get("story"));
     }
   });
   return {
-    open,
-    toggle,
-    next,
+    open, toggle, next,
     count: () => state.stops.length,
-    has: (id) => state.stops.includes(id),
+    has: id => state.stops.includes(id),
+    title: () => state.title,
+    noteFor: id => Object.hasOwn(state.notes, id) ? state.notes[id] : "",
     complete(id) {
-      if (state.stops.includes(id) && !state.done.includes(id))
-        save(state.stops, [...state.done, id]);
+      if (state.stops.includes(id) && !state.done.includes(id)) save(state.stops, [...state.done, id]);
       return next();
     },
   };

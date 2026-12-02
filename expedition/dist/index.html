@@ -9,9 +9,13 @@
     <meta name="theme-color" content="#101310" />
     <meta
       name="description"
-      content="Cầm lái qua Vịnh Hạ Long, đèo Sella và những thắng cảnh thế giới trong game du lịch 3D Atlas by Road."
+      content="Khám phá 46 địa danh qua những chuyến lái xe, đi thuyền và bay. Ghim vị trí trong thử thách hằng ngày, viết hành trình và gửi lời mời cho bạn bè."
     />
     <title>Atlas by Road · Khởi hành</title>
+    <meta property="og:title" content="Atlas by Road · Explore the world at the controls">
+    <meta property="og:description" content="Explore 46 real places, play a daily map challenge, or share a voyage you wrote.">
+    <meta property="og:image" content="https://atlas-by-road-expeditions.tang-vu.chatgpt.site/assets/places/ha-long-bay.webp">
+    <meta property="og:image:alt" content="Limestone towers in Hạ Long Bay">
     <link rel="icon" href="assets/mark.svg" />
     <link rel="preload" as="fetch" href="data/places.json" crossorigin="anonymous" />
     <link rel="preload" as="fetch" href="assets/terrain/scenes.json" crossorigin="anonymous" />
@@ -39,6 +43,7 @@
         <button data-nav="passport"><i data-i="passport"></i>Hộ chiếu</button>
       </nav>
       <div class="header-right">
+        <a id="language-link" class="language-link" href="?lang=en" hreflang="en" aria-label="Play in English">EN</a>
         <button
           class="sound icon-btn"
           aria-label="Bật âm thanh"
@@ -60,7 +65,7 @@
         />
         <div class="hero-shade"></div>
         <div class="hero-top">
-          <span class="live-chip"><span></span>ĐIỂM KHỞI HÀNH</span
+          <span class="live-chip">46 ĐỊA DANH · 7 CHÂU LỤC</span
           ><span id="hero-coords" class="coords"></span>
         </div>
         <div class="hero-content">
@@ -75,9 +80,7 @@
           <div class="hero-actions">
             <button id="depart" class="primary">
               <i data-i="play"></i>Bắt đầu hành trình</button
-            ><button data-nav="atlas" class="ghost">
-              <i data-i="map"></i>Mở bản đồ
-            </button>
+            ><a class="ghost challenge-link" href="challenge.html"><i data-i="globe"></i>Thử thách bản đồ</a>
           </div>
         </div>
         <button
@@ -99,6 +102,19 @@
             <i data-i="right"></i>
           </button>
         </div>
+      </section>
+      <section id="voyages" class="voyages section-pad" aria-labelledby="voyages-title">
+        <div class="section-heading"><div><h2 id="voyages-title">Chọn một chuyến thám hiểm</h2>
+          <p>Qua ba điểm dừng, mang về ba câu chuyện và một bưu thiếp của riêng bạn.</p></div>
+          <button class="text-btn" data-nav="atlas">Xem 46 địa danh</button></div>
+        <div id="voyage-grid" class="voyage-grid"></div>
+      </section>
+      <section class="daily section-pad">
+        <div class="daily-emblem"><i data-i="globe"></i></div>
+        <div><h2>Ba nơi bí ẩn hôm nay</h2>
+          <p>Nhìn phong cảnh, ghim vị trí bạn đoán lên bản đồ rồi rủ bạn bè chơi cùng bộ ba do FabX chọn.</p></div>
+        <a class="primary challenge-link" href="challenge.html">Chơi thử thách ngày</a>
+        <button class="outline" id="open-daily">Xem cách chọn tuyến</button>
       </section>
       <section class="fleet section-pad">
         <div class="departure-options">
@@ -154,17 +170,6 @@
             <i data-i="map"></i>Mở lớp thực địa
           </button><a href="./?classroom=sample">Xem sổ lớp minh họa</a></div>
         </div>
-      </section>
-      <section class="daily section-pad">
-        <div class="daily-emblem"><i data-i="circuit"></i></div>
-        <div>
-          <div class="eyebrow">TAPEOUT · X LAYER</div>
-          <h2>Hành trình hôm nay</h2>
-          <p>
-            Mỗi ngày, FabX chọn ba điểm đến. Gửi liên kết có ngày để lớp mở lại và tự đối chiếu cả ba chặng.
-          </p>
-        </div>
-        <button class="outline" id="open-daily">Xem hành trình</button>
       </section>
     </main>
     <main id="atlas" class="workspace" hidden>
@@ -307,6 +312,7 @@
       </div>
       <div id="game-notice" role="status"></div>
       <button id="field-observe" class="dark-btn" hidden disabled></button>
+      <button id="voyage-sighting" class="dark-btn" hidden disabled></button>
       <div class="hud-bottom">
         <div class="instrument">
           <i id="instrument-icon"></i>

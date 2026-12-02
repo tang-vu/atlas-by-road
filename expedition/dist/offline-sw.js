@@ -171,8 +171,11 @@ self.addEventListener("fetch", (event) => {
           [scope, new URL("index.html", scope).href].includes(
             url.origin + url.pathname,
           );
+        const pagePath = url.origin + url.pathname;
+        const offlineDocument = req.mode === "navigate" &&
+          ["challenge.html","trail-card.html"].some(path => new URL(path, scope).href === pagePath);
         const cached = await caches.match(
-          isHome ? new URL("index.html", scope).href : req,
+          isHome ? new URL("index.html", scope).href : offlineDocument ? pagePath : req,
           { cacheName: pack.name },
         );
         if (cached && isHome) {

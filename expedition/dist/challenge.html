@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#121a16">
+  <meta name="description" content="Đoán ba địa danh mỗi ngày từ ảnh thực địa và đánh dấu phỏng đoán trên bản đồ thế giới.">
+  <title>Nhận diện thế giới · Atlas by Road</title>
+  <meta property="og:title" content="Atlas by Road · Where would you put your pin?">
+  <meta property="og:description" content="Three mystery landscapes. Play the same daily course as a friend and compare your guesses.">
+  <meta property="og:image" content="https://atlas-by-road-expeditions.tang-vu.chatgpt.site/assets/fleet/ingame-plane.webp">
+  <meta property="og:image:alt" content="An aircraft from Atlas by Road">
+  <link rel="icon" href="assets/mark.svg">
+  <link rel="preload" as="fetch" href="data/places.json" crossorigin="anonymous">
+  <link rel="preload" as="fetch" href="data/world.json" crossorigin="anonymous">
+  <link rel="modulepreload" href="js/world-challenge.js">
+  <link rel="stylesheet" href="challenge.css">
+</head>
+<body>
+  <header class="mast"><div class="shell bar">
+    <a class="brand" href="./" aria-label="Atlas by Road"><img src="assets/mark.svg" width="28" height="32" alt="">Atlas by Road</a>
+    <nav aria-label="Atlas"><a id="home" href="./" data-t="home">Khởi hành</a><a id="language" href="?lang=en" lang="en">English</a></nav>
+  </div></header>
+  <main class="shell">
+    <header class="heading">
+      <div><p class="date" id="day"></p><h1 data-t="title">Nhận diện thế giới</h1>
+        <p class="intro" data-t="intro">Ba bức ảnh từ ba châu lục. Bạn sẽ đặt ghim ở đâu?</p>
+      </div>
+      <dl id="scoreboard" hidden><div><dt data-t="score">Điểm</dt><dd id="score"></dd></div><div><dt data-t="best">Kỷ lục ngày</dt><dd id="best"></dd></div></dl>
+    </header>
+    <aside id="friend-benchmark" hidden>
+      <strong id="friend-score"></strong><span data-t="friendNote">Mốc điểm do người gửi chia sẻ qua liên kết.</span>
+    </aside>
+    <p id="loading" role="status">Đang mở thử thách…</p>
+    <a id="restart-load" class="action" href="challenge.html" hidden></a>
+    <section id="play" hidden aria-label="Challenge">
+      <figure class="photo-panel">
+        <div class="photo-wrap">
+          <img id="photo" alt="">
+          <span class="round" id="round"></span>
+          <p id="photo-missing" hidden></p>
+        </div>
+        <figcaption>
+          <div id="clue-wrap"><h2 class="small-title" data-t="clue">Gợi ý thực địa</h2><p id="clue"></p></div>
+          <div id="reveal" hidden>
+            <p class="country" id="country"></p><h2 id="landmark"></h2><p id="fact"></p>
+            <div class="inline-links"><a id="visit" class="visit" data-t="visit">Đến địa danh này</a><a id="source" target="_blank" rel="noopener" data-t="source">Tìm hiểu địa danh</a></div>
+          </div>
+          <a id="credit" class="credit" href="credits.html" target="_blank" rel="noopener" data-t="credits">Nguồn ảnh</a>
+        </figcaption>
+      </figure>
+      <section class="map-panel" aria-labelledby="map-title">
+        <div class="map-heading"><h2 id="map-title" data-t="mapTitle">Đặt ghim của bạn</h2>
+          <div class="zoom"><button type="button" id="out" aria-label="Thu nhỏ">−</button><button type="button" id="in" aria-label="Phóng to">+</button></div>
+        </div>
+        <div class="map-stage" id="stage">
+          <div id="map"></div>
+          <span class="zoom-level" id="scale">1×</span>
+        </div>
+        <p id="map-description" class="hint"></p>
+        <details id="manual"><summary data-t="coordinates">Nhập tọa độ</summary>
+          <form id="coord-form">
+            <label><span data-t="latitude">Vĩ độ</span><input id="lat" type="number" step="any" min="-90" max="90" required placeholder="−90 … 90"></label>
+            <label><span data-t="longitude">Kinh độ</span><input id="lon" type="number" step="any" min="-180" max="180" required placeholder="−180 … 180"></label>
+            <button type="submit" data-t="placePin">Đặt ghim</button>
+          </form>
+        </details>
+        <p class="selection" id="selection" role="status"></p>
+        <p id="distance" class="distance" role="status" hidden></p>
+        <button type="button" class="primary" id="confirm" disabled data-t="confirm">Chốt vị trí</button>
+        <button type="button" class="primary" id="next" hidden></button>
+      </section>
+    </section>
+    <section class="summary" id="summary" hidden aria-labelledby="finish-title">
+      <h2 id="finish-title" tabindex="-1" data-t="finish">Đã khám phá đủ ba điểm</h2>
+      <p id="final-score"></p><p id="friend-outcome" hidden></p><ol id="recap"></ol>
+      <div class="inline-links"><button type="button" id="replay" data-t="again">Chơi lại bộ ảnh này</button><a class="action" href="./" id="atlas-home" data-t="travel">Khám phá Atlas</a></div>
+    </section>
+    <section id="tools" hidden>
+      <div class="share"><a class="action" id="invite" data-t="invite" hidden>Thách bạn vượt điểm của tôi</a>
+        <button type="button" id="share" data-t="share">Chia sẻ bộ ảnh theo ngày</button>
+        <p id="share-note" role="status"></p><input type="text" id="share-url" readonly hidden></div>
+      <p id="store-note" class="hint"></p>
+      <details class="proof"><summary data-t="about">Cách tính điểm và chọn địa danh</summary>
+        <p data-t="formula">Khoảng cách được đo theo đường tròn lớn. Mỗi lượt có tối đa 1.000 điểm, giảm theo khoảng cách giữa ghim và địa danh.</p>
+        <p id="provenance"></p>
+        <p><a id="block" target="_blank" rel="noopener"></a> · <a href="data-credits.html" data-t="mapSource">Nguồn bản đồ</a></p>
+        <p id="receipt-line" hidden><a id="receipt" data-t="receipt">Mở lộ trình và tải biên nhận của ngày này</a></p>
+      </details>
+    </section>
+    <noscript>Hãy bật JavaScript để chơi. Enable JavaScript to play.</noscript>
+  </main>
+  <script type="module" src="js/world-challenge.js"></script>
+</body>
+</html>

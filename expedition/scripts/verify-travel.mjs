@@ -12,6 +12,22 @@ const routes = await load("data/roadview.json");
 const index = await load("data/roadview-index.json");
 const pack = await load("data/offline-pack.json");
 const cached = new Set(pack.files);
+const voyages = await load("data/voyages.json");
+const catalog = new Set(places.map(p => p.id));
+assert.equal(new Set(voyages.map(v => v.id)).size, voyages.length);
+assert.ok(voyages.length >= 3);
+for (const voyage of voyages) {
+  assert.ok(voyage.title && voyage.enTitle && voyage.description && voyage.enDescription);
+  assert.equal(voyage.stops.length, 3);
+  assert.equal(new Set(voyage.stops.map(s => s.place)).size, 3);
+  for (const s of voyage.stops) {
+    assert.ok(catalog.has(s.place) && s.enPlace && s.enCountry && s.sourceName);
+    assert.ok(s.note.trim() && s.enNote.trim() && s.note.length <= 200 && s.enNote.length <= 200);
+    assert.equal(new URL(s.source).protocol, "https:");
+  }
+}
+for (const file of ["challenge.html", "trail-card.html", "data/voyages.json", "data/challenge-en.json",
+  "js/voyage-postcard.js", "js/world-challenge.js", "assets/verify-course.mjs"]) assert.ok(cached.has(file),file);
 for (const p of places) {
   const scene = scenes[p.id],
     trace = surveyTrack(scene);

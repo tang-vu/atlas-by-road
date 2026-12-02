@@ -1,0 +1,88 @@
+function language() {
+  const query = new URLSearchParams(location.search).get("lang");
+  if (query === "en" || query === "vi") return query;
+  try { return localStorage.getItem("atlas-display-language-v1") === "en" ? "en" : "vi"; }
+  catch { return "vi"; }
+}
+export const en = language() === "en";
+export const tr = (vi, english) => en ? english : vi;
+const continents = {"Tất cả":"All","Châu Á":"Asia","Châu Âu":"Europe","Châu Phi":"Africa","Bắc Mỹ":"North America",
+  "Nam Mỹ":"South America","Châu Đại Dương":"Oceania","Nam Cực":"Antarctica"};
+export const continentName = c => en ? continents[c] || c : c;
+const labels = {
+  "Khởi hành":"Departures","Bản đồ":"Atlas","Hộ chiếu":"Passport","Nhà lữ hành":"Explorer",
+  "46 ĐỊA DANH · 7 CHÂU LỤC":"46 PLACES · 7 CONTINENTS","Bắt đầu hành trình":"Take the controls",
+  "Thử thách bản đồ":"Daily map challenge","LỘ TRÌNH":"ROUTE","Xem tuyến trên bản đồ":"See the route",
+  "Chọn một chuyến thám hiểm":"Choose an expedition","Qua ba điểm dừng, mang về ba câu chuyện và một bưu thiếp của riêng bạn.":"Three stops, three discoveries and a postcard to keep.",
+  "Xem 46 địa danh":"Browse all 46 places","Ba nơi bí ẩn hôm nay":"Today’s three mystery places",
+  "Nhìn phong cảnh, ghim vị trí bạn đoán lên bản đồ rồi rủ bạn bè chơi cùng bộ ba do FabX chọn.":"Study a landscape, drop a pin and invite a friend to play the same three places picked by FabX.",
+  "Chơi thử thách ngày":"Play today’s challenge","Xem cách chọn tuyến":"See how the route is picked",
+  "Lịch trình của tôi":"My itinerary","Atlas ngoại tuyến":"Offline atlas","Chế độ hành trình":"Travel mode",
+  "Buồng lái 3D":"3D cockpit","Bản đồ vệ tinh 2D":"2D satellite map","Ánh sáng khi khởi hành":"Departure light",
+  "Ánh sáng khởi hành":"Departure light","Ban ngày":"Daylight","Hoàng hôn":"Golden hour","NHÀ XE":"GARAGE",
+  "Chọn phương tiện":"Choose a vehicle","Tất cả điểm đến":"All destinations","THỰC ĐỊA ĐỊA LÝ":"VIETNAMESE CLASSROOM",
+  "Đưa cả lớp đến hiện trường":"Take a class into the field","Chọn một thắng cảnh, giao tay lái cho học sinh và cùng đọc kết quả quan sát.":"Teachers can run a Vietnamese field lesson and review the class’s observations.",
+  "Mở lớp thực địa":"Open teacher desk (VI)","Xem sổ lớp minh họa":"Sample classroom (VI)","Bản đồ thế giới":"World atlas",
+  "Phương tiện":"Vehicle","Tất cả":"All","Ô tô":"Car","Tàu thủy":"Boat","Máy bay":"Plane","Hộ chiếu của bạn":"Your passport",
+  "Tìm địa danh, quốc gia":"Find a place or country","Cách chơi":"Controls","Nguồn ảnh & địa danh":"Photography and places",
+  "Dữ liệu 3D":"Terrain and models","Đóng":"Close","Xem":"View","Cầm lái":"Take the controls","Rời buồng lái":"Leave cockpit",
+  "Chụp bưu thiếp":"Take a postcard","Dừng":"Stop","Trợ lái":"Cruise","Ngắm cảnh":"Look around","Cách điều khiển":"Controls",
+  "Tạm dừng hành trình":"Journey paused","Tiếp tục cầm lái":"Resume","Trở lại lộ trình":"Return to route",
+  "Điểm khởi hành trước":"Previous departure","Điểm khởi hành kế tiếp":"Next departure","Bật âm thanh":"Enable sound",
+  "Tìm hiểu thêm":"Learn more","Ảnh và nguồn địa danh":"Photography and sources","Dữ liệu địa hình":"Terrain data",
+  "Chiều dài lộ trình":"Route length","Chưa có dấu hành trình":"No stamps yet","Dấu đầu tiên của bạn":"Your first passport stamp",
+  "Lái đến cuối một tuyến để đóng dấu địa danh vào hộ chiếu trên thiết bị này.":"Reach the end of a full route to collect its stamp on this device.",
+  "Chọn hành trình":"Choose a journey","Điểm đã đến":"Places visited","Dấu hành trình":"Passport stamps",
+  "Bưu thiếp đã chụp":"Your postcards","Tải bản đồ ngoại tuyến":"Download offline atlas","Hủy tải":"Cancel download","Gỡ gói đã tải":"Remove download",
+  "Lưu bản đồ vệ tinh 2D, ảnh và phiếu thực địa của 46 điểm đến trên thiết bị này. Gói tải khoảng 29 MB.":"Save satellite routes, photos, voyages and the daily challenge for all 46 places on this device. About 30 MB.",
+  "Đang đọc mạch FabX số 24…":"Reading FabX circuit 24…","Hành trình hôm nay":"Today’s itinerary",
+  "Đã đọc trực tiếp trên X Layer":"Read live on X Layer","Đang dùng bản lưu mạch đã xác minh":"Replayed the saved circuit",
+  "Cầm lái chặng đầu":"Drive the first leg","Tải ảnh":"Download image","BƯU THIẾP":"POSTCARD",
+  "ẢNH ĐƯỜNG PHỐ":"STREET PHOTOGRAPHY","Lái qua ảnh thực địa":"Drive through street photos",
+  "Liên kết có ngày và kết quả để đối chiếu":"Dated link and course receipt","Sao chép":"Copy",
+  "Mở lại để kiểm chứng":"Open the reproducible course","Tải dữ liệu kiểm chứng (.json)":"Download course receipt (.json)",
+  "Kiểm chứng hành trình · Verify itinerary":"Verify the itinerary",
+  "HOÀN THÀNH LỊCH TRÌNH":"ITINERARY COMPLETE","HOÀN THÀNH HÀNH TRÌNH NGÀY":"DAILY ROUTE COMPLETE",
+  "ĐÃ NHẬN DẤU HỘ CHIẾU":"PASSPORT STAMP COLLECTED","Quãng đường đã lái":"Distance travelled","Thời gian cầm lái":"Driving time",
+  "Tải biên nhận JSON":"Download JSON receipt","Hủy khởi hành":"Cancel departure","Thử lại":"Try again",
+  "Đi bằng bản đồ vệ tinh 2D":"Use the 2D satellite map","Rời hành trình":"Leave journey",
+};
+function translated(value) {
+  return labels[value.trim().replace(/\s+/g," ")] || null;
+}
+export function localize(root) {
+  if (!en || !root) return;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) {
+    const node = walker.currentNode;
+    if (node.parentElement?.closest("script,style")) continue;
+    const next = translated(node.textContent);
+    if (next) node.textContent = node.textContent.replace(node.textContent.trim(), next);
+  }
+  for (const el of root.querySelectorAll("[aria-label],[title],[placeholder]")) {
+    for (const attr of ["aria-label","title","placeholder"]) {
+      const current = el.getAttribute(attr);
+      const next = current && translated(current);
+      if (next) el.setAttribute(attr, next);
+    }
+  }
+}
+export function languageLink() {
+  document.documentElement.lang = en ? "en" : "vi";
+  const link = document.querySelector("#language-link");
+  const other = en ? "vi" : "en";
+  function update() {
+    const url = new URL(location.href);
+    url.searchParams.set("lang",other);
+    link.href = url.href;
+  }
+  link.textContent = other.toUpperCase();
+  link.hreflang = other;
+  link.setAttribute("aria-label", en ? "Chơi bằng tiếng Việt" : "Play in English");
+  update();
+  link.addEventListener("click", () => {
+    update();
+    try { localStorage.setItem("atlas-display-language-v1",other); } catch { /* The URL keeps the choice. */ }
+  });
+  for (const a of document.querySelectorAll(".challenge-link")) if (en) a.href = "challenge.html?lang=en";
+}

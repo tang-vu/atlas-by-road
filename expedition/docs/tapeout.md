@@ -87,3 +87,13 @@ From the repository root, run `node expedition/scripts/verify-field.mjs` with No
 Live mode requires matching processor registration and ABI-encoded answers from a public RPC. The browser compares each answer to a local replay of the 980-byte netlist. The proof exposes the responding RPC, block hash, processor, calldata and returned bytes. Daily reads send the date-derived vectors. A field-score read sends the two awarded point values and a zero carry input. Both use the same public contract addresses.
 
 Two independent RPC URLs, `rpc.xlayer.tech` and `xlayer.drpc.org`, returned identical registration, circuit metadata and netlist at the snapshot block. Replaying the captured gates for all 131,072 possible input vectors gave the eight-bit sum plus carry for every vector. Both endpoints are queried concurrently with a shared 4.8-second timeout. If neither supplies a matching response, snapshot mode runs the stored gates on the supplied inputs and reports the netlist capture block. The player can still start a daily journey or read a field score. Route completion and collection live on the device.
+
+## Verify a daily challenge course
+
+Download the course JSON from the dated itinerary's verification panel and place it beside the standalone verifier. With Node.js 22 or later, run the command below. The verifier reconstructs the date-derived inputs, replays the adder, selects the three places in catalog order, then checks the registration and the three contract results at the recorded block hash. A score from a player is a separate local result. [Download the verifier](https://atlas-by-road-expeditions.tang-vu.chatgpt.site/assets/verify-course.mjs) · [Download the 2 December sample](https://atlas-by-road-expeditions.tang-vu.chatgpt.site/assets/daily-course-2026-12-02.json)
+
+```sh
+node verify-course.mjs daily-course-2026-12-02.json
+```
+
+The sample was captured at X Layer block 77,452,048. Both public endpoints returned `0xe200`, `0xb500` and `0xd400` for the three calls. A missing archive read returns exit 2. Snapshot receipts identify their original replay mode.

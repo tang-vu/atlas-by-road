@@ -1,165 +1,130 @@
 WEBVTT
 
-00:00:00.160 --> 00:00:01.818
-Eight example reports.
+00:00:00.150 --> 00:00:02.365
+Where on Earth are these sea stacks?
 
-00:00:01.818 --> 00:00:04.030
-Five pairs chose basalt.
+00:00:02.365 --> 00:00:05.214
+I think this is the south coast of
+Australia.
 
-00:00:04.030 --> 00:00:06.241
-Only three recognized limestone.
+00:00:05.324 --> 00:00:08.258
+I'll put a pin near Melbourne and lock
+in my guess.
 
-00:00:06.241 --> 00:00:10.663
-Now the teacher knows which rock to
-revisit.
+00:00:08.590 --> 00:00:10.956
+It's the Twelve Apostles.
 
-00:00:11.020 --> 00:00:16.538
-With a 75 percent target, this example
-needs six correct reports.
+00:00:10.956 --> 00:00:16.278
+My pin was 176 kilometres away, worth
+896 points.
 
-00:00:16.538 --> 00:00:18.043
-It has three.
+00:00:16.388 --> 00:00:18.619
+France and South Africa come next.
 
-00:00:18.183 --> 00:00:21.591
-FabX circuit 81 compares three with six.
+00:00:18.619 --> 00:00:23.081
+A public circuit gives everyone playing
+this date the same three places.
 
-00:00:21.591 --> 00:00:25.487
-The result tells the teacher to revisit
-limestone.
+00:00:23.430 --> 00:00:24.727
+Now take the controls.
 
-00:00:25.627 --> 00:00:30.459
-A second browser checks the same comparison
-from shared class totals.
+00:00:24.727 --> 00:00:29.266
+At Sella Pass in Italy, I can drive a
+Ferrari through the Dolomites and
 
-00:00:30.459 --> 00:00:33.535
-Individual reports stay in the local
-ledger.
+00:00:29.266 --> 00:00:30.563
+switch into the cockpit.
 
-00:00:33.920 --> 00:00:36.906
-Could another classroom reproduce today's
-route?
+00:00:30.910 --> 00:00:33.085
+In Vietnam, the route becomes water.
 
-00:00:36.906 --> 00:00:39.393
-Give it the UTC date.
+00:00:33.085 --> 00:00:37.074
+I can cruise between the limestone
+islands of Hạ Long Bay.
 
-00:00:39.513 --> 00:00:45.279
-On X Layer, FabX processor 323 runs circuit
-24.
+00:00:37.430 --> 00:00:41.854
+At the Grand Canyon, I can fly a Cessna
+above the rim.
 
-00:00:45.279 --> 00:00:48.161
-Three outputs choose three destinations.
+00:00:41.854 --> 00:00:44.803
+There are forty-six destinations across
+all seven continents.
 
-00:00:48.560 --> 00:00:51.986
-Open the dated receipt in a fresh browser.
+00:00:45.150 --> 00:00:48.834
+For a connected journey, I'll follow
+the footsteps of glaciers.
 
-00:00:51.986 --> 00:00:53.699
-All three stops match.
+00:00:48.834 --> 00:00:51.413
+I start at Moraine Lake in Canada.
 
-00:00:53.819 --> 00:00:56.207
-This time the browser is offline.
+00:00:51.523 --> 00:00:52.805
+Cruise follows the route.
 
-00:00:56.207 --> 00:01:00.587
-The labeled replay runs the circuit
-captured at the block shown.
+00:00:52.805 --> 00:00:57.290
+Once I've travelled far enough, I can
+open the lookout and see the mountains
 
-00:01:00.960 --> 00:01:05.842
-For a field lesson, choose a destination
-and create a group link.
+00:00:57.290 --> 00:00:58.572
+reflected in the lake.
 
-00:01:05.842 --> 00:01:08.283
-Each pair opens the same assignment.
+00:00:58.910 --> 00:01:02.387
+In Norway, seawater fills a valley
+carved by ice.
 
-00:01:08.680 --> 00:01:12.038
-One student takes the helm in Hạ Long Bay.
+00:01:02.387 --> 00:01:05.863
+In Argentina, the glacier ends in a
+jagged wall.
 
-00:01:12.038 --> 00:01:15.023
-The pair surveys 70 meters along the route.
+00:01:05.973 --> 00:01:08.805
+My sightings stay in this browser's
+journal.
 
-00:01:15.400 --> 00:01:19.285
-The same assignment runs on a
-two-dimensional satellite map,
+00:01:08.805 --> 00:01:12.042
+After all three, I can download this
+postcard.
 
-00:01:19.285 --> 00:01:21.443
-with keyboard or touch controls.
+00:01:12.390 --> 00:01:15.227
+How can two players get the same
+challenge?
 
-00:01:21.840 --> 00:01:25.186
-At the survey point, inspect the
-photograph.
+00:01:15.227 --> 00:01:19.838
+The December second date generates
+three inputs for FabX circuit 24 on X
 
-00:01:25.186 --> 00:01:28.054
-Which rock makes up these islands?
+00:01:19.838 --> 00:01:20.193
+Layer.
 
-00:01:28.054 --> 00:01:31.878
-The explanation links back to the geography
-source.
+00:01:20.303 --> 00:01:22.332
+Here the first input returns 0xe200.
 
-00:01:32.280 --> 00:01:37.163
-This example earns 60 navigation points and
-40 observation points.
+00:01:22.332 --> 00:01:26.391
+Open the dated receipt in another
+browser and it recomputes the same
 
-00:01:37.163 --> 00:01:39.116
-FabX checks the addition.
+00:01:26.391 --> 00:01:27.068
+three stops.
 
-00:01:39.116 --> 00:01:43.023
-The device records the driving and the
-answer.
+00:01:27.068 --> 00:01:31.465
+The receipt shows whether it used a
+live block or the saved circuit.
 
-00:01:43.380 --> 00:01:46.859
-A student shows the report as a QR code.
+00:01:31.830 --> 00:01:34.694
+The daily challenge and open atlas are
+free.
 
-00:01:46.859 --> 00:01:51.883
-At the teacher desk, scan one screen after
-another to collect the class.
+00:01:34.694 --> 00:01:37.915
+We're exploring optional regional
+voyages for travellers and curator
 
-00:01:52.260 --> 00:01:56.907
-For reports sent as screenshots, select
-several images at once.
+00:01:37.915 --> 00:01:40.063
+packs for museums and local guides.
 
-00:01:56.907 --> 00:01:59.231
-The browser reads them locally.
+00:01:40.173 --> 00:01:41.340
+Pricing is untested.
 
-00:01:59.231 --> 00:02:04.342
-Review duplicates, then save the new
-reports to the class ledger.
+00:01:41.340 --> 00:01:44.452
+For now, there's a fresh challenge
+every day.
 
-00:02:04.760 --> 00:02:08.382
-The free atlas also lets learners drive the
-switchbacks of
-
-00:02:08.382 --> 00:02:10.193
-Sella Pass in the Dolomites.
-
-00:02:10.600 --> 00:02:13.010
-Or fly above the Grand Canyon,
-
-00:02:13.010 --> 00:02:16.224
-then compare the terrain with an
-on-location panorama.
-
-00:02:16.580 --> 00:02:18.843
-Preview a two-lesson geography unit.
-
-00:02:18.843 --> 00:02:24.728
-Compare the limestone towers in Hạ Long Bay
-with Mount Fuji's volcanic slopes.
-
-00:02:24.868 --> 00:02:29.759
-Print the paired worksheet and ask learners
-to explain each landscape using
-
-00:02:29.759 --> 00:02:30.167
-evidence.
-
-00:02:30.560 --> 00:02:35.034
-For a pilot, we'd measure how many pairs
-return a report and whether
-
-00:02:35.034 --> 00:02:37.098
-their teacher assigns a second trip.
-
-00:02:37.218 --> 00:02:39.256
-The open atlas stays free.
-
-00:02:39.256 --> 00:02:44.146
-Optional paid teaching packs are a proposal
-to test with those teachers.
+00:01:44.452 --> 00:01:46.786
+Where would you put your pin?
