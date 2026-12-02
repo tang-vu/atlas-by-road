@@ -4,7 +4,7 @@ import {worldMap} from './maps.js';
 import {getDailyTour, tourReceipt, validTourDate, courseRecord} from './tapeout.js';
 import {receiptUrl as exactReceiptUrl} from './course-receipt-link.js';
 import {decodeHunt, decodeRival, encodeHunt, encodeRival, validPin} from './hunt-codec.js';
-import {pointsFor,watchUtcDay,weekResults} from './challenge-week.js';
+import {importedDailyBest,passportImportKey,pointsFor,watchUtcDay,weekResults} from './challenge-week.js';
 export {pointsFor} from './challenge-week.js';
 import {passportLog} from './passport-log.js';
 import {fullRun,lastFinish,resultTripUrl} from './challenge-finish.js';
@@ -364,6 +364,16 @@ async function play() {
   const currentPin = () => state.guesses[state.step] || draft?.pin;
   const delta = (pin,i) => distanceKm(pin,actual(tour.stops[i]));
   const total = pins => pins.reduce((sum,pin,i) => sum + pointsFor(delta(pin,i)),0);
+  const readCarried=()=>hunt?null:importedDailyBest(storage,tour.date,tour.stops);
+  let carried=readCarried();
+  function personalBest(){
+    return carried&&(!state.best||carried.score>total(state.best))?carried.pins:state.best;
+  }
+  function paintBest(){
+    const best=personalBest();
+    write('best',best?fmt.format(total(best)):'—');
+    updateHistory();
+  }
   let weekVersion=0;
   async function showWeek() {
     const version=++weekVersion;
@@ -425,7 +435,8 @@ async function play() {
   }
   window.addEventListener('storage',event => {
     if(event.key===key||event.key===drafts.key||event.key===null)syncFromDisk();
-    if (event.key === null || event.key.startsWith('atlas.world-challenge.v1.')) showWeek();
+    if(event.key===null||event.key===passportImportKey){carried=readCarried();paintBest();}
+    if (event.key === null || event.key===passportImportKey || event.key.startsWith('atlas.world-challenge.v1.')) showWeek();
     if (event.key===null || event.key===historyStore.key) updateHistory();
     if (!storageOK || !event.key?.startsWith(bestPrefix) || !event.newValue) return;
     let pins;
@@ -434,26 +445,26 @@ async function play() {
     const value = total(pins);
     if (event.key !== bestPrefix + value || (state.best && value <= total(state.best))) return;
     state.best = pins;
-    write('best',fmt.format(value));
-    updateHistory();
+    paintBest();
   });
   const placeUrl = p => './?place=' + encodeURIComponent(p.id) + (english ? '&lang=en' : '');
   function updateHistory() {
-    show('review-history',state.step<3 && !!(historyStore.read() || state.best));
+    show('review-history',state.step<3 && !!(historyStore.read() || personalBest()));
     write('review-history',tr.reviewHistory);
   }
   let reviewRequest=0;
   async function review(source,index,returnTo) {
     const request=++reviewRequest, step=state.step;
     const finished=state.step===3, latest=finished?state.guesses:historyStore.read();
-    if(!fullRun(state.best) && (source==='best' || !fullRun(latest))) {
+    const best=personalBest();
+    if(!fullRun(best) && (source==='best' || !fullRun(latest))) {
       write('history-note',tr.noHistory);show('history-note',true);return false;
     }
     try {
       const {openPinReview}=await import('./challenge-review.js');
       if(request!==reviewRequest || state.step!==step || !returnTo?.isConnected)return false;
       show('history-note',false);
-      return openPinReview({dialog:byId('pin-review'),en:english,stops:tour.stops,names,latest,best:state.best,rival,
+      return openPinReview({dialog:byId('pin-review'),en:english,stops:tour.stops,names,latest,best,rival,
         atlas:sample,finished,source,index,pointsFor,tripUrl:tripHref(),placeUrl,returnTo});
     } catch {
       if(request===reviewRequest) {
@@ -538,8 +549,9 @@ async function play() {
     paintDraft(false);byId('map').querySelector('svg')?.focus();
   };
   window.addEventListener('pagehide',flushView);
-  window.addEventListener('pageshow',event=>{if(event.persisted)syncFromDisk();});
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)flushView();else syncFromDisk();});
+  function resumeTab(){carried=readCarried();syncFromDisk();paintBest();}
+  window.addEventListener('pageshow',event=>{if(event.persisted)resumeTab();});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)flushView();else resumeTab();});
   function results() {
     const score = total(state.guesses);
     write('final-score',fmt.format(score) + ' / ' + fmt.format(3000));
@@ -581,7 +593,7 @@ async function play() {
     show('play',!finished); show('summary',finished); show('receipt-line',finished && !hunt);
     show('invite',finished);
     write('score',fmt.format(total(state.guesses)));
-    write('best',state.best ? fmt.format(total(state.best)) : '—');
+    const best=personalBest();write('best',best?fmt.format(total(best)):'—');
     if (finished) { results(); showWeek(); return; }
     const i = state.step, p = tour.stops[i], info = names(p), revealed = locked();
     const pin = currentPin();

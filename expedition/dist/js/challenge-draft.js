@@ -66,7 +66,7 @@ export function createDraftStore(storage,gameKey) {
 
 // Keep the read/compare/write of a scored turn inside one same-origin critical section.
 export async function withRoundLock(key,commit) {
-  if(globalThis.navigator?.locks)return navigator.locks.request(key,commit);
+  if(globalThis.navigator?.locks)return navigator.locks.request(key,async()=>commit());
   const db=await new Promise((resolve,reject)=>{
     const req=indexedDB.open('atlas-challenge-locks-v1',1);
     req.onupgradeneeded=()=>req.result.createObjectStore('rounds');

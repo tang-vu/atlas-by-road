@@ -141,6 +141,10 @@ export function validTourDate(value) {
   return Number.isFinite(at.getTime()) && at.toISOString().slice(0, 10) === value;
 }
 
+export function snapshotDailyStops(places,date) {
+  return selectStops(places,calendarInputs(date).map(input=>replay(input,adder)));
+}
+
 export function tourReceipt(tour) {
   const outputs = tour.proof.rounds.map(round => round.output.slice(2));
   return ['v1', ...outputs, ...tour.stops.map(place => place.id)].join('.');

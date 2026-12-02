@@ -7,7 +7,7 @@ export function createPassportDesk({places,voyages,en,safe,openPlace,legacy,moda
   const root=document.getElementById('continent-passport');
   const q=id=>document.getElementById(id);
   const read=()=>passportLog.capture(places,voyages,legacy());
-  const fileLimit=1024*1024;
+  const fileLimit=8*1024*1024;
   const groups=[...new Set(places.map(p=>p.continent))];
   let guide=[], selected='', guideLoading=false;
   const kinds={
@@ -61,7 +61,7 @@ export function createPassportDesk({places,voyages,en,safe,openPlace,legacy,moda
       '<details class="journal-details" id="journal-discoveries"'+(discoveryOpen?' open':'')+'><summary>'+kinds.discoveries+' · '+record.discoveries.length+'</summary>'+
       (record.discoveries.length?'<ul id="discovered-list">'+placeList(record.discoveries,false)+'</ul>':'<a href="challenge.html?lang='+(en?'en':'vi')+'">'+t('Nhận diện thế giới','Play the photo challenge')+'</a>')+'</details>'+
       '<details class="journal-details" id="journal-transfer"'+(toolsOpen?' open':'')+'><summary>'+t('Chuyển nhật ký sang thiết bị khác','Transfer your journal to another device')+'</summary>'+
-      '<p>'+t('Tệp JSON chứa dấu, địa danh đã mở, nơi muốn đến, điểm quan sát và hành trình ngày. Để mang theo ảnh gốc, hãy chọn ảnh trong album và xuất ZIP.','The JSON file carries route stamps, photo discoveries, your wishlist, voyage lookouts and daily journeys. To take the original photographs with you, select them in the camera album and export a ZIP.')+
+      '<p>'+t('Tệp JSON mang theo dấu, địa danh đã mở, nơi muốn đến, điểm quan sát và hành trình ngày. Mỗi kỷ lục thử thách ảnh đi kèm ngày chơi và ba ghim đã ghi điểm. Ảnh gốc có thể xuất ZIP từ album.','Your JSON file carries stamps, photo discoveries, your wishlist, lookouts and daily journeys. Each daily photo best includes the course date and the three guesses that earned it. You can export original photos from the album as a ZIP.')+
       '</p><div class="region-actions"><button id="passport-export" class="outline">'+t('Xuất nhật ký JSON','Export journal JSON')+'</button>'+
       '<label class="journal-file">'+t('Mở tệp nhật ký','Open journal file')+'<input type="file" id="passport-file" accept="application/json,.json"></label></div></details>'+
       '<p id="passport-status" role="status"></p>';
@@ -83,6 +83,10 @@ export function createPassportDesk({places,voyages,en,safe,openPlace,legacy,moda
     link.href=url;link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
   }
   function status(text) { if(q('passport-status')) q('passport-status').textContent=text; }
+  function scoreSummary(changes){
+    return t('Ngày mới','New days')+' · '+changes.added+' / '+t('Kỷ lục tăng','Improved bests')+' · '+changes.improved+
+      ' / '+t('Giữ ghim trên máy','Kept on this device')+' · '+changes.kept;
+  }
   root.addEventListener('click',async e=>{
     const b=e.target.closest('button');
     if (!b) return;
@@ -98,7 +102,15 @@ export function createPassportDesk({places,voyages,en,safe,openPlace,legacy,moda
       const durable=passportLog.setWish(data.removeWish,false);render();
       const buttons=root.querySelectorAll('[data-remove-wish]');(buttons[Math.min(index,buttons.length-1)]||q('passport-sheet')).focus();
       status(durable?t('Đã bỏ khỏi nơi muốn đến.','Removed from your wishlist.'):t('Đã bỏ cho lần mở này.','Removed for this visit.'));
-    } else if (b.id==='passport-export') download(new Blob([JSON.stringify(read(),null,2)],{type:'application/json'}),'atlas-passport.json');
+    } else if (b.id==='passport-export'){
+      try{
+        const file=passportLog.exportFile(places,voyages,legacy());
+        const blob=new Blob([JSON.stringify(file)],{type:'application/json'});
+        if(blob.size>fileLimit)throw Error('size');
+        download(blob,'atlas-passport.json');
+        status(t('Số kỷ lục theo ngày trong tệp','Daily bests in your file')+' · '+(file.dailyBests?.length??0));
+      }catch{status(t('Chưa xuất được nhật ký. Kiểm tra bộ nhớ trình duyệt và giới hạn tệp 8 MB.','Could not export the journal. Check browser storage and the 8 MB file limit.'));}
+    }
     else if (b.id==='passport-sheet') {
       b.disabled=true;
       try {
@@ -117,17 +129,40 @@ export function createPassportDesk({places,voyages,en,safe,openPlace,legacy,moda
       if(file.size>fileLimit) throw Error('size');
       const doc=validateRecord(JSON.parse(await file.text()),places,voyages);
       const changes=passportLog.preview(doc,places,voyages,legacy());
+      const rows=doc.dailyBests??[];
+      const journalList='<ul>'+Object.entries(kinds).map(([key,label])=>'<li>'+label+' · +'+changes[key]+'</li>').join('')+'</ul>';
+      const journalCount=Object.keys(kinds).reduce((sum,key)=>sum+changes[key],0);
+      const journalDetails=rows.length?'<details><summary>'+t('Mục nhật ký sẽ cập nhật','Other journal updates')+' · '+journalCount+'</summary>'+journalList+'</details>':journalList;
+      const scores=rows.length?'<p>'+scoreSummary(changes.dailyBests)+'</p><p>'+t('Mỗi ngày giữ bộ ba ghim có tổng điểm cao hơn. Nếu hòa điểm, giữ ghim đã có trên máy.','Each day keeps the higher-scoring set of three pins. Ties keep the pins already on this device.')+'</p>':
+        '<p>'+t('Tệp này không kèm kỷ lục thử thách ảnh.','This file contains no daily photo challenge bests.')+'</p>';
       modal('<div class="modal-content" id="passport-import-preview"><h2>'+t('Xem trước nhật ký','Preview journal')+'</h2><p>'+
-        t('Các mục mới hoặc có ngày ghi nhận mới hơn sẽ được gộp vào hộ chiếu trên thiết bị này.','New entries and newer stamp records will be merged into this device’s passport.')+
-        '</p><ul>'+Object.entries(kinds).map(([key,label])=>'<li>'+label+' · +'+changes[key]+'</li>').join('')+'</ul><div class="region-actions">'+
+        t('Xem các thay đổi trước khi lưu vào thiết bị này.','Review the changes before saving them on this device.')+
+        '</p>'+journalDetails+'<h3>'+t('Kỷ lục thử thách ảnh','Daily photo challenge bests')+'</h3>'+scores+'<div class="region-actions">'+
         '<button id="passport-apply" class="primary">'+t('Gộp nhật ký','Merge journal')+'</button><button id="passport-cancel" class="outline">'+t('Hủy','Cancel')+'</button></div><p id="import-status" role="status"></p></div>');
       q('passport-cancel').onclick=closeModal;
       q('passport-apply').onclick=async e=>{
         const button=e.currentTarget;button.disabled=true;
-        try {await passportLog.transfer(doc,places,voyages);closeModal();refresh();status(t('Đã gộp nhật ký.','Journal merged.'));}
+        try {
+          const applied=await passportLog.transfer(doc,places,voyages);
+          closeModal();refresh();status(t('Đã gộp nhật ký.','Journal merged.')+(rows.length?' '+scoreSummary(applied):''));
+          if(rows.length&&q('passport-status')){
+            const link=document.createElement('a'),month=rows.map(r=>r.day).sort().at(-1).slice(0,7);
+            link.href='daily-history.html?lang='+(en?'en':'vi')+'&month='+month+'#records';
+            link.textContent=t('Xem kỷ lục trong lịch','Review your scores in the calendar');
+            q('passport-status').append(' ',link);
+            link.focus();
+          }else if(q('passport-status')){
+            q('passport-status').tabIndex=-1;q('passport-status').focus();
+          }
+        }
         catch {q('import-status').textContent=t('Chưa lưu được nhật ký. Kiểm tra bộ nhớ thiết bị rồi thử lại.','The journal could not be saved. Check device storage and try again.');button.disabled=false;}
       };
-    } catch {status(t('Tệp nhật ký không hợp lệ hoặc quá lớn (tối đa 1 MB).','Invalid journal file or file over the 1 MB limit.'));toast(t('Chưa nhập nhật ký.','Journal was not imported.'));}
+    } catch(error){
+      const message=error?.message==='dailyBests'?
+        t('Kỷ lục trong tệp không khớp với ngày chơi và ba ghim. Hãy xuất lại Hộ chiếu trên thiết bị gửi.','A daily score could not be verified for its course and three pins. Export the passport again on the sending device.'):
+        t('Tệp nhật ký không hợp lệ hoặc vượt 8 MB. Hãy dùng tệp xuất trực tiếp từ Hộ chiếu.','Invalid journal or file over 8 MB. Use a file exported from the passport.');
+      status(message);toast(t('Chưa nhập nhật ký.','Journal was not imported.'));
+    }
   });
   return {render(record){render(record);loadGuide();}};
 }

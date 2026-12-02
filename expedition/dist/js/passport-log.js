@@ -1,9 +1,10 @@
 import {validPin,decodeHunt,decodeRival} from './hunt-codec.js';
 import {validTourDate} from './tapeout.js';
-import {draftPrefix,validDraft} from './challenge-draft.js';
+import {draftPrefix,validDraft,withRoundLock} from './challenge-draft.js';
+import {dailyBestRecords,passportImportKey,validateDailyBests} from './challenge-week.js';
 
 const prefix = 'atlas.passport.v1/';
-const importKey = prefix + 'import';
+const importKey = passportImportKey;
 const format = 'atlas-by-road/passport';
 const blank = () => ({format,version:1,discoveries:[],wishlist:[],stamps:[],lookouts:[],dailyTours:[]});
 const words = list => [...new Set(list)].sort();
@@ -23,10 +24,10 @@ export function combineRecords(a,b) {
   return {format,version:1,discoveries:words([...a.discoveries,...b.discoveries]),wishlist:words([...a.wishlist,...b.wishlist]),
     stamps:newest(a.stamps,b.stamps),lookouts:newest(a.lookouts,b.lookouts),dailyTours:words([...a.dailyTours,...b.dailyTours])};
 }
-export function validateRecord(value,places,voyages) {
+function validateJournal(value,places,voyages) {
   const ids = new Set(places.map(p=>p.id));
   const stops = new Set(voyages.flatMap(v=>v.stops.map(s=>v.id+'/'+s.place)));
-  if (!value || value.format !== format || value.version !== 1) throw Error('format');
+  if (!value || value.format !== format || (value.version!==1&&(value.version!==2||!Array.isArray(value.dailyBests)))) throw Error('format');
   const list = (key,limit,test) => {
     const rows = value[key];
     if (!Array.isArray(rows) || rows.length > limit || !rows.every(test)) throw Error('records');
@@ -38,6 +39,23 @@ export function validateRecord(value,places,voyages) {
     lookouts:list('lookouts',stops.size,s=>s && stops.has(s.voyage+'/'+s.id) && dateOK(s.date)).map(({voyage,id,date})=>({voyage,id,date})),
     dailyTours:list('dailyTours',20000,day=>typeof day === 'string' && validTourDate(day)),
   });
+}
+export function validateRecord(value,places,voyages) {
+  const journal=validateJournal(value,places,voyages);
+  if(Object.hasOwn(value,'dailyBests'))journal.dailyBests=validateDailyBests(value.dailyBests,places);
+  return journal;
+}
+
+function scorePlan(existing,rows) {
+  const changes={added:0,improved:0,kept:0},accepted=[];
+  for(const row of rows){
+    const prior=existing.get(row.day);
+    if(!prior||row.score>prior.score){
+      changes[prior?'improved':'added']++;
+      accepted.push(row);
+    }else changes.kept++;
+  }
+  return {changes,accepted};
 }
 export function recordChanges(before,after) {
   const changed = (a,b) => {
@@ -121,7 +139,7 @@ export function createPassportLog(storage) {
   function capture(places,voyages,legacy={}, archive = archived()) {
     const local = blank(), ids = new Set(places.map(p=>p.id));
     let imported = blank();
-    try { if (archive) imported = validateRecord(archive,places,voyages); } catch { /* Ignore an unreadable local import. */ }
+    try { if (archive) imported = validateJournal(archive,places,voyages); } catch { /* Ignore an unreadable local import. */ }
     const previous = read('atlas-road-v1');
     for (const profile of [previous,legacy]) {
       if (!profile || typeof profile !== 'object') continue;
@@ -162,23 +180,42 @@ export function createPassportLog(storage) {
     result.wishlist = words(wantedNow);
     return result;
   }
+  function exportFile(places,voyages,legacy){
+    const journal=capture(places,voyages,legacy);
+    const dailyBests=[...dailyBestRecords(places,storage).values()].sort((a,b)=>a.day.localeCompare(b.day));
+    return dailyBests.length?{...journal,version:2,dailyBests}:journal;
+  }
+  function planScores(file,places){
+    const rows=file.dailyBests??[];
+    return scorePlan(rows.length?dailyBestRecords(places,storage,rows.map(row=>row.day)):new Map(),rows);
+  }
   async function transfer(value,places,voyages) {
     const file=validateRecord(value,places,voyages);
+    let applied;
     const save = () => {
       const raw=get(importKey);
       const old=raw===null ? blank() : validateRecord(JSON.parse(raw),places,voyages);
       const merged=combineRecords(old,file);
       if (!storage) throw Error('storage');
+      const plan=planScores(file,places);
+      const byDay=new Map((old.dailyBests??[]).map(row=>[row.day,row]));
+      for(const row of plan.accepted)byDay.set(row.day,row);
+      if(byDay.size)merged.dailyBests=[...byDay.values()].sort((a,b)=>a.day.localeCompare(b.day));
       // A single write keeps the prior passport intact if the device runs out of space.
-      storage.setItem(importKey,JSON.stringify(merged));
+      const next=JSON.stringify(merged);
+      if(next!==raw)storage.setItem(importKey,next);
+      applied=plan.changes;
     };
-    if (globalThis.navigator?.locks) await navigator.locks.request(importKey,save);
+    if (globalThis.navigator?.locks||typeof indexedDB!=='undefined') await withRoundLock(importKey,save);
     else save();
+    return applied;
   }
-  return {capture,discover,wanted,stamp,transfer,unfinished,
+  return {capture,exportFile,discover,wanted,stamp,transfer,unfinished,
     preview(file,places,voyages,legacy) {
       const before=capture(places,voyages,legacy);
-      return recordChanges(before,capture(places,voyages,legacy,combineRecords(before,file)));
+      const changes=recordChanges(before,capture(places,voyages,legacy,combineRecords(before,file)));
+      if(file.dailyBests)changes.dailyBests=planScores(file,places).changes;
+      return changes;
     },
     setWish:(id,on)=>put(prefix+'wish/'+id,on?'1':'0'),
     completeTour:day=>put(prefix+'tour/'+day,'1'),

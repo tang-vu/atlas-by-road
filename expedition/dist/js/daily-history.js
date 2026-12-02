@@ -1,4 +1,4 @@
-import {monthDates,savedDailyBests,utcDay,watchUtcDay} from './challenge-week.js';
+import {monthDates,passportImportKey,savedDailyBests,utcDay,watchUtcDay} from './challenge-week.js';
 
 const params=new URLSearchParams(location.search);
 const en=params.get('lang')==='en',lang=en?'en':'vi',t=(vi,eng)=>en?eng:vi;
@@ -24,11 +24,14 @@ const labels={
   intro:t('Mỗi ngày mở một bộ ba ảnh mới lúc 00:00 UTC. Chọn ngày để chơi, hoặc chọn một kỷ lục để xem lại ba ghim của bạn.',
     'Three new photos open each day at 00:00 UTC. Pick a date to play, or select a score to review the three guesses that earned it.'),
   passport:t('Hộ chiếu','Passport'),language:t('English','Tiếng Việt'),today:t('Chơi thử thách hôm nay','Play today’s challenge'),
+  transfer:t('Chuyển kỷ lục sang thiết bị khác','Transfer scores to another device'),
   prev:t('Tháng trước','Previous month'),next:t('Tháng sau','Next month'),go:t('Mở','Go'),more:t('Xem thêm','Show more'),
   'records-title':t('Kỷ lục đã lưu','Your saved daily bests'),'pick-label':t('Đến tháng','Go to month')
 };
+if(location.hash==='#records')el('records').open=true;
 for(const [id,label] of Object.entries(labels))el(id).textContent=label;
 el('home').href='./?lang='+lang;el('passport').href='./?lang='+lang+'#passport';
+el('transfer').href='./?lang='+lang+'#journal-transfer';
 el('language').lang=en?'vi':'en';
 el('today').href='challenge.html?lang='+lang;
 el('months').setAttribute('aria-label',t('Chọn tháng','Choose a month'));
@@ -129,7 +132,7 @@ el('more').onclick=()=>{
   el('history-list').children[previous]?.querySelector('a')?.focus();
 };
 window.addEventListener('storage',event=>{
-  if(event.key===null||event.key.startsWith('atlas.world-challenge.v1.'))refreshScores();
+  if(event.key===null||event.key===passportImportKey||event.key.startsWith('atlas.world-challenge.v1.'))refreshScores();
 });
 window.addEventListener('pageshow',event=>{if(event.persisted)refreshScores();});
 window.addEventListener('online',()=>{if(readError)refreshScores();});

@@ -3,6 +3,8 @@ import {readFile} from 'node:fs/promises';
 import {createPassportLog,validateRecord,recordChanges,combineRecords} from '../dist/js/passport-log.js';
 import {encodeHunt,encodeRival} from '../dist/js/hunt-codec.js';
 import {createDraftStore,validDraft,validDraftView} from '../dist/js/challenge-draft.js';
+import {getDailyTour} from '../dist/js/tapeout.js';
+import {dailyBestRecords,importedDailyBest,passportImportKey} from '../dist/js/challenge-week.js';
 const data=async name=>JSON.parse(await readFile(new URL('../dist/data/'+name+'.json',import.meta.url),'utf8'));
 const [places,voyages,guide]=await Promise.all(['places','voyages','continent-guide'].map(data));
 assert.equal(guide.length,7);
@@ -86,4 +88,62 @@ assert.deepEqual(log.capture(places,voyages),stable);
 assert.equal(log.setWish('mount-fuji',true),false);
 assert.ok(log.wanted('mount-fuji'));
 assert.equal(recordChanges(empty,original).lookouts,1);
-console.log('Passport verified: seven sourced routes, legacy discoveries, resumable races, durable merge, local removals and quota failure.');
+function device(){
+  const entries=new Map();
+  const disk={get length(){return entries.size;},key:i=>[...entries.keys()][i],getItem:key=>entries.get(key)??null,
+    setItem(key,value){entries.set(key,value);},removeItem(key){entries.delete(key);}};
+  return {entries,disk,log:createPassportLog(disk)};
+}
+const sender=device(),receiver=device();
+const day='2026-11-20',otherDay='2024-02-29';
+const a=await getDailyTour(places,day,{snapshotOnly:true}),b=await getDailyTour(places,otherDay,{snapshotOnly:true});
+function scored(tour,perfect){
+  const course=tour.stops.map(p=>p.id),pins=tour.stops.map(p=>perfect?[p.lat,p.lon]:[-p.lat,p.lon>0?p.lon-180:p.lon+180]);
+  return {day:tour.date,course,pins,score:perfect?3000:0};
+}
+function setBest(which,row){
+  which.disk.setItem('atlas.world-challenge.v1.'+row.day+'.best.'+row.course.join('.')+'.'+row.score,JSON.stringify(row.pins));
+}
+const high=scored(a,true),zero=scored(b,false),low=scored(a,false);
+setBest(sender,high);setBest(sender,zero);
+const sent=sender.log.exportFile(places,voyages);
+assert.equal(sent.version,2);assert.deepEqual(sent.dailyBests,[zero,high]);
+assert.deepEqual(validateRecord(sent,places,voyages).dailyBests,sent.dailyBests);
+assert.equal(receiver.log.exportFile(places,voyages).version,1);
+const activeKey='atlas.world-challenge.v1.'+day;
+receiver.disk.setItem(activeKey,JSON.stringify({course:high.course,step:0,guesses:[],best:null}));
+const draftKey=drafts.key;
+receiver.disk.setItem(draftKey,'untouched draft');
+setBest(receiver,low);
+assert.deepEqual(receiver.log.preview(sent,places,voyages).dailyBests,{added:1,improved:1,kept:0});
+const beforeImport=new Map(receiver.entries);
+const oldSetter=receiver.disk.setItem;
+receiver.disk.setItem=()=>{throw Error('Quota');};
+await assert.rejects(()=>receiver.log.transfer(sent,places,voyages));assert.deepEqual(receiver.entries,beforeImport);
+receiver.disk.setItem=oldSetter;
+for(const badRows of [[{...high,score:2999}],[{...high,course:[...high.course].reverse()}],[{...high,pins:[[0,0]]}],
+  [{...high,pins:[[95,0],...high.pins.slice(1)]}],[high,high],[{...high,day:'2025-02-29'}],[{...high,score:'3000'}]]){
+  await assert.rejects(()=>receiver.log.transfer({...sent,dailyBests:badRows},places,voyages));
+  assert.deepEqual(receiver.entries,beforeImport);
+}
+assert.deepEqual(await receiver.log.transfer(sent,places,voyages),{added:1,improved:1,kept:0});
+assert.deepEqual([...receiver.entries].filter(([key])=>key!==passportImportKey),[...beforeImport]);
+assert.deepEqual(importedDailyBest(receiver.disk,day,a.stops),high);
+assert.deepEqual(receiver.log.exportFile(places,voyages).dailyBests,sent.dailyBests);
+const afterImport=new Map(receiver.entries);
+assert.deepEqual(await receiver.log.transfer(sent,places,voyages),{added:0,improved:0,kept:2});
+assert.deepEqual(receiver.entries,afterImport);
+await receiver.log.transfer({...empty,wishlist:['petra']},places,voyages);
+assert.deepEqual(receiver.log.exportFile(places,voyages).dailyBests,sent.dailyBests);
+// A local finish between preview and confirmation wins ties, including its original coordinates.
+const late=device(), equal={...high,pins:high.pins.map(([lat,lon])=>[lat+.00001,lon])};
+assert.equal(late.log.preview(sent,places,voyages).dailyBests.added,2);
+setBest(late,equal);
+assert.deepEqual(await late.log.transfer(sent,places,voyages),{added:1,improved:0,kept:1});
+assert.deepEqual(dailyBestRecords(places,late.disk).get(day),equal);
+assert.equal(importedDailyBest(late.disk,day,a.stops),null);
+assert.deepEqual(late.log.exportFile(places,voyages).dailyBests,[zero,equal]);
+const lowerFile={...sent,dailyBests:[low]};
+assert.deepEqual(await late.log.transfer(lowerFile,places,voyages),{added:0,improved:0,kept:1});
+assert.deepEqual(dailyBestRecords(places,late.disk).get(day),equal);
+console.log('Passport verified: legacy journals, course-checked pin transfer, zero scores, tie preservation, late local wins, quota rollback, and untouched active games.');

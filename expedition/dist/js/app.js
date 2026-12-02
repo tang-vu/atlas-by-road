@@ -187,10 +187,11 @@ $("#dialog").onclick = (e) => {
 function page(which, scroll = true) {
   const offline = which === "offline";
   const album = which === "album";
+  const transfer = which === "journal-transfer";
   const browseVoyages = which === "voyages";
   const library = which === "library";
   if(library)which="atlas";
-  if (offline || album) which = "passport";
+  if (offline || album || transfer) which = "passport";
   if (!["home", "atlas", "passport"].includes(which)) which = "home";
   currentPage = which;
   for (const id of ["home", "atlas", "passport"])
@@ -225,6 +226,9 @@ function page(which, scroll = true) {
   if (offline) {
     $("#offline-atlas").focus({ preventScroll: true });
     $("#offline-atlas").scrollIntoView({ block: "center" });
+  } else if(transfer && $("#journal-transfer")) {
+    const section=$("#journal-transfer");section.open=true;
+    section.querySelector("summary").focus({preventScroll:true});section.scrollIntoView({block:"start"});
   } else if(album) {
     $("#camera-album").focus({preventScroll:true});$("#camera-album").scrollIntoView({block:"start"});
   } else if (browseVoyages) $("#voyages").scrollIntoView({ block: "start" });
