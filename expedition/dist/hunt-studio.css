@@ -1,6 +1,6 @@
-@font-face { font-family:DM; src:url(assets/fonts/dm.ttf); font-display:swap }
-@font-face { font-family:Barlow; src:url(assets/fonts/barlow.ttf); font-weight:700; font-display:swap }
-@font-face { font-family:Plex; src:url(assets/fonts/plex.ttf); font-display:swap }
+@font-face { font-family:DM; src:url(assets/fonts/dm.woff2) format("woff2"); font-display:swap }
+@font-face { font-family:Barlow; src:url(assets/fonts/barlow.woff2) format("woff2"); font-weight:700; font-display:swap }
+@font-face { font-family:Plex; src:url(assets/fonts/plex.woff2) format("woff2"); font-display:swap }
 :root { color-scheme:dark; --bg:#121913; --panel:#1c251e; --ink:#f2f4e9; --dim:#b5c1b4; --lime:#c7f36c; --edge:#3b493d; --field:#111912; font:100%/1.45 DM,Arial,sans-serif; background:var(--bg); color:var(--ink) }
 * { box-sizing:border-box }
 body,figure,p,h1,h2,ol { margin:0 }

@@ -111,7 +111,7 @@ const files = new Set([
     "tapeout",
     "tapeout-circuit",
   ].map((f) => "js/" + f + ".js"),
-  ...["dm", "barlow", "plex"].map((f) => "assets/fonts/" + f + ".ttf"),
+  ...["dm", "barlow", "plex"].map((f) => "assets/fonts/" + f + ".woff2"),
   ...["boat", "car", "plane"].map((f) => "assets/fleet/ingame-" + f + ".webp"),
   ...Object.values(photos).map((p) => p.cover),
 ]);

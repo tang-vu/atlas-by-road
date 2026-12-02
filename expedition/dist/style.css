@@ -1,17 +1,17 @@
 @font-face {
   font-family: DM;
-  src: url(assets/fonts/dm.ttf);
+  src: url(assets/fonts/dm.woff2) format("woff2");
   font-display: swap;
 }
 @font-face {
   font-family: Barlow;
-  src: url(assets/fonts/barlow.ttf);
+  src: url(assets/fonts/barlow.woff2) format("woff2");
   font-display: swap;
   font-weight: 700;
 }
 @font-face {
   font-family: Plex;
-  src: url(assets/fonts/plex.ttf);
+  src: url(assets/fonts/plex.woff2) format("woff2");
   font-display: swap;
 }
 :root {

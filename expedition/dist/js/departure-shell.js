@@ -1,7 +1,6 @@
 import {en,languageLink,localize} from './explorer-language.js';
-import {offlineAtlas} from './offline.js';
 
-export async function start(){
+export function start(){
   if(en){
     const preload=document.createElement('link');preload.rel='preload';preload.as='fetch';
     preload.crossOrigin='anonymous';preload.href='data/challenge-en.json';document.head.append(preload);
@@ -10,7 +9,19 @@ export async function start(){
   localize(document.body);
   const home=document.getElementById('home'), passport=document.getElementById('passport');
   const offline=document.getElementById('offline-atlas');
-  offlineAtlas(offline);
+  const download=offline.querySelector('[data-download]');
+  async function enableDownload(){
+    download.disabled=true;
+    try{
+      const {offlineAtlas}=await import('./offline.js');
+      download.disabled=false;offlineAtlas(offline);
+    }catch{
+      const status=offline.querySelector('[role=status]');
+      status.textContent=en?'Offline tools could not load. Try again.':'Chưa tải được công cụ ngoại tuyến. Hãy thử lại.';
+      download.textContent=en?'Retry':'Thử lại';download.disabled=false;download.onclick=enableDownload;
+    }
+  }
+  enableDownload();
   // Downloading the atlas is independent of the catalog used by the driving screen.
   let earlyOffline=false;
   function route(){
@@ -23,6 +34,5 @@ export async function start(){
   }
   window.addEventListener('hashchange',route);
   route();
-  await import('./app.js');
-  window.removeEventListener('hashchange',route);
+  return ()=>window.removeEventListener('hashchange',route);
 }

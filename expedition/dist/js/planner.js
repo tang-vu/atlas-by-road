@@ -3,7 +3,6 @@ import { shorterOrder } from "./itinerary-geo.js";
 import { endpointsTitle, kmText, linkedLeg, setLinkedLeg, showTripOverview } from "./itinerary-overview.js";
 import { createItineraryLibrary } from "./itinerary-library.js";
 import { showItineraryShelf } from "./itinerary-shelf-view.js";
-import { showTripTransfer } from "./itinerary-transfer-view.js";
 
 import {titleLimit,noteLimit,storyFor,encodeStory,decodeStory} from './itinerary-story.js';
 export {encodeStory,decodeStory} from './itinerary-story.js';
@@ -86,10 +85,26 @@ export function createPlanner({ places, modal, safe, toast, launch, navigate, ch
     }
     panel.querySelector("#trip-picker-back").onclick=back;
   }
+  async function transfer(event) {
+    const button=event.currentTarget;
+    if(button.getAttribute("aria-busy")==="true")return;
+    const label=button.textContent;
+    button.setAttribute("aria-busy","true");
+    button.textContent=t("Đang mở công cụ chuyển…","Opening transfer tools…");
+    try {
+      const {showTripTransfer}=await import("./itinerary-transfer-view.js");
+      if(button.isConnected && button.closest("dialog[open]"))
+        showTripTransfer({modal,library,catalog,normalize,en,onBack:shelf,onChange(){read();changed();}});
+    } catch {
+      if(button.isConnected && button.closest("dialog[open]"))toast(t("Chưa mở được công cụ chuyển lịch trình.","Could not open itinerary transfer tools."));
+    } finally {
+      button.removeAttribute("aria-busy");button.textContent=label;
+    }
+  }
   function shelf() {
     read();
     showItineraryShelf({modal,en,places,entries:library.entries(),activeId:library.id,
-      onTransfer(){showTripTransfer({modal,library,catalog,normalize,en,onBack:shelf,onChange(){read();changed();}});},
+      onTransfer:transfer,
       onOpen(id){
         if(!library.select(id)){shelf();return;}
         read();changed();open();

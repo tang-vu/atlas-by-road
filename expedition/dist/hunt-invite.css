@@ -1,5 +1,5 @@
-@font-face{font-family:DM;src:url(assets/fonts/dm.ttf);font-display:swap}
-@font-face{font-family:Barlow;src:url(assets/fonts/barlow.ttf);font-weight:700;font-display:swap}
+@font-face{font-family:DM;src:url(assets/fonts/dm.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Barlow;src:url(assets/fonts/barlow.woff2) format("woff2");font-weight:700;font-display:swap}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 :root{color-scheme:dark;color:#edf3e9;background:#131b17;font:100%/1.5 DM,system-ui,sans-serif}

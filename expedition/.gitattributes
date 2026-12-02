@@ -2,6 +2,7 @@
 *.wasm -text
 *.glb -text
 *.ttf -text
+*.woff2 -text
 *.webp -text
 *.png -text
 *.jpg -text

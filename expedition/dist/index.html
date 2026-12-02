@@ -22,6 +22,7 @@
     <link rel="preload" as="image" href="assets/places/ha-long-bay.webp" imagesrcset="assets/place-cards/ha-long-bay.webp 480w, assets/places/ha-long-bay.webp 1920w" imagesizes="100vw" fetchpriority="high" />
     <link rel="modulepreload" href="js/departure-shell.js" />
     <link rel="modulepreload" href="js/explorer-language.js" />
+    <link rel="modulepreload" href="js/planner.js" />
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="itinerary.css" />
     <link rel="stylesheet" href="itinerary-shelf.css" />
@@ -396,7 +397,9 @@
         document.addEventListener("change",hold,true);
         window.addEventListener("hashchange",reset);
         window.addEventListener("pagehide",reset);
-        import("./js/departure-shell.js").then(shell=>shell.start()).then(()=>{
+        const shell=import("./js/departure-shell.js").then(module=>module.start());
+        Promise.all([shell,import("./js/app.js")]).then(([finishShell])=>{
+          finishShell();
           document.removeEventListener("click",hold,true);document.removeEventListener("change",hold,true);
           window.removeEventListener("hashchange",reset);
           window.removeEventListener("pagehide",reset);
