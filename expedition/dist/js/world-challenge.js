@@ -6,9 +6,10 @@ import {worldMap} from './maps.js';
 import {getDailyTour, tourReceipt, validTourDate, courseRecord, courseSource, readCourseSource} from './tapeout.js';
 import {receiptUrl as exactReceiptUrl} from './course-receipt-link.js';
 import {createDrawPanel} from './challenge-draw.js';
-import {decodeHunt, decodeRival, encodeRival, validPin} from './hunt-codec.js';
+import {decodeHunt, decodeRival, encodeHunt, encodeRival, validPin} from './hunt-codec.js';
 import {atlasHunt,atlasPins,isFilmRace,matchUrl,raceKey,scorecardSide,sideName} from './match-result.js';
-import {importedDailyBest,passportImportKey,pointsFor,watchUtcDay,weekResults} from './challenge-week.js';
+import {importedDailyBest,passportImportKey,pointsFor,utcDay,watchUtcDay,weekResults} from './challenge-week.js';
+import {practiceComparison,practiceFromBests,practiceHref,practiceTitle,readPractice} from './photo-practice.js';
 export {pointsFor} from './challenge-week.js';
 import {passportLog} from './passport-log.js';
 import {fullRun,lastFinish,resultTripUrl} from './challenge-finish.js';
@@ -277,7 +278,9 @@ async function play() {
   write('draft-passport',english?'Return to passport':'Về hộ chiếu');
   write('draft-clear',english?'Clear unconfirmed pin':'Bỏ ghim chưa chốt');
   const theDay = params.has('date') ? params.get('date') : new Date().toISOString().slice(0,10);
-  const huntCode = sample ? atlasHunt : params.get('hunt');
+  const practiceRequested=params.getAll('mode').includes('practice');
+  const practiceCode=location.hash.slice(1);
+  let huntCode = sample ? atlasHunt : params.get('hunt'), practice=null;
   let hunt = null, rival = null;
   let target = null;
   document.documentElement.lang = lang;
@@ -288,7 +291,7 @@ async function play() {
   document.querySelector('.brand').href = home;
   const otherLanguage = new URL(location.href);
   otherLanguage.searchParams.set('lang',english ? 'vi' : 'en');
-  if (!params.has('date') && huntCode === null) otherLanguage.searchParams.set('date',theDay);
+  if (!practiceRequested && !params.has('date') && huntCode === null) otherLanguage.searchParams.set('date',theDay);
   byId('language').href = otherLanguage.href;
   byId('language').lang = english ? 'vi':'en';
   write('language',english ? 'Tiếng Việt':'English');
@@ -323,12 +326,28 @@ async function play() {
   try {
     let translations;
     [places, translations] = await Promise.all([readJson('data/places.json'), english ? readJson('data/challenge-en.json') : null]);
+    if(practiceRequested){
+      const solo=params.getAll('mode').length===1 && !['hunt','date','demo','rival','target','against','draw'].some(k=>params.has(k));
+      practice=solo&&readPractice(practiceCode,places);
+      if(!practice){
+        failure(english?'This practice set could not be read. Open your calendar to choose three places again.':
+          'Chưa mở được bộ ảnh chơi lại. Bạn có thể chọn lại ba địa danh từ lịch.',
+          english?'Open the calendar':'Mở lịch thử thách','daily-history.html?lang='+lang);return;
+      }
+      huntCode=encodeHunt({title:'Atlas Replay',stops:practice});
+      tr.customType=english?'Personal photo challenge':'Thử thách ảnh cá nhân';
+      tr.customIntro=english?'Place your pin, then compare its distance with the saved daily guess for each photo.':
+        'Đặt ghim rồi so khoảng cách với ghim của lượt giữ kỷ lục ngày cho từng ảnh.';
+      tr.customProof=english?'These photos come from completed daily records. Their saved distances are the targets for this set.':
+        'Bộ ảnh lấy từ các lượt giữ kỷ lục ngày. Khoảng cách của các ghim trong những lượt đó là mốc để bạn thử lại.';
+    }
     if (huntCode !== null) {
-      hunt = (sample || params.getAll('hunt').length === 1) && !params.has('date') && decodeHunt(huntCode,places);
+      hunt = (practice || sample || params.getAll('hunt').length === 1) && !params.has('date') && decodeHunt(huntCode,places);
       if (!hunt) { failure(tr.badHunt,tr.studio,studioUrl.href); return; }
       tour = {stops:hunt.stops.map(stop => places.find(p => p.id === stop.id))};
-      write('day',tr.customType); write('course-title',hunt.title);
-      document.title = hunt.title + ' · Atlas by Road';
+      const title=practice ? practiceTitle(english) : hunt.title;
+      write('day',tr.customType); write('course-title',title);
+      document.title = title + ' · Atlas by Road';
       write('course-intro',tr.customIntro); document.querySelector('meta[name=description]').content = tr.customIntro;
       document.querySelector('[data-t="best"]').textContent = tr.huntLabel;
       write('share',tr.huntShare);
@@ -392,7 +411,7 @@ async function play() {
     farther:'Ghim trong phim gần hơn.',rivalLegend:'Hình tam giác xanh lam đánh dấu ghim trong phim.',
     compare:(diff,n)=>diff===0?'Bạn bằng điểm với lượt trong phim.':'Bạn '+(diff>0?'cao hơn':'thấp hơn')+' lượt trong phim '+n+' điểm.',
   });
-  const baseKey = 'atlas.world-challenge.v1.' + (hunt ? course : tour.date);
+  const baseKey = 'atlas.world-challenge.v1.' + (practice ? 'practice.'+practiceCode : hunt ? course : tour.date);
   const key = rival ? baseKey + '.race.' + encodeRival(course,rival) : baseKey;
   const bestPrefix = baseKey + '.best.' + ids.join('.') + '.';
   let storage=null, savedRaw=null, storageOK=true;
@@ -662,6 +681,21 @@ async function play() {
   function results() {
     const score = total(state.guesses);
     write('final-score',fmt.format(score) + ' / ' + fmt.format(3000));
+    if (!hunt) {
+      const record={day:tour.date,course:ids,pins:personalBest()??state.guesses};
+      const code=practiceFromBests([record],places,utcDay());
+      show('result-practice',!!code);
+      if(code){
+        byId('result-practice').href=practiceHref(code,lang);
+        write('result-practice',english?'Retry these photos against my daily best':'Đoán lại ba ảnh để so với kỷ lục ngày');
+      }
+    }
+    if(practice){
+      const closer=practice.filter((round,i)=>Math.round(delta(state.guesses[i],i)*1000)<round.meters).length;
+      write('practice-outcome',english?`You placed ${closer} of 3 pins closer than the saved daily guesses.`:
+        `Bạn đặt ${closer}/3 ghim gần địa danh hơn so với ghim trong các lượt giữ kỷ lục ngày.`);
+      show('practice-outcome',true);
+    }
     updateResultLinks();
     show('match-share',!!rival);
     if(rival){
@@ -686,6 +720,7 @@ async function play() {
       img.src = p.image; img.alt = ''; img.width = 70; img.height = 50;
       link.textContent = names(p).name + ' · ' + names(p).country; link.href = placeUrl(p);
       detail.textContent = rival ? tr.own + ' · ' + shortScore(state.guesses[i],i) + ' / ' + tr.other + ' · ' + shortScore(rival[i],i) : shortScore(state.guesses[i],i);
+      if(practice)detail.append(' · '+practiceComparison(practice[i],delta(state.guesses[i],i),english));
       const button=document.createElement('button');button.type='button';button.textContent=tr.reviewPins;
       button.dataset.reviewStop=String(i+1);button.setAttribute('aria-label',tr.reviewPins+' · '+names(p).name);
       button.onclick=()=>review('run',i,button);
@@ -743,6 +778,8 @@ async function play() {
     write('credit',revealed ? tr.credits + ' · ' + p.photo.author + ' · ' + p.photo.license : tr.credits);
     show('confirm',!revealed);show('manual',!revealed);show('fit-result',revealed);
     show('rival-round',revealed && !!rival);
+    show('practice-round',revealed && !!practice);
+    write('practice-round',revealed && practice ? practiceComparison(practice[i],delta(pin,i),english) : '');
     byId('confirm').disabled = !pin;
     write('map-title',revealed ? tr.resultTitle : tr.mapTitle);
     describeMap();
@@ -760,7 +797,7 @@ async function play() {
         const gap = delta(pin,i) - delta(rival[i],i);
         write('rival-round',tr.friendPin + ' · ' + coords(rival[i]) + ' · ' + shortScore(rival[i],i) + '. ' + (Math.abs(gap)<1e-8 ? tr.same : gap<0 ? tr.closer : tr.farther));
       }
-      const resultDescription=rival?'country distance rival-round':'country distance';
+      const resultDescription='country distance'+(rival?' rival-round':practice?' practice-round':'');
       byId('landmark').setAttribute('aria-describedby',resultDescription);
       byId('next').setAttribute('aria-describedby','landmark '+resultDescription);
       map?.draw(pin,actual(p),rival?.[i]);map?.fitResult();

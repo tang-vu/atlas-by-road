@@ -1,4 +1,5 @@
-import {monthDates,passportImportKey,savedDailyBests,utcDay,watchUtcDay} from './challenge-week.js';
+import {dailyBestRecords,monthDates,passportImportKey,utcDay,watchUtcDay} from './challenge-week.js';
+import {practiceFromBests,practiceHref} from './photo-practice.js';
 
 const params=new URLSearchParams(location.search);
 const en=params.get('lang')==='en',lang=en?'en':'vi',t=(vi,eng)=>en?eng:vi;
@@ -7,6 +8,7 @@ const dateText=options=>new Intl.DateTimeFormat(lang,{...options,timeZone:'UTC'}
 const fullDate=dateText({dateStyle:'full'}),monthText=dateText({month:'long',year:'numeric'});
 const number=new Intl.NumberFormat(lang);
 let today=utcDay(),bests=new Map(),limit=10,loading=true,readError=false,readVersion=0;
+let places=[];
 const monthQuery=params.get('month');
 const validMonth=m=>m>='0001-01'&&monthDates(m).length>0;
 const monthUrl=month=>'daily-history.html?'+new URLSearchParams({lang,month});
@@ -26,7 +28,11 @@ const labels={
   passport:t('Hộ chiếu','Passport'),language:t('English','Tiếng Việt'),today:t('Chơi thử thách hôm nay','Play today’s challenge'),
   transfer:t('Chuyển kỷ lục sang thiết bị khác','Transfer scores to another device'),
   prev:t('Tháng trước','Previous month'),next:t('Tháng sau','Next month'),go:t('Mở','Go'),more:t('Xem thêm','Show more'),
-  'records-title':t('Kỷ lục đã lưu','Your saved daily bests'),'pick-label':t('Đến tháng','Go to month')
+  'records-title':t('Kỷ lục đã lưu','Your saved daily bests'),'pick-label':t('Đến tháng','Go to month'),
+  'practice-title':t('Lần này bạn đoán gần hơn chứ?','Can you get closer this time?'),
+  'practice-note':t('Thử lại ba địa danh có ghim xa đáp án nhất trong các lượt giữ kỷ lục ngày. Nếu một nơi xuất hiện nhiều lần, Atlas lấy ghim của ngày gần nhất có kỷ lục.',
+    'Retry the three places you missed by the greatest distance in your daily personal bests. For places that appear more than once, Atlas uses the most recent dated record.'),
+  'practice-play':t('Đoán lại ba địa danh','Retry three places')
 };
 if(location.hash==='#records')el('records').open=true;
 for(const [id,label] of Object.entries(labels))el(id).textContent=label;
@@ -59,7 +65,7 @@ function paintRecords(){
     t('Chưa đọc được kỷ lục trên trình duyệt này.','Saved scores could not be read in this browser.'):
     rows.length?t('Kỷ lục trên trình duyệt này, từ mới đến cũ.','Personal bests in this browser, newest first.'):
       t('Hoàn thành ba lượt của một ngày để lưu kỷ lục đầu tiên.','Finish all three rounds of a daily course to save your first score.');
-  el('history-list').replaceChildren(...rows.slice(0,limit).map(([day,score])=>{
+  el('history-list').replaceChildren(...rows.slice(0,limit).map(([day,{score}])=>{
     const item=document.createElement('li'),link=document.createElement('a'),value=document.createElement('strong');
     link.href=challengeUrl(day,true);link.dataset.day=day;
     link.append(fullDate.format(asDate(day)));value.textContent=number.format(score)+' / '+number.format(3000);
@@ -83,7 +89,7 @@ function paint(){
   }
   let count=0;
   const nodes=days.map((day,index)=>{
-    const available=day<=today,score=available?bests.get(day):undefined,hasScore=score!==undefined;
+    const available=day<=today,score=available?bests.get(day)?.score:undefined,hasScore=score!==undefined;
     const cell=document.createElement(available?'a':'span');cell.className='calendar-day';
     cell.textContent=String(index+1);
     if(!index)cell.style.gridColumnStart=String((asDate(day).getUTCDay()+6)%7+1);
@@ -105,6 +111,10 @@ function paint(){
     t('Có thể chọn một ngày để chơi. Chưa đọc được kỷ lục.','Select a date to play. Saved scores are unavailable.'):
     t('Số ngày có kỷ lục trong tháng','Days with a personal best this month')+' · '+number.format(count);
   paintRecords();
+  const practice=practiceFromBests(bests,places,today);
+  el('practice').hidden=!practice;
+  if(practice)el('practice-play').href=practiceHref(practice,lang);
+  else el('practice-play').removeAttribute('href');
   if(focusedDay&&oldList){
     const replacement=oldList.querySelector('[data-day="'+focusedDay+'"]')??
       (oldList===el('days')?(oldList.querySelector('[aria-current="date"]')??oldList.querySelector('a')):el('records-title'));
@@ -114,9 +124,10 @@ function paint(){
 async function refreshScores(){
   const version=++readVersion;
   try{
-    const result=await savedDailyBests(await loadPlaces(),window.localStorage);
+    const catalog=await loadPlaces();
+    const result=dailyBestRecords(catalog,window.localStorage);
     if(version!==readVersion)return;
-    bests=result;readError=false;
+    bests=result;places=catalog;readError=false;
   }catch{if(version!==readVersion)return;readError=true;bests=new Map();}
   loading=false;paint();
 }

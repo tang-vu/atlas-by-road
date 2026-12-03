@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import {pinDistanceText} from '../dist/js/itinerary-overview.js';
 import {readFile} from 'node:fs/promises';
 import {distanceKm, mergeDailyBest, pointsFor, readFriendTarget, restoreProgress, validPin} from '../dist/js/world-challenge.js';
-import {getDailyTour} from '../dist/js/tapeout.js';
+import {getDailyTour,snapshotDailyStops} from '../dist/js/tapeout.js';
+import {practiceComparison,practiceFromBests,practiceHref,readPractice} from '../dist/js/photo-practice.js';
 import {countryRingPath} from '../dist/js/maps.js';
 import {decodeHunt,decodeRival,encodeHunt,encodeRival,huntPlayUrl} from '../dist/js/hunt-codec.js';
 import {huntSeedUrl,readHuntSeed} from '../dist/js/trip-hunt.js';
@@ -20,6 +21,29 @@ for(const [km,en,label] of [[0,false,'0 m'],[.000123,true,'<1 m'],[.1242,false,'
   assert.equal(pinDistanceText(km,en),label);
 const places = await read('data/places.json');
 const names = await read('data/challenge-en.json');
+{
+  const record=(day,offsets)=>{
+    const stops=snapshotDailyStops(places,day);
+    return {day,course:stops.map(p=>p.id),pins:stops.map((p,i)=>[p.lat+offsets[i],p.lon])};
+  };
+  const older=record('2026-11-30',[3,2,70]), newer=record('2026-12-02',[0,8,11]);
+  const future=record('2026-12-03',[40,30,20]),today=newer.day;
+  const code=practiceFromBests([future,newer,older],places,today), rounds=readPractice(code,places);
+  assert.deepEqual(rounds.map(r=>r.id),['table-mountain','mont-saint-michel','matterhorn']);
+  assert.deepEqual(rounds.map(r=>r.day),[newer.day,newer.day,older.day]);
+  assert.equal(practiceFromBests([older,newer,future],places,today),code);
+  assert.equal(practiceFromBests([future],places,today),null);
+  const link=new URL(practiceHref(code,'vi'),'https://atlas.example/');
+  assert.equal(link.hash,'#'+code);
+  assert.equal(link.search,'?mode=practice&lang=vi');
+  const part=code.split('~')[1];
+  for(const invalid of ['',code+'~',code.replace('p1','p2'),code.replace('2026-12-02','2026-02-31'),
+    'p1~'+[part,part,part].join('~'),code.replace(part,part.replace(/\d+$/,'20015115'))])
+    assert.equal(readPractice(invalid,places),null);
+  assert.match(practiceComparison(rounds[0],0,true),/closer/);
+  assert.match(practiceComparison(rounds[0],rounds[0].meters/1000,false),/cách đều/);
+  assert.match(practiceComparison(rounds[0],20015,true),/farther/);
+}
 {
   const base='https://atlas.example/challenge.html?rival=unrelated#previous';
   const date='2026-12-02';

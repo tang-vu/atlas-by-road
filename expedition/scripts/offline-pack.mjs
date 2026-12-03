@@ -72,6 +72,7 @@ const files = new Set([
     "challenge-photo",
     "challenge-draft",
     "challenge-draw",
+    "photo-practice",
     "challenge-finish",
     "challenge-review",
     "course-receipt",

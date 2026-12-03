@@ -1,4 +1,5 @@
 import {validPin,decodeHunt,decodeRival} from './hunt-codec.js';
+import {practiceHref,practiceTitle,readPractice} from './photo-practice.js';
 import {readCourseSource,validTourDate} from './tapeout.js';
 import {draftPrefix,validDraft,withRoundLock} from './challenge-draft.js';
 import {dailyBestRecords,passportImportKey,scoreGuess,validateDailyBests} from './challenge-week.js';
@@ -120,8 +121,13 @@ export function createPassportLog(storage) {
       const [base,race,extra]=key.slice(stem.length).split('.race.');
       if (extra!==undefined) continue;
       const params=new URLSearchParams({lang:language});
-      let title='',day='',opponent=null,target=null;
-      if(base.startsWith('hunt.')) {
+      let title='',day='',opponent=null,target=null,practiceUrl=null;
+      if(base.startsWith('practice.')){
+        const code=base.slice(9), rounds=readPractice(code,places);
+        if(!rounds||race!==undefined||rounds.some((r,i)=>r.id!==state.course[i]))continue;
+        title=practiceTitle(language==='en');
+        practiceUrl=practiceHref(code,language);
+      } else if(base.startsWith('hunt.')) {
         const code=base.slice(5), hunt=decodeHunt(code,places);
         if(!hunt || hunt.stops.some((s,i)=>s.id!==state.course[i]))continue;
         title=hunt.title;params.set('hunt',code);
@@ -149,7 +155,7 @@ export function createPassportLog(storage) {
           target=savedTarget;opponent='target';params.set('target',String(target));
         }
       }
-      games.push({url:'challenge.html?'+params.toString(),day,title,opponent,target,round:state.step+1,
+      games.push({url:practiceUrl??'challenge.html?'+params.toString(),day,title,opponent,target,round:state.step+1,
         at:hasDraft?draft.at:Number.isSafeInteger(state.lastPlayed)?state.lastPlayed:Date.parse(day)||0,
         draft:hasDraft,locked:state.guesses.length>state.step});
     }
