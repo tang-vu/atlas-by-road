@@ -1,7 +1,8 @@
 // Run with Node 22+ and ImageMagick 7. A normal run reuses existing frames.
 // Pass --refresh to download and rebuild every photograph.
 // Pass --index-only to rebuild the card index from the bundled routes offline.
-import { spawn } from 'node:child_process';
+import { execFile, spawn } from 'node:child_process';
+import { promisify } from 'node:util';
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, writeFile, rename, rm } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
@@ -131,8 +132,12 @@ if (process.argv.includes('--index-only')) {
 }
 
 const index = {};
+const convert=promisify(execFile);
 for (const [id, route] of Object.entries(routes)) {
   const { title, projection, distanceMeters, frames } = route;
-  index[id] = { title, projection, distanceMeters, cover: frames[Math.floor(frames.length * 0.4)].image };
+  const frame=frames[Math.floor(frames.length*0.4)];
+  const cover='assets/roadview/'+id+'/card.webp';
+  await convert('magick',[join(dist,frame.image),'-resize','640x>','-strip','-quality','78',join(dist,cover)],{windowsHide:true});
+  index[id] = { title, projection, distanceMeters, cover };
 }
 await writeFile(join(dist, 'data/roadview-index.json'), JSON.stringify(index) + '\n');

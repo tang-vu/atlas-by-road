@@ -128,6 +128,7 @@ for (const p of places) {
   for (const path of [
     p.image,
     scene.texture,
+    ...(scene.overviewTexture?[scene.overviewTexture]:[]),
     "assets/place-cards/" + p.id + ".webp",
   ]) {
     assert.ok(
@@ -138,8 +139,11 @@ for (const p of places) {
 }
 for (const [id, route] of Object.entries(routes)) {
   const { title, projection, distanceMeters, frames } = route;
-  const cover = frames[Math.floor(frames.length * 0.4)].image;
+  const original = frames[Math.floor(frames.length * 0.4)].image;
+  const cover = 'assets/roadview/'+id+'/card.webp';
   assert.deepEqual(index[id], { title, projection, distanceMeters, cover });
+  assert.ok(cached.has(cover));
+  assert.ok((await stat(new URL(cover,root))).size < (await stat(new URL(original,root))).size);
 }
 console.log(
   "Verified geographic interpolation, metric distances and offline imagery for",

@@ -62,7 +62,11 @@ export function drawRoute(canvas, scene, pos, pixelRatio=1) {
       layer.key = null;
       drawRoute(canvas, scene, layer.position,layer.pixelRatio);
     };
-    image.src = scene.texture;
+    if(scene.overviewTexture)image.onerror=()=>{
+      if(layers.get(canvas)!==layer||!canvas.isConnected)return;
+      image.onerror=null;image.src=scene.texture;
+    };
+    image.src = scene.overviewTexture || scene.texture;
   }
   layer.position = pos;
   layer.pixelRatio = pixelRatio;

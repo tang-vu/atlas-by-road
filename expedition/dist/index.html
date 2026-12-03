@@ -19,7 +19,7 @@
     <link rel="icon" href="assets/mark.svg" />
     <link rel="preload" as="fetch" href="data/places.json" crossorigin="anonymous" />
     <link rel="preload" as="fetch" href="assets/terrain/scenes.json" crossorigin="anonymous" />
-    <link rel="preload" as="image" href="assets/places/ha-long-bay.webp" imagesrcset="assets/place-cards/ha-long-bay.webp 480w, assets/places/ha-long-bay.webp 1920w" imagesizes="100vw" fetchpriority="high" />
+    <link rel="preload" as="image" href="assets/places/ha-long-bay.webp" imagesrcset="assets/place-cards/ha-long-bay.webp 480w, assets/hero/ha-long-bay-800.webp 800w, assets/hero/ha-long-bay-1200.webp 1200w, assets/places/ha-long-bay.webp 1920w" imagesizes="100vw" fetchpriority="high" />
     <link rel="modulepreload" href="js/departure-shell.js" />
     <link rel="modulepreload" href="js/explorer-language.js" />
     <link rel="modulepreload" href="js/planner.js" />
@@ -66,7 +66,7 @@
           id="hero-img"
           class="hero-img"
           src="assets/places/ha-long-bay.webp"
-          srcset="assets/place-cards/ha-long-bay.webp 480w, assets/places/ha-long-bay.webp 1920w"
+          srcset="assets/place-cards/ha-long-bay.webp 480w, assets/hero/ha-long-bay-800.webp 800w, assets/hero/ha-long-bay-1200.webp 1200w, assets/places/ha-long-bay.webp 1920w"
           sizes="100vw" fetchpriority="high"
           alt="Vịnh Hạ Long nhìn từ đảo Ti Tốp"
         />
@@ -270,6 +270,8 @@
         </button>
         <div class="hud-location">
           <strong id="game-title"></strong><span id="game-subtitle"></span>
+          <div id="map-image-control" hidden><span id="map-image-status" role="status"></span>
+            <button type="button" id="map-image-retry" hidden>Tải lại ảnh</button></div>
         </div>
         <div class="hud-tools">
           <button

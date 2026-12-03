@@ -16,6 +16,7 @@ import time
 import certifi
 import numpy as np
 from PIL import Image, ImageFilter
+from build_route_previews import set_overview
 import rasterio
 from rasterio.enums import Resampling
 from rasterio.windows import from_bounds
@@ -414,6 +415,7 @@ def build(place):
                 source["changes"] += " Low mixed shoreline samples constrained to the WorldCover open-water extent."
     dem.tofile(TERRAIN / f"{slug}.i16")
     surface.save(TERRAIN / f"{slug}.jpg", quality=89, optimize=True)
+    set_overview(DIST, entry)
     entry["elevationRange"] = [int(dem.min()), int(dem.max())]
     return entry
 

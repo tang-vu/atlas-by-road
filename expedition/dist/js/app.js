@@ -300,7 +300,8 @@ function showSlide(n) {
   const p = getPlace(slides[slide]),
     s = scenes[p.id];
   const hero=$("#hero-img");
-  hero.srcset="assets/place-cards/"+p.id+".webp 480w, "+p.image+" "+(p.id==="ha-long-bay"?1920:1280)+"w";
+  hero.srcset="assets/place-cards/"+p.id+".webp 480w, assets/hero/"+p.id+"-800.webp 800w, "+
+    (p.id==="ha-long-bay"?"assets/hero/ha-long-bay-1200.webp 1200w, ":"")+p.image+" "+(p.id==="ha-long-bay"?1920:1280)+"w";
   hero.src = p.image;
   $("#hero-img").alt = p.name + " · " + p.country;
   $("#hero-loc").textContent =
@@ -317,7 +318,11 @@ function showSlide(n) {
   $("#route-km").textContent = dist(routeMeters(s));
   $("#slide-index").textContent = "0" + (slide + 1);
   $(".pager-track b").style.width = ((slide + 1) / 3) * 100 + "%";
-  drawRoute($("#preview-map"), s);
+  drawDeparturePreview();
+}
+function drawDeparturePreview() {
+  const canvas=$("#preview-map"), scene=scenes[slides[slide]];
+  if(scene && canvas.clientWidth && canvas.clientHeight)drawRoute(canvas,scene);
 }
 function fleet() {
   const cont = $("#fleet-cards");
@@ -883,7 +888,26 @@ function saveDriveProgress() {
   }
   return tripRun.writer.save(state);
 }
+let imageryStatus;
+function mapImageStatus(value) {
+  if(value===imageryStatus)return;
+  imageryStatus=value;
+  const panel=$("#map-image-control"), retry=$("#map-image-retry");
+  panel.hidden=!value || value==="ready";
+  const messages={
+    loading:tr("Đang tải ảnh…","Loading imagery…"), preview:tr("Đang tải ảnh chi tiết…","Loading detail…"),
+    partial:tr("Ảnh tổng quan","Overview image"), failed:tr("Sơ đồ tuyến","Route outline")
+  };
+  $("#map-image-status").textContent=messages[value]||"";
+  retry.hidden=value!=="partial" && value!=="failed";
+}
+$("#map-image-retry").textContent=tr("Tải lại ảnh","Retry imagery");
+$("#map-image-retry").onclick=()=>{
+  drive?.retryImagery?.();
+  $("#viewport").focus({preventScroll:true});
+};
 function hud(v) {
+  mapImageStatus(v.imagery);
   fieldDesk?.progress(v);
   if (voyages?.active()) voyages.progress(v.surveyMeters);
   $("#speed").textContent = v.speed;
@@ -929,6 +953,7 @@ function openingDrive(isMap, cancel, quickMap) {
 }
 function showDriveMode(p, isMap) {
   mapMode=isMap;
+  mapImageStatus(undefined);
   $("#game").classList.toggle("map-mode",mapMode);
   $("#game-title").textContent=p.name;
   $("#game-subtitle").textContent=p.country+" · "+(mapMode?tr("Bản đồ vệ tinh 2D","Satellite map"):vehicleNames[scenes[p.id].vehicle]);
@@ -1674,6 +1699,7 @@ function openField(action){
   });
   planBadges();
   atlasFilters();
+  new ResizeObserver(drawDeparturePreview).observe($("#preview-map"));
   showSlide(0);
   fleet();
   const updateConnection = () => {

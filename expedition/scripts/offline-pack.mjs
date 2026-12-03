@@ -126,12 +126,14 @@ const files = new Set([
   ].map((f) => "js/" + f + ".js"),
   ...["dm", "barlow", "plex"].map((f) => "assets/fonts/" + f + ".woff2"),
   ...["boat", "car", "plane"].map((f) => "assets/fleet/ingame-" + f + ".webp"),
+  ...["ha-long-bay-800","ha-long-bay-1200","sella-pass-800","grand-canyon-800"].map(f=>"assets/hero/"+f+".webp"),
   ...Object.values(photos).map((p) => p.cover),
 ]);
 for (const p of places) {
   files.add(p.image);
   files.add("assets/place-cards/" + p.id + ".webp");
   files.add(scenes[p.id].texture);
+  if(scenes[p.id].overviewTexture)files.add(scenes[p.id].overviewTexture);
 }
 const hash = createHash("sha256");
 const assets = {};

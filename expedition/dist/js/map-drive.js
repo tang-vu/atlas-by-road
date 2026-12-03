@@ -55,19 +55,19 @@ export async function startMapDrive({
 }) {
   const track = surveyTrack(scene);
   const max = topSpeed[scene.vehicle], gate = gateSpacing[scene.vehicle];
-  const image = new Image();
-  image.src = scene.texture;
-  try {
-    await image.decode();
-  } catch {
-    throw Error("Chưa tải được ảnh địa hình của tuyến.");
-  }
   signal.throwIfAborted();
-
+  let image=null, imagery="loading", loadingImages=false, fullReady=false;
+  const imageController=new AbortController();
+  const decoding=new Set();
+  function stopImages() {
+    imageController.abort();
+    for(const pending of decoding)pending.removeAttribute("src");
+    decoding.clear();
+  }
   const canvas = document.createElement("canvas");
   canvas.setAttribute(
     "aria-label",
-    (en ? "Terrain and current position on the route at " : "Ảnh địa hình và vị trí hiện tại trên tuyến ") + place.name,
+    (en ? "Route map and current position at " : "Bản đồ tuyến và vị trí hiện tại ở ") + place.name,
   );
   const ctx = canvas.getContext("2d");
   if (!ctx) throw Error("Trình duyệt chưa mở được bản đồ 2D.");
@@ -123,13 +123,23 @@ export async function startMapDrive({
     const centreY = overview ? (top + bottom) / 2 : pos.y;
     const originX = width / 2 - scale * centreX,
       originY = height / 2 - scale * centreY;
+    const target = 85 / scale;
+    const base = 10 ** Math.floor(Math.log10(target));
+    const meters = (target / base >= 5 ? 5 : target / base >= 2 ? 2 : 1) * base;
+    const bar = meters * scale;
     ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
     ctx.fillStyle = "#192a24";
     ctx.fillRect(0, 0, width, height);
+    if(!image){
+      ctx.strokeStyle="#34463c";ctx.lineWidth=1;ctx.beginPath();
+      for(let x=originX%bar;x<width;x+=bar){ctx.moveTo(x,0);ctx.lineTo(x,height);}
+      for(let y=originY%bar;y<height;y+=bar){ctx.moveTo(0,y);ctx.lineTo(width,y);}
+      ctx.stroke();
+    }
     ctx.save();
     ctx.translate(originX, originY);
     ctx.scale(scale, scale);
-    ctx.drawImage(image, 0, 0, ...scene.size);
+    if(image)ctx.drawImage(image, 0, 0, ...scene.size);
     ctx.fillStyle = "rgba(12,26,22,.19)";
     ctx.fillRect(0, 0, ...scene.size);
     ctx.lineJoin = ctx.lineCap = "round";
@@ -200,11 +210,7 @@ export async function startMapDrive({
     ctx.fill();
     ctx.restore();
 
-    const target = 85 / scale;
-    const base = 10 ** Math.floor(Math.log10(target));
-    const meters = (target / base >= 5 ? 5 : target / base >= 2 ? 2 : 1) * base;
-    const bar = meters * scale,
-      x = width - bar - 27,
+    const x = width - bar - 27,
       y = height - (width <= 690 ? 190 : 110);
     ctx.fillStyle = "#13211de8";
     ctx.fillRect(x - 8, y - 22, bar + 16, 32);
@@ -224,6 +230,44 @@ export async function startMapDrive({
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
     paint();
+  }
+  function setImagery(value) {
+    if(imagery===value)return;
+    imagery=value;
+    updateHud();
+  }
+  async function loadImages(retry=false) {
+    if(loadingImages || fullReady || imageController.signal.aborted)return;
+    loadingImages=true;
+    setImagery(image?"preview":"loading");
+    async function load(path,full) {
+      const loaded=new Image();
+      decoding.add(loaded);
+      let url;
+      try {
+        // An ordinary image source can reuse the detail map's decoded image.
+        // An explicit retry also revalidates a failed or corrupt response.
+        if(retry){
+          const res=await fetch(path,{signal:imageController.signal,cache:"reload"});
+          if(!res.ok)return;
+          const blob=await res.blob();
+          if(imageController.signal.aborted || fullReady)return;
+          url=URL.createObjectURL(blob);
+        }
+        loaded.src=url||path;
+        await loaded.decode();
+        if(imageController.signal.aborted || fullReady)return;
+        image=loaded;
+        fullReady=full;
+        paint();
+        setImagery(full?"ready":"preview");
+      } catch { /* The surveyed route remains playable without its photograph. */ }
+      finally { decoding.delete(loaded);if(url)URL.revokeObjectURL(url); }
+    }
+    const preview=scene.overviewTexture && !image ? load(scene.overviewTexture,false) : null;
+    await Promise.all([preview,load(scene.texture,true)]);
+    loadingImages=false;
+    if(!imageController.signal.aborted && !fullReady)setImagery(image?"partial":"failed");
   }
   const observer = new ResizeObserver(resize);
   observer.observe(container);
@@ -278,7 +322,7 @@ export async function startMapDrive({
       gate: nextRouteGate(distance,track.total,gate),
       gates: finalGate,
       mode: scene.vehicle,
-      map: true,
+      map: true, imagery,
     });
   }
   function tick(now) {
@@ -328,7 +372,10 @@ export async function startMapDrive({
   }
   updateHud();
   pause(false);
+  signal.addEventListener("abort",stopImages,{once:true});
+  loadImages();
   return {
+    retryImagery(){return loadImages(true);},
     survey() { return {frontier:frontier/track.total, meters:surveyed, manual}; },
     checkpoint() {
       return {engine:'map',fraction:distance/track.total,travelled,elapsed,overview,
@@ -366,7 +413,7 @@ export async function startMapDrive({
       c.font = "bold 18px DM, sans-serif";
       c.fillStyle = "#e2f5ce";
       c.fillText(
-        place.name + " · " + place.country,
+        place.name + " · " + (image ? place.country : en ? "Route map" : "Sơ đồ tuyến"),
         16,
         card.height - 21,
         card.width - 32,
@@ -374,6 +421,9 @@ export async function startMapDrive({
       return card.toDataURL("image/jpeg", 0.79);
     },
     dispose() {
+      stopImages();
+      signal.removeEventListener("abort",stopImages);
+      image=null;
       cancelAnimationFrame(frame);
       observer.disconnect();
       audio.stop();

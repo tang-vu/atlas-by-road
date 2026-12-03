@@ -13,8 +13,20 @@ from PIL import Image, ImageOps
 DIST = Path(__file__).resolve().parents[1] / "dist"
 CARD_SIZE = (480, 320)
 
+def build_hero_sizes():
+    output = DIST / "assets/hero"
+    output.mkdir(exist_ok=True)
+    for slug in ["ha-long-bay", "sella-pass", "grand-canyon"]:
+        widths = [800, 1200] if slug == "ha-long-bay" else [800]
+        with Image.open(DIST / f"assets/places/{slug}.webp") as photo:
+            for width in widths:
+                height = round(width * photo.height / photo.width)
+                resized = photo.resize((width, height), Image.Resampling.LANCZOS)
+                resized.save(output / f"{slug}-{width}.webp", "WEBP", quality=80, method=6)
+
 
 def main():
+    build_hero_sizes()
     places = json.loads((DIST / "data/places.json").read_text(encoding="utf-8"))
     output = DIST / "assets/place-cards"
     output.mkdir(exist_ok=True)
