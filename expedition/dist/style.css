@@ -716,7 +716,7 @@ footer button:hover {
   width: 100%;
   height: clamp(185px, 32vh, 370px);
 }
-#world-map .country {
+.catalog-country,.catalog-geography {
   fill: #4a604e;
   stroke: #223327;
   stroke-width: 0.6;
@@ -730,6 +730,31 @@ footer button:hover {
   vector-effect:non-scaling-stroke;
 }
 #atlas-map-extent { display:block;margin:4px 0 0 auto;min-height:36px }
+#atlas-origin { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; padding:0 0 14px }
+#atlas-origin h2 { font-size:clamp(1.35rem,3vw,2rem); margin:0 0 4px }
+#atlas-origin p { margin:0; color:var(--muted); font-size:1rem }
+#world-map .origin-point { fill:#ffc47f;stroke:#20261d }
+#world-map .origin-ring { fill:none;stroke:#ffc47f;stroke-width:2;vector-effect:non-scaling-stroke;pointer-events:none }
+.nearby-arcs { fill:none; stroke:#d5e5bf; stroke-width:1.5; stroke-dasharray:4 4; vector-effect:non-scaling-stroke;pointer-events:none }
+#world-map .nearby-rank { cursor:pointer }
+#world-map .nearby-rank circle { fill:#d7ff93;stroke:#182d21;stroke-width:1.5 }
+#world-map .nearby-rank text { fill:#182d21;text-anchor:middle;font:700 12px DM,sans-serif }
+#world-map .nearby-rank path { fill:none;stroke:#d7ff93;stroke-width:1.5 }
+#world-map:has(.point:focus-visible) .nearby-rank { pointer-events:none;opacity:.45 }
+#nearby-key { display:flex; flex-wrap:wrap; gap:4px 12px; list-style:none; padding:0; margin:4px 0 12px }
+#nearby-key button { color:var(--lime); font-size:.95rem; text-align:left; min-height:40px; padding:4px }
+.place-card .from-origin { color:#dcffaf;font-weight:650 }
+#atlas-grid:has(.from-origin) .place-card { min-height:150px }
+.nearby-link { display:inline-flex; align-items:center; min-height:44px; overflow-wrap:anywhere }
+.onward { margin-top:18px; padding-top:12px; border-top:1px solid var(--edge) }
+.onward h3,.onward p { margin:0 0 6px }
+.onward ol { margin:10px 0 0; padding:0;list-style:none }
+.onward li+li { border-top:1px solid var(--edge) }
+.onward li a { display:flex; gap:12px; align-items:center; padding:8px 2px; color:inherit; text-decoration:none }
+.onward li a:hover strong,.onward li a:focus-visible strong { color:var(--lime);text-decoration:underline }
+.onward li img { width:62px;height:48px;object-fit:cover;border-radius:5px }
+.onward li strong,.onward li small { display:block }
+.onward li small { color:var(--muted);font-size:.9rem }
 #world-map .point:hover,
 #world-map .point:focus {
   fill: white;

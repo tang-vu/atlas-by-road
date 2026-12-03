@@ -27,7 +27,7 @@ function countries() {
   return basemap;
 }
 
-function badgePositions(pins, width, height, radius) {
+export function badgePositions(pins, width, height, radius) {
   const positions = [];
   for (const [x, y] of pins) {
     let best, bestScore = -Infinity;

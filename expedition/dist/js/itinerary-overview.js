@@ -11,10 +11,14 @@ export function pinDistanceText(km,en) {
   return new Intl.NumberFormat(en?"en":"vi-VN").format(metres)+" m";
 }
 
+export function compassDirection(bearing,en) {
+  if(bearing===null)return "";
+  const names=en?["N","NE","E","SE","S","SW","W","NW"]:["Bắc","Đông Bắc","Đông","Đông Nam","Nam","Tây Nam","Tây","Tây Bắc"];
+  return names[Math.round(bearing/45)%8];
+}
 export function legText(leg,en,length=kmText(leg.km,en)) {
   if(leg.bearing===null)return length;
-  const names=en?["N","NE","E","SE","S","SW","W","NW"]:["Bắc","Đông Bắc","Đông","Đông Nam","Nam","Tây Nam","Tây","Tây Bắc"];
-  const compass=names[Math.round(leg.bearing/45)%8];
+  const compass=compassDirection(leg.bearing,en);
   const degrees=Math.round(leg.bearing)%360;
   return length+" · "+(en?"initial bearing ":"hướng ban đầu ")+degrees+"° ("+compass+")";
 }

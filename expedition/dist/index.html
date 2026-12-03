@@ -183,8 +183,13 @@
             aria-label="Tìm địa danh, quốc gia"
         /></label>
       </div>
+      <section id="atlas-origin" aria-labelledby="origin-title" hidden>
+        <div><h2 id="origin-title" tabindex="-1"></h2><p id="origin-help"></p></div>
+        <button class="text-btn" id="clear-origin" type="button">Bỏ điểm xuất phát</button>
+      </section>
       <div id="world-map" aria-label="Bản đồ chọn điểm đến"></div>
       <button class="text-btn" id="atlas-map-extent" type="button" aria-controls="world-map" hidden>Xem toàn thế giới</button>
+      <ol id="nearby-key" aria-label="Các điểm gần nhất" hidden></ol>
       <div id="atlas-filters" class="filters"></div>
       <div class="atlas-tools">
         <label class="light-bar"

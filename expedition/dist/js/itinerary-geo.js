@@ -18,10 +18,12 @@ function bearing(from,to) {
   return Math.hypot(x,y)<1e-12 ? null : (Math.atan2(y,x)/radians+360)%360;
 }
 
+export function routeLeg(from,to) {
+  return {from,to,km:distanceKm(pin(from),pin(to)),bearing:bearing(from,to)};
+}
+
 export function routeSummary(places) {
-  const legs = places.slice(1).map((to,i) => ({
-    from:places[i], to, km:distanceKm(pin(places[i]),pin(to)), bearing:bearing(places[i],to)
-  }));
+  const legs = places.slice(1).map((to,i) => routeLeg(places[i],to));
   const longest = legs.reduce((index,leg,i) => index<0 || leg.km>legs[index].km ? i : index,-1);
   return {legs,longest,km:legs.reduce((sum,leg)=>sum+leg.km,0)};
 }

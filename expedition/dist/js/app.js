@@ -6,7 +6,8 @@ import { receiptUrl } from "./course-receipt-link.js";
 import { wireCopy } from "./copy-link.js";
 import { createPlanner } from "./planner.js";
 import { en, tr, localize, continentName, syncLanguageLink } from "./explorer-language.js";
-import {atlasResultsUrl,indexDestinations,readAtlasFilters,regionKeys,searchDestinations} from "./destination-search.js";
+import {atlasResultsUrl,indexDestinations,nearbyDestinations,readAtlasFilters,regionKeys,searchDestinations} from "./destination-search.js";
+import {compassDirection,kmText,legText} from "./itinerary-overview.js";
 import { passportLog } from "./passport-log.js";
 import {quarterPercent,waypointPrefix,readRide,rideHref} from "./route-waypoints.js";
 import {passportImportKey} from "./challenge-week.js";
@@ -56,6 +57,7 @@ let places = [],
   photoRoutes = {},
   slide = 0,
   atlasRegion = "",
+  atlasOrigin = null,
   destinationIndex = [],
   catalogMap,
   worldReady = false,
@@ -221,7 +223,7 @@ function page(which, scroll = true) {
         .then(map => {
           catalogMap=map;
           $("#world-map").hidden = false;
-          map.setResults(foundIds);
+          map.setResults(foundIds,atlasOrigin?.id);
         })
         .catch(() => {
           worldReady = false;
@@ -264,6 +266,7 @@ function openURL(scroll = true) {
   if (location.hash==="#atlas") {
     const filters=readAtlasFilters(new URL(location.href));
     atlasRegion=filters.region;
+    atlasOrigin=getPlace(filters.near)??null;
     $("#place-search").value=filters.text;
     $("#atlas-vehicle").value=filters.vehicle;
   }
@@ -447,6 +450,7 @@ function detail(p, routeQuery=null, routeEngine=null) {
   itinerary.textContent = tr("Mở lịch trình của tôi","Open my itinerary");
   itinerary.onclick = () => planner.open();
   group.after(itinerary);
+  itinerary.after(nearbyLink(p));
 }
 function paintWish(button) {
   const wanted=passportLog.wanted(button.dataset.wishPlace);
@@ -503,7 +507,7 @@ document.addEventListener("change", (event) => {
   });
   persist("light");
 });
-function tile(p) {
+function tile(p,leg=null) {
   return (
     '<button class="place-card" data-place="' +
     p.id +
@@ -517,7 +521,8 @@ function tile(p) {
     safe(p.country) +
     " · " +
     modes[scenes[p.id].vehicle] +
-    "</small></span></span></button>"
+    "</small>"+(leg?'<small class="from-origin" title="'+safe(legText(leg,en))+'">'+safe(nearbyDistance(leg))+"</small>":"")+
+    "</span></span></button>"
   );
 }
 function placeClicks(el) {
@@ -741,24 +746,43 @@ function atlasFilters() {
   $("#world-map").setAttribute("aria-label",tr("Bản đồ chọn điểm đến","Destination map"));
 }
 function atlasFiltersState() {
-  return {text:$("#place-search").value,region:atlasRegion,vehicle:$("#atlas-vehicle").value};
+  return {text:$("#place-search").value,region:atlasRegion,vehicle:$("#atlas-vehicle").value,near:atlasOrigin?.id};
 }
 let foundIds = new Set();
 function renderAtlas() {
   const {text,region,vehicle}=atlasFiltersState();
-  const found=searchDestinations(destinationIndex,text,region,vehicle);
+  const matches=searchDestinations(destinationIndex,text,region,vehicle);
+  const legs=atlasOrigin?nearbyDestinations(atlasOrigin,matches):null;
+  const found=legs?legs.map(leg=>leg.to):matches;
+  $("#atlas-origin").hidden=!atlasOrigin;
+  if(atlasOrigin){
+    $("#origin-title").textContent=tr("Khám phá từ ","Explore from ")+atlasOrigin.name;
+    $("#origin-help").textContent=tr("Các điểm đến được xếp theo khoảng cách đường chim bay. Vòng tròn kép đánh dấu điểm xuất phát.",
+      "Destinations are ordered by great-circle distance. The double ring marks your starting point.");
+    $("#clear-origin").textContent=tr("Bỏ điểm xuất phát","Clear starting point");
+  }
+  const key=$("#nearby-key");
+  key.hidden=!legs?.length;key.replaceChildren();
+  if(legs?.length){
+    key.setAttribute("aria-label",tr("Các điểm gần nhất","Closest destinations"));
+    legs.slice(0,3).forEach(({to,km},i)=>{
+      const item=document.createElement("li"),button=document.createElement("button");
+      button.type="button";button.textContent=(i+1)+". "+to.name+" · "+kmText(km,en);
+      button.onclick=()=>detail(to);item.append(button);key.append(item);
+    });
+  }
   $("#atlas-count").textContent=en ? found.length+(found.length===1?" destination":" destinations") : found.length+" điểm đến";
-  $("#atlas-grid").innerHTML=found.length ? found.map(tile).join("") :
+  $("#atlas-grid").innerHTML=found.length ? found.map((p,i)=>tile(p,legs?.[i])).join("") :
     '<div class="empty-state"><p>'+tr("Chưa có điểm đến phù hợp. Hãy đổi từ khóa hoặc xóa bộ lọc.",
       "No matching destinations. Try another search or clear the filters.")+"</p></div>";
   foundIds=new Set(found.map(p=>p.id));
-  catalogMap?.setResults(foundIds);
+  catalogMap?.setResults(foundIds,atlasOrigin?.id);
   for (const button of all("#atlas-filters [data-region]")) {
     const selected=button.dataset.region===region;
     button.classList.toggle("active",selected);
     button.setAttribute("aria-pressed",String(selected));
   }
-  const active=!!(text.trim() || region || vehicle);
+  const active=!!(text.trim() || region || vehicle || atlasOrigin);
   $("#share-atlas-results").hidden=$("#reset-filters").hidden=!active;
   $("#atlas-share-url").hidden=true;
 }
@@ -782,8 +806,13 @@ $("#place-search").onkeydown=event=>{
   else $("#atlas-grid [data-place]").focus();
 };
 $("#atlas-vehicle").onchange=changeAtlasFilters;
+$("#clear-origin").onclick=()=>{
+  atlasOrigin=null;
+  changeAtlasFilters();
+  $("#place-search").focus();
+};
 $("#reset-filters").onclick=()=>{
-  atlasRegion="";
+  atlasRegion="";atlasOrigin=null;
   $("#place-search").value=$("#atlas-vehicle").value="";
   changeAtlasFilters();
   $("#place-search").focus();
@@ -825,7 +854,7 @@ function passport() {
     (voyages?.journal() || "") +
     (visited.length
       ? '<h2 class="collection-title">Điểm đã đến</h2><div class="place-grid" id="visited">' +
-        visited.map(tile).join("") +
+        visited.map(p=>tile(p)).join("") +
         "</div>"
       : '<div class="empty-state"><h2>Dấu đầu tiên của bạn</h2><p class="muted">Lái đến cuối một tuyến để đóng dấu địa danh vào hộ chiếu trên thiết bị này.</p><button class="primary" data-nav="home">' +
         icon("compass") +
@@ -1118,7 +1147,7 @@ async function launch(p, { kind = "free", engine = preferredEngine(kind), checkp
       return;
     }
     drive = game;
-    tripRun={writer,light,departureEngine:mapMode?"map":"3d",resumedFree:kind==="free"&&!!checkpoint,
+    tripRun={kind,writer,light,departureEngine:mapMode?"map":"3d",resumedFree:kind==="free"&&!!checkpoint,
       preferred:preferred ?? checkpoint?.preferredEngine ?? checkpoint?.engine ?? (mapMode?"map":"3d"),
       origin:checkpoint,lastSave:performance.now(),viewpoint,voyageId};
     if (voyageId) game.guide(checkpoint?.guided ?? true);
@@ -1403,6 +1432,47 @@ function startFullRoute(place,point){
   if(point.ride)return startInvitedRide(place,{...point.ride,engine,percent:0},point.invitation);
   return launch(place,{engine});
 }
+function nearbyDistance(leg) {
+  const direction=compassDirection(leg.bearing,en);
+  return kmText(leg.km,en)+(direction?" · "+direction:"");
+}
+function followAtlasLink(event) {
+  if(event.defaultPrevented || event.button!==0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)return;
+  event.preventDefault();
+  const href=event.currentTarget.href;
+  if(location.href!==href)history.pushState(null,"",href);
+  openURL();
+  if(location.hash==="#atlas")$("#origin-title").focus({preventScroll:true});
+}
+function nearbyLink(place) {
+  const link=document.createElement("a");
+  link.className="nearby-link text-btn";
+  link.href=atlasResultsUrl(location.href,{near:place.id},en?"en":"vi").href;
+  link.textContent=tr("Xem bản đồ quanh ","See the map around ")+place.name;
+  link.onclick=followAtlasLink;
+  return link;
+}
+function offerNearby(after,origin) {
+  const section=document.createElement("section");
+  section.className="onward";section.setAttribute("aria-labelledby","onward-title");
+  const title=document.createElement("h3"),list=document.createElement("ol");
+  title.id="onward-title";title.textContent=tr("Từ đây đi đâu tiếp?","Where to next?");
+  const caption=document.createElement("p");
+  caption.textContent=tr("Ba điểm gần nhất trong Atlas, theo đường chim bay từ ","The three closest places in Atlas, by great-circle distance from ")+origin.name+".";
+  for(const leg of nearbyDestinations(origin,places).slice(0,3)){
+    const place=leg.to,item=document.createElement("li"),link=document.createElement("a");
+    const url=new URL("./",location.href);
+    url.searchParams.set("place",place.id);url.searchParams.set("lang",en?"en":"vi");
+    link.href=url.href;link.onclick=followAtlasLink;
+    const photo=document.createElement("img");photo.src="assets/place-cards/"+place.id+".webp";photo.alt="";
+    const label=document.createElement("span"),name=document.createElement("strong"),info=document.createElement("small");
+    name.textContent=place.name;
+    info.textContent=place.country+" · "+nearbyDistance(leg);
+    info.title=legText(leg,en);
+    label.append(name,info);link.append(photo,label);item.append(link);list.append(item);
+  }
+  section.append(title,caption,list,nearbyLink(origin));after.after(section);
+}
 function offerArrivalCard(after,place,departure,distance,seconds){
   const game=drive,details=document.createElement("details");
   details.id="arrival-card";
@@ -1427,6 +1497,7 @@ function offerArrivalCard(after,place,departure,distance,seconds){
 }
 function finished(distance, seconds) {
   const p = currentPlace;
+  const freeArrival=tripRun?.kind==="free" || tripRun?.kind==="viewpoint";
   const point=tripRun?.viewpoint;
   const departure={percent:point?.percent??0,view:point?.code,engine:tripRun?.departureEngine??(mapMode?"map":"3d"),
     light:tripRun?.light??"day",resumed:!!tripRun?.resumedFree,stamped:!point||!!(point.ride&&point.percent===0)};
@@ -1442,6 +1513,7 @@ function finished(distance, seconds) {
     $("#view-full").onclick=()=>startFullRoute(p,point);
     $("#view-return").onclick=back;
     offerArrivalCard($("#view-return"),p,departure,distance,seconds);
+    if(freeArrival)offerNearby($("#arrival-card"),p);
     return;
   }
   if(tripRun) {tripRun.writer?.finish();tripRun=null;}
@@ -1494,6 +1566,7 @@ function finished(distance, seconds) {
   }
   const finishButton=$("#after-finish");
   offerArrivalCard(finishButton,p,departure,distance,seconds);
+  if(freeArrival)offerNearby($("#arrival-card"),p);
   let displayedNext=next;
   finishButton.onclick = () => {
     const following=displayedNext && planRun ? planner.nextFor(planRun) : displayedNext;
