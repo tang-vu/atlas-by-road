@@ -77,6 +77,7 @@ const files = new Set([
     "challenge-review",
     "course-receipt",
     "course-receipt-link",
+    "receipt-race",
     "hunt-codec",
     "challenge-week",
     "daily-history",

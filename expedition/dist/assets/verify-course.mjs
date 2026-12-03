@@ -190,13 +190,19 @@ async function batch(url, requests, signal) {
   });
 }
 
+function exactCall(proof,to,data) {
+  return [{to,data},{blockHash:proof.blockHash,requireCanonical:true}];
+}
+export function roundRead(proof,round) {
+  return {request:{jsonrpc:"2.0",id:1,method:"eth_call",params:exactCall(proof,PROCESSOR,round.calldata)},
+    expected:abiBytes(round.output.slice(2))};
+}
 async function checkEndpoint(url, proof, rounds, signal) {
   const tag = "0x" + proof.block.toString(16);
   const [chain, block] = await batch(url, [["eth_chainId", []], ["eth_getBlockByNumber", [tag, false]]], signal);
   if (chain !== "0xc4" || !block || block.number !== tag || !/^0x[\da-f]{64}$/i.test(block.hash))
     throw Error("RPC did not supply this X Layer block");
   check(block.hash.toLowerCase() === proof.blockHash, "Canonical block hash differs from the receipt.","chain-hash");
-  const pin = { blockHash: proof.blockHash, requireCanonical: true };
   const calls = [
     [FACTORY, "0x4bc7cbbd" + word(323), "0x" + PROCESSOR.slice(2).padStart(64, "0"), "factory registration"],
     [PROCESSOR, "0x084d60f1" + word(CIRCUIT), "0x" + [17, 9, 0, 140].map(word).join(""), "circuit dimensions"],
@@ -206,7 +212,7 @@ async function checkEndpoint(url, proof, rounds, signal) {
   // Public nodes cap their batch sizes. No call falls back to latest or an unpinned height.
   for (let i = 0; i < calls.length; i += 3) {
     const part = calls.slice(i, i + 3);
-    const result = await batch(url, part.map(([to, data]) => ["eth_call", [{ to, data }, pin]]), signal);
+    const result = await batch(url, part.map(([to, data]) => ["eth_call", exactCall(proof,to,data)]), signal);
     for (const [j, out] of result.entries()) {
       if (typeof out !== "string" || !/^0x(?:[\da-f]{2})+$/i.test(out)) throw Error("RPC returned no usable contract data");
       check(out.toLowerCase() === part[j][2], "On-chain " + part[j][3] + " differs from the expected value.","contract");

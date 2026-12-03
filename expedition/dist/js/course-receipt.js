@@ -1,6 +1,7 @@
-import { reconstruct, checkHistoricBlock, Inconclusive } from "../assets/verify-course.mjs";
-import { receiptUrl } from "./course-receipt-link.js";
-import { courseSource } from "./tapeout.js";
+import { reconstruct, checkHistoricBlock, Inconclusive, roundRead } from "../assets/verify-course.mjs";
+import { playableReceiptUrl, receiptText, receiptUrl } from "./course-receipt-link.js";
+import { receiptRaceContext, receiptGameUrl } from "./receipt-race.js";
+import { sideName } from "./match-result.js";
 
 const $ = id => document.getElementById(id);
 const labels = {
@@ -16,9 +17,13 @@ const labels = {
   badfile:["Hãy chọn tệp biên nhận JSON của hành trình ngày, tối đa 64 KiB.","Choose a daily-course JSON receipt up to 64 KiB."],
   missing:["Chưa tải được biên nhận mẫu. Bạn có thể mở tệp đã tải về.","The example could not be loaded. You can open a downloaded receipt."],
   local:["Ba điểm dừng khớp trên thiết bị","All three stops match on this device"],
-  localDetail:["Trình duyệt đã tính lại đầu vào từ ngày UTC, chạy 140 cổng NAND và đối chiếu dữ liệu gọi mạch, kết quả cùng thứ tự địa danh. Ghim và điểm số của người chơi được tính riêng.",
-    "This device reconstructed the inputs from the UTC date, replayed 140 NAND gates and checked the calldata, outputs and ordered stops. Player pins and scores are calculated separately."],
+  localDetail:["Từ ngày UTC, trình duyệt đã tính lại đầu vào, chạy 140 cổng NAND và đối chiếu ba đầu ra với biên nhận.",
+    "Using the UTC date, this device reconstructed the inputs, ran 140 NAND gates and checked all three outputs against the receipt."],
   play:["Chơi thử thách của ngày này","Play this day’s challenge"],
+  answers:["Xem ba đáp án và cách mạch chọn địa danh","Reveal the three answers and how they were selected"],
+  solo:["Chơi một mình","Play solo"],friend:["Đấu với bộ ghim của bạn","Race your friend’s pins"],
+  film:["Đấu với 2.739 điểm trong phim","Race the film’s 2,739 points"],
+  invalidRace:["Một phần thông tin đối thủ trong liên kết không khớp với bộ ảnh này.","Some opponent details in the link do not match this course."],
   live:["Nguồn ghi trong biên nhận: lần đọc trực tiếp trên X Layer.","The receipt records a live X Layer read."],
   snapshot:["Nguồn ghi trong biên nhận: bản mạch FabX đã lưu. Khối bên dưới là nơi chụp bản mạch.","The receipt records a replay of the captured FabX circuit. The block below anchors that capture."],
   check:["Kiểm tra đúng khối này","Check this exact block"], retry:["Đối chiếu lại khối này","Check this block again"],
@@ -36,7 +41,7 @@ const labels = {
 const params = new URLSearchParams(location.search);
 let en = params.get("lang") === "en";
 const t = key => labels[key][en ? 1 : 0];
-let request = 0, controller, data, rounds, evidence, busy = false;
+let request = 0, controller, data, rounds, race, evidence, busy = false;
 let sourceStatus = "", failure = null, shareStatus = "";
 let names = new Map(), englishNames = {};
 const sizeLimit = 65536;
@@ -65,25 +70,33 @@ function stopCard(id,i) {
     candidates.append(candidate);
   }
   details.append(summary,reason,candidates); li.append(details);
+  const call=document.createElement("details"),caption=document.createElement("summary"),requestBox=document.createElement("pre"),expected=document.createElement("p");
+  caption.textContent=en?"Inspect this contract call":"Xem lệnh đọc hợp đồng";
+  const read=roundRead(data.proof,round);
+  requestBox.textContent=JSON.stringify(read.request,null,2);
+  expected.textContent=(en?"Expected ABI return · ":"Kết quả ABI dự kiến · ")+read.expected;
+  call.className="contract-call";call.append(caption,requestBox,expected);li.append(call);
   return li;
 }
 let lastCards;
 function paintCards() {
-  if (!data) return;
+  if (!data || !$("answers").open) return;
   if (lastCards?.data===data && lastCards.en===en && lastCards.names===names && lastCards.englishNames===englishNames) return;
   const list=$("stops"), previous=lastCards?.data===data ? [...list.querySelectorAll("details")] : [];
   const focused=previous.findIndex(item=>item.contains(document.activeElement));
   const cards=data.stops.map(stopCard);
-  for (const [i,card] of cards.entries()) card.querySelector("details").open=!!previous[i]?.open;
+  const details=cards.flatMap(card=>[...card.querySelectorAll("details")]);
+  for (const [i,item] of details.entries()) item.open=!!previous[i]?.open;
   list.replaceChildren(...cards);
-  if (focused>=0) cards[focused].querySelector("summary").focus({preventScroll:true});
+  if (focused>=0) details[focused].querySelector("summary").focus({preventScroll:true});
   lastCards={data,en,names,englishNames};
 }
 function paint() {
   document.documentElement.lang = en ? "en" : "vi";
   document.title = t("title")+" · Atlas by Road";
   for (const el of document.querySelectorAll("[data-label]")) el.textContent = t(el.dataset.label);
-  const language = $("switch-language"), other = new URL(location.href);
+  const language = $("switch-language"), other = data&&!location.hash&&!new URLSearchParams(location.search).has("sample")
+    ? playableReceiptUrl(data,!en,race) : new URL(location.href);
   other.searchParams.set("lang",en?"vi":"en");
   language.href = other.href; language.textContent = en?"Tiếng Việt":"English"; language.lang = language.hreflang = en?"vi":"en";
   $("home").href = en?"./?lang=en":"./";
@@ -107,11 +120,21 @@ function paint() {
   $("block-number").href = proof.blockUrl; $("block-hash").textContent = proof.blockHash;
   $("processor").href = proof.explorerUrl; $("processor").textContent = proof.processor;
   $("factory").href = new URL(proof.factory,proof.explorerUrl).href; $("factory").textContent = proof.factory;
-  const play = new URL("challenge.html", location.href);
-  play.searchParams.set("date", data.date);
-  play.searchParams.set("lang", en ? "en" : "vi");
-  play.searchParams.set("draw", courseSource(proof));
-  $("play-course").textContent = t("play"); $("play-course").href = play.href;
+  const solo=receiptGameUrl(data,en,null,null);
+  for(const [i,link] of [$("play-course"),$("play-other")].entries()){
+    const rival=race.opponents[i];
+    link.hidden=i>0&&!rival;
+    if(link.hidden){link.removeAttribute("href");continue;}
+    link.href=receiptGameUrl(data,en,rival,race.target).href;
+    if(rival){
+      const name=sideName(rival.side,en);
+      link.textContent=rival.film?t("film"):name?(en?"Race · ":"Thi đấu · ")+name:t("friend");
+    }else link.textContent=race.target===null?t("play"):(en?"Chase ":"Thử vượt ")+new Intl.NumberFormat(en?"en":"vi").format(race.target)+(en?" points":" điểm");
+  }
+  $("play-solo").hidden=!race.opponents.length&&race.target===null;
+  $("play-solo").href=solo.href;$("play-solo").textContent=t("solo");
+  if(!$("play-solo").hidden)$("share").textContent=en?"Copy race and receipt link":"Chép liên kết cuộc đua và biên nhận";
+  $("race-warning").hidden=!race.ignored;$("race-warning").textContent=race.ignored?t("invalidRace"):"";
   $("download").href = "data:application/json;charset=utf-8,"+encodeURIComponent(JSON.stringify(data,null,2));
   $("download").download = "atlas-tour-"+data.date+".json";
   $("share-url").setAttribute("aria-label",t("share"));
@@ -119,6 +142,13 @@ function paint() {
   $("check-block").disabled = busy;
   $("check-block").textContent = t(busy?"checking":evidence?"retry":"check");
   const result = $("chain-result"), state = evidence?.status ?? "idle";
+  const block=$("block-number").textContent,summary=$("block-summary");
+  const shortStatus={unavailable:en?"Historical read unavailable":"Chưa đọc được khối",
+    disagreement:en?"RPCs disagree":"Hai RPC mâu thuẫn",mismatch:en?"Evidence differs":"Dữ liệu khác biên nhận"};
+  summary.textContent=busy?(en?"Checking X Layer block ":"Đang đối chiếu khối X Layer ")+block:
+    state==="idle"?(en?"Verify X Layer block ":"Đối chiếu khối X Layer ")+block:
+    (en?"X Layer block ":"Khối X Layer ")+block+" · "+(state==="matched"?
+      evidence.matches+"/"+evidence.providers.length+(en?" RPCs matched":" RPC khớp"):shortStatus[state]);
   result.dataset.state = state;
   result.textContent = t(busy?"checking":state==="matched" && proof.mode==="snapshot"?"anchored":state);
   $("providers").replaceChildren(...(evidence?.providers ?? []).map(row=>{
@@ -143,6 +173,7 @@ async function read(kind, input, verify = false, focusResult = false) {
   const run = ++request;
   controller?.abort(); controller = new AbortController();
   data = null; rounds = null; evidence = null; busy = false; shareStatus = ""; failure = null;
+  $("answers").open=false;$("stops").replaceChildren();lastCards=null;
   sourceStatus = "waiting"; $("share-url").hidden = true; paint();
   let phase = kind === "sample" ? "missing" : "badfile";
   try {
@@ -155,8 +186,7 @@ async function read(kind, input, verify = false, focusResult = false) {
       if (!input.size || input.size > sizeLimit) throw Error();
       text = new TextDecoder("utf-8",{fatal:true}).decode(await input.arrayBuffer());
     } else {
-      if (!input.startsWith("#receipt=") || input.length > sizeLimit*3+9) throw Error();
-      text = decodeURIComponent(input.slice(9));
+      text=receiptText(input,sizeLimit);
     }
     if (run !== request) return;
     phase = "badfile";
@@ -165,7 +195,7 @@ async function read(kind, input, verify = false, focusResult = false) {
     phase = "invalid";
     const replay = await reconstruct(receipt);
     if (run !== request) return;
-    data = receipt; rounds = replay; sourceStatus = ""; paint();
+    data = receipt; rounds = replay; race=receiptRaceContext(data,new URLSearchParams(location.search));sourceStatus = ""; paint();
     if (focusResult) $("draw-title").focus();
     if (verify) await checkBlock();
   } catch (error) {
@@ -188,8 +218,16 @@ $("open-example").onclick = () => {
   const url = receiptUrl(null,en); url.searchParams.set("sample","1"); history.replaceState(null,"",url); read("sample",null,true,true);
 };
 $("check-block").onclick = checkBlock;
+$("block-summary").onclick=()=>{
+  $("block-title").focus();
+  if(!busy&&!evidence)checkBlock();
+};
+$("answers").ontoggle=()=>{
+  if($("answers").open)paintCards();
+  else {lastCards=null;$("stops").replaceChildren();}
+};
 $("share").onclick = async () => {
-  const run=request, url=receiptUrl(data,en).href;
+  const run=request, url=playableReceiptUrl(data,en,race).href;
   try { await navigator.clipboard.writeText(url); if (run===request) shareStatus = "copied"; }
   catch { if (run===request) { shareStatus="manual"; const box=$("share-url"); box.hidden=false; box.value=url; box.focus(); box.select(); } }
   if (run===request) paint();

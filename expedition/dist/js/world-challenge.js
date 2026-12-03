@@ -4,7 +4,7 @@ import {installPhotoInspection} from './challenge-photo.js';
 import {createDraftStore,validDraftView,withRoundLock} from './challenge-draft.js';
 import {worldMap} from './maps.js';
 import {getDailyTour, tourReceipt, validTourDate, courseRecord, courseSource, readCourseSource} from './tapeout.js';
-import {receiptUrl as exactReceiptUrl} from './course-receipt-link.js';
+import {playableReceiptUrl} from './course-receipt-link.js';
 import {createDrawPanel} from './challenge-draw.js';
 import {decodeHunt, decodeRival, encodeHunt, encodeRival, validPin} from './hunt-codec.js';
 import {atlasHunt,atlasPins,isFilmRace,matchUrl,raceKey,scorecardSide,sideName} from './match-result.js';
@@ -114,7 +114,7 @@ const en = {
   snapshot:'This course uses the saved FabX circuit 24 and the UTC date to pick the three places.',
   readBlock:'View X Layer block',savedBlock:'View X Layer snapshot block',game:'World discovery challenge',
   receipt:'Open the dated route and download its circuit receipt',
-  exactBlock:'Open the full course receipt',
+  exactBlock:'Verify the draw and return to this game',
 };
 const vi = {
   inspectPhoto:'Xem ảnh lớn',recheckPhoto:'Xem lại ảnh',closePhoto:'Đóng ảnh',fitPhoto:'Toàn ảnh',photoDescription:'Mô tả ảnh',toMap:'Đến bản đồ',retryPhoto:'Tải lại ảnh',
@@ -158,7 +158,7 @@ const vi = {
   snapshot:'Bộ ảnh này dùng bản lưu của mạch FabX số 24 và ngày UTC để chọn ba địa danh.',
   readBlock:'Xem khối X Layer',savedBlock:'Xem khối X Layer của bản lưu',game:'Thử thách nhận diện thế giới',
   receipt:'Mở lộ trình và tải biên nhận của ngày này',
-  exactBlock:'Mở biên nhận đầy đủ',
+  exactBlock:'Kiểm chứng bộ ảnh rồi trở về lượt chơi',
 };
 
 const byId = id => document.getElementById(id);
@@ -994,12 +994,10 @@ async function play() {
     finally { button.disabled = false; }
   };
   function showReceiptLinks(finished) {
-    const full = byId('exact-block'), route = byId('receipt');
-    show('receipt-line',finished);
-    if (!finished) {
-      full.removeAttribute('href'); route.removeAttribute('href'); return;
-    }
-    full.href=exactReceiptUrl(courseRecord({...tour,proof:activeProof}),english).href;
+    const route = byId('receipt');
+    show('receipt-line',true);
+    byId('receipt-finished').hidden=!finished;
+    if(!finished){route.removeAttribute('href');return;}
     const url=new URL('./',location.href);
     url.searchParams.set('tour',tour.date);
     url.searchParams.set('receipt',tourReceipt(tour));
@@ -1008,8 +1006,11 @@ async function play() {
   }
   function displayProof(proof,status) {
     activeProof=proof;
+    const record=courseRecord({...tour,proof});
+    const opponents=rival?[{code:encodeRival(course,rival),side:against}]:[];
+    byId('exact-block').href=playableReceiptUrl(record,english,{opponents,target}).href;
     if(state.step===3){updateResultLinks();showReceiptLinks(true);}
-    drawPanel.setRecord(courseRecord({...tour,proof}));
+    drawPanel.setRecord(record);
     write('provenance',status);
     byId('block').href=proof.blockUrl;
     write('block',(proof.mode==='live'?tr.readBlock:tr.savedBlock)+' '+fmt.format(proof.block));

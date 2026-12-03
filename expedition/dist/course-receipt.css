@@ -32,6 +32,12 @@
 #chain-result[data-state=matched] { color: var(--lime); }
 .receipt-page footer { margin-top: 18px; border-top: 1px solid var(--edge); padding-top: 14px; }
 #share-url { width: 100%; padding: 8px; }
+#block-summary { margin-top:8px; color:var(--lime); text-align:start; font-size:.9rem }
+#answers { border-block:1px solid var(--edge); margin:16px 0; padding:5px 0 }
+#answers > summary { width:fit-content; cursor:pointer; padding:10px 0; color:var(--lime) }
+#stops .contract-call pre { white-space:pre-wrap; overflow-wrap:anywhere; font:.8rem/1.5 Plex,monospace; user-select:all }
+#stops .contract-call p { overflow-wrap:anywhere }
+.receipt-actions [hidden] { display:none }
 @media (max-width:650px) {
   #stops { grid-template-columns: 1fr; }
   #stops > li { display: grid; grid-template-columns: minmax(70px,26%) minmax(0,1fr); }

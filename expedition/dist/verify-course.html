@@ -28,16 +28,25 @@
         <p id="draw-source" class="date"></p>
         <h2 id="draw-title" tabindex="-1"></h2>
         <p id="draw-check"></p>
-        <ol id="stops"></ol>
+        <button id="block-summary" type="button" aria-controls="chain-result"></button>
         <div class="receipt-actions">
           <a id="play-course" class="action"></a>
+          <a id="play-other" class="action" hidden></a>
+          <a id="play-solo" hidden></a>
+        </div>
+        <p id="race-warning" role="status" hidden></p>
+        <details id="answers">
+          <summary data-label="answers">Xem ba đáp án và cách mạch chọn địa danh</summary>
+          <ol id="stops"></ol>
+        </details>
+        <div class="receipt-actions">
           <button id="share" type="button" data-label="share">Sao chép liên kết biên nhận</button>
           <a id="download" download data-label="json">Tải biên nhận JSON</a>
         </div>
         <p id="share-status" role="status"></p>
         <input id="share-url" type="text" readonly hidden>
         <section class="chain" aria-labelledby="block-title">
-          <h2 id="block-title" data-label="blockTitle">Đối chiếu khối X Layer</h2>
+          <h2 id="block-title" tabindex="-1" data-label="blockTitle">Đối chiếu khối X Layer</h2>
           <p id="original-mode"></p>
           <dl class="identity">
             <div><dt data-label="block">Khối được ghi</dt><dd><a id="block-number"></a></dd></div>

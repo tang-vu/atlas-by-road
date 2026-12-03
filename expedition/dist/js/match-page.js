@@ -156,7 +156,7 @@ async function open(){
     if (match.date) {
       try {
         const {showMatchSource}=await import('./match-source.js');
-        if (!signal.aborted) await showMatchSource(match,places,en,signal);
+        if (!signal.aborted) await showMatchSource(match,places,en,signal,[new URL(el('race').href),new URL(el('race-guest').href)]);
       } catch {
         if (!signal.aborted) el('review-status').textContent=t('Chưa mở được nguồn bộ ảnh. Hãy tải lại để thử lại.','Could not load the course source. Reload to try again.');
       }

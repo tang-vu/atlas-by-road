@@ -1,8 +1,8 @@
 import {matchCourseRecord} from './match-result.js';
-import {receiptUrl} from './course-receipt-link.js';
+import {playableReceiptUrl} from './course-receipt-link.js';
 import {showBlockReport} from './challenge-draw.js';
 
-export async function showMatchSource(match,places,en,signal) {
+export async function showMatchSource(match,places,en,signal,races) {
   const t=(vi,english)=>en?english:vi, el=id=>document.getElementById(id);
   const record=await matchCourseRecord(match,places);
   if (!record || signal.aborted) return;
@@ -16,8 +16,9 @@ export async function showMatchSource(match,places,en,signal) {
     : t('Liên kết ghi nhận lượt đọc mạch FabX số 24 trên X Layer cho ngày UTC này. Đối chiếu khối để kiểm tra ba kết quả chọn bộ ảnh.',
       'The link records a live read of FabX circuit 24 for this UTC date. Check the recorded X Layer block to compare the three course outputs.');
   const link=el('source-receipt');
-  link.href=receiptUrl(record,en).href;
-  link.textContent=t('Mở biên nhận và xem ba đáp án','Open the course receipt and reveal all three places');
+  const opponents=races.map(url=>({code:url.searchParams.get('rival'),side:url.searchParams.get('against')}));
+  link.href=playableReceiptUrl(record,en,{opponents}).href;
+  link.textContent=t('Kiểm chứng bộ ảnh rồi chọn đối thủ','Verify the draw and choose an opponent');
   link.hidden=false;
   el('source-block-line').hidden=!match.source;
   const check=el('source-check');

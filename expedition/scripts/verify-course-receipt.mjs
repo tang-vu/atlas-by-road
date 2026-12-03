@@ -2,15 +2,43 @@ import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 import {spawnSync} from "node:child_process";
 import {fileURLToPath} from "node:url";
-import {reconstruct,checkHistoricBlock,Inconclusive} from "../dist/assets/verify-course.mjs";
-import {getDailyTour,courseRecord} from "../dist/js/tapeout.js";
-import {receiptUrl} from "../dist/js/course-receipt-link.js";
+import {reconstruct,checkHistoricBlock,Inconclusive,roundRead} from "../dist/assets/verify-course.mjs";
+import {getDailyTour,courseRecord,courseSource} from "../dist/js/tapeout.js";
+import {playableReceiptUrl,receiptText,receiptUrl} from "../dist/js/course-receipt-link.js";
+import {receiptRaceContext,receiptGameUrl} from "../dist/js/receipt-race.js";
+import {encodeRival} from "../dist/js/hunt-codec.js";
+import {exampleMatch,filmPins,raceKey} from "../dist/js/match-result.js";
 import {circuitSnapshot} from "../dist/js/tapeout-circuit.js";
 
 const samplePath = new URL("../dist/assets/daily-course-2026-12-02.json",import.meta.url);
 const sample = JSON.parse(await readFile(samplePath));
 const places = JSON.parse(await readFile(new URL("../dist/data/places.json",import.meta.url)));
 const rounds = await reconstruct(sample);
+const base="https://example.org/atlas/verify-course.html?inherited=no";
+const key=raceKey(null,sample.date,sample.stops),film=encodeRival(key,filmPins);
+const seats=[{code:encodeRival(key,exampleMatch.host),side:'a'},{code:encodeRival(key,exampleMatch.guest),side:'b'}];
+for(const opponents of [[],[{code:film,side:null}],seats,[seats[1],seats[1]]]){
+  const url=playableReceiptUrl(sample,true,{opponents},base);
+  assert.deepEqual(JSON.parse(receiptText(url.hash,65536)),sample);
+  assert.ok(!sample.stops.some(id=>url.href.includes(id)));
+  const context=receiptRaceContext(sample,url.searchParams);
+  assert.equal(context.ignored,false);assert.equal(context.opponents.length,new Set(opponents.map(p=>p.code)).size);
+  for(const [i,row] of context.opponents.entries()){
+    assert.equal(row.film,row.code===film);
+    const play=receiptGameUrl(sample,false,row,null,base);
+    assert.equal(play.pathname,'/atlas/challenge.html');assert.equal(play.searchParams.get('rival'),opponents[i].code);
+    assert.equal(play.searchParams.get('against'),opponents[i].side);
+    assert.equal(play.searchParams.get('lang'),'vi');assert.equal(play.searchParams.get('draw'),courseSource(sample.proof));
+  }
+}
+assert.deepEqual(JSON.parse(receiptText(receiptUrl(sample,true,base).hash,65536)),sample);
+assert.throws(()=>receiptText('#course=AAAA!!',65536));assert.throws(()=>receiptText('#course=A'.padEnd(1000,'A'),8));
+for(const input of ['rival=bad','rival='+film+'&rival='+film,'target=-1','target=3001','against2=a','target=120&target=33'])
+  assert.equal(receiptRaceContext(sample,new URLSearchParams(input)).ignored,true,input);
+assert.equal(receiptRaceContext({...sample,date:'2026-12-03'},new URLSearchParams({rival:film})).opponents.length,0);
+assert.equal(receiptRaceContext(sample,new URLSearchParams({rival:film,against:'a'})).ignored,true);
+const target=receiptRaceContext(sample,new URLSearchParams('target=0')).target;
+assert.equal(receiptGameUrl(sample,true,null,target,base).searchParams.get('target'),'0');
 assert.deepEqual(rounds.map(r=>r.candidates[r.index]),sample.stops);
 assert.deepEqual(rounds.map(r=>r.sum),[226,181,212]);
 assert.equal(rounds[0].candidates.length,46);
@@ -47,6 +75,12 @@ assert.equal(cli([fileURLToPath(new URL("../dist/assets/ha-long-decision.json",i
 const word=n=>BigInt(n).toString(16).padStart(64,"0");
 const encoded=s=>"0x"+word(32)+word(s.length/2)+s.padEnd(Math.ceil(s.length/64)*64,"0");
 const proof=sample.proof, tag="0x"+proof.block.toString(16);
+for(const r of rounds){
+  const diagnostic=roundRead(proof,r);
+  assert.deepEqual(diagnostic.request,{jsonrpc:'2.0',id:1,method:'eth_call',params:[
+    {to:proof.processor,data:r.calldata},{blockHash:proof.blockHash,requireCanonical:true}]});
+  assert.equal(diagnostic.expected,encoded(r.output.slice(2)));
+}
 const expected=new Map([
   ["0x4bc7cbbd"+word(323),[proof.factory,"0x"+proof.processor.slice(2).padStart(64,"0")]],
   ["0x084d60f1"+word(24),[proof.processor,"0x"+[17,9,0,140].map(word).join("")]],
