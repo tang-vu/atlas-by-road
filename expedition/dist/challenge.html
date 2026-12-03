@@ -28,6 +28,15 @@
       </div>
       <dl id="scoreboard" hidden><div><dt data-t="score">Điểm</dt><dd id="score"></dd></div><div><dt data-t="best">Kỷ lục ngày</dt><dd id="best"></dd></div></dl>
     </header>
+    <details id="daily-draw" class="proof" hidden><summary>Vì sao mọi người nhận cùng bộ ảnh?</summary>
+      <p id="provenance"></p>
+      <p id="block-line"><a id="block" target="_blank" rel="noopener"></a></p>
+      <p id="draw-local" role="status"></p>
+      <button type="button" id="draw-check" disabled>Đối chiếu khối này trên X Layer</button>
+      <p id="draw-chain" role="status"></p><ul id="draw-providers"></ul>
+      <ol id="draw-rounds"></ol><p id="draw-hint"></p>
+      <p id="receipt-line" hidden><a id="exact-block" data-t="exactBlock">Mở biên nhận đầy đủ</a> · <a id="receipt" data-t="receipt">Mở lộ trình và tải biên nhận của ngày này</a></p>
+    </details>
     <button type="button" id="review-history" hidden></button><p id="history-note" role="status" hidden></p>
     <aside id="friend-benchmark" hidden>
       <strong id="friend-score"></strong><span id="friend-note" data-t="friendNote">Mốc điểm do người gửi chia sẻ qua liên kết.</span>
@@ -115,9 +124,8 @@
       </details>
       <details class="proof"><summary data-t="about">Cách tính điểm và chọn địa danh</summary>
         <p data-t="formula">Khoảng cách được đo theo đường tròn lớn. Mỗi lượt có tối đa 1.000 điểm, giảm theo khoảng cách giữa ghim và địa danh.</p>
-        <p id="provenance"></p>
-        <p><span id="block-line"><a id="block" target="_blank" rel="noopener"></a> · </span><a href="data-credits.html" data-t="mapSource">Nguồn bản đồ</a></p>
-        <p id="receipt-line" hidden><a id="exact-block" data-t="exactBlock">Kiểm chứng khối nguồn đang hiển thị</a> · <a id="receipt" data-t="receipt">Mở lộ trình và tải biên nhận của ngày này</a></p>
+        <p id="hunt-source" hidden></p>
+        <p><a href="data-credits.html" data-t="mapSource">Nguồn bản đồ</a></p>
       </details>
     </section>
     <dialog id="expanded-map" aria-label="Mở rộng bản đồ">

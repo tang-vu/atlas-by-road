@@ -5,6 +5,7 @@ import {createDraftStore,validDraftView,withRoundLock} from './challenge-draft.j
 import {worldMap} from './maps.js';
 import {getDailyTour, tourReceipt, validTourDate, courseRecord, courseSource, readCourseSource} from './tapeout.js';
 import {receiptUrl as exactReceiptUrl} from './course-receipt-link.js';
+import {createDrawPanel} from './challenge-draw.js';
 import {decodeHunt, decodeRival, encodeRival, validPin} from './hunt-codec.js';
 import {atlasHunt,atlasPins,isFilmRace,matchUrl,raceKey,scorecardSide,sideName} from './match-result.js';
 import {importedDailyBest,passportImportKey,pointsFor,watchUtcDay,weekResults} from './challenge-week.js';
@@ -80,7 +81,7 @@ const en = {
   score:'Score',best:'Daily best',clue:'Field clue',visit:'Explore this place',source:'Read about this place',credits:'Photo credits',
   mapTitle:'Place your pin',coordinates:'Enter coordinates',latitude:'Latitude',longitude:'Longitude',placePin:'Place pin',
   confirm:'Lock in my guess',finish:'Three places discovered',again:'Play this course again',travel:'Explore the atlas',
-  share:'Share the daily course',about:'How scoring and daily places work',mapSource:'Map credits',
+  share:'Share the daily course',about:'How scoring works',mapSource:'Map credits',
   invite:'Race my three pins',inviteCopied:'Race link copied. Each pin appears after your friend locks in a guess.',
   ghostNote:'Lock in each guess to see both pins on the map.',ghostScore:n=>'Race a friend · '+n+' / 3,000',
   friendPin:'Friend’s pin',own:'You',other:'Friend',closer:'Your pin was closer.',farther:'Your friend was closer.',same:'Both pins were equally close.',
@@ -109,10 +110,10 @@ const en = {
   live:'FabX circuit #24 selected the three places from the UTC date. This browser read the circuit on X Layer.',
   checking:'The saved FabX #24 gate circuit selected these places from the UTC date. Checking the same outputs on X Layer…',
   unconfirmed:'The saved FabX #24 gate circuit selected this course. The live check could not confirm these outputs.',
-  snapshot:'FabX circuit #24 selected the three places from the UTC date. Live access was unavailable, so this browser replayed the saved gate circuit.',
-  readBlock:'View the live block',savedBlock:'View the snapshot block',raw:'Circuit outputs',game:'World discovery challenge',
+  snapshot:'This course uses the saved FabX circuit 24 and the UTC date to pick the three places.',
+  readBlock:'View X Layer block',savedBlock:'View X Layer snapshot block',game:'World discovery challenge',
   receipt:'Open the dated route and download its circuit receipt',
-  exactBlock:'Verify the source block shown here',
+  exactBlock:'Open the full course receipt',
 };
 const vi = {
   inspectPhoto:'Xem ảnh lớn',recheckPhoto:'Xem lại ảnh',closePhoto:'Đóng ảnh',fitPhoto:'Toàn ảnh',photoDescription:'Mô tả ảnh',toMap:'Đến bản đồ',retryPhoto:'Tải lại ảnh',
@@ -124,7 +125,7 @@ const vi = {
   score:'Điểm',best:'Kỷ lục ngày',clue:'Gợi ý thực địa',visit:'Đến địa danh này',source:'Tìm hiểu địa danh',credits:'Nguồn ảnh',
   mapTitle:'Đặt ghim của bạn',coordinates:'Nhập tọa độ',latitude:'Vĩ độ',longitude:'Kinh độ',placePin:'Đặt ghim',
   confirm:'Chốt vị trí',finish:'Đã khám phá đủ ba điểm',again:'Chơi lại bộ ảnh này',travel:'Khám phá Atlas',
-  share:'Chia sẻ bộ ảnh theo ngày',about:'Cách tính điểm và chọn địa danh',mapSource:'Nguồn bản đồ',
+  share:'Chia sẻ bộ ảnh theo ngày',about:'Cách tính điểm',mapSource:'Nguồn bản đồ',
   invite:'Thách bạn đấu ba ghim',inviteCopied:'Đã chép liên kết. Bạn của bạn sẽ thấy từng ghim sau khi chốt vị trí của họ.',
   ghostNote:'Chốt từng lượt để xem hai ghim trên cùng bản đồ.',ghostScore:n=>'Đấu với bạn bè · '+n+' / 3.000',
   friendPin:'Ghim của bạn chơi',own:'Bạn',other:'Bạn chơi',closer:'Ghim của bạn gần hơn.',farther:'Ghim của bạn chơi gần hơn.',same:'Hai ghim cách địa danh bằng nhau.',
@@ -153,10 +154,10 @@ const vi = {
   live:'Mạch FabX số 24 chọn ba địa danh từ ngày UTC. Trình duyệt đã đọc mạch trực tiếp trên X Layer.',
   checking:'Sơ đồ mạch FabX số 24 đã lưu chọn địa danh từ ngày UTC. Đang đối chiếu đầu ra trên X Layer…',
   unconfirmed:'Sơ đồ mạch FabX số 24 đã lưu chọn các địa danh này. Chưa xác nhận được đầu ra khi đối chiếu trực tiếp.',
-  snapshot:'Mạch FabX số 24 chọn ba địa danh từ ngày UTC. Do chưa truy cập được mạng trực tiếp, trình duyệt đã chạy lại sơ đồ cổng logic đã lưu.',
-  readBlock:'Xem khối đọc trực tiếp',savedBlock:'Xem khối của bản ghi',raw:'Đầu ra của mạch',game:'Thử thách nhận diện thế giới',
+  snapshot:'Bộ ảnh này dùng bản lưu của mạch FabX số 24 và ngày UTC để chọn ba địa danh.',
+  readBlock:'Xem khối X Layer',savedBlock:'Xem khối X Layer của bản lưu',game:'Thử thách nhận diện thế giới',
   receipt:'Mở lộ trình và tải biên nhận của ngày này',
-  exactBlock:'Kiểm chứng khối nguồn đang hiển thị',
+  exactBlock:'Mở biên nhận đầy đủ',
 };
 
 const byId = id => document.getElementById(id);
@@ -342,6 +343,7 @@ async function play() {
     failure(tr.failed,tr.retry,location.href); return;
   }
   const ids = tour.stops.map(p => p.id);
+  const drawPanel = hunt ? null : createDrawPanel(english,tour.stops.map(p => names(p).name));
   let activeProof=hunt?null:{...tour.proof,...sharedSource};
   let drawFixed=!!sharedSource;
   const course = raceKey(huntCode,tour.date,ids);
@@ -715,7 +717,9 @@ async function play() {
       else studioUrl.searchParams.delete('hunt');
       byId('create-hunt').href = studioUrl.href; write('create-hunt',finished ? tr.remix : tr.studio);
     }
-    show('play',!finished); show('summary',finished); show('receipt-line',finished && !hunt);
+    show('play',!finished); show('summary',finished);
+    drawPanel?.setConfirmed(state.guesses.length);
+    if (!hunt) showReceiptLinks(finished);
     show('invite',finished);
     write('score',fmt.format(total(state.guesses)));
     const best=personalBest();write('best',best?fmt.format(total(best)):'—');
@@ -952,11 +956,24 @@ async function play() {
     } catch { write('postcard-note',tr.postcardFail); }
     finally { button.disabled = false; }
   };
+  function showReceiptLinks(finished) {
+    const full = byId('exact-block'), route = byId('receipt');
+    show('receipt-line',finished);
+    if (!finished) {
+      full.removeAttribute('href'); route.removeAttribute('href'); return;
+    }
+    full.href=exactReceiptUrl(courseRecord({...tour,proof:activeProof}),english).href;
+    const url=new URL('./',location.href);
+    url.searchParams.set('tour',tour.date);
+    url.searchParams.set('receipt',tourReceipt(tour));
+    if (english) url.searchParams.set('lang','en');
+    route.href=url.href;
+  }
   function displayProof(proof,status) {
     activeProof=proof;
-    if(state.step===3)updateResultLinks();
-    byId('exact-block').href=exactReceiptUrl(courseRecord({...tour,proof}),english).href;
-    write('provenance',status+' '+tr.raw+' · '+proof.rounds.map(r=>r.output).join(' / '));
+    if(state.step===3){updateResultLinks();showReceiptLinks(true);}
+    drawPanel.setRecord(courseRecord({...tour,proof}));
+    write('provenance',status);
     byId('block').href=proof.blockUrl;
     write('block',(proof.mode==='live'?tr.readBlock:tr.savedBlock)+' '+fmt.format(proof.block));
   }
@@ -971,19 +988,14 @@ async function play() {
     if(!source)return false;
     drawFixed=true;
     displayProof({...tour.proof,...source},source.mode==='live'?
-      (english?'This course records a live X Layer read at the block below.':'Bộ ảnh này ghi nhận lượt đọc trực tiếp tại khối X Layer bên dưới.'):
-      (english?'This course uses the saved circuit at its capture block.':'Bộ ảnh này dùng bản mạch đã lưu tại khối chụp.'));
+      (english?'Everyone on this UTC date gets the same FabX circuit 24 selections. This course records a live X Layer read at the block below.':'Cùng ngày UTC, mạch FabX số 24 chọn cùng ba địa danh cho mọi người. Bộ ảnh này ghi nhận lượt đọc trực tiếp tại khối X Layer bên dưới.'):
+      tr.snapshot);
     return true;
   }
   if (hunt) {
-    show('block-line',false); write('provenance',tr.customProof);
+    write('hunt-source',tr.customProof); show('hunt-source',true);
   } else {
-    const receiptUrl = new URL('./',location.href);
-    receiptUrl.searchParams.set('tour',tour.date);
     const expectedReceipt = tourReceipt(tour);
-    receiptUrl.searchParams.set('receipt',expectedReceipt);
-    if (english) receiptUrl.searchParams.set('lang','en');
-    byId('receipt').href = receiptUrl.href;
     if (!restoreDraw()) {
       displayProof(tour.proof,tr.checking);
       getDailyTour(places,at).then(checked => {

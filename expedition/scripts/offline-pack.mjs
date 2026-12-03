@@ -71,6 +71,7 @@ const files = new Set([
     "map-place-finder",
     "challenge-photo",
     "challenge-draft",
+    "challenge-draw",
     "challenge-finish",
     "challenge-review",
     "course-receipt",

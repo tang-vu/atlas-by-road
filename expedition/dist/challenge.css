@@ -226,6 +226,12 @@ path.rival-track { stroke:#99e2ff; stroke-dasharray:2 4 }
 #share-url { max-width:38em }
 .proof { padding-top:12px; border-top:1px solid var(--edge) }
 .proof p { margin:5px 0; max-width:82ch }
+#daily-draw { margin:0 0 16px; padding:0; border:0 }
+#daily-draw summary { width:fit-content; max-width:100%; padding-block:6px }
+#daily-draw[open] { border-bottom:1px solid var(--edge); padding-bottom:12px }
+#daily-draw ul,#daily-draw ol { margin:7px 0; padding-inline-start:1.6rem }
+#daily-draw :is(ul,ol,p):empty { display:none }
+#draw-check { margin-block:4px }
 #week { margin:10px 0 }
 #week-days { display:grid; grid-template-columns:repeat(auto-fit,minmax(70px,1fr)); gap:6px; max-width:760px; margin:12px 0 }
 #week-days a { display:grid; padding:7px 3px; min-height:52px; text-align:center; border:1px solid var(--edge); border-radius:7px; text-decoration:none; color:var(--muted) }

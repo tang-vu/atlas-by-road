@@ -1,5 +1,6 @@
 import {matchCourseRecord} from './match-result.js';
 import {receiptUrl} from './course-receipt-link.js';
+import {showBlockReport} from './challenge-draw.js';
 
 export async function showMatchSource(match,places,en,signal) {
   const t=(vi,english)=>en?english:vi, el=id=>document.getElementById(id);
@@ -37,18 +38,7 @@ export async function showMatchSource(match,places,en,signal) {
         if (signal.aborted) return;
         const report=await checkHistoricBlock(proof,rounds,signal);
         if (signal.aborted) return;
-        const summaries={
-          matched:saved?t('Mạch và ba kết quả khớp tại khối chụp bản lưu.','The circuit and three outputs match at the snapshot capture block.'):
-            t('Mạch và ba kết quả khớp tại khối đã ghi.','The circuit and three outputs match at the recorded block.'),
-          unavailable:t('Chưa đọc được khối từ hai nguồn RPC. Bạn vẫn có thể chạy lại bộ ảnh trên thiết bị.','Neither RPC could read this block. You can still replay the course on this device.'),
-          mismatch:t('Dữ liệu tại khối khác với biên nhận bộ ảnh.','The historical block data differs from the course receipt.'),
-          disagreement:t('Hai nguồn RPC trả kết quả khác nhau.','The two RPC providers disagree about the recorded block.')
-        };
-        const labels={matched:t('khớp','match'),mismatch:t('khác biên nhận','mismatch'),unavailable:t('chưa đọc được','unavailable')};
-        status.textContent=summaries[report.status];
-        providers.replaceChildren(...report.providers.map(row=>{
-          const li=document.createElement('li');li.textContent=row.host+' · '+labels[row.status];return li;
-        }));
+        showBlockReport(report,saved,en,status,providers);
       } catch {
         if (!signal.aborted) status.textContent=t('Chưa tái tạo được biên nhận bộ ảnh trên thiết bị này.','This device could not reconstruct the course receipt.');
       } finally { if (!signal.aborted) check.disabled=false; }
