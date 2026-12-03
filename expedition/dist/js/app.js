@@ -339,7 +339,7 @@ function fleet() {
     if (card) detail(getPlace(flagship[card.dataset.mode]));
   };
 }
-function detail(p, routeQuery=null) {
+function detail(p, routeQuery=null, routeEngine=null) {
   const spec = scenes[p.id];
   const parked=driveJournal.read(p.id,spec);
   modal(
@@ -363,7 +363,7 @@ function detail(p, routeQuery=null) {
       '<canvas class="detail-route" width="720" height="210" aria-label="Sơ đồ tuyến ' +
       safe(p.name) +
       '"></canvas>' +
-      lightChoice("free",parked?.state.preferredEngine ?? parked?.state.engine) +
+      lightChoice("free",routeEngine ?? parked?.state.preferredEngine ?? parked?.state.engine) +
       '<p class="links"><a href="credits.html#' +
       p.id +
       '" target="_blank" rel="noopener">Ảnh và nguồn địa danh</a> · <a href="data-credits.html#' +
@@ -387,7 +387,8 @@ function detail(p, routeQuery=null) {
   drawRoute(routeMap, spec);
   import("./route-book.js").then(({attachRouteBook,surveyParam})=>{
     if(routeMap.isConnected && $("#dialog").open)
-      detachSurvey=attachRouteBook({map:routeMap,scene:spec,place:p,en,initial:routeQuery ? surveyParam(routeQuery) : null});
+      detachSurvey=attachRouteBook({map:routeMap,scene:spec,place:p,en,initial:routeQuery ? surveyParam(routeQuery) : null,
+        visit:percent=>launch(p,{kind:"viewpoint",engine:engineChoice.value,viewpoint:{percent}})});
   }).catch(()=>{if(routeMap.isConnected && $("#dialog").open)toast(tr("Chưa tải được khảo sát tuyến.","The route survey could not load."));});
   addExperiences(p);
   const group = $("#detail-go").parentElement;
@@ -965,25 +966,33 @@ async function openPhotoLocation(place,code) {
       visit:(engine,checkpoint,frame)=>launch(place,{kind:"viewpoint",engine,checkpoint,viewpoint:{code,frame}})});
   }catch{if(pending.isConnected)pending.textContent=tr("Chưa mở được vị trí chụp. Hãy thử tải lại.","Could not open the viewpoint. Try reloading.");}
 }
-function returnToPhoto(place,code) {
+function returnToViewpoint(place,point) {
+  const engine=mapMode?"map":"3d";
   leave();
-  openPhotoLocation(place,code);
+  if(point.percent!==undefined)detail(place,new URLSearchParams({at:String(point.percent)}),engine);
+  else openPhotoLocation(place,point.code);
+}
+function backToPointLabel(point) {
+  return point.percent!==undefined ? tr("Về điểm đã chọn trên tuyến","Back to route survey") : tr("Về vị trí chụp","Back to photo location");
 }
 function returnToVoyage(id) {
   leave();
   openVoyage(id);
 }
-function holdPhoto(on) {
+function holdView(on,waypoint=false) {
   $("#game").classList.toggle("photo-still",on);
-  $("#viewport").inert=on;
+  $("#game").classList.toggle("waypoint-still",on && waypoint);
+  $("#viewport").inert=on && !waypoint;
   $("#photo-view-hold").hidden=!on;
+  $("#waypoint-view").hidden=!waypoint;
+  if(!on)for(const id of ["#photo-view-go","#photo-view-back","#waypoint-view"])$(id).onclick=null;
 }
 async function launch(p, { kind = "free", engine = preferredEngine(kind), checkpoint = null, itinerary = null, preferred, viewpoint, voyageId, voyageWriter } = {}) {
   if (!p) return;
   saveDriveProgress();
   const light=checkpoint?.light ?? (saved.light==="golden"?"golden":"day");
   tripRun=null;
-  holdPhoto(false);
+  holdView(false);
   const token = ++launchToken;
   switchController?.abort();switchController=null;
   photoController?.abort();
@@ -1010,7 +1019,7 @@ async function launch(p, { kind = "free", engine = preferredEngine(kind), checkp
   document.body.classList.add("playing");
   const retryOptions={kind,engine,checkpoint,itinerary,preferred,viewpoint,voyageId,voyageWriter};
   const useMap=()=>launch(p,{...retryOptions,engine:"map",preferred:"map"});
-  const exit=()=>voyageId?returnToVoyage(voyageId):viewpoint?returnToPhoto(p,viewpoint.code):leave();
+  const exit=()=>voyageId?returnToVoyage(voyageId):viewpoint?returnToViewpoint(p,viewpoint):leave();
   openingDrive(mapMode,exit,mapMode?null:useMap);
   $("#game-notice").textContent = "";
   guideLabel(false);
@@ -1018,6 +1027,7 @@ async function launch(p, { kind = "free", engine = preferredEngine(kind), checkp
     const writer=kind==="free"?driveJournal.begin(p.id,scenes[p.id]):voyageWriter;
     const game = await openDriveEngine(p,mapMode,{
       signal, light, checkpoint, survey:voyageId ? checkpoint?.survey : undefined, photoFrame:!mapMode && viewpoint?.frame,
+      startFraction:viewpoint?.percent!==undefined ? viewpoint.percent/100 : null,
       callbacks: { hud, guide: guideLabel, notice, finish: finished },
     });
     if (token !== launchToken) {
@@ -1032,13 +1042,28 @@ async function launch(p, { kind = "free", engine = preferredEngine(kind), checkp
     loadingDrive(false);
     if(viewpoint) {
       game.pause(true);
-      holdPhoto(true);
-      $("#photo-view-caption").textContent=(mapMode && checkpoint.engine==="3d"?
-        tr("Đoạn tuyến gần vị trí chụp","Route segment near the photo location"):tr("Góc chụp","Photo viewpoint"))+" · "+p.name;
+      const percent=viewpoint.percent;
+      holdView(true,percent!==undefined);
+      const caption=percent!==undefined ? tr("Điểm đã chọn","Selected waypoint")+" · "+percent.toLocaleString(en?"en":"vi")+"%" :
+        mapMode && checkpoint?.engine==="3d" ? tr("Đoạn tuyến gần vị trí chụp","Route segment near the photo location") : tr("Góc chụp","Photo viewpoint");
+      const captionEl=$("#photo-view-caption");
+      const heading=caption+" · "+p.name;
+      captionEl.textContent=heading+(percent!==undefined && !mapMode ? tr(" · Kéo để ngắm cảnh"," · Drag to look around") : "");
+      if(percent!==undefined){
+        const view=$("#waypoint-view");
+        view.textContent=mapMode?tr("Xem toàn tuyến","Show full route"):tr("Đổi góc nhìn","Change camera");
+        view.onclick=()=>{
+          const name=game.view();
+          if(mapMode)view.textContent=name==="Toàn tuyến"?tr("Xem gần phương tiện","Show vehicle"):tr("Xem toàn tuyến","Show full route");
+          const label=document.createElement("span");label.textContent=name;localize(label);
+          captionEl.replaceChildren(heading+" · ",label);
+        };
+      }
       const go=$("#photo-view-go");
-      go.textContent=tr("Khám phá từ đây","Explore from here");
-      go.onclick=()=>{holdPhoto(false);game.pause(false);$("#viewport").focus({preventScroll:true});};
-      $("#photo-view-back").textContent=tr("Về vị trí chụp","Back to photo location");
+      const fullRoute=percent===0 || percent===100;
+      go.textContent=fullRoute?tr("Khởi hành từ đầu tuyến","Start a full route"):tr("Khám phá từ đây","Explore from here");
+      go.onclick=fullRoute?()=>launch(p,{engine:mapMode?"map":"3d"}):()=>{holdView(false);game.pause(false);$("#viewport").focus({preventScroll:true});};
+      $("#photo-view-back").textContent=backToPointLabel(viewpoint);
       $("#photo-view-back").onclick=exit;
       go.focus({preventScroll:true});
       return;
@@ -1142,7 +1167,7 @@ async function switchDriveMode() {
 function leave() {
   for (const release of padReleases) release();
   saveDriveProgress();tripRun=null;
-  holdPhoto(false);
+  holdView(false);
   ++launchToken;
   switchController?.abort();switchController=null;
   photoController?.abort();
@@ -1199,7 +1224,8 @@ function pauseMenu() {
   const point=tripRun?.viewpoint;
   const voyageId=tripRun?.voyageId;
   if(voyageId)$("#quit").lastChild.textContent=tr("Về nhật ký hành trình","Return to voyage journal");
-  $("#quit").onclick = voyageId?()=>returnToVoyage(voyageId):point?()=>returnToPhoto(currentPlace,point.code):leave;
+  if(point)$("#quit").lastChild.textContent=backToPointLabel(point);
+  $("#quit").onclick = voyageId?()=>returnToVoyage(voyageId):point?()=>returnToViewpoint(currentPlace,point):leave;
   $("#recover").onclick = () => {
     drive.resetToRoute();
     closeModal();
@@ -1281,11 +1307,13 @@ function finished(distance, seconds) {
   const point=tripRun?.viewpoint;
   if(point) {
     drive?.pause(true);
-    const back=()=>returnToPhoto(p,point.code);
+    const back=()=>returnToViewpoint(p,point);
     modal('<div class="modal-content"><h2>'+tr("Đã đến cuối tuyến","You reached the end of the route")+'</h2><p>'+
-      tr("Bạn vừa khám phá từ vị trí chụp. Khởi hành từ đầu tuyến để nhận dấu hộ chiếu.","You explored from a photo location. Start a full route to earn its passport stamp.")+
+      (point.percent!==undefined ?
+        tr("Bạn đã đi từ điểm đã chọn đến cuối tuyến. Khởi hành từ đầu tuyến để nhận dấu hộ chiếu.","You travelled from your selected point to the end. Start a full route to earn its passport stamp.") :
+        tr("Bạn vừa khám phá từ vị trí chụp. Khởi hành từ đầu tuyến để nhận dấu hộ chiếu.","You explored from a photo location. Start a full route to earn its passport stamp."))+
       '</p><button class="primary" id="view-full">'+tr("Khởi hành từ đầu tuyến","Start a full route")+'</button>'+
-      '<button class="outline" id="view-return">'+tr("Về vị trí chụp","Back to photo location")+'</button></div>',back);
+      '<button class="outline" id="view-return">'+backToPointLabel(point)+'</button></div>',back);
     $("#view-full").onclick=()=>launch(p,{engine:mapMode?"map":"3d"});
     $("#view-return").onclick=back;
     return;

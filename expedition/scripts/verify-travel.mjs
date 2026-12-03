@@ -4,6 +4,7 @@ import { runInNewContext } from "node:vm";
 import { surveyTrack } from "../dist/js/map-drive.js";
 import { routeMeters } from "../dist/js/maps.js";
 import {surveyPosition,surveyParam,routeGpx} from "../dist/js/route-book.js";
+import {gateSpacing,nextRouteGate} from "../dist/js/drive-journal.js";
 
 const root = new URL("../dist/", import.meta.url);
 const load = async (path) =>
@@ -72,6 +73,13 @@ for (const p of places) {
     trace = surveyTrack(scene);
   const row=profiles[p.id];
   assert.equal(row.length,81);
+  const step=gateSpacing[scene.vehicle],finish=Math.ceil(trace.total/step);
+  for(let quarter=0;quarter<=400;quarter++){
+    const distance=trace.total*(quarter/400),gate=nextRouteGate(distance,trace.total,step);
+    assert.ok(gate>=1 && gate<=finish,p.id);
+    assert.ok((gate-1)*step<=distance+1e-7,p.id);
+    assert.ok(gate*step>distance || (quarter===400 && gate===finish),p.id);
+  }
   for (let i=0;i<=80;i++) {
     const mark=surveyPosition(scene,trace,i/80,row);
     assert.equal(mark.height,row[i]);

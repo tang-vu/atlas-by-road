@@ -1,5 +1,5 @@
 import { engineAudio } from "./engine-audio.js";
-import { gateSpacing } from "./drive-journal.js";
+import { gateSpacing, nextRouteGate } from "./drive-journal.js";
 
 // Work in metres east and south of the scene's north-west corner so the
 // distance, course, satellite image and scale bar use the same projection.
@@ -49,6 +49,7 @@ export async function startMapDrive({
   signal,
   place,
   checkpoint,
+  startFraction=null,
   survey,
   en,
 }) {
@@ -85,11 +86,11 @@ export async function startMapDrive({
   const keys = new Set();
   const finalGate = Math.ceil(track.total / gate);
   const gateAhead = Math.min(track.total, (checkpoint?.gate ?? 1) * gate);
-  const savedDistance = track.total * (checkpoint?.fraction ?? 0);
+  const savedDistance = track.total * (checkpoint?.fraction ?? startFraction ?? 0);
   // A cockpit can stray beyond its next gate. Resume on the approach to that gate.
   const startDistance = checkpoint?.engine === '3d' && savedDistance >= gateAhead
     ? Math.max(0, gateAhead-Math.min(12,gate*0.04)-0.1) : savedDistance;
-  let distance = Math.min(startDistance,track.total-0.1),
+  let distance = startFraction===1 && !checkpoint ? track.total : Math.min(startDistance,track.total-0.1),
     travelled = checkpoint?.travelled ?? 0,
     surveyed = survey?.meters ?? 0,
     frontier = Math.max(distance, (survey?.frontier ?? 0) * track.total),
@@ -274,11 +275,8 @@ export async function startMapDrive({
       total: track.total,
       surveyMeters: surveyed,
       manualSurveyMeters: manual,
-      gate: Math.min(
-        Math.ceil(track.total / gate),
-        Math.floor(distance / gate) + 1,
-      ),
-      gates: Math.ceil(track.total / gate),
+      gate: nextRouteGate(distance,track.total,gate),
+      gates: finalGate,
       mode: scene.vehicle,
       map: true,
     });
@@ -307,7 +305,7 @@ export async function startMapDrive({
       updateHud();
       lastHud = now;
     }
-    if (distance >= track.total) {
+    if (step>0 && distance >= track.total) {
       ended = true;
       callbacks.finish(travelled, elapsed);
       return;
@@ -334,7 +332,7 @@ export async function startMapDrive({
     survey() { return {frontier:frontier/track.total, meters:surveyed, manual}; },
     checkpoint() {
       return {engine:'map',fraction:distance/track.total,travelled,elapsed,overview,
-        gate:Math.min(finalGate,Math.floor(distance/gate)+1)};
+        gate:nextRouteGate(distance,track.total,gate)};
     },
     input,
     guide,

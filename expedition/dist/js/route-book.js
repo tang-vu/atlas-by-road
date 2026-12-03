@@ -38,7 +38,7 @@ function readProfiles() {
   profileRequest??=fetch('data/route-profiles.json').then(r=>{if(!r.ok)throw Error();return r.json()}).catch(e=>{profileRequest=null;throw e});
   return profileRequest;
 }
-export function attachRouteBook({map,scene,place,en,initial=null}) {
+export function attachRouteBook({map,scene,place,en,initial=null,visit}) {
   const t=(vi,english)=>en?english:vi, lang=en?'en':'vi';
   const fmt=(n,digits=0)=>n.toLocaleString(lang,{maximumFractionDigits:digits,minimumFractionDigits:digits});
   const details=document.createElement('details');details.id='route-book';
@@ -47,7 +47,8 @@ export function attachRouteBook({map,scene,place,en,initial=null}) {
     '<output id="survey-readout" for="survey-position"></output><canvas id="survey-profile" role="img"></canvas>'+
     '<p id="survey-ground"></p><div id="survey-extremes" hidden><button type="button" class="outline" data-extreme="min">'+t('Điểm thấp nhất','Lowest sample')+
     '</button><button type="button" class="outline" data-extreme="max">'+t('Điểm cao nhất','Highest sample')+'</button></div>'+
-    '<div class="region-actions"><a id="survey-share" class="outline" href="#">'+t('Chia sẻ vị trí này','Share this position')+'</a>'+
+    '<div class="region-actions"><button type="button" id="survey-go" class="primary">'+t('Khám phá từ điểm này','Explore from this point')+'</button>'+
+    '<a id="survey-share" class="outline" href="#">'+t('Chia sẻ vị trí này','Share this position')+'</a>'+
     '<button type="button" id="survey-gpx" class="outline">'+t('Tải tuyến GPX','Download GPX track')+'</button></div>'+
     '<p id="survey-message" role="status"></p><input id="survey-url" readonly hidden aria-label="'+t('Liên kết vị trí','Position link')+'"></div>';
   map.after(details);
@@ -89,6 +90,7 @@ export function attachRouteBook({map,scene,place,en,initial=null}) {
     finally {loading=false;}
   }
   slider.oninput=()=>{q('#survey-url').hidden=true;q('#survey-message').textContent='';render()};
+  q('#survey-go').onclick=()=>visit(Number(slider.value));
   details.ontoggle=()=>{if(details.open)open();else drawRoute(map,scene)};
   details.addEventListener('click',e=>{
     const b=e.target.closest('[data-extreme]');

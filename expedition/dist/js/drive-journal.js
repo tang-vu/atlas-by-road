@@ -3,6 +3,9 @@ import { routeMeters } from './maps.js';
 export const checkpointPrefix = 'atlas.free-drive.v1/';
 export const voyageCheckpointPrefix = 'atlas.voyage-drive.v1/';
 export const gateSpacing = Object.freeze({ car:160, boat:240, plane:750 });
+export function nextRouteGate(distance,total,spacing) {
+  return Math.min(Math.ceil(total/spacing),Math.floor(distance/spacing)+1);
+}
 const finiteBetween = (value, low, high) => Number.isFinite(value) && value >= low && value <= high;
 const signatures = new WeakMap();
 

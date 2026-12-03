@@ -973,6 +973,7 @@ kbd {
 .post-view-actions input { font:inherit;width:100% }
 #game.photo-still > :not(#viewport):not(#photo-view-hold):not(#loading) { visibility:hidden }
 #game.photo-still #viewport { pointer-events:none }
+#game.waypoint-still #viewport { pointer-events:auto }
 #photo-view-hold { position:absolute;z-index:2;bottom:max(16px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
   width:max-content;max-width:calc(100% - 24px);padding:12px;background:#101d18ed;color:white;border:1px solid #64786a;border-radius:12px }
 #photo-view-hold p { margin:0 0 8px;text-align:center;font-size:.95rem }

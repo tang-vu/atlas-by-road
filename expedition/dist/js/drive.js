@@ -5,7 +5,7 @@ import { vehicleModel } from "./vehicles.js";
 import { lightVehicle } from "./vehicle-lighting.js";
 import { wakeFragment, displaceWater } from "./water-surface.js";
 import { drawRoute } from "./maps.js";
-import { gateSpacing } from "./drive-journal.js";
+import { gateSpacing, nextRouteGate } from "./drive-journal.js";
 import { addHaLongFleet } from "./harbour.js";
 
 const clamp = T.MathUtils.clamp,
@@ -98,6 +98,7 @@ export async function startDrive({
   signal,
   light = "day",
   checkpoint,
+  startFraction=null,
   survey,
   photoFrame,
 }) {
@@ -239,7 +240,8 @@ export async function startDrive({
       : 0;
   const gateStep = Math.min(total,gateSpacing[mode]);
   const gatesTotal = Math.ceil(total/gateStep);
-  let gateIndex = Math.min(checkpoint?.gate ?? 1,gatesTotal);
+  const savedAlong = checkpoint ? total*checkpoint.fraction : startFraction===null ? defaultStart : total*startFraction;
+  let gateIndex = checkpoint ? Math.min(checkpoint.gate ?? 1,gatesTotal) : nextRouteGate(savedAlong,total,gateStep);
   let nextGate = Math.min(total,gateStep*gateIndex);
   const pose = checkpoint?.pose;
   const view = pose ?? checkpoint?.view;
@@ -252,7 +254,6 @@ export async function startDrive({
     throw Error("Địa hình tại vị trí chụp đã thay đổi. Hãy xem đoạn tuyến trên bản đồ vệ tinh.");
   }
   let stillFrame=photoFrame, readyForResize=false;
-  const savedAlong = checkpoint ? total*checkpoint.fraction : defaultStart;
   const startDistance = checkpoint && !onSurface && savedAlong >= nextGate
     ? Math.max(0,Math.min(savedAlong,nextGate-Math.min(12,gateStep*0.04)-0.1)) : savedAlong;
   const start = trackPoint(route, lengths, startDistance);
@@ -283,12 +284,9 @@ export async function startDrive({
     surveyMeters = survey?.meters ?? 0,
     manualSurveyMeters = survey?.manual ?? 0,
     lastSteer = 0;
-  const lookAhead = trackPoint(
-    route,
-    lengths,
-    startDistance + (mode === "car" ? 4 : 24),
-  );
-  heading = onSurface ? pose.heading : Math.atan2(lookAhead.x - x, -(lookAhead.z - z));
+  const lookAhead = trackPoint(route,lengths,startDistance + (mode === "car" ? 4 : 24));
+  const from = startDistance>=total ? trackPoint(route,lengths,total-1) : start;
+  heading = onSurface ? pose.heading : Math.atan2(lookAhead.x - from.x, -(lookAhead.z - from.z));
   altitude = env.ground(x, z) + spec.startAltitude;
   if (onSurface && mode === 'plane') altitude = clamp(pose.altitude,
     Math.max(env.ground(x,z)+35,(env.structureTop?.(x,z) ?? -Infinity)+4),Math.max(...spec.elevationRange)+3800);
@@ -394,7 +392,7 @@ export async function startDrive({
     renderer.setSize(container.clientWidth, container.clientHeight, false);
     camera.aspect = container.clientWidth / Math.max(1, container.clientHeight);
     camera.updateProjectionMatrix();
-    if(readyForResize && stillFrame)renderer.render(scene,camera);
+    if(readyForResize && (paused || stillFrame))renderer.render(scene,camera);
   }
   const observer = new ResizeObserver(resize);
   observer.observe(container);
@@ -434,6 +432,7 @@ export async function startDrive({
           1.05,
         );
       }
+      if(paused && !stillFrame)visual(0,true);
     },
     events,
   );
@@ -460,6 +459,7 @@ export async function startDrive({
             ? container.clientHeight
             : 1);
       zoomBy(Math.exp(clamp(pixels, -600, 600) * 0.0009));
+      if(paused && !stillFrame)visual(0,true);
     },
     { ...events, passive: false },
   );
