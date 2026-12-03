@@ -877,7 +877,35 @@ export async function startDrive({
   updateHud();
   frame = requestAnimationFrame(render);
   if (sound) audio.enable(true).catch(() => {});
+  function captureFrame() {
+    const c=document.createElement("canvas");
+    c.width=Math.min(1152,renderer.domElement.width);
+    c.height=Math.round(c.width*renderer.domElement.height/renderer.domElement.width);
+    c.getContext("2d").drawImage(renderer.domElement,0,0,c.width,c.height);
+    return c.toDataURL("image/jpeg",0.79);
+  }
   return {
+    landmarkPhoto(target) {
+      if(!paused || stillFrame || !target.inside)return null;
+      const sx=(target.u-0.5)*spec.size[0],sz=(target.v-0.5)*spec.size[1];
+      const ground=env.ground(sx,sz);
+      const top=target.way?env.structureTop?.(sx,sz):null;
+      const height=Number.isFinite(top)?ground+0.68*(top-ground):ground+1;
+      const lens=camera.clone();
+      lens.position.set(x,altitude+dimensions.y+1,z);
+      lens.up.set(0,1,0);
+      lens.lookAt(sx,height,sz);
+      const vehicleVisible=vehicle.visible;
+      try {
+        // When the aircraft looks straight down the player's wing covers the pin.
+        vehicle.visible=false;
+        renderer.render(scene,lens);
+        return captureFrame();
+      } finally {
+        vehicle.visible=vehicleVisible;
+        renderer.render(scene,camera);
+      }
+    },
     photoFrame() {
       return {offset:camera.position.clone().sub(vehicle.position).toArray(),rotation:camera.quaternion.toArray(),pitch,bank};
     },
@@ -922,19 +950,7 @@ export async function startDrive({
     },
     photo() {
       visual(0);
-      const c = document.createElement("canvas");
-      c.width = Math.min(1152, renderer.domElement.width);
-      c.height = Math.round(
-        (c.width * renderer.domElement.height) / renderer.domElement.width,
-      );
-      c.getContext("2d").drawImage(
-        renderer.domElement,
-        0,
-        0,
-        c.width,
-        c.height,
-      );
-      return c.toDataURL("image/jpeg", 0.79);
+      return captureFrame();
     },
     dispose() {
       disposed = true;

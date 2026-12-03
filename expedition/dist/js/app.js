@@ -2,6 +2,7 @@ import { bindDrivePad, driveHelp } from "./drive-controls.js";
 import {cueDistance,cueLabel} from "./route-guide.js";
 import { icon, decorate } from "./icons.js";
 import { drawRoute, routeMeters } from "./maps.js";
+import {landmarkTargets,sightText,vehicleMarker} from "./landmarks.js";
 import { getDailyTour, validTourDate, tourReceipt, courseRecord } from "./tapeout.js";
 import { receiptUrl } from "./course-receipt-link.js";
 import { wireCopy } from "./copy-link.js";
@@ -149,6 +150,7 @@ function coords(p) {
   );
 }
 const getPlace = (id) => places.find((p) => p.id === id);
+const selectedSights=new Map();
 function modal(html, after = null) {
   refreshRide=null;
   for (const release of padReleases) release();
@@ -412,6 +414,7 @@ function detail(p, routeQuery=null, routeEngine=null) {
   import("./route-book.js").then(({attachRouteBook,surveyParam})=>{
     if(routeMap.isConnected && $("#dialog").open)
       detachSurvey=attachRouteBook({map:routeMap,scene:spec,place:p,en,initial:routeQuery ? surveyParam(routeQuery) : null,
+        sightIndex:selectedSights.get(p.id),selectSight:index=>selectedSights.set(p.id,index),
         book:passportLog.waypoints,changed:()=>{if(currentPage==="passport")passport();},
         showSavedPoints:()=>{closeModal();navigate("saved-points");},
         invitationHref:percent=>rideHref(departureAt(percent),en).href,
@@ -1126,6 +1129,7 @@ function holdView(on,waypoint=false) {
   $("#viewport").inert=on && !waypoint;
   $("#photo-view-hold").hidden=!on;
   $("#waypoint-view").hidden=!waypoint;
+  $("#waypoint-sight").hidden=!waypoint;
   $("#waypoint-keep").hidden=!waypoint;
   if(!on){
     for(const id of ["#photo-view-go","#photo-view-back","#waypoint-view","#waypoint-keep"])$(id).onclick=null;
@@ -1337,6 +1341,66 @@ function leave() {
   voyages?.refresh();
   renderParkedTrips();
   if (launchFocus?.isConnected) launchFocus.focus({ preventScroll: true });
+}
+function locateLandmark() {
+  const owner=drive;
+  const waypoint=$("#game").classList.contains("waypoint-still");
+  if(!owner || !tripRun || switchController || (!$("#photo-view-hold").hidden && !waypoint) || $("#dialog").open)return;
+  owner.pause(true);
+  const place=currentPlace,scene=scenes[place.id],marker=vehicleMarker(scene,owner.checkpoint());
+  const targets=landmarkTargets(scene,place,en);
+  modal('<div class="modal-content sight-view"><h2>'+tr('Tìm địa danh','Locate a landmark')+'</h2>'+
+    '<select id="sight-picker" aria-label="'+tr('Chọn địa danh','Choose a landmark')+'"></select>'+
+    '<h3 id="sight-name"></h3><p id="sight-readout" role="status"></p>'+
+    '<canvas id="sight-map" role="img"></canvas><img id="sight-photo" hidden>'+
+    '<p id="sight-caption"></p><div class="region-actions"><button id="sight-view" class="outline"></button>'+
+    '<button id="sight-resume" class="primary">'+(waypoint?tr('Về điểm đã chọn','Back to waypoint'):tr('Tiếp tục hành trình','Resume trip'))+'</button></div></div>',()=>{
+      observer.disconnect();
+      if(drive===owner){
+        if(!waypoint)owner.pause(false);
+        $(waypoint?"#waypoint-sight":"#bearing").focus({preventScroll:true});
+      }
+    });
+  const picker=$("#sight-picker"),map=$("#sight-map"),photo=$("#sight-photo"),switchView=$("#sight-view");
+  targets.forEach((target,index)=>picker.add(new Option(target.name,String(index))));
+  picker.selectedIndex=selectedSights.get(place.id)??0;
+  picker.hidden=targets.length===1;
+  $("#sight-name").hidden=!picker.hidden;
+  let showPhoto=false,failed=false;
+  function draw() {
+    if(!map.isConnected || map.hidden || !map.clientWidth)return;
+    const ratio=Math.min(3,window.devicePixelRatio||1);
+    map.width=Math.round(map.clientWidth*ratio);map.height=Math.round(map.clientHeight*ratio);
+    drawRoute(map,scene,{...marker,landmark:targets[picker.selectedIndex]},ratio);
+  }
+  function update() {
+    const target=targets[picker.selectedIndex];
+    $("#sight-name").textContent=target.name;
+    const line=sightText(scene,marker,target,en);
+    $("#sight-readout").textContent=line;
+    map.setAttribute('aria-label',target.name+' · '+line);
+    if(showPhoto){
+      try{
+        const image=owner.landmarkPhoto(target);
+        if(!image)throw Error();
+        photo.src=image;photo.alt=tr('Góc nhìn về phía ','View facing ')+target.name;
+      }catch{showPhoto=false;failed=true;}
+    }
+    map.hidden=showPhoto;photo.hidden=!showPhoto;
+    switchView.hidden=!owner.landmarkPhoto || !target.inside || failed;
+    switchView.textContent=showPhoto?tr('Xem bản đồ','View map'):tr('Nhìn về địa danh trong 3D','Look toward landmark in 3D');
+    const legend=tr('Mũi tên chỉ vị trí và hướng của bạn. Ghim vàng đánh dấu địa danh.','The arrow shows your position and heading. The gold pin marks the landmark.');
+    $("#sight-caption").textContent=showPhoto?tr('Góc nhìn từ phương tiện về phía ','View from your vehicle facing ')+target.name:
+      legend+(!target.inside?tr(' Ghim nằm ngoài vùng địa hình của tuyến.',' The pin lies outside the terrain scene.'):
+        failed?tr(' Chưa tải được góc nhìn 3D.',' The 3D view is unavailable.'):'');
+    draw();
+  }
+  const observer=new ResizeObserver(draw);
+  observer.observe(map);
+  picker.onchange=()=>{selectedSights.set(place.id,picker.selectedIndex);failed=false;update();};
+  switchView.onclick=()=>{showPhoto=!showPhoto;update();};
+  $("#sight-resume").onclick=closeModal;
+  update();
 }
 function pauseMenu() {
   if (!drive || !tripRun || switchController || !$("#photo-view-hold").hidden) return;
@@ -1707,6 +1771,10 @@ $("#open-daily").onclick = () => daily();
 $("#help").onclick = controls;
 $("#game-help").onclick = controls;
 $("#pause").onclick = pauseMenu;
+$("#bearing").onclick=locateLandmark;
+$("#waypoint-sight").onclick=locateLandmark;
+$("#waypoint-sight").textContent=tr("Tìm địa danh","Locate landmark");
+$("#bearing span").textContent=tr("Tìm địa danh","Locate landmark");
 $("#exit-game").onclick = pauseMenu;
 $("#snap").onclick = snap;
 $("#view-mode").onclick = () => {
@@ -1726,11 +1794,12 @@ $("#cruise").onclick = () => {
 };
 const padReleases = all(".touch-drive [data-key]").map(button => bindDrivePad(button, () => drive));
 window.addEventListener("keydown", (e) => {
+  if($("#dialog").open)return;
   if(!$("#photo-view-hold").hidden) {
     if(e.code==="Escape") {e.preventDefault();$("#photo-view-back").click();}
     return;
   }
-  if (!drive || switchController || $("#dialog").open || $(".photo-experience") || e.repeat) return;
+  if (!drive || switchController || $(".photo-experience") || e.repeat) return;
   if (e.code === "Escape") {
     e.preventDefault();
     pauseMenu();

@@ -4,6 +4,8 @@ Atlas by Road is a browser game for exploring real places. Sail among the towers
 
 ## Where will you go?
 
+At Giza, open the route survey and choose Khufu, Khafre or Menkaure. Select the nearest route position and start there. Open **Locate landmark** to see the direction and straight-line distance or turn a 3D camera toward the pyramid from your vehicle. [Stop near Khufu](https://atlas-by-road-expeditions.tang-vu.chatgpt.site/?place=pyramids&at=79.5&lang=en)
+
 Search the atlas in English or Vietnamese. Place names, country names and country codes work in either language. Choose a continent or vehicle to narrow the map, then copy the results link for a friend. [Browse flights in the United States](https://atlas-by-road-expeditions.tang-vu.chatgpt.site/?lang=en&q=USA&vehicle=plane#atlas)
 
 At the end of a free trip, choose among the three closest destinations. From Giza, Petra is 417 km away by great-circle distance. Open the nearby map from any place, filter by vehicle or region, and share the same starting point and results with a friend. [Explore from Giza](https://atlas-by-road-expeditions.tang-vu.chatgpt.site/?near=pyramids&lang=en#atlas)

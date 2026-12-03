@@ -1151,6 +1151,25 @@ kbd {
 #bearing span {
   color: var(--lime);
 }
+#bearing { color:white; align-items:center; cursor:pointer; pointer-events:auto; min-height:32px }
+#bearing:focus-visible { outline:2px solid var(--lime); outline-offset:2px }
+.sight-view select,#survey-sight { width:100%; max-width:100%; min-height:42px; padding:6px 10px;
+  color:inherit; border:1px solid var(--edge); border-radius:6px; background:#18261f; font:inherit }
+#sight-map,#sight-photo { width:100%; border-radius:9px; background:#18261f }
+#sight-map { height:clamp(140px,28dvh,310px) }
+#sight-photo { max-height:40dvh; object-fit:contain }
+.sight-view h3 { margin:8px 0 4px }
+.sight-view p { margin:10px 0; line-height:1.4 }
+.sight-view .region-actions { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0 0 }
+.sight-view .region-actions button { flex:1 1 135px; width:auto; margin:0; min-height:42px }
+@media (max-width:390px) {
+  .sight-view { padding:19px 16px }
+  .sight-view h2 { font-size:24px; padding-right:10px }
+  #sight-map { height:clamp(120px,24dvh,170px) }
+}
+#survey-sights { margin:8px 0; padding:9px 0; border-block:1px solid var(--edge) }
+#survey-sights summary { cursor:pointer }
+#survey-sights[open] > :not(summary):not([hidden]) { margin-top:8px }
 #game-notice {
   top: 80px;
   max-width: 90%;

@@ -126,6 +126,7 @@ const files = new Set([
     "passport-page",
     "route-book",
     "route-guide",
+    "landmarks",
     "ride-invite",
     "route-waypoints",
     "route-profile",

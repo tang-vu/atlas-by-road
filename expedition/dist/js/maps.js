@@ -35,10 +35,11 @@ export function routeMeters(s) {
 }
 export function routeFrame(scene,w,h,pos) {
   const { bounds } = routeGeometry(scene);
-  const xmin = Math.min(bounds[0], pos?.u ?? Infinity),
-    xmax = Math.max(bounds[1], pos?.u ?? -Infinity);
-  const ymin = Math.min(bounds[2], pos?.v ?? Infinity),
-    ymax = Math.max(bounds[3], pos?.v ?? -Infinity);
+  const pin=pos?.landmark;
+  const xmin = Math.min(bounds[0], pos?.u ?? Infinity,pin?.u ?? Infinity),
+    xmax = Math.max(bounds[1], pos?.u ?? -Infinity,pin?.u ?? -Infinity);
+  const ymin = Math.min(bounds[2], pos?.v ?? Infinity,pin?.v ?? Infinity),
+    ymax = Math.max(bounds[3], pos?.v ?? -Infinity,pin?.v ?? -Infinity);
   const mx = (xmin + xmax) / 2,
     my = (ymin + ymax) / 2;
   const dy = Math.max(
@@ -131,6 +132,20 @@ export function drawRoute(canvas, scene, pos, pixelRatio=1) {
   if (pos) {
     ctx.save();
     ctx.scale(pixelRatio,pixelRatio);
+    if(pos.landmark) {
+      const x=X(pos.landmark.u),y=Y(pos.landmark.v);
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(X(pos.u),Y(pos.v));
+      ctx.lineTo(x,y);
+      ctx.setLineDash([4,4]);
+      ctx.strokeStyle='#ffe3a8';ctx.lineWidth=2;ctx.stroke();
+      ctx.restore();
+      ctx.beginPath();
+      ctx.moveTo(x,y);ctx.lineTo(x-6,y-9);ctx.arc(x,y-10,6,Math.PI,Math.PI*2);ctx.closePath();
+      ctx.fillStyle='#ffcc78';ctx.fill();
+      ctx.strokeStyle='#312314';ctx.lineWidth=1.5;ctx.stroke();
+    }
     ctx.translate(X(pos.u), Y(pos.v));
     ctx.rotate(pos.heading);
     ctx.beginPath();

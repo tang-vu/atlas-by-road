@@ -5,6 +5,7 @@ import {quarterPercent,waypointPrefix} from './route-waypoints.js';
 export {surveyParam} from './route-waypoints.js';
 import {shareLink} from './copy-link.js';
 import {passportImportKey} from './challenge-week.js';
+import {landmarkTargets,nearestLandmarkPercent,sightText} from './landmarks.js';
 
 const xml = text => String(text).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
 export function surveyPosition(scene,track,fraction,samples) {
@@ -21,9 +22,9 @@ export function surveyPosition(scene,track,fraction,samples) {
 }
 // Measure in the same metre projection as the painted line. Contiguous segments
 // describe one pass; a nearby hairpin on a later part of the route can be a second.
-export function surveyMapPicks(scene,track,width,height,x,y,current=0) {
+export function surveyMapPicks(scene,track,width,height,x,y,current=0,marker) {
   if(!(width>0 && height>0))return [];
-  const {mx,my,dx,dy}=routeFrame(scene,width,height);
+  const {mx,my,dx,dy}=routeFrame(scene,width,height,marker);
   const metresPerPixel=dx*scene.size[0]/width;
   const east=(mx+(x/width-0.5)*dx)*scene.size[0],south=(my+(y/height-0.5)*dy)*scene.size[1];
   const segments=[];
@@ -71,7 +72,7 @@ function readProfiles() {
   profileRequest??=fetch('data/route-profiles.json').then(r=>{if(!r.ok)throw Error();return r.json()}).catch(e=>{profileRequest=null;throw e});
   return profileRequest;
 }
-export function attachRouteBook({map,scene,place,en,initial=null,visit,book,changed,showSavedPoints,invitationHref,previewInvitation}) {
+export function attachRouteBook({map,scene,place,en,initial=null,visit,book,changed,showSavedPoints,invitationHref,previewInvitation,sightIndex=0,selectSight=()=>{}}) {
   const t=(vi,english)=>en?english:vi, lang=en?'en':'vi';
   const fmt=(n,digits=0)=>n.toLocaleString(lang,{maximumFractionDigits:digits,minimumFractionDigits:digits});
   const mapButton=document.createElement('button');
@@ -86,6 +87,9 @@ export function attachRouteBook({map,scene,place,en,initial=null,visit,book,chan
     '<div id="survey-passes" hidden><p>'+t('Các đoạn tuyến gần điểm này','Route passes near this point')+'</p><div role="group" aria-label="'+t('Chọn đoạn tuyến','Choose a route pass')+'"></div></div>'+
     '<label for="survey-position">'+t('Vị trí trên tuyến','Position on route')+'</label><input id="survey-position" type="range" min="0" max="100" step="0.25" value="0">'+
     '<output id="survey-readout" for="survey-position"></output><p id="survey-next-cue"></p>'+
+    '<details id="survey-sights"><summary>'+t('Tìm địa danh trên tuyến','Locate a landmark along the route')+'</summary>'+
+    '<select id="survey-sight" aria-label="'+t('Chọn địa danh','Choose a landmark')+'"></select><p id="survey-sight-line"></p>'+
+    '<button id="survey-nearest" type="button" class="outline">'+t('Chọn vị trí gần địa danh nhất','Select nearest route position')+'</button></details>'+
     '<label id="survey-bends" hidden>'+t('Chọn điểm bắt đầu trước một khúc ngoặt','Start on the approach to a bend')+'<select id="survey-turn"></select></label>'+
     '<button type="button" id="survey-profile-pick" aria-describedby="survey-ground" aria-label="'+t('Chọn vị trí theo độ cao','Choose a position on the elevation profile')+'" hidden><canvas id="survey-profile" role="img"></canvas></button>'+
     '<p id="survey-ground"></p><div id="survey-extremes" hidden><button type="button" class="outline" data-extreme="min">'+t('Điểm thấp nhất','Lowest sample')+
@@ -101,6 +105,14 @@ export function attachRouteBook({map,scene,place,en,initial=null,visit,book,chan
   mapButton.after(details);
   const q=s=>details.querySelector(s), slider=q('#survey-position'), canvas=q('canvas'), guide=routeGuide(scene), track=guide.track;
   const turnPicker=q('#survey-turn');
+  const targets=landmarkTargets(scene,place,en),sightPicker=q('#survey-sight'),sights=q('#survey-sights');
+  targets.forEach((target,index)=>sightPicker.add(new Option(target.name,String(index))));
+  sightPicker.selectedIndex=targets[sightIndex]?sightIndex:0;
+  sightPicker.hidden=targets.length===1;
+  const selectedSight=()=>targets[sightPicker.selectedIndex];
+  sightPicker.onchange=()=>{selectSight(sightPicker.selectedIndex);render();};
+  sights.ontoggle=()=>render();
+  q('#survey-nearest').onclick=()=>selectPercent(nearestLandmarkPercent(scene,selectedSight()));
   if(guide.turns.length){
     q('#survey-bends').hidden=false;
     turnPicker.add(new Option(t('Chọn khúc ngoặt','Choose a bend'),''));
@@ -179,6 +191,12 @@ export function attachRouteBook({map,scene,place,en,initial=null,visit,book,chan
     if(!details.open){paintMap();return;}
     const fraction=Number(slider.value)/100;
     point=surveyPosition(scene,track,fraction,samples);
+    if(sights.open){
+      const target=selectedSight();
+      point.landmark=target;
+      q('#survey-sight-line').textContent=target.name+' · '+sightText(scene,point,target,en)+
+        (target.inside?'':t(' · ngoài khung địa hình',' · outside the terrain scene'));
+    }
     const cue=routeCue(guide,point.distance);
     q('#survey-next-cue').textContent=cueLabel(cue,scene.vehicle,en)+' · '+
       (cue.here?t('Ngay tại điểm chọn','At the selected point'):cueDistance(cue.metres,en)+t(' từ điểm chọn',' from the selected point'));
@@ -233,7 +251,7 @@ export function attachRouteBook({map,scene,place,en,initial=null,visit,book,chan
       details.open=true;render();slider.focus();return;
     }
     const box=map.getBoundingClientRect();
-    const choices=surveyMapPicks(scene,track,box.width,box.height,e.clientX-box.left,e.clientY-box.top,Number(slider.value));
+    const choices=surveyMapPicks(scene,track,box.width,box.height,e.clientX-box.left,e.clientY-box.top,Number(slider.value),details.open?point:undefined);
     if(!choices.length){
       hint.textContent=t('Chạm gần đường vẽ trên bản đồ hoặc chọn bằng thanh trượt.','Select near the route line or use the position slider.');
       return;
