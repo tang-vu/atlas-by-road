@@ -1,4 +1,5 @@
 import { bindDrivePad, driveHelp } from "./drive-controls.js";
+import {cueDistance,cueLabel} from "./route-guide.js";
 import { icon, decorate } from "./icons.js";
 import { drawRoute, routeMeters } from "./maps.js";
 import { getDailyTour, validTourDate, tourReceipt, courseRecord } from "./tapeout.js";
@@ -950,8 +951,37 @@ $("#map-image-retry").onclick=()=>{
   drive?.retryImagery?.();
   $("#viewport").focus({preventScroll:true});
 };
+const cuePanel=$("#route-cue"),cuePath=cuePanel.querySelector("path"),cueName=cuePanel.querySelector("strong"),
+  cueRange=cuePanel.querySelector("small"),cueAnnouncement=$("#route-announcement");
+const cuePaths={
+  bend:"M6 21v-5q0-4 4-7l7-5m-6 0h6v6",sharp:"M6 21v-9q0-3 3-3h11m-5-5 5 5-5 5",
+  hairpin:"M5 21V9a6 6 0 0 1 12 0v8m-4-4 4 4 4-4",reverse:"M5 21V9a6 6 0 0 1 12 0v8m-4-4 4 4 4-4",
+  finish:"M6 21V3m0 1q4-3 8 0 3 2 6 0v9q-3 2-6 0-4-3-8 0",
+  off:"M3 20l5-6m4-5 7-7m-5 15 6-6m-5 0h5v5",back:"M18 18v-4a5 5 0 0 0-5-5H4m5-5L4 9l5 5"
+};
+let announcedCue="";
+function paintRouteCue(v) {
+  const cue=v.cue;
+  if(!cue){cuePanel.hidden=true;return;}
+  const host=v.map?$(".route-progress"):$(".game-map");
+  if(cuePanel.parentElement!==host)host.append(cuePanel);
+  const label=cueLabel(cue,v.mode,en);
+  const distance=cue.kind==="back"?"":cue.here?tr("Ngay đây","Here"):cueDistance(cue.metres,en);
+  const key=[currentPlace.id,cue.kind,cue.index,cue.here].join("/");
+  if(key!==announcedCue){
+    announcedCue=key;cuePanel.dataset.kind=cue.kind;
+    cuePath.setAttribute("d",cuePaths[cue.kind]);
+    if(cue.side==="left"&&cue.kind!=="reverse")cuePath.setAttribute("transform","translate(24 0) scale(-1 1)");
+    else cuePath.removeAttribute("transform");
+    cueName.textContent=label;
+    cueAnnouncement.textContent=[label,distance].filter(Boolean).join(" · ");
+  }
+  if(cueRange.textContent!==distance)cueRange.textContent=distance;
+  cuePanel.hidden=false;
+}
 function hud(v) {
   mapImageStatus(v.imagery);
+  paintRouteCue(v);
   fieldDesk?.progress(v);
   if (voyages?.active()) voyages.progress(v.surveyMeters);
   $("#speed").textContent = v.speed;
@@ -975,7 +1005,10 @@ function hud(v) {
   }
 }
 function loadingDrive(on) {
-  if (on) for (const release of padReleases) release();
+  if (on) {
+    for (const release of padReleases) release();
+    announcedCue="";cuePanel.hidden=true;cueAnnouncement.textContent="";
+  }
   const layer=$("#loading");
   layer.hidden=!on;
   for(const item of $("#game").children) if(item!==layer)item.inert=on;

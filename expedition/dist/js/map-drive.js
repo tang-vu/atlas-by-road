@@ -1,42 +1,8 @@
 import { engineAudio } from "./engine-audio.js";
 import { gateSpacing, nextRouteGate } from "./drive-journal.js";
 
-// Work in metres east and south of the scene's north-west corner so the
-// distance, course, satellite image and scale bar use the same projection.
-export function surveyTrack(scene) {
-  const [west, south, east, north] = scene.bounds;
-  const [width, height] = scene.size;
-  const points = [];
-  for (const [lon, lat] of scene.route) {
-    const x = ((lon - west) / (east - west)) * width;
-    const y = ((north - lat) / (north - south)) * height;
-    const last = points.at(-1);
-    const length = last ? Math.hypot(x - last.x, y - last.y) : 0;
-    if (last && !length) continue;
-    points.push({ x, y, meters: (last?.meters ?? 0) + length });
-  }
-  const total = points.at(-1).meters;
-  function at(meters) {
-    const distance = Math.max(0, Math.min(total, meters));
-    let lo = 0,
-      hi = points.length - 1;
-    while (hi - lo > 1) {
-      const mid = (lo + hi) >>> 1;
-      if (points[mid].meters <= distance) lo = mid;
-      else hi = mid;
-    }
-    const a = points[lo],
-      b = points[hi];
-    const fraction = (distance - a.meters) / (b.meters - a.meters);
-    return {
-      x: a.x + (b.x - a.x) * fraction,
-      y: a.y + (b.y - a.y) * fraction,
-      heading: Math.atan2(b.x - a.x, a.y - b.y),
-      segment: lo,
-    };
-  }
-  return { points, total, at };
-}
+import {routeGuide,routeCue} from "./route-guide.js";
+export {surveyTrack} from "./route-guide.js";
 
 const topSpeed = { boat:20, car:43, plane:66 };
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
@@ -53,7 +19,7 @@ export async function startMapDrive({
   survey,
   en,
 }) {
-  const track = surveyTrack(scene);
+  const roadbook=routeGuide(scene),track=roadbook.track;
   const max = topSpeed[scene.vehicle], gate = gateSpacing[scene.vehicle];
   signal.throwIfAborted();
   let image=null, imagery="loading", loadingImages=false, fullReady=false;
@@ -312,6 +278,7 @@ export async function startMapDrive({
   function updateHud() {
     const heading = track.at(distance).heading;
     callbacks.hud({
+      cue:routeCue(roadbook,distance),
       speed: Math.round(speed * 3.6),
       ratio: speed / max,
       heading: (Math.round((heading * 180) / Math.PI) + 360) % 360,

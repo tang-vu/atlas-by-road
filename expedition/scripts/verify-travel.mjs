@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { readFile, stat } from "node:fs/promises";
+import {roadDeck} from "../dist/js/road-deck.js";
 import { runInNewContext } from "node:vm";
 import { surveyTrack } from "../dist/js/map-drive.js";
 import { routeFrame,routeMeters } from "../dist/js/maps.js";
@@ -12,6 +13,27 @@ const load = async (path) =>
   JSON.parse(await readFile(new URL(path, root), "utf8"));
 const places = await load("data/places.json");
 const scenes = await load("assets/terrain/scenes.json");
+for(const scene of Object.values(scenes).filter(s=>s.vehicle==="car")){
+  const points=surveyTrack(scene).points.map(p=>({x:p.x,z:p.y}));
+  const deck=roadDeck(points,(x,z)=>x*.08+z*.04,4.25);
+  const columns=deck.positions.length/(points.length*3);
+  assert.equal(columns,10);
+  assert.equal(deck.uv.length,points.length*columns*2);
+  const bands=new Map();
+  for(const [material,indices] of Object.entries(deck.faces)){
+    for(let i=0;i<indices.length;i+=6){
+      const [a,b,c,d,e,f]=indices.slice(i,i+6);
+      assert.deepEqual([b,c,d,e,f],[a+columns,a+1,a+columns,a+columns+1,a+1]);
+      const band=a%columns;
+      assert.ok(band<columns-1 && !bands.has(a));
+      if(material==="shoulder")assert.ok(band===0||band===8);
+      if(material==="centreLine")assert.equal(band,4);
+      if(material==="edgeLine")assert.ok(band===2||band===6);
+      bands.set(a,material);
+    }
+  }
+  assert.equal(bands.size,(points.length-1)*(columns-1));
+}
 const home="https://example.com/game/?trip=private#album";
 const signature=sceneSignature(scenes.pyramids);
 for(const percent of [0,50.25,99.75,100])for(const engine of ['map','3d'])for(const light of ['day','golden']){

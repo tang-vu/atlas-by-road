@@ -3,6 +3,7 @@ import { Water } from "../vendor/Water.js";
 import { rippleNormals, surfaceNoise } from "./water-surface.js";
 import { addRockDetail, addVegetation } from "./scenic-detail.js";
 import { installMonuments } from "./monuments.js";
+import {roadDeck} from "./road-deck.js";
 
 const clamp = T.MathUtils.clamp;
 function surfaceRevision(raster, buildings) {
@@ -253,16 +254,7 @@ function buildRoad(group, route, ground, terrain, spec, approach) {
   }
   pts.push(route.at(-1).clone());
   gradeRoadbed(group, terrain, spec, pts, ground);
-  let walked = 0,
-    lastPost = -30;
-  const strips = [
-    { left: -edge - 0.7, right: edge + 0.7, color: 0x88816a },
-    { left: -edge, right: edge, color: 0xa3a4a2 },
-    { left: -edge + 0.23, right: -edge + 0.37, color: 0xd6d2bc },
-    { left: edge - 0.37, right: edge - 0.23, color: 0xd6d2bc },
-    { left: -0.072, right: 0.072, color: 0xe8e1be, dash: true },
-  ].map((s) => ({ ...s, v: [], idx: [] }));
-  const posts = [];
+  const deck=roadDeck(pts,ground,edge),posts=deck.posts;
   const loader = new T.TextureLoader(),
     asphalt = loader.load("assets/materials/asphalt.jpg"),
     normal = loader.load("assets/materials/asphalt-normal.jpg");
@@ -271,56 +263,23 @@ function buildRoad(group, route, ground, terrain, spec, approach) {
     t.wrapS = t.wrapT = T.RepeatWrapping;
     t.anisotropy = 8;
   }
-  for (let i = 0; i < pts.length; i++) {
-    const p = pts[i],
-      prev = pts[Math.max(0, i - 1)],
-      next = pts[Math.min(pts.length - 1, i + 1)],
-      dx = next.x - prev.x,
-      dz = next.z - prev.z,
-      len = Math.hypot(dx, dz) || 1,
-      rx = -dz / len,
-      rz = dx / len;
-    walked += p.distanceTo(prev);
-    const y = ground(p.x, p.z) + 0.55;
-    strips.forEach((s, j) => {
-      for (const side of [s.left, s.right]) {
-        const x = p.x + rx * side,
-          z = p.z + rz * side;
-        const h = y + j * 0.015;
-        s.v.push(x, h, z);
-      }
-      if (i && (!s.dash || Math.floor(walked / 6) % 2 === 0)) {
-        const k = 2 * i;
-        s.idx.push(k - 2, k, k - 1, k, k + 1, k - 1);
-      }
-    });
-    if (walked - lastPost > 26) {
-      for (const side of [-1, 1])
-        posts.push([p.x + rx * side * 4.88, y, p.z + rz * side * 4.88]);
-      lastPost = walked;
+  const geometry=new T.BufferGeometry();
+  geometry.setAttribute("position",new T.Float32BufferAttribute(deck.positions,3));
+  geometry.setAttribute("uv",new T.Float32BufferAttribute(deck.uv,2));
+  const colors={shoulder:0x88816a,asphalt:0xa3a4a2,edgeLine:0xd6d2bc,centreLine:0xe8e1be};
+  const indices=[],materials=[];
+  for(const [name,faces] of Object.entries(deck.faces)){
+    const material=new T.MeshStandardMaterial({color:colors[name],side:T.DoubleSide,roughness:1});
+    if(name==="asphalt"){
+      material.map=asphalt;material.normalMap=normal;material.normalScale.set(.4,.4);
     }
+    geometry.addGroup(indices.length,faces.length,materials.length);
+    for(const index of faces)indices.push(index);
+    materials.push(material);
   }
-  strips.forEach((s, j) => {
-    const g = new T.BufferGeometry();
-    g.setAttribute("position", new T.Float32BufferAttribute(s.v, 3));
-    g.setIndex(s.idx);
-    g.computeVertexNormals();
-    const material = new T.MeshStandardMaterial({
-      color: s.color,
-      side: T.DoubleSide,
-      roughness: 1,
-    });
-    if (j === 1 || s.slope) {
-      const uv = [];
-      for (let i = 0; i < s.v.length; i += 3)
-        uv.push(s.v[i] * 0.24, s.v[i + 2] * 0.24);
-      g.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
-      material.map = asphalt;
-      material.normalMap = normal;
-      material.normalScale.set(0.4, 0.4);
-    }
-    group.add(new T.Mesh(g, material));
-  });
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  group.add(new T.Mesh(geometry,materials));
   function markers(h, width, yOffset, color) {
     const mesh = new T.InstancedMesh(
       new T.BoxGeometry(width, h, width),

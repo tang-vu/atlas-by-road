@@ -6,6 +6,7 @@ import { lightVehicle } from "./vehicle-lighting.js";
 import { wakeFragment, displaceWater } from "./water-surface.js";
 import { drawRoute } from "./maps.js";
 import { gateSpacing, nextRouteGate } from "./drive-journal.js";
+import {routeGuide,routeCue} from "./route-guide.js";
 import { addHaLongFleet } from "./harbour.js";
 
 const clamp = T.MathUtils.clamp,
@@ -233,6 +234,7 @@ export async function startDrive({
   const route = env.road || env.route,
     lengths = collectDistances(route),
     total = lengths.at(-1);
+  const roadbook=routeGuide(spec);
   // Leave camera room on the measured asphalt behind the starting car.
   const defaultStart =
     mode === "car" && !spec.roadApproach?.length
@@ -826,6 +828,8 @@ export async function startDrive({
   }
   function updateHud() {
     callbacks.hud({
+      // The driving centreline and survey both measure the horizontal route.
+      cue:routeCue(roadbook,track.along,{offset:track.distance,yaw:heading}),
       speed: Math.round(speed * 3.6),
       ratio: speed / cfg.max,
       heading: ((Math.round(T.MathUtils.radToDeg(heading)) % 360) + 360) % 360,

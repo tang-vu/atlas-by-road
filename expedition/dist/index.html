@@ -320,7 +320,12 @@
           value="0"
           aria-label="Tiến độ tuyến"
         ></progress>
+        <div id="route-cue" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path></path></svg>
+          <span><strong></strong><small></small></span>
+        </div>
       </div>
+      <span id="route-announcement" class="cue-announcement" role="status" aria-atomic="true"></span>
       <div id="game-notice" role="status"></div>
       <button id="field-observe" class="dark-btn" hidden disabled></button>
       <button id="voyage-sighting" class="dark-btn" hidden disabled></button>
@@ -355,19 +360,19 @@
           ></progress>
           <div><span id="checkpoint">Chặng 1</span><b id="remaining"></b></div>
         </div>
-      </div>
-      <div class="touch-drive">
-        <div>
-          <button data-key="KeyA" aria-label="Lái trái">◀</button
-          ><button data-key="KeyD" aria-label="Lái phải">▶</button>
-        </div>
-        <div>
-          <button class="alt-btn" data-key="KeyR" aria-label="Lên cao">
-            ↑</button
-          ><button class="alt-btn" data-key="KeyF" aria-label="Hạ thấp">
-            ↓</button
-          ><button class="pedal" data-key="KeyS">Phanh</button
-          ><button class="pedal" data-key="KeyW">Ga</button>
+        <div class="touch-drive">
+          <div>
+            <button data-key="KeyA" aria-label="Lái trái">◀</button
+            ><button data-key="KeyD" aria-label="Lái phải">▶</button>
+          </div>
+          <div>
+            <button class="alt-btn" data-key="KeyR" aria-label="Lên cao">
+              ↑</button
+            ><button class="alt-btn" data-key="KeyF" aria-label="Hạ thấp">
+              ↓</button
+            ><button class="pedal" data-key="KeyS">Phanh</button
+            ><button class="pedal" data-key="KeyW">Ga</button>
+          </div>
         </div>
       </div>
       <div id="photo-view-hold" hidden>

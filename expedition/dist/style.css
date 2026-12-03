@@ -1158,9 +1158,9 @@ kbd {
 }
 .touch-drive {
   position: absolute;
-  bottom: 130px;
-  left: 12px;
-  right: 12px;
+  bottom: calc(100% + 8px);
+  left: 0;
+  right: 0;
   display: none;
   justify-content: space-between;
   pointer-events: none;
@@ -1472,9 +1472,6 @@ body.playing {
   }
   .instrument b {
     font-size: 29px;
-  }
-  .touch-drive {
-    bottom: 102px;
   }
   .game-controls {
     gap: 4px;
@@ -2359,6 +2356,21 @@ body.playing {
 }
 #game:not(.map-mode) .route-progress {
   display: none;
+}
+#route-cue { display:flex; align-items:center; justify-content:flex-start; gap:7px; margin-top:5px;
+  padding:6px 0 0; border-top:1px solid #8c9b8e70; text-align:left; color:#f5f7f0 }
+.game-map #route-cue { padding:6px 8px; margin:0 }
+#route-cue svg { width:23px;height:23px;flex:none;fill:none;stroke:var(--lime);stroke-width:2;stroke-linecap:round;stroke-linejoin:round }
+#route-cue strong,#route-cue small { display:block; font:600 .875rem/1.15 DM,sans-serif }
+#route-cue small { margin-top:2px;font-weight:400;color:#d1decf }
+#route-cue[data-kind="off"] svg,#route-cue[data-kind="back"] svg { stroke:#ffca80 }
+.cue-announcement { position:absolute; width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap }
+#survey-bends { display:grid; gap:5px; margin:10px 0 14px }
+#survey-turn { width:100%; min-width:0; min-height:42px; padding:5px 8px; color:inherit; background:#18261f; border:1px solid var(--edge); border-radius:5px; font:inherit }
+#survey-next-cue { color:var(--lime); margin:6px 0 }
+@media(max-width:650px) {
+  .game-map #route-cue { padding:5px; gap:4px }
+  #route-cue svg { width:18px;height:18px }
 }
 #radar-progress {
   display: block;

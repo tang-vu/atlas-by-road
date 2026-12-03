@@ -1,4 +1,4 @@
-import {surveyTrack} from './map-drive.js';
+import {routeGuide,routeCue,cueLabel,cueDistance} from './route-guide.js';
 import {drawRoute,routeFrame} from './maps.js';
 import {drawRouteProfile} from './route-profile.js';
 import {quarterPercent,waypointPrefix} from './route-waypoints.js';
@@ -85,7 +85,9 @@ export function attachRouteBook({map,scene,place,en,initial=null,visit,book,chan
   details.innerHTML='<summary>'+t('Khảo sát tuyến và độ cao','Inspect route and elevation')+'</summary><div class="route-book-body">'+
     '<div id="survey-passes" hidden><p>'+t('Các đoạn tuyến gần điểm này','Route passes near this point')+'</p><div role="group" aria-label="'+t('Chọn đoạn tuyến','Choose a route pass')+'"></div></div>'+
     '<label for="survey-position">'+t('Vị trí trên tuyến','Position on route')+'</label><input id="survey-position" type="range" min="0" max="100" step="0.25" value="0">'+
-    '<output id="survey-readout" for="survey-position"></output><button type="button" id="survey-profile-pick" aria-describedby="survey-ground" aria-label="'+t('Chọn vị trí theo độ cao','Choose a position on the elevation profile')+'" hidden><canvas id="survey-profile" role="img"></canvas></button>'+
+    '<output id="survey-readout" for="survey-position"></output><p id="survey-next-cue"></p>'+
+    '<label id="survey-bends" hidden>'+t('Chọn điểm bắt đầu trước một khúc ngoặt','Start on the approach to a bend')+'<select id="survey-turn"></select></label>'+
+    '<button type="button" id="survey-profile-pick" aria-describedby="survey-ground" aria-label="'+t('Chọn vị trí theo độ cao','Choose a position on the elevation profile')+'" hidden><canvas id="survey-profile" role="img"></canvas></button>'+
     '<p id="survey-ground"></p><div id="survey-extremes" hidden><button type="button" class="outline" data-extreme="min">'+t('Điểm thấp nhất','Lowest sample')+
     '</button><button type="button" class="outline" data-extreme="max">'+t('Điểm cao nhất','Highest sample')+'</button></div>'+
     '<div class="region-actions"><button type="button" id="survey-go" class="primary">'+t('Khám phá từ điểm này','Explore from this point')+'</button>'+
@@ -97,7 +99,20 @@ export function attachRouteBook({map,scene,place,en,initial=null,visit,book,chan
     '<a id="survey-invite" href="#">'+t('Xem lời mời và mã QR','Preview invitation and QR')+'</a>'+
     '<p id="survey-message" role="status"></p><input id="survey-url" readonly hidden aria-label="'+t('Liên kết vị trí','Position link')+'"></div>';
   mapButton.after(details);
-  const q=s=>details.querySelector(s), slider=q('#survey-position'), canvas=q('canvas'), track=surveyTrack(scene);
+  const q=s=>details.querySelector(s), slider=q('#survey-position'), canvas=q('canvas'), guide=routeGuide(scene), track=guide.track;
+  const turnPicker=q('#survey-turn');
+  if(guide.turns.length){
+    q('#survey-bends').hidden=false;
+    turnPicker.add(new Option(t('Chọn khúc ngoặt','Choose a bend'),''));
+    guide.turns.forEach((turn,i)=>{
+      const label=(i+1)+'. '+cueLabel(turn,scene.vehicle,en)+' · '+turn.angle+'° · '+cueDistance(turn.start,en);
+      turnPicker.add(new Option(label,String(i)));
+    });
+    turnPicker.onchange=()=>{
+      if(turnPicker.value==='')return;
+      selectPercent(guide.turns[Number(turnPicker.value)].approachPercent);
+    };
+  }
   const passes=q('#survey-passes'),profileButton=q('#survey-profile-pick');
   let samples=null,loading=false,point,plot,frame=0;
   const editor=q('#point-editor'),nameInput=q('#point-name'),savePoint=q('#survey-save');
@@ -164,6 +179,17 @@ export function attachRouteBook({map,scene,place,en,initial=null,visit,book,chan
     if(!details.open){paintMap();return;}
     const fraction=Number(slider.value)/100;
     point=surveyPosition(scene,track,fraction,samples);
+    const cue=routeCue(guide,point.distance);
+    q('#survey-next-cue').textContent=cueLabel(cue,scene.vehicle,en)+' · '+
+      (cue.here?t('Ngay tại điểm chọn','At the selected point'):cueDistance(cue.metres,en)+t(' từ điểm chọn',' from the selected point'));
+    if(turnPicker.value==='' || guide.turns[Number(turnPicker.value)]?.approachPercent!==Number(slider.value)){
+      const found=guide.turns.findIndex(turn=>turn.approachPercent===Number(slider.value));
+      turnPicker.value=found<0?'':String(found);
+    }
+    if(turnPicker.value!=='' && Number(turnPicker.value)!==cue.index){
+      const target=guide.turns[Number(turnPicker.value)];
+      q('#survey-next-cue').textContent+=' · '+t('Khúc đã chọn ở phía trước ','Selected bend ahead in ')+cueDistance(target.start-point.distance,en);
+    }
     const progress=Number(slider.value).toLocaleString(lang)+'% · '+fmt(point.distance)+' / '+fmt(track.total)+' m';
     const position=progress+' · '+point.lat.toFixed(5)+'°, '+point.lon.toFixed(5)+'° · '+t('Hướng ','Bearing ')+point.bearing+'°';
     const surface=scene.vehicle==='boat'?t('mặt nước mô phỏng','modelled water surface'):t('độ cao địa hình','terrain elevation');
