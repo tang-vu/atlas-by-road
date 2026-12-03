@@ -2,6 +2,7 @@ import {passportLog, validateRecord} from './passport-log.js';
 import {continentName} from './explorer-language.js';
 import {isFilmRace,sideName} from './match-result.js';
 import {matchJournal,scorecardHref} from './match-journal.js';
+import {waypointHref} from './route-waypoints.js';
 
 export function createPassportDesk({places,voyages,en,safe,openPlace,legacy,modal,closeModal,refresh,toast}) {
   const t=(vi,english)=>en?english:vi;
@@ -71,10 +72,17 @@ export function createPassportDesk({places,voyages,en,safe,openPlace,legacy,moda
     return '<a href="'+safe(scorecardHref(id,en))+'"><b>'+safe(totals)+'</b><span>'+safe(course)+
       ' · '+caption+'</span></a>';
   }
+  function waypointRow(row) {
+    const p=byId.get(row.place),percent=row.percent.toLocaleString(en?'en':'vi')+'%';
+    const title=row.name||p.name;
+    return '<a data-waypoint href="'+safe(waypointHref(row.place,row.percent,en))+'"><b>'+safe(title)+'</b><span>'+
+      safe((row.name?p.name+' · ':'')+percent+' · '+p.country)+'</span></a>';
+  }
   function render(record=read()) {
     const list=regions(record);
     const pending=passportLog.unfinished(places,en?'en':'vi');
     const scorecards=matchJournal.list(places),moreCards=q('more-scorecards')?.open;
+    const points=passportLog.waypoints.list(places),morePoints=q('more-points')?.open;
     const pendingOpen=q('more-pending-games')?.open;
     if (!selected) selected=(list.find(r=>r.visited===0)||list[0]).continent;
     const region=list.find(r=>r.continent===selected)||list[0];
@@ -82,6 +90,10 @@ export function createPassportDesk({places,voyages,en,safe,openPlace,legacy,moda
     root.innerHTML='<header class="journal-heading"><div><h2>'+t('Hộ chiếu bảy châu lục','Seven-continent passport')+'</h2><p>'+
       list.filter(r=>r.visited>0).length+'/7 '+t('châu lục có dấu. Hoàn thành một tuyến để đóng dấu nơi bạn đến.','continents stamped. Complete a route to collect its stamp.')+
       '</p></div><button id="passport-sheet" class="outline">'+t('Tải trang hộ chiếu PNG','Download passport PNG')+'</button></header>'+
+      (points.length||location.hash==='#saved-points'?'<section id="saved-points" class="journal-points" tabindex="-1"><h3>'+
+        t('Điểm đã lưu trên tuyến','Saved route points')+' · '+points.length+'</h3>'+
+        (points.length?points.slice(0,4).map(waypointRow).join(''):'<p>'+t('Mở một địa danh rồi chọn điểm trên tuyến để lưu vào đây.','Open a place and select a point on its route to save it here.')+'</p>')+
+        (points.length>4?'<details id="more-points"'+(morePoints?' open':'')+'><summary>'+t('Xem thêm điểm','More saved points')+' ('+(points.length-4)+')</summary>'+points.slice(4).map(waypointRow).join('')+'</details>':'')+'</section>':'')+
       (pending.length?'<section class="journal-resume"><h3>'+t('Chơi tiếp','Continue playing')+'</h3>'+pending.slice(0,3).map(resumeRow).join('')+
         (pending.length>3?'<details id="more-pending-games"'+(pendingOpen?' open':'')+'><summary>'+
           t('Các lượt chơi khác','More unfinished games')+' ('+(pending.length-3)+')</summary>'+pending.slice(3).map(resumeRow).join('')+'</details>':'')+'</section>':'')+
@@ -97,7 +109,7 @@ export function createPassportDesk({places,voyages,en,safe,openPlace,legacy,moda
       '<details class="journal-details" id="journal-discoveries"'+(discoveryOpen?' open':'')+'><summary>'+kinds.discoveries+' · '+record.discoveries.length+'</summary>'+
       (record.discoveries.length?'<ul id="discovered-list">'+placeList(record.discoveries,false)+'</ul>':'<a href="challenge.html?lang='+(en?'en':'vi')+'">'+t('Nhận diện thế giới','Play the photo challenge')+'</a>')+'</details>'+
       '<details class="journal-details" id="journal-transfer"'+(toolsOpen?' open':'')+'><summary>'+t('Chuyển nhật ký sang thiết bị khác','Transfer your journal to another device')+'</summary>'+
-      '<p>'+t('Xuất một tệp JSON để mang nhật ký, kỷ lục theo ngày và các bảng điểm đối đầu sang thiết bị khác. Mỗi bảng điểm giữ ba ghim của từng người chơi. Ảnh gốc có thể xuất ZIP từ album.','Export one JSON file to take your journal, daily bests and match scorecards to another device. Each scorecard keeps all three pins from each player. You can export original photos from the album as a ZIP.')+
+      '<p>'+t('Tệp JSON mang theo nhật ký, các điểm đã lưu trên tuyến, kỷ lục theo ngày và bảng điểm đối đầu. Điểm đã lưu giữ cả tên bạn đặt và vị trí trên tuyến. Ảnh gốc có thể xuất ZIP từ album.','Your JSON file carries your journal, saved route points, daily bests and match scorecards. Each saved point keeps its name and position. You can export original photos from the album as a ZIP.')+
       '</p><div class="region-actions"><button id="passport-export" class="outline">'+t('Xuất nhật ký JSON','Export journal JSON')+'</button>'+
       '<label class="journal-file">'+t('Mở tệp nhật ký','Open journal file')+'<input type="file" id="passport-file" accept="application/json,.json"></label></div></details>'+
       '<p id="passport-status" role="status"></p>';
@@ -130,7 +142,19 @@ export function createPassportDesk({places,voyages,en,safe,openPlace,legacy,moda
     if(hidden)parts.push(t('Tiếp tục ẩn trên máy này','Kept hidden on this device')+' · '+hidden);
     return parts.join(' / ');
   }
+  function pointSummary({added,kept,hidden}){
+    const pieces=[t('Điểm tuyến mới','New route points')+' · '+added];
+    if(kept)pieces.push(t('Giữ tên trên máy','Kept with their local names')+' · '+kept);
+    if(hidden)pieces.push(t('Đã bỏ trên máy này','Previously removed on this device')+' · '+hidden);
+    return pieces.join(' / ');
+  }
   root.addEventListener('click',async e=>{
+    const point=e.target.closest('a[data-waypoint]');
+    if(point && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey){
+      e.preventDefault();
+      const params=new URL(point.href).searchParams;
+      openPlace(byId.get(params.get('place')),params);return;
+    }
     const b=e.target.closest('button');
     if (!b) return;
     const data=b.dataset;
@@ -152,7 +176,7 @@ export function createPassportDesk({places,voyages,en,safe,openPlace,legacy,moda
         if(blob.size>fileLimit)throw Error('size');
         download(blob,'atlas-passport.json');
         status(t('Đã xuất nhật ký.','Journal exported.')+' '+t('Kỷ lục theo ngày','Daily bests')+' · '+(file.dailyBests?.length??0)+
-          ' / '+t('Bảng điểm đối đầu','Match scorecards')+' · '+(file.scorecards?.length??0));
+          ' / '+t('Bảng điểm đối đầu','Match scorecards')+' · '+(file.scorecards?.length??0)+' / '+t('Điểm đã lưu trên tuyến','Saved route points')+' · '+(file.waypoints?.length??0));
       }catch{status(t('Chưa xuất được nhật ký. Kiểm tra bộ nhớ trình duyệt và giới hạn tệp 8 MB.','Could not export the journal. Check browser storage and the 8 MB file limit.'));}
     }
     else if (b.id==='passport-sheet') {
@@ -176,20 +200,22 @@ export function createPassportDesk({places,voyages,en,safe,openPlace,legacy,moda
       const rows=doc.dailyBests??[];
       const journalList='<ul>'+Object.entries(kinds).map(([key,label])=>'<li>'+label+' · +'+changes[key]+'</li>').join('')+'</ul>';
       const journalCount=Object.keys(kinds).reduce((sum,key)=>sum+changes[key],0);
-      const journalDetails=rows.length||doc.scorecards?.length?'<details><summary>'+t('Mục nhật ký sẽ cập nhật','Other journal updates')+' · '+journalCount+'</summary>'+journalList+'</details>':journalList;
+      const journalDetails=rows.length||doc.scorecards?.length||doc.waypoints?.length?'<details><summary>'+t('Mục nhật ký sẽ cập nhật','Other journal updates')+' · '+journalCount+'</summary>'+journalList+'</details>':journalList;
+      const points=doc.waypoints?.length?'<h3>'+t('Điểm đã lưu trên tuyến','Saved route points')+'</h3><p>'+pointSummary(changes.waypoints)+'</p>':'';
       const cards=doc.scorecards?.length?'<h3>'+t('Bảng điểm đối đầu','Match scorecards')+'</h3><p>'+cardSummary(changes.scorecards)+'</p>':'';
       const scores=rows.length?'<p>'+scoreSummary(changes.dailyBests)+'</p><p>'+t('Mỗi ngày giữ bộ ba ghim có tổng điểm cao hơn. Nếu hòa điểm, giữ ghim đã có trên máy.','Each day keeps the higher-scoring set of three pins. Ties keep the pins already on this device.')+'</p>':
         '<p>'+t('Tệp này không kèm kỷ lục thử thách ảnh.','This file contains no daily photo challenge bests.')+'</p>';
       modal('<div class="modal-content" id="passport-import-preview"><h2>'+t('Xem trước nhật ký','Preview journal')+'</h2><p>'+
         t('Xem các thay đổi trước khi lưu vào thiết bị này.','Review the changes before saving them on this device.')+
-        '</p>'+cards+journalDetails+'<h3>'+t('Kỷ lục thử thách ảnh','Daily photo challenge bests')+'</h3>'+scores+'<div class="region-actions">'+
+        '</p>'+points+cards+journalDetails+'<h3>'+t('Kỷ lục thử thách ảnh','Daily photo challenge bests')+'</h3>'+scores+'<div class="region-actions">'+
         '<button id="passport-apply" class="primary">'+t('Gộp nhật ký','Merge journal')+'</button><button id="passport-cancel" class="outline">'+t('Hủy','Cancel')+'</button></div><p id="import-status" role="status"></p></div>');
       q('passport-cancel').onclick=closeModal;
       q('passport-apply').onclick=async e=>{
         const button=e.currentTarget;button.disabled=true;
         try {
           const applied=await passportLog.transfer(doc,places,voyages);
-          closeModal();refresh();status(t('Đã gộp nhật ký.','Journal merged.')+(applied.scorecards?' '+cardSummary(applied.scorecards):'')+(rows.length?' '+scoreSummary(applied):''));
+          closeModal();refresh();status(t('Đã gộp nhật ký.','Journal merged.')+(applied.waypoints?' '+pointSummary(applied.waypoints):'')+
+            (applied.scorecards?' '+cardSummary(applied.scorecards):'')+(rows.length?' '+scoreSummary(applied):''));
           if(rows.length&&q('passport-status')){
             const link=document.createElement('a'),month=rows.map(r=>r.day).sort().at(-1).slice(0,7);
             link.href='daily-history.html?lang='+(en?'en':'vi')+'&month='+month+'#records';
@@ -203,7 +229,9 @@ export function createPassportDesk({places,voyages,en,safe,openPlace,legacy,moda
         catch {q('import-status').textContent=t('Chưa lưu được nhật ký. Kiểm tra bộ nhớ thiết bị rồi thử lại.','The journal could not be saved. Check device storage and try again.');button.disabled=false;}
       };
     } catch(error){
-      const message=error?.message==='scorecards'?
+      const message=error?.message==='waypoints'?
+        t('Một điểm trên tuyến không hợp lệ. Hãy xuất lại Hộ chiếu trên thiết bị gửi.','A route point is invalid. Export the passport again on the sending device.'):
+        error?.message==='scorecards'?
         t('Bảng điểm đối đầu trong tệp không hợp lệ. Hãy xuất lại Hộ chiếu trên thiết bị gửi.','A match scorecard in this file is invalid. Export the passport again on the sending device.'):
         error?.message==='dailyBests'?
         t('Kỷ lục trong tệp không khớp với ngày chơi và ba ghim. Hãy xuất lại Hộ chiếu trên thiết bị gửi.','A daily score could not be verified for its course and three pins. Export the passport again on the sending device.'):

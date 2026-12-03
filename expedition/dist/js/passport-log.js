@@ -5,6 +5,7 @@ import {dailyBestRecords,passportImportKey,scoreGuess,validateDailyBests} from '
 import {atlasHunt,atlasPins,isFilmRace,scorecardSide} from './match-result.js';
 import {samePins} from './challenge-finish.js';
 import {createMatchJournal,validateScorecards} from './match-journal.js';
+import {createWaypointBook,validateWaypoints} from './route-waypoints.js';
 
 const prefix = 'atlas.passport.v1/';
 const importKey = passportImportKey;
@@ -30,8 +31,9 @@ export function combineRecords(a,b) {
 function validateJournal(value,places,voyages) {
   const ids = new Set(places.map(p=>p.id));
   const stops = new Set(voyages.flatMap(v=>v.stops.map(s=>v.id+'/'+s.place)));
-  if (!value || value.format!==format || ![1,2,3].includes(value.version) ||
-    (value.version===2&&!Array.isArray(value.dailyBests)) || (value.version===3&&!Array.isArray(value.scorecards))) throw Error('format');
+  if (!value || value.format!==format || ![1,2,3,4].includes(value.version) ||
+    (value.version===2&&!Array.isArray(value.dailyBests)) || (value.version===3&&!Array.isArray(value.scorecards)) ||
+    (value.version===4&&!Array.isArray(value.waypoints))) throw Error('format');
   const list = (key,limit,test) => {
     const rows = value[key];
     if (!Array.isArray(rows) || rows.length > limit || !rows.every(test)) throw Error('records');
@@ -48,6 +50,7 @@ export function validateRecord(value,places,voyages) {
   const journal=validateJournal(value,places,voyages);
   if(Object.hasOwn(value,'dailyBests'))journal.dailyBests=validateDailyBests(value.dailyBests,places);
   if(Object.hasOwn(value,'scorecards'))journal.scorecards=validateScorecards(value.scorecards,places);
+  if(Object.hasOwn(value,'waypoints'))journal.waypoints=validateWaypoints(value.waypoints,places);
   return journal;
 }
 
@@ -75,12 +78,21 @@ export function createPassportLog(storage) {
   const pending = new Map();
   const matches=createMatchJournal(storage);
   function get(key) {
-    if (pending.has(key)) return pending.get(key);
-    try { return storage?.getItem(key) ?? null; } catch { return null; }
+    const buffered=pending.get(key);
+    try {
+      const disk=storage?.getItem(key)??null;
+      if(buffered && buffered.disk===disk)return buffered.value;
+      pending.delete(key);
+      return disk;
+    } catch {return buffered?.value??null;}
   }
   function put(key,value) {
     try { if (!storage) throw Error(); storage.setItem(key,value); pending.delete(key); return true; }
-    catch { pending.set(key,value); return false; }
+    catch {
+      let disk=null;
+      try{disk=storage?.getItem(key)??null;}catch{}
+      pending.set(key,{disk,value});return false;
+    }
   }
   function read(key) {
     try { return JSON.parse(get(key)); } catch { return null; }
@@ -91,6 +103,7 @@ export function createPassportLog(storage) {
     return [...result].filter(Boolean);
   }
   function archived() { return read(importKey); }
+  const waypoints=createWaypointBook({get,put,keys,archived});
   function unfinished(places,language) {
     const games=[];
     const stem='atlas.world-challenge.v1.';
@@ -200,8 +213,11 @@ export function createPassportLog(storage) {
     const journal=capture(places,voyages,legacy);
     const dailyBests=[...dailyBestRecords(places,storage).values()].sort((a,b)=>a.day.localeCompare(b.day));
     const scorecards=matches.list(places,{persistRecovered:false}).map(({id,kind,at})=>({id,kind,at}));
-    if(scorecards.length)return {...journal,version:3,...(dailyBests.length?{dailyBests}:{}),scorecards};
-    return dailyBests.length?{...journal,version:2,dailyBests}:journal;
+    if(dailyBests.length)Object.assign(journal,{version:2,dailyBests});
+    if(scorecards.length)Object.assign(journal,{version:3,scorecards});
+    const points=waypoints.list(places);
+    if(points.length)Object.assign(journal,{version:4,waypoints:points});
+    return journal;
   }
   function planCards(file,places) {
     const changes={added:0,played:0,kept:0,hidden:0},accepted=[];
@@ -236,21 +252,26 @@ export function createPassportLog(storage) {
       const byCard=new Map((old.scorecards??[]).map(row=>[row.id,row]));
       for(const row of cards.accepted)byCard.set(row.id,row);
       if(byCard.size)merged.scorecards=[...byCard.values()];
+      const points=waypoints.plan(file.waypoints,places,old);
+      const keptPoints=[...(old.waypoints??[]),...points.accepted];
+      if(keptPoints.length)merged.waypoints=keptPoints;
       // A single write keeps the prior passport intact if the device runs out of space.
       const next=JSON.stringify(merged);
       if(next!==raw)storage.setItem(importKey,next);
       applied=file.scorecards?{...plan.changes,scorecards:cards.changes}:plan.changes;
+      if(file.waypoints)applied.waypoints=points.changes;
     };
     if (globalThis.navigator?.locks||typeof indexedDB!=='undefined') await withRoundLock(importKey,save);
     else save();
     return applied;
   }
-  return {capture,exportFile,discover,wanted,stamp,transfer,unfinished,
+  return {capture,exportFile,discover,wanted,stamp,transfer,unfinished,waypoints,
     preview(file,places,voyages,legacy) {
       const before=capture(places,voyages,legacy);
       const changes=recordChanges(before,capture(places,voyages,legacy,combineRecords(before,file)));
       if(file.dailyBests)changes.dailyBests=planScores(file,places).changes;
       if(file.scorecards)changes.scorecards=planCards(file,places).changes;
+      if(file.waypoints)changes.waypoints=waypoints.plan(file.waypoints,places).changes;
       return changes;
     },
     setWish:(id,on)=>put(prefix+'wish/'+id,on?'1':'0'),

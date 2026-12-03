@@ -8,6 +8,8 @@ import { createPlanner } from "./planner.js";
 import { en, tr, localize, continentName, syncLanguageLink } from "./explorer-language.js";
 import {atlasResultsUrl,indexDestinations,readAtlasFilters,regionKeys,searchDestinations} from "./destination-search.js";
 import { passportLog } from "./passport-log.js";
+import {quarterPercent,waypointPrefix} from "./route-waypoints.js";
+import {passportImportKey} from "./challenge-week.js";
 import { draftPrefix } from "./challenge-draft.js";
 import { scorecardPrefix } from "./match-journal.js";
 import { createCameraAlbum } from "./camera-album.js";
@@ -189,10 +191,11 @@ function page(which, scroll = true) {
   const offline = which === "offline";
   const album = which === "album";
   const transfer = which === "journal-transfer";
+  const routePoints = which === "saved-points";
   const browseVoyages = which === "voyages";
   const library = which === "library";
   if(library)which="atlas";
-  if (offline || album || transfer) which = "passport";
+  if (offline || album || transfer || routePoints) which = "passport";
   if (!["home", "atlas", "passport"].includes(which)) which = "home";
   currentPage = which;
   for (const id of ["home", "atlas", "passport"])
@@ -229,6 +232,8 @@ function page(which, scroll = true) {
   if (offline) {
     $("#offline-atlas").focus({ preventScroll: true });
     $("#offline-atlas").scrollIntoView({ block: "center" });
+  } else if(routePoints && $("#saved-points")) {
+    const section=$("#saved-points");section.focus({preventScroll:true});section.scrollIntoView({block:"start"});
   } else if(transfer && $("#journal-transfer")) {
     const section=$("#journal-transfer");section.open=true;
     section.querySelector("summary").focus({preventScroll:true});section.scrollIntoView({block:"start"});
@@ -388,6 +393,8 @@ function detail(p, routeQuery=null, routeEngine=null) {
   import("./route-book.js").then(({attachRouteBook,surveyParam})=>{
     if(routeMap.isConnected && $("#dialog").open)
       detachSurvey=attachRouteBook({map:routeMap,scene:spec,place:p,en,initial:routeQuery ? surveyParam(routeQuery) : null,
+        book:passportLog.waypoints,changed:()=>{if(currentPage==="passport")passport();},
+        showSavedPoints:()=>{closeModal();navigate("saved-points");},
         visit:percent=>launch(p,{kind:"viewpoint",engine:engineChoice.value,viewpoint:{percent}})});
   }).catch(()=>{if(routeMap.isConnected && $("#dialog").open)toast(tr("Chưa tải được khảo sát tuyến.","The route survey could not load."));});
   addExperiences(p);
@@ -412,18 +419,19 @@ function detail(p, routeQuery=null, routeEngine=null) {
     group.append(picker);
   }
   const wish=document.createElement("button");wish.className="outline";wish.id="detail-wish";
-  function paintWish() {
-    const wanted=passportLog.wanted(p.id);
-    wish.textContent=wanted?tr("Đã lưu vào nơi muốn đến","Saved to wishlist"):tr("Lưu để đi sau","Save for later");
-    wish.setAttribute("aria-pressed",String(wanted));
-  }
-  wish.onclick=()=>{const stored=passportLog.setWish(p.id,!passportLog.wanted(p.id));paintWish();if(currentPage==="passport")passport();if(!stored)toast(tr("Đã lưu cho lần mở này.","Saved for this visit."));};
-  paintWish();group.append(wish);
+  wish.dataset.wishPlace=p.id;
+  wish.onclick=()=>{const stored=passportLog.setWish(p.id,!passportLog.wanted(p.id));paintWish(wish);if(currentPage==="passport")passport();if(!stored)toast(tr("Đã lưu cho lần mở này.","Saved for this visit."));};
+  paintWish(wish);group.append(wish);
   const itinerary = document.createElement("button");
   itinerary.className = "text-btn";
   itinerary.textContent = tr("Mở lịch trình của tôi","Open my itinerary");
   itinerary.onclick = () => planner.open();
   group.after(itinerary);
+}
+function paintWish(button) {
+  const wanted=passportLog.wanted(button.dataset.wishPlace);
+  button.textContent=wanted?tr("Đã lưu vào nơi muốn đến","Saved to wishlist"):tr("Lưu để đi sau","Save for later");
+  button.setAttribute("aria-pressed",String(wanted));
 }
 function preferredEngine(kind) {
   if (saved.engine === "map" || saved.engine === "3d") return saved.engine;
@@ -975,6 +983,20 @@ function returnToViewpoint(place,point) {
 function backToPointLabel(point) {
   return point.percent!==undefined ? tr("Về điểm đã chọn trên tuyến","Back to route survey") : tr("Về vị trí chụp","Back to photo location");
 }
+function paintPointButton(button) {
+  const percent=Number(button.dataset.percent),kept=!!passportLog.waypoints.find(button.dataset.pointPlace,percent);
+  button.textContent=(kept?tr("Đã lưu điểm","Point saved"):tr("Lưu điểm trên tuyến","Save route point"))+" · "+percent.toLocaleString(en?"en":"vi")+"%";
+  button.disabled=kept;
+}
+function offerPoint(button,place,percent) {
+  button.dataset.pointPlace=place.id;button.dataset.percent=String(percent);
+  paintPointButton(button);
+  button.onclick=()=>{
+    const durable=passportLog.waypoints.keep(place.id,percent);
+    paintPointButton(button);
+    if(!durable)button.textContent=tr("Đã lưu cho lần mở này","Saved for this visit");
+  };
+}
 function returnToVoyage(id) {
   leave();
   openVoyage(id);
@@ -985,7 +1007,11 @@ function holdView(on,waypoint=false) {
   $("#viewport").inert=on && !waypoint;
   $("#photo-view-hold").hidden=!on;
   $("#waypoint-view").hidden=!waypoint;
-  if(!on)for(const id of ["#photo-view-go","#photo-view-back","#waypoint-view"])$(id).onclick=null;
+  $("#waypoint-keep").hidden=!waypoint;
+  if(!on){
+    for(const id of ["#photo-view-go","#photo-view-back","#waypoint-view","#waypoint-keep"])$(id).onclick=null;
+    delete $("#waypoint-keep").dataset.pointPlace;
+  }
 }
 async function launch(p, { kind = "free", engine = preferredEngine(kind), checkpoint = null, itinerary = null, preferred, viewpoint, voyageId, voyageWriter } = {}) {
   if (!p) return;
@@ -1050,6 +1076,7 @@ async function launch(p, { kind = "free", engine = preferredEngine(kind), checkp
       const heading=caption+" · "+p.name;
       captionEl.textContent=heading+(percent!==undefined && !mapMode ? tr(" · Kéo để ngắm cảnh"," · Drag to look around") : "");
       if(percent!==undefined){
+        offerPoint($("#waypoint-keep"),p,percent);
         const view=$("#waypoint-view");
         view.textContent=mapMode?tr("Xem toàn tuyến","Show full route"):tr("Đổi góc nhìn","Change camera");
         view.onclick=()=>{
@@ -1213,6 +1240,10 @@ function pauseMenu() {
     () => drive?.pause(false),
   );
   $("#resume").onclick = closeModal;
+  const pointButton=document.createElement("button");
+  pointButton.id="pause-save-point";pointButton.type="button";pointButton.className="outline";
+  offerPoint(pointButton,currentPlace,quarterPercent(drive.checkpoint().fraction));
+  $("#resume").after(pointButton);
   if(tripRun && (!mapMode || !usingOfflinePack())) {
     const change=document.createElement("button");
     change.id="switch-drive-mode";change.type="button";change.className="outline";
@@ -1560,7 +1591,7 @@ function loadPassport(){
     passportDesk=createPassportDesk({places,voyages:voyageCatalog,en,safe,openPlace:detail,legacy:()=>saved,modal,closeModal,refresh(){voyages?.refresh();passport();},toast});
     if(currentPage==="passport"){
       passport();
-      if(location.hash==="#journal-transfer" && !$("#dialog").open)page("journal-transfer",false);
+      if(["#journal-transfer","#saved-points"].includes(location.hash) && !$("#dialog").open)page(location.hash.slice(1),false);
     }
   }).catch(()=>{
     passportRequest=null;
@@ -1606,6 +1637,9 @@ function openField(action){
   if(saved.photos.length)cameraAlbum.migrate();
   $("#continent-passport").setAttribute("aria-label",tr("Hộ chiếu bảy châu lục","Seven-continent passport"));
   window.addEventListener("storage",event=>{
+    if(!event.key || event.key===passportImportKey || event.key.startsWith(waypointPrefix))all("[data-point-place]").forEach(paintPointButton);
+    const wish=$("#detail-wish");
+    if(wish && (!event.key || event.key===passportImportKey || event.key==="atlas.passport.v1/wish/"+wish.dataset.wishPlace))paintWish(wish);
     if(event.key===null || event.key.startsWith(checkpointPrefix))renderParkedTrips();
     const voyageChanged=event.key===null || event.key.startsWith(voyageCheckpointPrefix) || event.key.startsWith("atlas-voyage-v1/") || event.key==="atlas.passport.v1/import";
     if(voyageChanged)voyages?.refresh();

@@ -1,6 +1,8 @@
 import {surveyTrack} from './map-drive.js';
 import {drawRoute,routeFrame} from './maps.js';
 import {drawRouteProfile} from './route-profile.js';
+import {quarterPercent,waypointHref,waypointPrefix} from './route-waypoints.js';
+import {passportImportKey} from './challenge-week.js';
 
 const xml = text => String(text).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
 export function surveyPosition(scene,track,fraction,samples) {
@@ -20,8 +22,6 @@ export function surveyParam(params) {
   const value=params.get('at');
   return /^(?:0|[1-9]\d?|100)(?:\.(?:25|5|75))?$/.test(value) && Number(value)<=100 ? Number(value) : null;
 }
-const quarterPercent=fraction=>Math.round(Math.max(0,Math.min(1,fraction))*400)/4;
-
 // Measure in the same metre projection as the painted line. Contiguous segments
 // describe one pass; a nearby hairpin on a later part of the route can be a second.
 export function surveyMapPicks(scene,track,width,height,x,y,current=0) {
@@ -74,7 +74,7 @@ function readProfiles() {
   profileRequest??=fetch('data/route-profiles.json').then(r=>{if(!r.ok)throw Error();return r.json()}).catch(e=>{profileRequest=null;throw e});
   return profileRequest;
 }
-export function attachRouteBook({map,scene,place,en,initial=null,visit}) {
+export function attachRouteBook({map,scene,place,en,initial=null,visit,book,changed,showSavedPoints}) {
   const t=(vi,english)=>en?english:vi, lang=en?'en':'vi';
   const fmt=(n,digits=0)=>n.toLocaleString(lang,{maximumFractionDigits:digits,minimumFractionDigits:digits});
   const mapButton=document.createElement('button');
@@ -92,14 +92,66 @@ export function attachRouteBook({map,scene,place,en,initial=null,visit}) {
     '<p id="survey-ground"></p><div id="survey-extremes" hidden><button type="button" class="outline" data-extreme="min">'+t('Điểm thấp nhất','Lowest sample')+
     '</button><button type="button" class="outline" data-extreme="max">'+t('Điểm cao nhất','Highest sample')+'</button></div>'+
     '<div class="region-actions"><button type="button" id="survey-go" class="primary">'+t('Khám phá từ điểm này','Explore from this point')+'</button>'+
-    '<a id="survey-share" class="outline" href="#">'+t('Chia sẻ vị trí này','Share this position')+'</a>'+
+    '<button type="button" id="survey-save" class="outline"></button><a id="survey-share" class="outline" href="#">'+t('Chia sẻ vị trí này','Share this position')+'</a>'+
     '<button type="button" id="survey-gpx" class="outline">'+t('Tải tuyến GPX','Download GPX track')+'</button></div>'+
+    '<details id="point-editor" hidden><summary></summary><form id="point-name-form"><label for="point-name">'+t('Tên riêng cho điểm này','Your name for this point')+'</label>'+
+    '<input id="point-name" maxlength="64"><button class="outline">'+t('Lưu tên','Save name')+'</button></form></details>'+
+    '<a id="survey-passport" href="./?lang='+lang+'#saved-points" hidden>'+t('Mở các điểm trong Hộ chiếu','Open saved points in passport')+'</a>'+
     '<p id="survey-message" role="status"></p><input id="survey-url" readonly hidden aria-label="'+t('Liên kết vị trí','Position link')+'"></div>';
   mapButton.after(details);
   const q=s=>details.querySelector(s), slider=q('#survey-position'), canvas=q('canvas'), track=surveyTrack(scene);
   const passes=q('#survey-passes'),profileButton=q('#survey-profile-pick');
   let samples=null,loading=false,point,plot,frame=0;
+  const editor=q('#point-editor'),nameInput=q('#point-name'),savePoint=q('#survey-save');
+  let savedPoints,editingPercent,editingRow=null;
   slider.value=String(initial??0);
+  function paintSaved(percent) {
+    const row=savedPoints.get(percent)??null;
+    savePoint.textContent=row?t('Bỏ điểm khỏi Hộ chiếu','Remove point from passport'):t('Lưu điểm vào Hộ chiếu','Save point to passport');
+    savePoint.dataset.action=row?'remove':'save';
+    editor.hidden=q('#survey-passport').hidden=!row;
+    if(editingPercent!==percent || !row)editor.open=false;
+    const dirty=editor.open && editingRow && nameInput.value!==editingRow.name;
+    if(!dirty){editingRow=row;nameInput.value=row?.name??'';}
+    editingPercent=percent;
+    editor.querySelector('summary').textContent=row?.name||t('Đặt tên cho điểm này','Name this point');
+  }
+  function refreshSaved() {
+    savedPoints=new Map(book.list([place]).map(row=>[row.percent,row]));
+    paintSaved(Number(slider.value));
+  }
+  refreshSaved();
+  function syncSaved(e) {
+    if(!e.key || e.key===passportImportKey || e.key.startsWith(waypointPrefix+place.id+'/'))refreshSaved();
+  }
+  window.addEventListener('storage',syncSaved);
+  q('#survey-passport').onclick=e=>{
+    if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+    e.preventDefault();showSavedPoints();
+  };
+  savePoint.onclick=()=>{
+    const percent=Number(slider.value),remove=savePoint.dataset.action==='remove';
+    const durable=remove?book.remove(place.id,percent):book.keep(place.id,percent);
+    refreshSaved();changed();
+    q('#survey-message').textContent=durable ? (remove?t('Đã bỏ điểm khỏi Hộ chiếu.','Point removed from your passport.'):t('Đã lưu điểm vào Hộ chiếu.','Point saved to your passport.')) :
+      t('Đã cập nhật cho lần mở này. Xuất Hộ chiếu để giữ thay đổi.','Updated for this visit. Export the passport to keep the change.');
+  };
+  q('#point-name-form').onsubmit=e=>{
+    e.preventDefault();if(!editingRow)return;
+    let durable;
+    try{durable=book.rename(editingRow,nameInput.value);}
+    catch{
+      q('#survey-message').textContent=t('Hãy dùng tên một dòng, tối đa 64 ký tự, không có ký tự điều khiển.','Use a single-line name of up to 64 characters without control characters.');
+      nameInput.focus();return;
+    }
+    if(durable===null){
+      q('#survey-message').textContent=t('Điểm này đã thay đổi ở thẻ khác. Kiểm tra tên hiện tại rồi sửa lại.','This point changed in another tab. Review its current name before editing.');
+    }else{
+      q('#survey-message').textContent=durable?t('Đã lưu tên trong Hộ chiếu.','Name saved in your passport.'):t('Tên được giữ trong lần mở này.','Name saved for this visit.');
+      changed();
+    }
+    editingRow=null;refreshSaved();
+  };
   function paintMap(marker) {
     const ratio=Math.min(3,window.devicePixelRatio||1);
     const w=Math.round(map.clientWidth*ratio),h=Math.round(map.clientHeight*ratio);
@@ -120,7 +172,8 @@ export function attachRouteBook({map,scene,place,en,initial=null,visit}) {
     slider.setAttribute('aria-valuetext',position+(point.height===null?'':' · '+surface+' '+fmt(point.height)+' m'));
     q('output').textContent=position;
     paintMap(point);
-    const url=new URL('./',location.href);url.searchParams.set('place',place.id);url.searchParams.set('at',slider.value);url.searchParams.set('lang',lang);q('#survey-share').href=url;
+    q('#survey-share').href=waypointHref(place.id,Number(slider.value),en);
+    paintSaved(Number(slider.value));
     profileButton.hidden=!samples;
     if (!samples) return;
     plot=drawRouteProfile(canvas,samples,fraction,{en,water:scene.vehicle==='boat'});
@@ -221,5 +274,5 @@ export function attachRouteBook({map,scene,place,en,initial=null,visit}) {
       map.scrollIntoView({block:'start',behavior:'instant'});
     });
   }
-  return ()=>{observer.disconnect();cancelAnimationFrame(frame);mapButton.onclick=null};
+  return ()=>{observer.disconnect();cancelAnimationFrame(frame);mapButton.onclick=null;window.removeEventListener('storage',syncSaved)};
 }

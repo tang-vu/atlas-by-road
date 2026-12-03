@@ -745,12 +745,14 @@ footer button:hover {
   border-radius: 9px;
 }
 #continent-passport { margin:24px 0 }
-:is(.journal-resume,.journal-scorecards) { margin:14px 0 18px; border-left:3px solid var(--lime); padding-left:12px }
+:is(.journal-resume,.journal-scorecards,.journal-points) { margin:14px 0 18px; border-left:3px solid var(--lime); padding-left:12px }
 .journal-scorecards { border-left-color:#99e2ff }
-:is(.journal-resume,.journal-scorecards) h3 { margin:0 0 6px }
-:is(.journal-resume,.journal-scorecards) a { display:grid; align-content:center; gap:2px; min-height:44px; padding:6px 0; text-underline-offset:3px; overflow-wrap:anywhere }
-:is(.journal-resume,.journal-scorecards) summary { padding:.65rem 0; cursor:pointer }
-:is(.journal-resume,.journal-scorecards) a span { color:var(--muted) }
+:is(.journal-resume,.journal-scorecards,.journal-points) h3 { margin:0 0 6px }
+:is(.journal-resume,.journal-scorecards,.journal-points) a { display:grid; align-content:center; gap:2px; min-height:44px; padding:6px 0; text-underline-offset:3px; overflow-wrap:anywhere }
+:is(.journal-resume,.journal-scorecards,.journal-points) summary { padding:.65rem 0; cursor:pointer }
+:is(.journal-resume,.journal-scorecards,.journal-points) a span { color:var(--muted) }
+.journal-points a { text-decoration:none }
+.journal-points a b { text-decoration:underline; text-underline-offset:.2em }
 .journal-scorecards a { text-decoration:none }
 .journal-scorecards a b { text-decoration:underline;text-underline-offset:.2em }
 .journal-scorecards a span { font-size:.9rem }
@@ -979,6 +981,7 @@ kbd {
 #photo-view-hold p { margin:0 0 8px;text-align:center;font-size:.95rem }
 #photo-view-hold > div { display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap }
 #switch-drive-mode { display:block;margin-top:10px }
+#pause-save-point { display:block;margin-top:10px }
 .hud-top,
 .hud-bottom {
   position: absolute;
@@ -2054,6 +2057,11 @@ body.playing {
 #survey-extremes { display:flex; gap:8px; flex-wrap:wrap; margin:8px 0 }
 #survey-ground,#survey-message { color:var(--muted); font-size:.92rem }
 #survey-message:empty { display:none }
+#point-editor { margin:10px 0; overflow-wrap:anywhere }
+#point-name-form { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin:8px 0 }
+#point-name-form label { flex-basis:100% }
+#point-name { min-width:0; width:13rem; max-width:100%; min-height:40px; font:inherit }
+#survey-passport { display:inline-block; padding:6px 0; color:var(--lime) }
 #survey-url { display:block; max-width:100%; width:100%; margin-top:8px; font:inherit }
 .atlas-tools {
   flex-wrap:wrap;
