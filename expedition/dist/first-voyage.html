@@ -104,6 +104,7 @@
               Cruise
             </button>
             <button id="listen" data-vi="Nghe hướng dẫn">Hear guide</button>
+            <button id="field-film-open" aria-haspopup="dialog" data-vi="Xem vịnh ngoài đời">See the real bay</button>
           </div>
         </div>
       </section>
@@ -157,6 +158,12 @@
           >Geology · UNESCO</a
         >
       </footer>
+      <dialog id="field-film" aria-labelledby="field-film-title">
+        <h2 id="field-film-title" data-vi="Từ boong tàu ở Hạ Long">On deck in Hạ Long Bay</h2>
+        <video id="field-recording" controls muted playsinline preload="none" aria-label="On-location timelapse of Hạ Long Bay"></video>
+        <div class="actions"><a href="field-film.html" target="_blank" rel="noopener">L. Shyamal · CC BY-SA 4.0</a>
+          <button class="primary" id="field-film-close" data-vi="Trở lại buồng lái">Back to the helm</button></div>
+      </dialog>
     </main>
   </body>
 </html>

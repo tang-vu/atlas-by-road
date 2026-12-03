@@ -1,4 +1,5 @@
 *.i16 -text
+*.i8 binary
 *.wasm -text
 *.glb -text
 *.ttf -text

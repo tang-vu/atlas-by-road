@@ -3,64 +3,7 @@ import * as T from 'three';
 // Real-world cover determines the habitat. Individual trunks and crowns are representative.
 const forestClasses = new Set([10, 95]);
 const groundClasses = new Set([20, 30, 90]);
-const rockFile = 'assets/terrain/lichen-rock.webp';
 const canopyFile = 'assets/terrain/canopies.webp';
-
-export async function addRockDetail(material, loader, scene) {
-  const rock = await loader.loadAsync(rockFile);
-  rock.wrapS = rock.wrapT = T.RepeatWrapping;
-  rock.anisotropy = 4;
-  rock.colorSpace = T.SRGBColorSpace;
-  material.addEventListener('dispose', () => rock.dispose());
-  const karst = scene.heightmap.endsWith('/ha-long-bay.i16');
-  material.onBeforeCompile = shader => {
-    shader.uniforms.exposedRock = {value: rock};
-    shader.vertexShader = 'varying vec3 terrainPoint; varying vec3 terrainNormal;\n' + shader.vertexShader;
-    shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', `
-      #include <begin_vertex>
-      terrainPoint = position;
-      terrainNormal = normal;
-    `);
-    shader.fragmentShader = `
-      uniform sampler2D exposedRock;
-      varying vec3 terrainPoint;
-      varying vec3 terrainNormal;
-      vec3 rockSample(vec3 p, vec3 weights) {
-        return texture2D(exposedRock, p.yz).rgb * weights.x
-             + texture2D(exposedRock, p.xz).rgb * weights.y
-             + texture2D(exposedRock, p.xy).rgb * weights.z;
-      }
-    ` + shader.fragmentShader;
-    shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', `
-      #include <map_fragment>
-      vec3 surfaceNormal = normalize(terrainNormal);
-      vec3 axisWeight = pow(abs(surfaceNormal), vec3(4.0));
-      axisWeight /= max(dot(axisWeight,vec3(1.0)), .0001);
-      float vertical = 1.0 - abs(surfaceNormal.y);
-      float relief = smoothstep(.035, .40, vertical);
-      float distanceFade = 1.0-smoothstep(450.0,2400.0,distance(terrainPoint,cameraPosition));
-      if (distanceFade > .001) {
-        vec3 detail = rockSample(terrainPoint * .105, axisWeight);
-        vec3 weathering = rockSample(terrainPoint * vec3(.021,.012,.021), axisWeight);
-        float micro = pow(max(dot(detail,vec3(.30,.53,.17)),.0001),.45);
-        float macro = pow(max(dot(weathering,vec3(.30,.53,.17)),.0001),.45);
-        float grain = clamp((.56*micro+.44*macro-.10)*8.5,.26,2.8);
-        diffuseColor.rgb *= mix(1.0, grain, distanceFade * (.18 + .68*relief));
-        ${karst ? `
-          float exposedFoot = smoothstep(.045,.21,vertical)*(1.0-smoothstep(15.,43.,terrainPoint.y));
-          float wall = max(smoothstep(.18,.48,vertical),exposedFoot)*smoothstep(0.,4.5,terrainPoint.y);
-          // Exposed limestone beneath the crown line; keep orbit imagery on flat surfaces.
-          vec3 limestone = vec3(.25,.246,.207) * (.17 + .92*grain);
-          float canopy = smoothstep(7.,26.,terrainPoint.y)*(1.0-smoothstep(.16,.54,vertical));
-          vec3 forestFloor = diffuseColor.rgb*mix(vec3(.82,.83,.76),vec3(.41,.55,.37),canopy);
-          diffuseColor.rgb = mix(forestFloor, limestone, wall*.79*distanceFade);
-        ` : ''}
-      }
-    `);
-  };
-  material.customProgramCacheKey = () => 'georeferenced-rock-' + Number(karst);
-  material.needsUpdate = true;
-}
 
 function pixelsAt(image, dimension) {
   const canvas = document.createElement('canvas');
@@ -159,16 +102,16 @@ function grassGeometry() {
   return geometry;
 }
 
-export async function addVegetation(group, scene, terrainTexture, loader, route, terrain) {
+export async function addVegetation(group, scene, terrainTexture, loader, route, terrain, surface, sky, golden, visualGround) {
   if(!scene.landcover)return;
-  const coverTexture = await loader.loadAsync(scene.landcover);
-  const cover = pixelsAt(coverTexture.image, coverTexture.image.width);
-  coverTexture.dispose();
+  const cover = pixelsAt(surface.cover.image, surface.cover.image.width);
+  const lighting = pixelsAt(surface.light.image, surface.light.image.width);
   const colour=pixelsAt(terrainTexture.image,256);
   const [width,depth]=scene.size;
   const [columns,rows]=scene.grid,points=terrain.attributes.position;
   // Read the final graded triangle plane, including the approach to a switchback.
   function ground(x,z) {
+    if(visualGround)return visualGround(x,z);
     const u=T.MathUtils.clamp((x/width+.5)*(columns-1),0,columns-1);
     const v=T.MathUtils.clamp((z/depth+.5)*(rows-1),0,rows-1);
     const i=Math.min(columns-2,Math.floor(u)),j=Math.min(rows-2,Math.floor(v));
@@ -204,9 +147,16 @@ export async function addVegetation(group, scene, terrainTexture, loader, route,
     if(r>195&&g>193&&b>188 || g<r*.74 || g<b*.83)return;
     const height=karst?6.5+random()*9:alpine?4+random()*8.5:7+random()*12;
     const kind=(conifers ? 0 : 2)+Number(random()>(karst?.27:.50));
-    const shade=.72+.52*random();
+    const u=x/width+.5,v=z/depth+.5;
+    const pixelLight=lighting.index(u,v);
+    const skyline=lighting.bytes[pixelLight+(golden?2:1)]/255;
+    const visible=T.MathUtils.smoothstep(Math.asin(sky.sun[1])/(Math.PI/2),skyline-.045,skyline+.045);
+    const openness=lighting.bytes[pixelLight]/255;
+    const shade=(.74+.38*random())*(.74+.26*visible)*(.79+.21*openness)*(golden?.83:1.);
+    // Use the mapped canopy colour to break up stands, keeping the photographed leaves visible.
+    const treeTone=[.74+.26*r/Math.max(g,65),.88+.14*g/150,.73+.23*b/Math.max(g,65)];
     trees.push({x,y:y-height*(karst?.21:.09),z,azimuth:random()*Math.PI,height,
-      width:height*(karst?1.33+random()*.55:.78+random()*.35),kind,shade});
+      width:height*(karst?1.04+random()*.62:.72+random()*.44),kind,shade,treeTone});
   }
   if(karst) {
     // A jittered stand follows the observed continuous canopy around this narrow waterway.
@@ -228,6 +178,7 @@ export async function addVegetation(group, scene, terrainTexture, loader, route,
     }
   }
   if(trees.length) {
+    surface.canopy=canopyShadow(trees,width,depth,sky,small);
     const atlas=await loader.loadAsync(canopyFile);
     atlas.colorSpace=T.SRGBColorSpace;
     const geometry=canopyGeometry();
@@ -235,7 +186,13 @@ export async function addVegetation(group, scene, terrainTexture, loader, route,
     geometry.setAttribute('treeKind',new T.InstancedBufferAttribute(choices,1));
     const material=new T.MeshBasicMaterial({map:atlas,alphaTest:.38,side:T.DoubleSide,alphaToCoverage:true});
     material.onBeforeCompile=shader=>{
-      shader.vertexShader='attribute float treeKind; attribute float treeSide;\n'+shader.vertexShader;
+      shader.vertexShader='attribute float treeKind; attribute float treeSide; varying float crownHeight;\n'+shader.vertexShader;
+      shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ncrownHeight=position.y;');
+      shader.fragmentShader='varying float crownHeight;\n'+shader.fragmentShader;
+      shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>', `
+        #include <color_fragment>
+        diffuseColor.rgb*=mix(vec3(.48,.54,.53),vec3(1.04,1.03,.96),smoothstep(.06,.88,crownHeight));
+      `);
       shader.vertexShader=shader.vertexShader.replace('#include <uv_vertex>',`
         #include <uv_vertex>
         vMapUv = (vMapUv + vec2(treeKind, treeSide)) / vec2(4.0,2.0);
@@ -248,7 +205,7 @@ export async function addVegetation(group, scene, terrainTexture, loader, route,
       object.scale.set(tree.width,tree.height,tree.width);
       object.updateMatrix();
       mesh.setMatrixAt(index,object.matrix);
-      mesh.setColorAt(index,new T.Color(tree.shade*.93,tree.shade,tree.shade*.84));
+      mesh.setColorAt(index,new T.Color(...tree.treeTone).multiplyScalar(tree.shade));
     });
     mesh.name='Representative canopy from ESA WorldCover';
     group.add(mesh);
@@ -276,4 +233,25 @@ export async function addVegetation(group, scene, terrainTexture, loader, route,
     mesh.name='Road verge vegetation';
     group.add(mesh);
   }
+}
+
+function canopyShadow(trees,width,depth,sky,mobile){
+  // Rasterize canopy footprints once. Thousands of trees share one atlased
+  // draw call and their shade remains available outside the vehicle shadow camera.
+  const dim=mobile?512:768;
+  const canvas=document.createElement("canvas");canvas.width=canvas.height=dim;
+  const ctx=canvas.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,dim,dim);
+  const stamp=document.createElement("canvas");stamp.width=stamp.height=48;
+  const pen=stamp.getContext("2d"),shade=pen.createRadialGradient(24,24,0,24,24,24);
+  shade.addColorStop(0,"rgba(0,0,0,.71)");shade.addColorStop(.58,"rgba(0,0,0,.46)");shade.addColorStop(1,"rgba(0,0,0,0)");
+  pen.fillStyle=shade;pen.fillRect(0,0,48,48);
+  const sx=dim/width,sz=dim/depth;
+  for(const tree of trees){
+    const shadowLength=Math.min(2.2,1/sky.sun[1])*.31*tree.height;
+    const x=(tree.x-sky.sun[0]*shadowLength)*sx+dim/2;
+    const z=(tree.z-sky.sun[2]*shadowLength)*sz+dim/2;
+    const rx=Math.max(.58,tree.width*.67*sx),rz=Math.max(.58,tree.width*.67*sz);
+    ctx.drawImage(stamp,x-rx,z-rz,rx*2,rz*2);
+  }
+  return new T.CanvasTexture(canvas);
 }

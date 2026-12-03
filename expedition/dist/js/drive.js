@@ -138,6 +138,7 @@ export async function startDrive({
     });
     if (env?.sky) resources.add(env.sky);
     if (env?.normal) resources.add(env.normal);
+    env?.surface?.dispose();
     for (const r of resources) r.dispose();
     renderer.dispose();
     renderer.forceContextLoss();
@@ -163,6 +164,9 @@ export async function startDrive({
     releaseScene();
     throw err;
   }
+  camera.far=Math.max(36000,Math.max(...spec.size)*3.8);
+  camera.updateProjectionMatrix();
+  scene.backgroundRotation.y=scene.environmentRotation.y=env.illumination.yaw;
   scene.background = env.sky;
   scene.environment = env.sky;
   scene.backgroundIntensity = env.golden ? 1.12 : 1.03;
@@ -170,15 +174,15 @@ export async function startDrive({
   const fogRange = Math.max(...spec.size);
   scene.fog = new T.FogExp2(
     env.golden ? 0xd6b99c : env.haze,
-    ((mode === "plane" ? 0.65 : 1.45) * (env.golden ? 1.1 : 1)) / fogRange,
+    env.illumination.density/Math.max(7200,fogRange*(mode==="plane"?1.8:1.2)),
   );
   const skyLight = env.golden
-    ? new T.HemisphereLight(0xc3d5ec, 0x946949, 0.95)
-    : new T.HemisphereLight(0xe2f2ff, 0xa8a48f, 1.28);
+    ? new T.HemisphereLight(0xc3d5ec, 0x946949, env.illumination.fill)
+    : new T.HemisphereLight(0xe2f2ff, 0x968e7c, env.illumination.fill);
   scene.add(skyLight);
   const sun = new T.DirectionalLight(
     env.golden ? 0xffcc90 : 0xfff1d9,
-    env.golden ? 2.2 : 1.25,
+    env.illumination.strength,
   );
   if (env.golden) {
     // Centroid of the sun in the uncompressed HDR panorama, after aligning west.
@@ -191,7 +195,7 @@ export async function startDrive({
       waterColor.value.setHex(0x2f514d);
     }
   } else {
-    sun.position.set(-320, 650, -420);
+    sun.position.set(...env.illumination.sun);
   }
   scene.add(sun);
   const harbour = spec.texture.includes("ha-long-bay")

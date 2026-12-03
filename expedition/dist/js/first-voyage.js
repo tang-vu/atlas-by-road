@@ -339,7 +339,23 @@ function hud() {
   )
     arrive();
 }
+const fieldFilm=byId("field-film"), recordingView=byId("field-recording");
+let fieldOpened=0;
+byId("field-film-open").onclick=()=>{
+  if(!engine||completed)return;
+  releasePads.forEach(release=>release());engine.pause(true);
+  fieldOpened=performance.now();audioContext?.suspend().catch(()=>{});
+  fieldFilm.showModal();recordingView.src ||= "assets/ha-long-cruise.mp4";
+  recordingView.play().catch(()=>{});
+};
+byId("field-film-close").onclick=()=>fieldFilm.close();
+fieldFilm.addEventListener("close",()=>{
+  recordingView.pause();
+  if(narratedAt!==null)narratedAt+=performance.now()-fieldOpened;
+  if(engine&&!completed&&!document.hidden){engine.pause(false);audioContext?.resume().catch(()=>{});}
+});
 document.addEventListener("visibilitychange", () => {
+  if(fieldFilm.open){if(document.hidden)recordingView.pause();return;}
   if (!engine || completed) return;
   releasePads.forEach((release) => release());
   engine.pause(document.hidden);

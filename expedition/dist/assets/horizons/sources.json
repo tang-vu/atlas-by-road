@@ -1,0 +1,859 @@
+{
+  "ait-benhaddou": {
+    "bounds": [
+      -7.311586804084731,
+      30.897028758593393,
+      -6.955079795915269,
+      31.20297124140661
+    ],
+    "elevation": [
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N30_00_W008_00_DEM/Copernicus_DSM_COG_10_N30_00_W008_00_DEM.tif",
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N30_00_W007_00_DEM/Copernicus_DSM_COG_10_N30_00_W007_00_DEM.tif",
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N31_00_W008_00_DEM/Copernicus_DSM_COG_10_N31_00_W008_00_DEM.tif",
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N31_00_W007_00_DEM/Copernicus_DSM_COG_10_N31_00_W007_00_DEM.tif"
+    ],
+    "imagery": [
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N30/ESA_WorldCover_10m_2021_v200_N30W008_S2RGBNIR.tif",
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N30/ESA_WorldCover_10m_2021_v200_N30W007_S2RGBNIR.tif",
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N31/ESA_WorldCover_10m_2021_v200_N31W008_S2RGBNIR.tif",
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N31/ESA_WorldCover_10m_2021_v200_N31W007_S2RGBNIR.tif"
+    ],
+    "max": 2115,
+    "min": 1130
+  },
+  "angkor-wat": {
+    "bounds": [
+      103.70967181104898,
+      13.259528758593383,
+      104.02366158895101,
+      13.565471241406616
+    ],
+    "elevation": [
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N13_00_E103_00_DEM/Copernicus_DSM_COG_10_N13_00_E103_00_DEM.tif",
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N13_00_E104_00_DEM/Copernicus_DSM_COG_10_N13_00_E104_00_DEM.tif"
+    ],
+    "imagery": [
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N13/ESA_WorldCover_10m_2021_v200_N13E103_S2RGBNIR.tif",
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N13/ESA_WorldCover_10m_2021_v200_N13E104_S2RGBNIR.tif"
+    ],
+    "max": 180,
+    "min": 3
+  },
+  "avenue-baobabs": {
+    "bounds": [
+      44.25555870029621,
+      -20.403804541406608,
+      44.58110789970379,
+      -20.097862058593392
+    ],
+    "elevation": [
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_S21_00_E044_00_DEM/Copernicus_DSM_COG_10_S21_00_E044_00_DEM.tif"
+    ],
+    "imagery": [
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/S21/ESA_WorldCover_10m_2021_v200_S21E044_S2RGBNIR.tif",
+      "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?service=WMS&request=GetMap&version=1.1.1&layers=BlueMarble_NextGeneration&styles=&srs=EPSG%3A4326&bbox=44.25555870029621%2C-20.403804541406608%2C44.58110789970379%2C-20.097862058593392&width=384&height=384&format=image%2Fjpeg"
+    ],
+    "max": 53,
+    "min": 0
+  },
+  "bagan": {
+    "bounds": [
+      94.69623233428112,
+      21.019528758593392,
+      95.02376766571888,
+      21.325471241406607
+    ],
+    "elevation": [
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N21_00_E094_00_DEM/Copernicus_DSM_COG_10_N21_00_E094_00_DEM.tif",
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N21_00_E095_00_DEM/Copernicus_DSM_COG_10_N21_00_E095_00_DEM.tif"
+    ],
+    "imagery": [
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N21/ESA_WorldCover_10m_2021_v200_N21E094_S2RGBNIR.tif",
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N21/ESA_WorldCover_10m_2021_v200_N21E095_S2RGBNIR.tif"
+    ],
+    "max": 399,
+    "min": 50
+  },
+  "bora-bora": {
+    "bounds": [
+      -151.89527010603064,
+      -16.65097124140661,
+      -151.57672989396934,
+      -16.345028758593394
+    ],
+    "elevation": [
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_S17_00_W152_00_DEM/Copernicus_DSM_COG_10_S17_00_W152_00_DEM.tif"
+    ],
+    "imagery": [
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/S17/ESA_WorldCover_10m_2021_v200_S17W152_S2RGBNIR.tif",
+      "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?service=WMS&request=GetMap&version=1.1.1&layers=BlueMarble_NextGeneration&styles=&srs=EPSG%3A4326&bbox=-151.89527010603064%2C-16.65097124140661%2C-151.57672989396934%2C-16.345028758593394&width=384&height=384&format=image%2Fjpeg"
+    ],
+    "max": 527,
+    "min": 0
+  },
+  "borobudur": {
+    "bounds": [
+      110.04977086444988,
+      -7.760901241406616,
+      110.35790913555012,
+      -7.454958758593383
+    ],
+    "elevation": [
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_S08_00_E110_00_DEM/Copernicus_DSM_COG_10_S08_00_E110_00_DEM.tif"
+    ],
+    "imagery": [
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/S08/ESA_WorldCover_10m_2021_v200_S08E110_S2RGBNIR.tif"
+    ],
+    "max": 1311,
+    "min": 62
+  },
+  "bromo": {
+    "bounds": [
+      112.79969666440516,
+      -8.096026841406616,
+      113.10808113559483,
+      -7.790084358593384
+    ],
+    "elevation": [
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_S09_00_E112_00_DEM/Copernicus_DSM_COG_10_S09_00_E112_00_DEM.tif",
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_S09_00_E113_00_DEM/Copernicus_DSM_COG_10_S09_00_E113_00_DEM.tif",
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_S08_00_E112_00_DEM/Copernicus_DSM_COG_10_S08_00_E112_00_DEM.tif",
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_S08_00_E113_00_DEM/Copernicus_DSM_COG_10_S08_00_E113_00_DEM.tif"
+    ],
+    "imagery": [
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/S09/ESA_WorldCover_10m_2021_v200_S09E112_S2RGBNIR.tif",
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/S09/ESA_WorldCover_10m_2021_v200_S09E113_S2RGBNIR.tif",
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/S08/ESA_WorldCover_10m_2021_v200_S08E112_S2RGBNIR.tif",
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/S08/ESA_WorldCover_10m_2021_v200_S08E113_S2RGBNIR.tif"
+    ],
+    "max": 3002,
+    "min": 106
+  },
+  "chichen-itza": {
+    "bounds": [
+      -88.73184446302271,
+      20.52991765859339,
+      -88.40537773697729,
+      20.835860141406606
+    ],
+    "elevation": [
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N20_00_W089_00_DEM/Copernicus_DSM_COG_10_N20_00_W089_00_DEM.tif"
+    ],
+    "imagery": [
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N20/ESA_WorldCover_10m_2021_v200_N20W089_S2RGBNIR.tif"
+    ],
+    "max": 41,
+    "min": 5
+  },
+  "delicate-arch": {
+    "bounds": [
+      -109.69524164731962,
+      38.59063985859338,
+      -109.30364715268038,
+      38.89658234140663
+    ],
+    "elevation": [
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N38_00_W110_00_DEM/Copernicus_DSM_COG_10_N38_00_W110_00_DEM.tif"
+    ],
+    "imagery": [
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N38/ESA_WorldCover_10m_2021_v200_N38W110_S2RGBNIR.tif"
+    ],
+    "max": 2220,
+    "min": 1204
+  },
+  "geirangerfjord": {
+    "bounds": [
+      6.754256795599511,
+      61.941473158593375,
+      7.406854404400489,
+      62.247415641406626
+    ],
+    "elevation": [
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N61_00_E006_00_DEM/Copernicus_DSM_COG_10_N61_00_E006_00_DEM.tif",
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N61_00_E007_00_DEM/Copernicus_DSM_COG_10_N61_00_E007_00_DEM.tif",
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N62_00_E006_00_DEM/Copernicus_DSM_COG_10_N62_00_E006_00_DEM.tif",
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N62_00_E007_00_DEM/Copernicus_DSM_COG_10_N62_00_E007_00_DEM.tif"
+    ],
+    "imagery": [
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N61/ESA_WorldCover_10m_2021_v200_N61E006_S2RGBNIR.tif",
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N61/ESA_WorldCover_10m_2021_v200_N61E007_S2RGBNIR.tif",
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N62/ESA_WorldCover_10m_2021_v200_N62E006_S2RGBNIR.tif",
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N62/ESA_WorldCover_10m_2021_v200_N62E007_S2RGBNIR.tif",
+      "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?service=WMS&request=GetMap&version=1.1.1&layers=BlueMarble_NextGeneration&styles=&srs=EPSG%3A4326&bbox=6.754256795599511%2C61.941473158593375%2C7.406854404400489%2C62.247415641406626&width=384&height=384&format=image%2Fjpeg"
+    ],
+    "max": 1823,
+    "min": 0
+  },
+  "giants-causeway": {
+    "bounds": [
+      -6.779523818994517,
+      55.08786205859337,
+      -6.2438095810054834,
+      55.393804541406624
+    ],
+    "elevation": [
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N55_00_W007_00_DEM/Copernicus_DSM_COG_10_N55_00_W007_00_DEM.tif"
+    ],
+    "imagery": [
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N55/ESA_WorldCover_10m_2021_v200_N55W007_S2RGBNIR.tif",
+      "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?service=WMS&request=GetMap&version=1.1.1&layers=BlueMarble_NextGeneration&styles=&srs=EPSG%3A4326&bbox=-6.779523818994517%2C55.08786205859337%2C-6.2438095810054834%2C55.393804541406624&width=384&height=384&format=image%2Fjpeg"
+    ],
+    "max": 501,
+    "min": 0
+  },
+  "grand-canyon": {
+    "bounds": [
+      -112.54999999999998,
+      35.749,
+      -111.65000000000002,
+      36.43899999999999
+    ],
+    "elevation": [
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N35_00_W113_00_DEM/Copernicus_DSM_COG_10_N35_00_W113_00_DEM.tif",
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N35_00_W112_00_DEM/Copernicus_DSM_COG_10_N35_00_W112_00_DEM.tif",
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N36_00_W113_00_DEM/Copernicus_DSM_COG_10_N36_00_W113_00_DEM.tif",
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N36_00_W112_00_DEM/Copernicus_DSM_COG_10_N36_00_W112_00_DEM.tif"
+    ],
+    "imagery": [
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N35/ESA_WorldCover_10m_2021_v200_N35W113_S2RGBNIR.tif",
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N35/ESA_WorldCover_10m_2021_v200_N35W112_S2RGBNIR.tif",
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N36/ESA_WorldCover_10m_2021_v200_N36W113_S2RGBNIR.tif",
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N36/ESA_WorldCover_10m_2021_v200_N36W112_S2RGBNIR.tif"
+    ],
+    "max": 2804,
+    "min": 619
+  },
+  "great-wall": {
+    "bounds": [
+      116.36125452083402,
+      40.28504545859337,
+      116.76254547916596,
+      40.590987941406624
+    ],
+    "elevation": [
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N40_00_E116_00_DEM/Copernicus_DSM_COG_10_N40_00_E116_00_DEM.tif"
+    ],
+    "imagery": [
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N40/ESA_WorldCover_10m_2021_v200_N40E116_S2RGBNIR.tif"
+    ],
+    "max": 1452,
+    "min": 14
+  },
+  "gullfoss": {
+    "bounds": [
+      -20.473594573606427,
+      64.17313985859342,
+      -19.768627626393574,
+      64.4790823414066
+    ],
+    "elevation": [
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N64_00_W021_00_DEM/Copernicus_DSM_COG_10_N64_00_W021_00_DEM.tif",
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N64_00_W020_00_DEM/Copernicus_DSM_COG_10_N64_00_W020_00_DEM.tif"
+    ],
+    "imagery": [
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N64/ESA_WorldCover_10m_2021_v200_N64W021_S2RGBNIR.tif",
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N64/ESA_WorldCover_10m_2021_v200_N64W020_S2RGBNIR.tif",
+      "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?service=WMS&request=GetMap&version=1.1.1&layers=BlueMarble_NextGeneration&styles=&srs=EPSG%3A4326&bbox=-20.473594573606427%2C64.17313985859342%2C-19.768627626393574%2C64.4790823414066&width=384&height=384&format=image%2Fjpeg"
+    ],
+    "max": 998,
+    "min": 52
+  },
+  "ha-long-bay": {
+    "bounds": [
+      106.853,
+      20.667000000000005,
+      107.33300000000001,
+      21.036999999999995
+    ],
+    "elevation": [
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N20_00_E106_00_DEM/Copernicus_DSM_COG_10_N20_00_E106_00_DEM.tif",
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N20_00_E107_00_DEM/Copernicus_DSM_COG_10_N20_00_E107_00_DEM.tif",
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N21_00_E106_00_DEM/Copernicus_DSM_COG_10_N21_00_E106_00_DEM.tif",
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N21_00_E107_00_DEM/Copernicus_DSM_COG_10_N21_00_E107_00_DEM.tif"
+    ],
+    "imagery": [
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N20/ESA_WorldCover_10m_2021_v200_N20E106_S2RGBNIR.tif",
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N20/ESA_WorldCover_10m_2021_v200_N20E107_S2RGBNIR.tif",
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N21/ESA_WorldCover_10m_2021_v200_N21E106_S2RGBNIR.tif",
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N21/ESA_WorldCover_10m_2021_v200_N21E107_S2RGBNIR.tif",
+      "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?service=WMS&request=GetMap&version=1.1.1&layers=BlueMarble_NextGeneration&styles=&srs=EPSG%3A4326&bbox=106.853%2C20.667000000000005%2C107.33300000000001%2C21.036999999999995&width=384&height=384&format=image%2Fjpeg"
+    ],
+    "max": 446,
+    "min": -112
+  },
+  "iguazu": {
+    "bounds": [
+      -54.60613816528573,
+      -25.848249041406607,
+      -54.26719523471428,
+      -25.542306558593392
+    ],
+    "elevation": [
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_S26_00_W055_00_DEM/Copernicus_DSM_COG_10_S26_00_W055_00_DEM.tif"
+    ],
+    "imagery": [
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/S26/ESA_WorldCover_10m_2021_v200_S26W055_S2RGBNIR.tif"
+    ],
+    "max": 379,
+    "min": 98
+  },
+  "kilimanjaro": {
+    "bounds": [
+      37.206234796120036,
+      -3.2196379414066163,
+      37.51209860387997,
+      -2.9136954585933834
+    ],
+    "elevation": [
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_S04_00_E037_00_DEM/Copernicus_DSM_COG_10_S04_00_E037_00_DEM.tif",
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_S03_00_E037_00_DEM/Copernicus_DSM_COG_10_S03_00_E037_00_DEM.tif"
+    ],
+    "imagery": [
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/S04/ESA_WorldCover_10m_2021_v200_S04E037_S2RGBNIR.tif",
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/S03/ESA_WorldCover_10m_2021_v200_S03E037_S2RGBNIR.tif",
+      "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/37/M/CS/2024/1/S2A_37MCS_20240123_0_L2A/TCI.tif"
+    ],
+    "max": 5861,
+    "min": 1322
+  },
+  "lalibela": {
+    "bounds": [
+      38.885004260316414,
+      11.878653758593384,
+      39.19729013968358,
+      12.184596241406616
+    ],
+    "elevation": [
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N11_00_E038_00_DEM/Copernicus_DSM_COG_10_N11_00_E038_00_DEM.tif",
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N11_00_E039_00_DEM/Copernicus_DSM_COG_10_N11_00_E039_00_DEM.tif",
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N12_00_E038_00_DEM/Copernicus_DSM_COG_10_N12_00_E038_00_DEM.tif",
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N12_00_E039_00_DEM/Copernicus_DSM_COG_10_N12_00_E039_00_DEM.tif"
+    ],
+    "imagery": [
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N11/ESA_WorldCover_10m_2021_v200_N11E038_S2RGBNIR.tif",
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N11/ESA_WorldCover_10m_2021_v200_N11E039_S2RGBNIR.tif",
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N12/ESA_WorldCover_10m_2021_v200_N12E038_S2RGBNIR.tif",
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N12/ESA_WorldCover_10m_2021_v200_N12E039_S2RGBNIR.tif"
+    ],
+    "max": 4216,
+    "min": 1747
+  },
+  "lemaire-channel": {
+    "bounds": [
+      -64.36315829044403,
+      -65.28597124140659,
+      -63.63684170955597,
+      -64.9800287585934
+    ],
+    "elevation": [
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_S66_00_W065_00_DEM/Copernicus_DSM_COG_10_S66_00_W065_00_DEM.tif",
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_S66_00_W064_00_DEM/Copernicus_DSM_COG_10_S66_00_W064_00_DEM.tif",
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_S65_00_W065_00_DEM/Copernicus_DSM_COG_10_S65_00_W065_00_DEM.tif",
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_S65_00_W064_00_DEM/Copernicus_DSM_COG_10_S65_00_W064_00_DEM.tif"
+    ],
+    "imagery": [
+      "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/20/D/MN/2023/12/S2B_20DMN_20231229_0_L2A/TCI.tif"
+    ],
+    "max": 2281,
+    "min": -1
+  },
+  "machu-picchu": {
+    "bounds": [
+      -72.70238933149741,
+      -13.316304541406616,
+      -72.38872186850259,
+      -13.010362058593383
+    ],
+    "elevation": [
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_S14_00_W073_00_DEM/Copernicus_DSM_COG_10_S14_00_W073_00_DEM.tif"
+    ],
+    "imagery": [
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/S14/ESA_WorldCover_10m_2021_v200_S14W073_S2RGBNIR.tif",
+      "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?service=WMS&request=GetMap&version=1.1.1&layers=BlueMarble_NextGeneration&styles=&srs=EPSG%3A4326&bbox=-72.70238933149741%2C-13.316304541406616%2C-72.38872186850259%2C-13.010362058593383&width=384&height=384&format=image%2Fjpeg"
+    ],
+    "max": 5308,
+    "min": 1157
+  },
+  "matterhorn": {
+    "bounds": [
+      7.438866000344367,
+      45.82341765859338,
+      7.878356199655633,
+      46.12936014140663
+    ],
+    "elevation": [
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N45_00_E007_00_DEM/Copernicus_DSM_COG_10_N45_00_E007_00_DEM.tif",
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N46_00_E007_00_DEM/Copernicus_DSM_COG_10_N46_00_E007_00_DEM.tif"
+    ],
+    "imagery": [
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N45/ESA_WorldCover_10m_2021_v200_N45E007_S2RGBNIR.tif",
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N46/ESA_WorldCover_10m_2021_v200_N46E007_S2RGBNIR.tif",
+      "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/32/T/LS/2023/6/S2A_32TLS_20230625_0_L2A/TCI.tif",
+      "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?service=WMS&request=GetMap&version=1.1.1&layers=BlueMarble_NextGeneration&styles=&srs=EPSG%3A4326&bbox=7.438866000344367%2C45.82341765859338%2C7.878356199655633%2C46.12936014140663&width=384&height=384&format=image%2Fjpeg"
+    ],
+    "max": 4488,
+    "min": 1065
+  },
+  "meteora": {
+    "bounds": [
+      21.428147520307483,
+      39.55952875859337,
+      21.82518587969252,
+      39.865471241406624
+    ],
+    "elevation": [
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N39_00_E021_00_DEM/Copernicus_DSM_COG_10_N39_00_E021_00_DEM.tif"
+    ],
+    "imagery": [
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N39/ESA_WorldCover_10m_2021_v200_N39E021_S2RGBNIR.tif"
+    ],
+    "max": 2038,
+    "min": 96
+  },
+  "milford-sound": {
+    "bounds": [
+      167.652128585631,
+      -44.76963794140663,
+      168.081204814369,
+      -44.46369545859338
+    ],
+    "elevation": [
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_S45_00_E167_00_DEM/Copernicus_DSM_COG_10_S45_00_E167_00_DEM.tif",
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_S45_00_E168_00_DEM/Copernicus_DSM_COG_10_S45_00_E168_00_DEM.tif"
+    ],
+    "imagery": [
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/S45/ESA_WorldCover_10m_2021_v200_S45E167_S2RGBNIR.tif",
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/S45/ESA_WorldCover_10m_2021_v200_S45E168_S2RGBNIR.tif",
+      "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/58/G/GR/2024/2/S2A_58GGR_20240220_0_L2A/TCI.tif",
+      "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?service=WMS&request=GetMap&version=1.1.1&layers=BlueMarble_NextGeneration&styles=&srs=EPSG%3A4326&bbox=167.652128585631%2C-44.76963794140663%2C168.081204814369%2C-44.46369545859338&width=384&height=384&format=image%2Fjpeg"
+    ],
+    "max": 2604,
+    "min": -15
+  },
+  "mont-saint-michel": {
+    "bounds": [
+      -1.741365955475132,
+      48.482862058593376,
+      -1.2791896445248678,
+      48.78880454140663
+    ],
+    "elevation": [
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N48_00_W002_00_DEM/Copernicus_DSM_COG_10_N48_00_W002_00_DEM.tif"
+    ],
+    "imagery": [
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N48/ESA_WorldCover_10m_2021_v200_N48W002_S2RGBNIR.tif",
+      "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?service=WMS&request=GetMap&version=1.1.1&layers=BlueMarble_NextGeneration&styles=&srs=EPSG%3A4326&bbox=-1.741365955475132%2C48.482862058593376%2C-1.2791896445248678%2C48.78880454140663&width=384&height=384&format=image%2Fjpeg"
+    ],
+    "max": 199,
+    "min": 0
+  },
+  "moraine-lake": {
+    "bounds": [
+      -116.42992121031088,
+      51.16952875859337,
+      -115.94118998968912,
+      51.47547124140662
+    ],
+    "elevation": [
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N51_00_W117_00_DEM/Copernicus_DSM_COG_10_N51_00_W117_00_DEM.tif",
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N51_00_W116_00_DEM/Copernicus_DSM_COG_10_N51_00_W116_00_DEM.tif"
+    ],
+    "imagery": [
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N51/ESA_WorldCover_10m_2021_v200_N51W117_S2RGBNIR.tif",
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N51/ESA_WorldCover_10m_2021_v200_N51W116_S2RGBNIR.tif",
+      "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/11/U/NS/2023/8/S2A_11UNS_20230827_0_L2A/TCI.tif",
+      "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?service=WMS&request=GetMap&version=1.1.1&layers=BlueMarble_NextGeneration&styles=&srs=EPSG%3A4326&bbox=-116.42992121031088%2C51.16952875859337%2C-115.94118998968912%2C51.47547124140662&width=384&height=384&format=image%2Fjpeg"
+    ],
+    "max": 3444,
+    "min": 1296
+  },
+  "mount-fuji": {
+    "bounds": [
+      138.54024315608658,
+      35.20758435859337,
+      138.9147568439134,
+      35.51352684140662
+    ],
+    "elevation": [
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N35_00_E138_00_DEM/Copernicus_DSM_COG_10_N35_00_E138_00_DEM.tif"
+    ],
+    "imagery": [
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N35/ESA_WorldCover_10m_2021_v200_N35E138_S2RGBNIR.tif"
+    ],
+    "max": 3720,
+    "min": 62
+  },
+  "neuschwanstein": {
+    "bounds": [
+      10.523150217038955,
+      47.40451725859337,
+      10.975733382961044,
+      47.71045974140662
+    ],
+    "elevation": [
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N47_00_E010_00_DEM/Copernicus_DSM_COG_10_N47_00_E010_00_DEM.tif"
+    ],
+    "imagery": [
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N47/ESA_WorldCover_10m_2021_v200_N47E010_S2RGBNIR.tif"
+    ],
+    "max": 2759,
+    "min": 720
+  },
+  "niagara": {
+    "bounds": [
+      -79.28008097631022,
+      42.92702875859337,
+      -78.86191902368978,
+      43.232971241406624
+    ],
+    "elevation": [
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N42_00_W080_00_DEM/Copernicus_DSM_COG_10_N42_00_W080_00_DEM.tif",
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N42_00_W079_00_DEM/Copernicus_DSM_COG_10_N42_00_W079_00_DEM.tif",
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N43_00_W080_00_DEM/Copernicus_DSM_COG_10_N43_00_W080_00_DEM.tif",
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N43_00_W079_00_DEM/Copernicus_DSM_COG_10_N43_00_W079_00_DEM.tif"
+    ],
+    "imagery": [
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N42/ESA_WorldCover_10m_2021_v200_N42W080_S2RGBNIR.tif",
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N42/ESA_WorldCover_10m_2021_v200_N42W079_S2RGBNIR.tif",
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N43/ESA_WorldCover_10m_2021_v200_N43W080_S2RGBNIR.tif",
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N43/ESA_WorldCover_10m_2021_v200_N43W079_S2RGBNIR.tif"
+    ],
+    "max": 215,
+    "min": 74
+  },
+  "perito-moreno": {
+    "bounds": [
+      -73.36803303410555,
+      -50.646190641406626,
+      -72.88793176589444,
+      -50.340248158593376
+    ],
+    "elevation": [
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_S51_00_W074_00_DEM/Copernicus_DSM_COG_10_S51_00_W074_00_DEM.tif",
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_S51_00_W073_00_DEM/Copernicus_DSM_COG_10_S51_00_W073_00_DEM.tif"
+    ],
+    "imagery": [
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/S51/ESA_WorldCover_10m_2021_v200_S51W074_S2RGBNIR.tif",
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/S51/ESA_WorldCover_10m_2021_v200_S51W073_S2RGBNIR.tif",
+      "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/18/F/XK/2023/12/S2A_18FXK_20231208_0_L2A/TCI.tif",
+      "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?service=WMS&request=GetMap&version=1.1.1&layers=BlueMarble_NextGeneration&styles=&srs=EPSG%3A4326&bbox=-73.36803303410555%2C-50.646190641406626%2C-72.88793176589444%2C-50.340248158593376&width=384&height=384&format=image%2Fjpeg"
+    ],
+    "max": 2821,
+    "min": 178
+  },
+  "petra": {
+    "bounds": [
+      35.27453540140078,
+      30.169088758593393,
+      35.62836459859922,
+      30.475031241406608
+    ],
+    "elevation": [
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N30_00_E035_00_DEM/Copernicus_DSM_COG_10_N30_00_E035_00_DEM.tif"
+    ],
+    "imagery": [
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N30/ESA_WorldCover_10m_2021_v200_N30E035_S2RGBNIR.tif"
+    ],
+    "max": 1727,
+    "min": 96
+  },
+  "pitons": {
+    "bounds": [
+      -61.22761798224477,
+      13.654112091926384,
+      -60.91310423997722,
+      13.960054574739617
+    ],
+    "elevation": [
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N13_00_W062_00_DEM/Copernicus_DSM_COG_10_N13_00_W062_00_DEM.tif",
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N13_00_W061_00_DEM/Copernicus_DSM_COG_10_N13_00_W061_00_DEM.tif"
+    ],
+    "imagery": [
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N13/ESA_WorldCover_10m_2021_v200_N13W062_S2RGBNIR.tif",
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N13/ESA_WorldCover_10m_2021_v200_N13W061_S2RGBNIR.tif",
+      "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?service=WMS&request=GetMap&version=1.1.1&layers=BlueMarble_NextGeneration&styles=&srs=EPSG%3A4326&bbox=-61.22761798224477%2C13.654112091926384%2C-60.91310423997722%2C13.960054574739617&width=384&height=384&format=image%2Fjpeg"
+    ],
+    "max": 835,
+    "min": 0
+  },
+  "plitvice": {
+    "bounds": [
+      15.400515585440925,
+      44.727473758593376,
+      15.831554414559076,
+      45.03341624140663
+    ],
+    "elevation": [
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N44_00_E015_00_DEM/Copernicus_DSM_COG_10_N44_00_E015_00_DEM.tif",
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N45_00_E015_00_DEM/Copernicus_DSM_COG_10_N45_00_E015_00_DEM.tif"
+    ],
+    "imagery": [
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N44/ESA_WorldCover_10m_2021_v200_N44E015_S2RGBNIR.tif",
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N45/ESA_WorldCover_10m_2021_v200_N45E015_S2RGBNIR.tif"
+    ],
+    "max": 1600,
+    "min": 212
+  },
+  "pyramids": {
+    "bounds": [
+      30.956482755157275,
+      29.823139758593392,
+      31.309073244842722,
+      30.129082241406607
+    ],
+    "elevation": [
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N29_00_E030_00_DEM/Copernicus_DSM_COG_10_N29_00_E030_00_DEM.tif",
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N29_00_E031_00_DEM/Copernicus_DSM_COG_10_N29_00_E031_00_DEM.tif",
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N30_00_E030_00_DEM/Copernicus_DSM_COG_10_N30_00_E030_00_DEM.tif",
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N30_00_E031_00_DEM/Copernicus_DSM_COG_10_N30_00_E031_00_DEM.tif"
+    ],
+    "imagery": [
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N29/ESA_WorldCover_10m_2021_v200_N29E030_S2RGBNIR.tif",
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N29/ESA_WorldCover_10m_2021_v200_N29E031_S2RGBNIR.tif",
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N30/ESA_WorldCover_10m_2021_v200_N30E030_S2RGBNIR.tif",
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N30/ESA_WorldCover_10m_2021_v200_N30E031_S2RGBNIR.tif"
+    ],
+    "max": 267,
+    "min": -14
+  },
+  "rano-raraku": {
+    "bounds": [
+      -109.46046905088313,
+      -27.274915641406608,
+      -109.11730874911687,
+      -26.968973158593393
+    ],
+    "elevation": [
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_S28_00_W110_00_DEM/Copernicus_DSM_COG_10_S28_00_W110_00_DEM.tif"
+    ],
+    "imagery": [
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/S28/ESA_WorldCover_10m_2021_v200_S28W110_S2RGBNIR.tif",
+      "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?service=WMS&request=GetMap&version=1.1.1&layers=BlueMarble_NextGeneration&styles=&srs=EPSG%3A4326&bbox=-109.46046905088313%2C-27.274915641406608%2C-109.11730874911687%2C-26.968973158593393&width=384&height=384&format=image%2Fjpeg"
+    ],
+    "max": 482,
+    "min": 0
+  },
+  "salar-uyuni": {
+    "bounds": [
+      -67.86286128178067,
+      -20.486301241406608,
+      -67.53713871821934,
+      -20.180358758593393
+    ],
+    "elevation": [
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_S21_00_W068_00_DEM/Copernicus_DSM_COG_10_S21_00_W068_00_DEM.tif"
+    ],
+    "imagery": [
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/S21/ESA_WorldCover_10m_2021_v200_S21W068_S2RGBNIR.tif",
+      "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/19/K/FT/2024/1/S2B_19KFT_20240108_0_L2A/TCI.tif"
+    ],
+    "max": 3786,
+    "min": 3650
+  },
+  "sella-pass": {
+    "bounds": [
+      11.454999999999998,
+      46.332,
+      12.075000000000001,
+      46.697
+    ],
+    "elevation": [
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N46_00_E011_00_DEM/Copernicus_DSM_COG_10_N46_00_E011_00_DEM.tif",
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N46_00_E012_00_DEM/Copernicus_DSM_COG_10_N46_00_E012_00_DEM.tif"
+    ],
+    "imagery": [
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N46/ESA_WorldCover_10m_2021_v200_N46E011_S2RGBNIR.tif",
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N46/ESA_WorldCover_10m_2021_v200_N46E012_S2RGBNIR.tif"
+    ],
+    "max": 3213,
+    "min": 349
+  },
+  "sigiriya": {
+    "bounds": [
+      80.60552474457789,
+      7.803973158593384,
+      80.9139196554221,
+      8.109915641406616
+    ],
+    "elevation": [
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N07_00_E080_00_DEM/Copernicus_DSM_COG_10_N07_00_E080_00_DEM.tif",
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N08_00_E080_00_DEM/Copernicus_DSM_COG_10_N08_00_E080_00_DEM.tif"
+    ],
+    "imagery": [
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N07/ESA_WorldCover_10m_2021_v200_N07E080_S2RGBNIR.tif",
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N08/ESA_WorldCover_10m_2021_v200_N08E080_S2RGBNIR.tif"
+    ],
+    "max": 722,
+    "min": 69
+  },
+  "sossusvlei": {
+    "bounds": [
+      15.119504259006051,
+      -24.89280124140661,
+      15.455795740993947,
+      -24.586858758593394
+    ],
+    "elevation": [
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_S25_00_E015_00_DEM/Copernicus_DSM_COG_10_S25_00_E015_00_DEM.tif"
+    ],
+    "imagery": [
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/S25/ESA_WorldCover_10m_2021_v200_S25E015_S2RGBNIR.tif"
+    ],
+    "max": 979,
+    "min": 436
+  },
+  "table-mountain": {
+    "bounds": [
+      18.229396940016695,
+      -34.11513124140662,
+      18.5976430599833,
+      -33.80918875859337
+    ],
+    "elevation": [
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_S35_00_E018_00_DEM/Copernicus_DSM_COG_10_S35_00_E018_00_DEM.tif",
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_S34_00_E018_00_DEM/Copernicus_DSM_COG_10_S34_00_E018_00_DEM.tif"
+    ],
+    "imagery": [
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/S35/ESA_WorldCover_10m_2021_v200_S35E018_S2RGBNIR.tif",
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/S34/ESA_WorldCover_10m_2021_v200_S34E018_S2RGBNIR.tif",
+      "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/34/H/BH/2024/2/S2B_34HBH_20240219_0_L2A/TCI.tif"
+    ],
+    "max": 1068,
+    "min": 0
+  },
+  "taj-mahal": {
+    "bounds": [
+      77.87028275587265,
+      27.022028758593393,
+      78.21360604412736,
+      27.32797124140661
+    ],
+    "elevation": [
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N27_00_E077_00_DEM/Copernicus_DSM_COG_10_N27_00_E077_00_DEM.tif",
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N27_00_E078_00_DEM/Copernicus_DSM_COG_10_N27_00_E078_00_DEM.tif"
+    ],
+    "imagery": [
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N27/ESA_WorldCover_10m_2021_v200_N27E077_S2RGBNIR.tif",
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N27/ESA_WorldCover_10m_2021_v200_N27E078_S2RGBNIR.tif"
+    ],
+    "max": 179,
+    "min": 142
+  },
+  "tikal": {
+    "bounds": [
+      -89.78293966038949,
+      17.06908205859339,
+      -89.46317713961052,
+      17.375024541406606
+    ],
+    "elevation": [
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N17_00_W090_00_DEM/Copernicus_DSM_COG_10_N17_00_W090_00_DEM.tif"
+    ],
+    "imagery": [
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N17/ESA_WorldCover_10m_2021_v200_N17W090_S2RGBNIR.tif"
+    ],
+    "max": 436,
+    "min": 158
+  },
+  "torres-paine": {
+    "bounds": [
+      -73.20896352135772,
+      -51.136026841406625,
+      -72.72381427864228,
+      -50.830084358593375
+    ],
+    "elevation": [
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_S52_00_W074_00_DEM/Copernicus_DSM_COG_10_S52_00_W074_00_DEM.tif",
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_S52_00_W073_00_DEM/Copernicus_DSM_COG_10_S52_00_W073_00_DEM.tif",
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_S51_00_W074_00_DEM/Copernicus_DSM_COG_10_S51_00_W074_00_DEM.tif",
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_S51_00_W073_00_DEM/Copernicus_DSM_COG_10_S51_00_W073_00_DEM.tif"
+    ],
+    "imagery": [
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/S52/ESA_WorldCover_10m_2021_v200_S52W074_S2RGBNIR.tif",
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/S52/ESA_WorldCover_10m_2021_v200_S52W073_S2RGBNIR.tif",
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/S51/ESA_WorldCover_10m_2021_v200_S51W074_S2RGBNIR.tif",
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/S51/ESA_WorldCover_10m_2021_v200_S51W073_S2RGBNIR.tif",
+      "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/18/F/XJ/2023/12/S2A_18FXJ_20231208_0_L2A/TCI.tif"
+    ],
+    "max": 2554,
+    "min": 23
+  },
+  "twelve-apostles": {
+    "bounds": [
+      142.85392901302046,
+      -38.793526841406624,
+      143.24495978697954,
+      -38.487584358593374
+    ],
+    "elevation": [
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_S39_00_E142_00_DEM/Copernicus_DSM_COG_10_S39_00_E142_00_DEM.tif",
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_S39_00_E143_00_DEM/Copernicus_DSM_COG_10_S39_00_E143_00_DEM.tif"
+    ],
+    "imagery": [
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/S39/ESA_WorldCover_10m_2021_v200_S39E142_S2RGBNIR.tif",
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/S39/ESA_WorldCover_10m_2021_v200_S39E143_S2RGBNIR.tif",
+      "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/54/H/XC/2024/2/S2A_54HXC_20240204_0_L2A/TCI.tif"
+    ],
+    "max": 231,
+    "min": 0
+  },
+  "uluru": {
+    "bounds": [
+      130.8671335397386,
+      -25.497971241406606,
+      131.2050886602614,
+      -25.19202875859339
+    ],
+    "elevation": [
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_S26_00_E130_00_DEM/Copernicus_DSM_COG_10_S26_00_E130_00_DEM.tif",
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_S26_00_E131_00_DEM/Copernicus_DSM_COG_10_S26_00_E131_00_DEM.tif"
+    ],
+    "imagery": [
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/S26/ESA_WorldCover_10m_2021_v200_S26E130_S2RGBNIR.tif",
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/S26/ESA_WorldCover_10m_2021_v200_S26E131_S2RGBNIR.tif"
+    ],
+    "max": 843,
+    "min": 492
+  },
+  "victoria-falls": {
+    "bounds": [
+      25.69755208383968,
+      -18.07774904140661,
+      26.018559116160322,
+      -17.771806558593394
+    ],
+    "elevation": [
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_S19_00_E025_00_DEM/Copernicus_DSM_COG_10_S19_00_E025_00_DEM.tif",
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_S19_00_E026_00_DEM/Copernicus_DSM_COG_10_S19_00_E026_00_DEM.tif",
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_S18_00_E025_00_DEM/Copernicus_DSM_COG_10_S18_00_E025_00_DEM.tif",
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_S18_00_E026_00_DEM/Copernicus_DSM_COG_10_S18_00_E026_00_DEM.tif"
+    ],
+    "imagery": [
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/S19/ESA_WorldCover_10m_2021_v200_S19E025_S2RGBNIR.tif",
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/S19/ESA_WorldCover_10m_2021_v200_S19E026_S2RGBNIR.tif",
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/S18/ESA_WorldCover_10m_2021_v200_S18E025_S2RGBNIR.tif",
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/S18/ESA_WorldCover_10m_2021_v200_S18E026_S2RGBNIR.tif"
+    ],
+    "max": 1068,
+    "min": 672
+  },
+  "whitehaven": {
+    "bounds": [
+      148.87210399197423,
+      -20.435648241406607,
+      149.19772000802575,
+      -20.129705758593392
+    ],
+    "elevation": [
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_S21_00_E148_00_DEM/Copernicus_DSM_COG_10_S21_00_E148_00_DEM.tif",
+      "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_S21_00_E149_00_DEM/Copernicus_DSM_COG_10_S21_00_E149_00_DEM.tif"
+    ],
+    "imagery": [
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/S21/ESA_WorldCover_10m_2021_v200_S21E148_S2RGBNIR.tif",
+      "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/S21/ESA_WorldCover_10m_2021_v200_S21E149_S2RGBNIR.tif",
+      "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/55/K/GT/2024/1/S2A_55KGT_20240105_0_L2A/TCI.tif"
+    ],
+    "max": 387,
+    "min": 0
+  }
+}

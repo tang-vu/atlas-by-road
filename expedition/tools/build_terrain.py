@@ -415,6 +415,14 @@ def build(place):
                 source["changes"] += " Low mixed shoreline samples constrained to the WorldCover open-water extent."
     dem.tofile(TERRAIN / f"{slug}.i16")
     surface.save(TERRAIN / f"{slug}.jpg", quality=89, optimize=True)
+    footprints = DIST / "assets" / "footprints" / (slug + ".json")
+    if footprints.exists():
+        entry["footprints"] = footprints.relative_to(DIST).as_posix()
+    core_manifest = DIST / "assets" / "visual-core" / "index.json"
+    if core_manifest.exists():
+        detail = json.loads(core_manifest.read_text(encoding="utf-8")).get(slug)
+        if detail:
+            entry["visualCore"] = {name: detail[name] for name in ("grid", "scale")}
     set_overview(DIST, entry)
     entry["elevationRange"] = [int(dem.min()), int(dem.max())]
     return entry

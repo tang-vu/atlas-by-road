@@ -1,9 +1,16 @@
 import * as T from "three";
 import { Water } from "../vendor/Water.js";
-import { rippleNormals, surfaceNoise } from "./water-surface.js";
-import { addRockDetail, addVegetation } from "./scenic-detail.js";
+import { rippleNormals } from "./water-surface.js";
+import { addVegetation } from "./scenic-detail.js";
 import { installMonuments } from "./monuments.js";
 import {roadDeck} from "./road-deck.js";
+
+import {loadSurface,landscapeMaterial,roadMaterial} from "./terrain-surface.js";
+import {surroundingTerrain} from "./terrain-horizon.js";
+import {refineTerrain} from "./terrain-refinement.js";
+import {daylight} from "./daylight.js";
+import {setCoastalWater} from "./coastal-water.js";
+import {addFootprints} from "./mapped-buildings.js";
 
 const clamp = T.MathUtils.clamp;
 function surfaceRevision(raster, buildings) {
@@ -16,13 +23,14 @@ function surfaceRevision(raster, buildings) {
 export async function landscape(s, renderer, light = "day", signal) {
   const loader = new T.TextureLoader();
   let golden = light === "golden";
+  const id=s.heightmap.split("/").pop().replace(/\.i16$/,"");
   const skyTexture = golden
     ? loader.loadAsync("assets/golden-sky.webp").catch(() => {
         golden = false;
         return loader.loadAsync("assets/sky.webp");
       })
-    : loader.loadAsync("assets/sky.webp");
-  const [raw, texture, sky, buildings] = await Promise.all([
+    : loader.loadAsync("assets/"+daylight(id,false).sky);
+  const [raw, texture, sky, buildings, surface, context, detailRaster] = await Promise.all([
     fetch(s.heightmap,{signal}).then((r) => {
       if (!r.ok) throw Error("Không tải được địa hình.");
       return r.arrayBuffer();
@@ -34,6 +42,9 @@ export async function landscape(s, renderer, light = "day", signal) {
         if (!response.ok) throw Error("Không tải được dữ liệu công trình.");
         return response.json();
       }),
+    loadSurface(loader,s),
+    s.footprints && fetch(s.footprints,{signal}).then(r=>r.ok?r.json():null).catch(()=>null),
+    s.visualCore && fetch("assets/visual-core/"+id+".i8",{signal}).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null),
   ]);
   const heights = new Int16Array(raw),
     [cols, rows] = s.grid,
@@ -75,7 +86,14 @@ export async function landscape(s, renderer, light = "day", signal) {
     roughness: 1,
     metalness: 0,
   });
-  group.add(new T.Mesh(geom, mat));
+  const illumination=daylight(id,golden);
+  landscapeMaterial(mat,surface,illumination,golden);
+  const coreMesh=new T.Mesh(geom,mat);group.add(coreMesh);
+  const horizon=surroundingTerrain(loader,s,texture,geom,id,signal).then(mesh=>group.add(mesh)).catch(error=>{
+    if(signal?.aborted)throw error;
+    // A missing outer tile should not prevent exploring the core survey.
+    console.warn("Surrounding terrain unavailable",id,error.message);
+  });
   const [west, south, east, north] = s.bounds;
   const project = ([lon, lat]) =>
     new T.Vector3(
@@ -87,7 +105,7 @@ export async function landscape(s, renderer, light = "day", signal) {
   let water;
   if (s.vehicle === "boat") {
     const normal = rippleNormals();
-    water = new Water(new T.PlaneGeometry(width * 1.35, depth * 1.35), {
+    water = new Water(new T.PlaneGeometry(width * 5, depth * 5), {
       textureWidth: 768,
       textureHeight: 512,
       waterNormals: normal,
@@ -98,14 +116,7 @@ export async function landscape(s, renderer, light = "day", signal) {
       alpha: 1,
       fog: true,
     });
-    // Fresnel reflectivity for water at normal incidence is approximately 0.02.
-    water.material.fragmentShader = water.material.fragmentShader
-      .replace(/vec4 getNoise\([\s\S]*?(?=void sunLight)/, surfaceNoise)
-      .replace("float rf0 = 0.3;", "float rf0 = 0.022;")
-      .replace(
-        "vec3 outgoingLight = albedo;",
-        "vec3 body = waterColor * (0.72 + 0.28 * surfaceNormal.y); vec3 outgoingLight = mix(body, reflectionSample * 0.85, min(0.76, reflectance)) + specularLight * 0.16;",
-      );
+    setCoastalWater(water,surface.coast,s,illumination);
     water.rotation.x = -Math.PI / 2;
     water.position.y = 1.15;
     water.material.uniforms.size.value = 1;
@@ -119,19 +130,26 @@ export async function landscape(s, renderer, light = "day", signal) {
           ground,
           geom,
           s,
-          (s.roadApproach || []).map(project),
+          (s.roadApproach || []).map(project),surface,illumination,golden,
         )
       : null;
+  const fine=refineTerrain(s,geom,ground,detailRaster&&new Int8Array(detailRaster),buildings);
+  const visibleGround=fine?.height??ground;
+  if(fine)coreMesh.geometry=fine.geometry;
+  addFootprints(group,context?.features,s,visibleGround,texture.image);
   await Promise.all([
-    addRockDetail(mat, loader, s),
-    addVegetation(group, s, texture, loader, route, geom),
+    horizon,
+    addVegetation(group, s, texture, loader, route, geom, surface, illumination, golden, fine?.height),
   ]);
-  const haze = s.vehicle === "boat" ? 0xa5c9c7 : 0xc8d2d4;
+  if(fine)geom.dispose();
+  const haze=illumination.haze;
   return {
     group,
     revision,
-    ground,
+    ground:s.vehicle==="plane"?visibleGround:ground,
     structureTop,
+    surface,
+    illumination,
     route,
     road,
     sky,
@@ -239,7 +257,7 @@ function gradeRoadbed(group, terrain, spec, points, ground) {
   const material = group.children.find((o) => o.geometry === terrain).material;
   group.add(new T.Mesh(g, material));
 }
-function buildRoad(group, route, ground, terrain, spec, approach) {
+function buildRoad(group, route, ground, terrain, spec, approach, surface, illumination, golden) {
   const edge = 4.25,
     pts = [];
   route = [...approach, ...route];
@@ -266,6 +284,7 @@ function buildRoad(group, route, ground, terrain, spec, approach) {
   const geometry=new T.BufferGeometry();
   geometry.setAttribute("position",new T.Float32BufferAttribute(deck.positions,3));
   geometry.setAttribute("uv",new T.Float32BufferAttribute(deck.uv,2));
+  geometry.setAttribute("lanePosition",new T.Float32BufferAttribute(deck.lane,2));
   const colors={shoulder:0x88816a,asphalt:0xa3a4a2,edgeLine:0xd6d2bc,centreLine:0xe8e1be};
   const indices=[],materials=[];
   for(const [name,faces] of Object.entries(deck.faces)){
@@ -273,6 +292,7 @@ function buildRoad(group, route, ground, terrain, spec, approach) {
     if(name==="asphalt"){
       material.map=asphalt;material.normalMap=normal;material.normalScale.set(.4,.4);
     }
+    roadMaterial(material,name,asphalt,surface,spec,illumination,golden);
     geometry.addGroup(indices.length,faces.length,materials.length);
     for(const index of faces)indices.push(index);
     materials.push(material);
@@ -291,7 +311,9 @@ function buildRoad(group, route, ground, terrain, spec, approach) {
     );
     group.add(mesh);
   }
-  markers(0.78, 0.13, 0.38, 0xedecdc);
-  markers(0.21, 0.143, 0.55, 0x242925);
+  if(surface.id==="sella-pass"){
+    markers(0.78, 0.13, 0.38, 0xedecdc);
+    markers(0.21, 0.143, 0.55, 0x242925);
+  }
   return pts.slice(startIndex);
 }
