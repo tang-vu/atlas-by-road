@@ -23,3 +23,5 @@
 #match-source p { max-width:68ch }
 #source-status:empty,#source-providers:empty { display:none }
 #source-providers { padding-inline-start:1.15rem;overflow-wrap:anywhere }
+#card-status:empty { display:none }
+#card-url { width:100%;margin-top:.5rem }

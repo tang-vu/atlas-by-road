@@ -11,6 +11,8 @@ import {importedDailyBest,passportImportKey,pointsFor,watchUtcDay,weekResults} f
 export {pointsFor} from './challenge-week.js';
 import {passportLog} from './passport-log.js';
 import {fullRun,lastFinish,resultTripUrl} from './challenge-finish.js';
+import {matchJournal,scorecardId} from './match-journal.js';
+import {shareLink} from './copy-link.js';
 export {validPin} from './hunt-codec.js';
 import {distanceKm,arcPoints,routeSummary,splitWrappedArc} from './itinerary-geo.js';
 import {legText,pinDistanceText} from './itinerary-overview.js';
@@ -396,6 +398,7 @@ async function play() {
     storage=window.localStorage;savedRaw=storage.getItem(key);
   } catch { storageOK = false; }
   const historyStore=lastFinish(storage,key,ids);
+  if(rival && historyStore.read())matchJournal.list(places);
   let drafts=createDraftStore(storageOK?storage:null,key);
   const tripHref=()=>resultTripUrl(ids,hunt?.title || 'Atlas · '+tour.date,english).href;
   function readRun(raw) {
@@ -888,7 +891,15 @@ async function play() {
     state.step++;draft=null;
     if(state.step===3)historyStore.remember(state.guesses);
     save(true); render();
-    if (state.step === 3) byId('finish-title').focus();
+    if (state.step === 3) {
+      if(rival){
+        const id=scorecardId(new URL(byId('match-view').href));
+        const kept=matchJournal.save(id,'played');
+        write('match-note',kept?(english?'This scorecard is in your passport. You can send it to a friend.':'Bảng điểm đã có trong Hộ chiếu. Bạn có thể gửi lại cho bạn bè.'):
+          (english?'Keep this result link to reopen the scorecard. Device storage is unavailable.':'Hãy giữ liên kết để mở lại bảng điểm. Bộ nhớ thiết bị chưa khả dụng.'));
+      }
+      byId('finish-title').focus();
+    }
     else focusPhoto();
   });
   byId('round').tabIndex = -1;
@@ -909,21 +920,15 @@ async function play() {
   byId('share').onclick = () => copyLink(courseUrl(),hunt ? tr.huntCopied : tr.copied);
   byId('match-copy').onclick = async () => {
     const url=byId('match-view').href;
-    const shared={title:english?'Atlas by Road · Match result':'Atlas by Road · Kết quả đối đầu',url};
-    if(typeof navigator.share==='function'){
-      try{
-        await navigator.share(shared);show('match-url',false);
-        write('match-note',english?'Match result shared.':'Đã chia sẻ kết quả đối đầu.');return;
-      }catch(error){if(error.name==='AbortError')return;}
-    }
-    try {
-      await navigator.clipboard.writeText(url);show('match-url',false);
-      write('match-note',english?'Match result copied. The link is ready to share.':'Đã chép liên kết kết quả đối đầu.');
-    } catch {
+    const method=await shareLink(english?'Atlas by Road · Match result':'Atlas by Road · Kết quả đối đầu',url);
+    if(method==='cancelled')return;
+    show('match-url',method==='manual');
+    if(method==='manual'){
       const input=byId('match-url');input.value=url;show('match-url',true);
       input.setAttribute('aria-label',english?'Match result link':'Liên kết kết quả đối đầu');
       write('match-note',tr.copyManually);input.focus();input.select();
-    }
+    }else write('match-note',method==='shared'?(english?'Match result shared.':'Đã chia sẻ kết quả đối đầu.'):
+      (english?'Match result copied. The link is ready to share.':'Đã chép liên kết kết quả đối đầu.'));
   };
   byId('invite').onclick = event => {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;

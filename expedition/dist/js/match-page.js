@@ -2,6 +2,8 @@ import {exampleMatch,exampleSide,isFilmRace,matchUrl,readMatch,rematchUrl,sideNa
 import {courseSource} from './tapeout.js';
 import {pointsFor,watchUtcDay} from './challenge-week.js';
 import {resultTripUrl} from './challenge-finish.js';
+import {matchJournal,scorecardHref,scorecardId,scorecardPrefix} from './match-journal.js';
+import {shareLink} from './copy-link.js';
 
 const el=id=>document.getElementById(id);
 const en=new URL(location.href).searchParams.get('lang')==='en', lang=en?'en':'vi';
@@ -21,7 +23,36 @@ el('round-label').textContent=t('Lượt','Round');
 el('score-rule').textContent=t('Thiết bị tính điểm từ sáu ghim trong liên kết. Đoán đúng vị trí được 1.000 điểm. Cách 1.600 km được '+pointsFor(1600)+' điểm.',
   'This device scores the six shared pins. An exact guess earns 1,000 points. A guess 1,600 km away earns '+pointsFor(1600)+'.');
 const pinsDialog=el('pin-review');
-let revision=0, catalog, courseDate, today, sourceController;
+let revision=0, catalog, courseDate, today, sourceController, currentCard;
+el('card-passport').href='./?lang='+lang+'#passport';
+el('card-passport').textContent=t('Mở Hộ chiếu','Open passport');
+el('share-card').textContent=typeof navigator.share==='function'?t('Gửi bảng điểm','Share scorecard'):t('Chép liên kết','Copy link');
+el('card-url').setAttribute('aria-label',t('Liên kết bảng điểm','Scorecard link'));
+function paintCard() {
+  const kept=['played','saved'].includes(matchJournal.stored(currentCard));
+  el('keep-card').textContent=kept?t('Bỏ khỏi Hộ chiếu','Remove from passport'):t('Lưu vào Hộ chiếu','Save to passport');
+  el('keep-card').dataset.action=kept?'remove':'save';
+}
+el('keep-card').onclick=()=>{
+  if(!currentCard)return;
+  const kept=el('keep-card').dataset.action==='remove';
+  const ok=kept?matchJournal.remove(currentCard):matchJournal.save(currentCard);
+  paintCard();
+  el('card-status').textContent=!ok?t('Chưa cập nhật được Hộ chiếu trên thiết bị này. Bạn có thể giữ liên kết bảng điểm.','Could not update this device’s passport. You can keep the scorecard link.'):
+    kept?t('Đã bỏ bảng điểm khỏi Hộ chiếu.','Scorecard removed from your passport.'):t('Đã lưu bảng điểm vào Hộ chiếu trên thiết bị này.','Scorecard saved in this device’s passport.');
+};
+el('share-card').onclick=async()=>{
+  if(!currentCard)return;
+  const version=revision, url=new URL(scorecardHref(currentCard,en),location.href).href;
+  const method=await shareLink('Atlas by Road · '+title,url);
+  if(version!==revision||method==='cancelled')return;
+  const field=el('card-url');field.hidden=method!=='manual';
+  el('card-status').textContent=method==='shared'?t('Đã chia sẻ bảng điểm.','Scorecard shared.'):method==='copied'?t('Đã chép liên kết bảng điểm.','Scorecard link copied.'):
+    t('Sao chép liên kết bên dưới.','Copy the link below.');
+  if(!field.hidden){field.value=url;field.focus();field.select();}
+};
+window.addEventListener('storage',e=>{if(currentCard && (!e.key || e.key===scorecardPrefix+currentCard))paintCard();});
+window.addEventListener('pageshow',()=>{if(currentCard)paintCard();});
 watchUtcDay(day=>{today=day;el('today').hidden=day===courseDate;});
 async function read(path){
   const r=await fetch(path);if(!r.ok)throw Error(path);return r.json();
@@ -39,6 +70,8 @@ function render(match,translations,version,example){
   if (example) el('example-note').textContent=t('Sáu ghim minh họa trên bộ ảnh ngày 02/12/2026. Biên nhận bộ ảnh được ghi tại khối X Layer hiển thị bên dưới.',
     'Six illustrative guesses on the December 2, 2026 course. The course receipt was captured at the X Layer block shown below.');
   const names=p=>en?translations[p.id]:p, ids=match.stops.map(p=>p.id);
+  currentCard=scorecardId(matchUrl({...match,ids,en,proof:match.source,reference:hostRef},location.href),example);
+  paintCard();
   if(match.date){
     el('match-course').textContent=new Intl.DateTimeFormat(lang,{timeZone:'UTC',dateStyle:'long'}).format(new Date(match.date+'T00:00:00Z'))+' · UTC';
   }else el('match-course').textContent=match.demo?t('Đấu thử với Atlas','Atlas reference race'):t('Bộ ảnh tự chọn','Custom photo hunt');
@@ -91,6 +124,7 @@ function render(match,translations,version,example){
 }
 async function open(){
   const version=++revision;
+  currentCard=null;el('card-url').hidden=true;el('card-status').textContent='';
   sourceController?.abort();
   sourceController=new AbortController();
   const {signal}=sourceController;
@@ -117,6 +151,7 @@ async function open(){
         'This result link is incomplete or does not match the course. Reopen the complete link you received.');
       el('unavailable').hidden=false;return;
     }
+    matchJournal.list(places);
     render(match,translations,version,example);
     if (match.date) {
       try {

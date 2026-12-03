@@ -9,6 +9,7 @@ import { en, tr, localize, continentName, syncLanguageLink } from "./explorer-la
 import {atlasResultsUrl,indexDestinations,readAtlasFilters,regionKeys,searchDestinations} from "./destination-search.js";
 import { passportLog } from "./passport-log.js";
 import { draftPrefix } from "./challenge-draft.js";
+import { scorecardPrefix } from "./match-journal.js";
 import { createCameraAlbum } from "./camera-album.js";
 import { checkpointPrefix, voyageCheckpointPrefix, createDriveJournal, tripCheckpoint } from "./drive-journal.js";
 import {capturePhotoView,photoViewUrl,readPhotoView} from "./photo-view.js";
@@ -1591,7 +1592,7 @@ function openField(action){
       }catch{}
     }
     if(currentPage==="passport" && (voyageChanged || event.key==="atlas-road-v1" || event.key.startsWith("atlas.passport.v1/") ||
-      event.key.startsWith("atlas.world-challenge.v1.")||event.key.startsWith(draftPrefix)))passport();
+      event.key.startsWith("atlas.world-challenge.v1.")||event.key.startsWith(draftPrefix)||event.key.startsWith(scorecardPrefix)))passport();
   });
   scenes = rawScenes;
   function planBadges() {

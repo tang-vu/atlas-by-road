@@ -1,6 +1,7 @@
 import {passportLog, validateRecord} from './passport-log.js';
 import {continentName} from './explorer-language.js';
-import {sideName} from './match-result.js';
+import {isFilmRace,sideName} from './match-result.js';
+import {matchJournal,scorecardHref} from './match-journal.js';
 
 export function createPassportDesk({places,voyages,en,safe,openPlace,legacy,modal,closeModal,refresh,toast}) {
   const t=(vi,english)=>en?english:vi;
@@ -10,6 +11,7 @@ export function createPassportDesk({places,voyages,en,safe,openPlace,legacy,moda
   const read=()=>passportLog.capture(places,voyages,legacy());
   const fileLimit=8*1024*1024;
   const numbers=new Intl.NumberFormat(en?'en':'vi');
+  const when=new Intl.DateTimeFormat(en?'en':'vi',{dateStyle:'short',timeStyle:'short'});
   const groups=[...new Set(places.map(p=>p.continent))];
   let guide=[], selected='', guideLoading=false;
   const kinds={
@@ -54,9 +56,25 @@ export function createPassportDesk({places,voyages,en,safe,openPlace,legacy,moda
     return '<a href="'+safe(game.url)+'"><b>'+safe(game.title||game.day+' · UTC')+' · '+label+
       '</b><span>'+t('Ảnh ','Photo ')+game.round+'/3 · '+action+'</span></a>';
   }
+  function scorecardRow({id,tag,match,title,kind,at}) {
+    const sample=tag==='sample', played=kind==='played';
+    const host=sample?sideName('a',en):tag?sideName(tag,en):match.demo?'Atlas':
+      isFilmRace(match.date,match.host)?t('Ghim trong phim','Film pins'):sideName('host',en);
+    const guest=sample?sideName('b',en):sideName('guest',en);
+    const score=(name,total)=>name+' '+numbers.format(total);
+    const totals=played?score(t('Bạn','You'),match.guestTotal)+' · '+score(host,match.hostTotal):
+      score(host,match.hostTotal)+' · '+score(guest,match.guestTotal);
+    const stamp=new Date(at);
+    const caption=(played?t('Đã chơi','Played here'):t('Đã lưu','Saved'))+
+      (at>0 && Number.isFinite(stamp.getTime())?' · '+when.format(stamp):'');
+    const course=title||t('Bộ ảnh ngày ','Daily course · ')+match.date+' UTC';
+    return '<a href="'+safe(scorecardHref(id,en))+'"><b>'+safe(totals)+'</b><span>'+safe(course)+
+      ' · '+caption+'</span></a>';
+  }
   function render(record=read()) {
     const list=regions(record);
     const pending=passportLog.unfinished(places,en?'en':'vi');
+    const scorecards=matchJournal.list(places),moreCards=q('more-scorecards')?.open;
     const pendingOpen=q('more-pending-games')?.open;
     if (!selected) selected=(list.find(r=>r.visited===0)||list[0]).continent;
     const region=list.find(r=>r.continent===selected)||list[0];
@@ -67,6 +85,9 @@ export function createPassportDesk({places,voyages,en,safe,openPlace,legacy,moda
       (pending.length?'<section class="journal-resume"><h3>'+t('Chơi tiếp','Continue playing')+'</h3>'+pending.slice(0,3).map(resumeRow).join('')+
         (pending.length>3?'<details id="more-pending-games"'+(pendingOpen?' open':'')+'><summary>'+
           t('Các lượt chơi khác','More unfinished games')+' ('+(pending.length-3)+')</summary>'+pending.slice(3).map(resumeRow).join('')+'</details>':'')+'</section>':'')+
+      (scorecards.length?'<section class="journal-scorecards" id="scorecard-list"><h3>'+t('Bảng điểm đối đầu','Match scorecards')+'</h3>'+
+        scorecards.slice(0,3).map(scorecardRow).join('')+(scorecards.length>3?'<details id="more-scorecards"'+(moreCards?' open':'')+'><summary>'+
+          t('Các bảng điểm khác','More scorecards')+' ('+(scorecards.length-3)+')</summary>'+scorecards.slice(3).map(scorecardRow).join('')+'</details>':'')+'</section>':'')+
       '<p><a href="daily-history.html?lang='+(en?'en':'vi')+'">'+t('Lịch thử thách và kỷ lục từng ngày','Daily challenge calendar and personal bests')+'</a></p>'+
       '<div class="region-tabs" role="group" aria-label="'+t('Châu lục','Continents')+'">'+list.map(r=>'<button data-continent="'+safe(r.continent)+'" aria-pressed="'+(r===region)+'">'+
         safe(r.name)+'<small>'+r.visited+'/'+r.total+'</small></button>').join('')+'</div><div id="region-feature">'+card(region)+'</div>'+
@@ -76,7 +97,7 @@ export function createPassportDesk({places,voyages,en,safe,openPlace,legacy,moda
       '<details class="journal-details" id="journal-discoveries"'+(discoveryOpen?' open':'')+'><summary>'+kinds.discoveries+' · '+record.discoveries.length+'</summary>'+
       (record.discoveries.length?'<ul id="discovered-list">'+placeList(record.discoveries,false)+'</ul>':'<a href="challenge.html?lang='+(en?'en':'vi')+'">'+t('Nhận diện thế giới','Play the photo challenge')+'</a>')+'</details>'+
       '<details class="journal-details" id="journal-transfer"'+(toolsOpen?' open':'')+'><summary>'+t('Chuyển nhật ký sang thiết bị khác','Transfer your journal to another device')+'</summary>'+
-      '<p>'+t('Tệp JSON mang theo dấu, địa danh đã mở, nơi muốn đến, điểm quan sát và hành trình ngày. Mỗi kỷ lục thử thách ảnh đi kèm ngày chơi và ba ghim đã ghi điểm. Ảnh gốc có thể xuất ZIP từ album.','Your JSON file carries stamps, photo discoveries, your wishlist, lookouts and daily journeys. Each daily photo best includes the course date and the three guesses that earned it. You can export original photos from the album as a ZIP.')+
+      '<p>'+t('Tệp JSON mang theo dấu, địa danh đã mở, nơi muốn đến, điểm quan sát và hành trình ngày. Mỗi kỷ lục thử thách ảnh đi kèm ngày chơi và ba ghim đã ghi điểm. Để chuyển một bảng điểm đối đầu, mở liên kết của bảng điểm trên thiết bị kia rồi chọn Lưu vào Hộ chiếu. Ảnh gốc có thể xuất ZIP từ album.','Your JSON file carries stamps, photo discoveries, your wishlist, lookouts and daily journeys. Each daily photo best includes the date and the three guesses that earned it. To move a match scorecard, open its link on the other device and choose Save to passport. You can export original photos from the album as a ZIP.')+
       '</p><div class="region-actions"><button id="passport-export" class="outline">'+t('Xuất nhật ký JSON','Export journal JSON')+'</button>'+
       '<label class="journal-file">'+t('Mở tệp nhật ký','Open journal file')+'<input type="file" id="passport-file" accept="application/json,.json"></label></div></details>'+
       '<p id="passport-status" role="status"></p>';

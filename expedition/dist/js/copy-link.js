@@ -1,3 +1,12 @@
+export async function shareLink(title,url) {
+  if(typeof navigator.share==='function'){
+    try{await navigator.share({title,url});return 'shared';}
+    catch(error){if(error.name==='AbortError')return 'cancelled';}
+  }
+  try{await navigator.clipboard.writeText(url);return 'copied';}
+  catch{return 'manual';}
+}
+
 export function wireCopy(selector,value,toast) {
   const input=document.querySelector(selector);
   input.value=value;

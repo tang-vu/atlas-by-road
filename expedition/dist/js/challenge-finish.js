@@ -3,11 +3,12 @@ import {encodeStory,storyFor} from "./itinerary-story.js";
 
 export const fullRun = pins => Array.isArray(pins) && pins.length === 3 && pins.every(validPin);
 export const samePins = (a,b) => fullRun(a) && fullRun(b) && a.every(([lat,lon],i)=>lat===b[i][0] && lon===b[i][1]);
+export const lastFinishPrefix="atlas.last-photo-run.v1/";
 
 // Only a newly finished game writes this record. Starting or reviewing a replay
 // cannot overwrite it. Daily races and player-made hunts retain their own pins.
 export function lastFinish(storage,gameKey,course) {
-  const key="atlas.last-photo-run.v1/"+gameKey;
+  const key=lastFinishPrefix+gameKey;
   let local=null, baseline=null;
   function read() {
     try {
