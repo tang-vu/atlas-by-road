@@ -1,4 +1,4 @@
-import {validPin,decodeHunt,decodeRival} from './hunt-codec.js';
+import {validPin,decodeHunt,decodeRival,huntInLanguage} from './hunt-codec.js';
 import {practiceHref,practiceTitle,readPractice} from './photo-practice.js';
 import {readCourseSource,validTourDate} from './tapeout.js';
 import {draftPrefix,validDraft,withRoundLock} from './challenge-draft.js';
@@ -130,7 +130,7 @@ export function createPassportLog(storage) {
       } else if(base.startsWith('hunt.')) {
         const code=base.slice(5), hunt=decodeHunt(code,places);
         if(!hunt || hunt.stops.some((s,i)=>s.id!==state.course[i]))continue;
-        title=hunt.title;params.set('hunt',code);
+        title=huntInLanguage(hunt,language).title;params.set('hunt',code);
       } else {
         if (!validTourDate(base))continue;
         day=base;params.set('date',day);

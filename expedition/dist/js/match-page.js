@@ -1,3 +1,4 @@
+import {huntInLanguage} from './hunt-codec.js';
 import {exampleMatch,exampleSide,isFilmRace,matchUrl,readMatch,rematchUrl,sideName} from './match-result.js';
 import {courseSource} from './tapeout.js';
 import {passportImportKey,pointsFor,watchUtcDay} from './challenge-week.js';
@@ -74,7 +75,7 @@ function render(match,translations,version,example){
   paintCard();
   if(match.date){
     el('match-course').textContent=new Intl.DateTimeFormat(lang,{timeZone:'UTC',dateStyle:'long'}).format(new Date(match.date+'T00:00:00Z'))+' · UTC';
-  }else el('match-course').textContent=match.demo?t('Đấu thử với Atlas','Atlas reference race'):t('Bộ ảnh tự chọn','Custom photo hunt');
+  }else el('match-course').textContent=match.demo?t('Đấu thử với Atlas','Atlas reference race'):huntInLanguage(match.huntText,lang).title;
   el('match-course').hidden=false;
   for(const [seat,name,link,total] of [['host',host,el('race'),match.hostTotal],['guest',guest,el('race-guest'),match.guestTotal]]){
     const score=number.format(total),action=t('Đấu với bộ ghim này','Race these pins');

@@ -32,7 +32,7 @@ function readCard(id,places) {
   }else if(tag && !exampleSide(tag,match.date,match.host))return null;
   const canonical=matchUrl({...match,ids:match.stops.map(p=>p.id),proof:match.source,reference:tag},base);
   if(scorecardId(canonical,tag==='sample')!==id)return null;
-  const title=match.hunt?decodeHunt(match.hunt,places).title:'';
+  const title=match.huntText?.title??'';
   return {id,tag,match,title};
 }
 function validRow(row) {

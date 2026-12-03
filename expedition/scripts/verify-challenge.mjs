@@ -5,7 +5,8 @@ import {distanceKm, mergeDailyBest, pointsFor, readFriendTarget, restoreProgress
 import {getDailyTour,snapshotDailyStops} from '../dist/js/tapeout.js';
 import {practiceComparison,practiceFromBests,practiceHref,readPractice} from '../dist/js/photo-practice.js';
 import {countryRingPath} from '../dist/js/maps.js';
-import {decodeHunt,decodeRival,encodeHunt,encodeRival,huntPlayUrl} from '../dist/js/hunt-codec.js';
+import {decodeHunt,decodeRival,encodeHunt,encodeRival,huntInLanguage,huntPlayUrl} from '../dist/js/hunt-codec.js';
+import qrCode from '../dist/vendor/qrcode.mjs';
 import {huntSeedUrl,readHuntSeed} from '../dist/js/trip-hunt.js';
 import {monthDates,recentUtcDates,savedDailyBests,utcDay,weekResults} from '../dist/js/challenge-week.js';
 import {lastFinish,resultTripUrl,samePins} from '../dist/js/challenge-finish.js';
@@ -147,6 +148,33 @@ for(const size of [{width:256,height:128}, {width:290,height:490}, {width:680,he
 const hunt = {title:'Qua biển 🧭',stops:places.slice(0,3).map((p,i)=>({id:p.id,clue:i ? '' : 'Tìm đường giữa hai vách đá.'}))};
 const code = encodeHunt(hunt);
 assert.deepEqual(decodeHunt(code,places),hunt);
+assert.equal(encodeHunt({...hunt,language:'en',otherTitle:'',stops:hunt.stops.map(s=>({...s,otherClue:''}))}),code);
+const dual=JSON.parse(await readFile(new URL('../dist/data/pacific-hunt.json',import.meta.url)));
+const dualCode=encodeHunt(dual);
+assert.deepEqual(decodeHunt(dualCode,places),dual);
+assert.equal(huntInLanguage(dual,'en').title,dual.otherTitle);
+assert.deepEqual(huntInLanguage(dual,'vi').stops.map(s=>s.clue),dual.stops.map(s=>s.clue));
+const partial={...dual,otherTitle:'',stops:dual.stops.map((s,i)=>({...s,otherClue:i?s.otherClue:''}))};
+const copy=huntInLanguage(decodeHunt(encodeHunt(partial),places),'en');
+assert.equal(copy.title,dual.title);assert.equal(copy.titleLanguage,'vi');
+assert.equal(copy.stops[0].clue,dual.stops[0].clue);assert.equal(copy.stops[0].clueLanguage,'vi');
+assert.equal(copy.stops[1].clue,dual.stops[1].otherClue);assert.equal(copy.stops[1].clueLanguage,'en');
+for(const bad of [dualCode+'A',dualCode.slice(0,-5),encodeHunt({...dual,stops:dual.stops.map((s,i)=>i?s:{...s,id:'missing-place'})})])assert.equal(decodeHunt(bad,places),null);
+for(const invalid of [{...dual,otherTitle:'x'.repeat(65)},{...dual,stops:dual.stops.map(s=>({...s,otherClue:'x\ny'}))}])
+  assert.throws(()=>encodeHunt(invalid));
+const longStops=[...places].sort((a,b)=>b.id.length-a.id.length).slice(0,3);
+for(const unit of ['ế','界','"','🙂']){
+  const fill=n=>unit.repeat(n/unit.length);
+  const longest={language:'en',title:fill(64),otherTitle:fill(64),
+    stops:longStops.map(p=>({id:p.id,clue:fill(96),otherClue:fill(96)}))};
+  const packed=encodeHunt(longest);
+  assert.deepEqual(decodeHunt(packed,places),longest);
+  const link=huntPlayUrl(packed,'vi','https://atlas-by-road-expeditions.tang-vu.chatgpt.site/');
+  const qr=qrCode(0,'M');qr.addData(link.href);qr.make();
+  const pins=[[0,0],[1,1],[2,2]];
+  const match=matchUrl({hunt:packed,ids:longStops.map(p=>p.id),host:pins,guest:pins,en:true},link.href);
+  assert.equal(readMatch(match.hash,places).hunt,packed);
+}
 const host = 'https://example.com/atlas/index.html?trip=private&leg=3#personal';
 const ids = hunt.stops.map(stop=>stop.id);
 const play = huntPlayUrl(code,'en',host);

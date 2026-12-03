@@ -36,7 +36,7 @@ function titleLines(ctx,text,width) {
   return lines;
 }
 
-export async function drawInvitation(url,title,en) {
+export async function drawInvitation(url,title,en,otherTitle=null) {
   const label=en?"QR invitation to play":"Mã QR mời chơi";
   const [qr,land]=await Promise.all([qrCanvas(url,label).catch(()=>qrCanvas(url,label,"L")),artwork()]);
   const canvas=document.createElement("canvas");
@@ -55,14 +55,23 @@ export async function drawInvitation(url,title,en) {
   ctx.restore();
   ctx.fillStyle="#c7f36c";ctx.font="700 38px Barlow, sans-serif";ctx.fillText("ATLAS BY ROAD",64,76);
   const heading=title || (en?"Where would you put your pin?":"Bạn sẽ đặt ghim ở đâu?");
-  let lines,size;
-  for(size=94;size>=26;size-=2) {
-    ctx.font="700 "+size+"px Barlow, sans-serif";lines=titleLines(ctx,heading,590);
-    if(lines.length*size*1.12<=235)break;
+  const secondary=otherTitle===null?"":otherTitle||(en?"Bạn sẽ đặt ghim ở đâu?":"Where would you put your pin?");
+  const headings=secondary&&secondary!==heading?[heading,secondary]:[heading];
+  let lines,total;
+  for(let size=94;size>=18;size-=2){
+    lines=headings.flatMap((text,index)=>{
+      const fontSize=index?Math.round(size*.76):size;
+      ctx.font="700 "+fontSize+"px Barlow, sans-serif";
+      return titleLines(ctx,text,590).map((line,i)=>({line,fontSize,index,gap:index&&i===0?12:0}));
+    });
+    total=lines.reduce((height,row)=>height+row.gap+row.fontSize*1.12,0);
+    if(total<=235)break;
   }
-  ctx.fillStyle="#f6f3e9";
-  const middle=246,step=size*1.12;
-  lines.forEach((line,i)=>ctx.fillText(line,64,middle+(i-(lines.length-1)/2)*step+size*.32));
+  let y=246-total/2;
+  for(const {line,fontSize,index,gap} of lines){
+    y+=gap;ctx.font="700 "+fontSize+"px Barlow, sans-serif";ctx.fillStyle=index?"#c8d9cc":"#f6f3e9";
+    ctx.fillText(line,64,y+fontSize*.89);y+=fontSize*1.12;
+  }
   ctx.fillStyle="#afcfbc";ctx.fillRect(64,384,550,3);
   // Scale by whole modules to retain sharp edges and the four-module quiet zone.
   const side=qr.width/Number(qr.dataset.moduleScale);
@@ -72,9 +81,10 @@ export async function drawInvitation(url,title,en) {
   ctx.drawImage(qr,Math.floor((1200-pixels)/2),Math.floor(921-pixels/2),pixels,pixels);
   ctx.imageSmoothingEnabled=true;
   ctx.fillStyle="#193b31";ctx.textAlign="center";ctx.font="700 53px Barlow, sans-serif";
-  ctx.fillText(en?"Scan to play":"Quét mã để chơi",600,1446);
+  const bilingual=otherTitle!==null;
+  ctx.fillText(bilingual?"Quét mã để chơi · Scan to play":en?"Scan to play":"Quét mã để chơi",600,1446);
   ctx.font="30px DM, sans-serif";ctx.fillStyle="#466555";
-  ctx.fillText(en?"Three photographs. Three guesses on the world map.":"Ba bức ảnh, ba lần đoán trên bản đồ thế giới.",600,1492);
+  ctx.fillText(bilingual?"Ba bức ảnh, ba lần đoán.  ·  Three photos, three guesses.":en?"Three photographs. Three guesses on the world map.":"Ba bức ảnh, ba lần đoán trên bản đồ thế giới.",600,1492);
   const blob=await new Promise((resolve,reject)=>canvas.toBlob(value=>value?resolve(value):reject(Error("PNG unavailable")),"image/png"));
   return blob;
 }

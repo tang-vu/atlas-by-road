@@ -46,6 +46,7 @@ const files = new Set([
   "assets/terrain/scenes.json",
   "data/places.json",
   "data/voyages.json",
+  "data/pacific-hunt.json",
   "data/continent-guide.json",
   "data/route-profiles.json",
   "data/challenge-en.json",

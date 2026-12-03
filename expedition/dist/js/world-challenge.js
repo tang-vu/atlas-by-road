@@ -6,7 +6,7 @@ import {worldMap} from './maps.js';
 import {getDailyTour, tourReceipt, validTourDate, courseRecord, courseSource, readCourseSource} from './tapeout.js';
 import {playableReceiptUrl} from './course-receipt-link.js';
 import {createDrawPanel} from './challenge-draw.js';
-import {decodeHunt, decodeRival, encodeHunt, encodeRival, validPin} from './hunt-codec.js';
+import {decodeHunt, decodeRival, encodeHunt, encodeRival, huntInLanguage, validPin} from './hunt-codec.js';
 import {atlasHunt,atlasPins,isFilmRace,matchUrl,raceKey,scorecardSide,sideName} from './match-result.js';
 import {importedDailyBest,passportImportKey,pointsFor,utcDay,watchUtcDay,weekResults} from './challenge-week.js';
 import {practiceComparison,practiceFromBests,practiceHref,practiceTitle,readPractice} from './photo-practice.js';
@@ -344,9 +344,11 @@ async function play() {
     if (huntCode !== null) {
       hunt = (practice || sample || params.getAll('hunt').length === 1) && !params.has('date') && decodeHunt(huntCode,places);
       if (!hunt) { failure(tr.badHunt,tr.studio,studioUrl.href); return; }
+      hunt=huntInLanguage(hunt,lang);
       tour = {stops:hunt.stops.map(stop => places.find(p => p.id === stop.id))};
       const title=practice ? practiceTitle(english) : hunt.title;
       write('day',tr.customType); write('course-title',title);
+      if(hunt.titleLanguage)byId('course-title').lang=hunt.titleLanguage;
       document.title = title + ' · Atlas by Road';
       write('course-intro',tr.customIntro); document.querySelector('meta[name=description]').content = tr.customIntro;
       document.querySelector('[data-t="best"]').textContent = tr.huntLabel;
@@ -771,6 +773,7 @@ async function play() {
     write('round',tr.round + ' ' + (i+1) + ' / 3');
     const creatorClue = hunt?.stops[i].clue;
     write('clue',creatorClue || info.clue);
+    byId('clue').lang=(creatorClue&&hunt.stops[i].clueLanguage)||lang;
     document.querySelector('#clue-wrap summary').textContent = creatorClue ? tr.authorClue : tr.clue;
     if (hintRound !== i) { byId('photo-text').open=false;byId('place-story').open=false;byId('clue-wrap').open = !!creatorClue; hintRound = i; }
     show('clue-wrap',!revealed); show('reveal',revealed);

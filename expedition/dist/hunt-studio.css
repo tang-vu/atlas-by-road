@@ -50,6 +50,10 @@ input::placeholder { color:#a3afa2 }
 .more { width:100%; margin-top:12px }
 .editor { min-width:0; border:1px solid var(--edge); border-radius:11px; padding:clamp(16px,2.3vw,28px); background:var(--panel) }
 .stops { list-style:none; padding:0; margin:17px 0 0 }
+#hunt-translation { border-block:1px solid var(--edge); padding:8px 0; margin:12px 0 }
+#hunt-translation summary { cursor:pointer; color:var(--lime); padding:6px 0; font-weight:650 }
+#hunt-translation label,#preview-language-row:not([hidden]) { display:block; margin:12px 0 }
+#preview-language-row[hidden] { display:none }
 .stop { border-top:1px solid var(--edge); padding:13px 0 }
 .stop-top { display:grid; grid-template-columns:60px minmax(0,1fr) auto; align-items:center; gap:9px }
 .stop-top img { width:60px; height:44px; border-radius:4px; object-fit:cover }

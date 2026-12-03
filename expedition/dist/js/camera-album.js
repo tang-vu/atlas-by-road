@@ -15,7 +15,7 @@ export function createCameraAlbum({places,en,safe,legacy,modal,closeModal,view,t
     a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
   }
   root.innerHTML='<header class="album-heading"><div><h2>'+t('Album máy ảnh','Camera album')+'</h2><p id="album-count"></p></div>'+
-    '<div class="album-file-actions"><label class="outline album-file-action">'+t('Đọc mã QR bưu thiếp hoặc lời mời lái','Read a postcard or ride QR')+
+    '<div class="album-file-actions"><label class="outline album-file-action">'+t('Đọc bưu thiếp hoặc thẻ mời QR','Read a postcard or invitation QR')+
     '<input type="file" id="postcard-file" accept="image/png,image/jpeg,image/webp"></label>'+
     '<label class="outline album-file-action">'+t('Nhập album ZIP','Import album ZIP')+'<input type="file" id="album-file" accept=".zip,application/zip"></label></div></header>'+
     '<p id="postcard-read-status" role="status"></p>'+
@@ -106,16 +106,19 @@ export function createCameraAlbum({places,en,safe,legacy,modal,closeModal,view,t
       const {target,foundCode}=await scanPhotoCard(file,ids,en?'en':'vi');
       if(!current())return;
       if(!target){
-        message.textContent=foundCode?t('Hãy chọn mã QR trên bưu thiếp hoặc lời mời khởi hành của Atlas.','Choose a QR code from an Atlas postcard or ride invitation.'):
+        message.textContent=foundCode?t('Hãy chọn bưu thiếp, lời mời lái hoặc thẻ mời săn ảnh của Atlas.','Choose an Atlas postcard, ride invitation or mystery hunt invitation.'):
           t('Chưa thấy mã QR. Hãy chọn ảnh lớn hơn, có trọn ô QR.','No QR code found. Choose a larger image with the entire code visible.');
         return;
       }
       const p=placeMap.get(target.id);
       message.textContent='';
-      modal('<div class="modal-content"><h2>'+safe(p.name)+'</h2><p>'+safe(p.country)+' · '+
-        (target.ride?t('Lời mời khởi hành','Ride invitation'):target.view?t('Bưu thiếp có vị trí chụp','Postcard with a viewpoint'):t('Bưu thiếp địa danh','Destination postcard'))+
-        '</p><div class="modal-actions"><a id="postcard-visit" class="primary">'+(target.ride?t('Mở lời mời','Open invitation'):target.view?t('Mở vị trí chụp','Open photo location'):
-        t('Mở địa danh','Open this place'))+'</a><button id="postcard-cancel" class="outline">'+t('Hủy','Cancel')+'</button></div></div>');
+      const heading=target.hunt?t('Lời mời săn ảnh','Mystery hunt invitation'):p.name;
+      const description=target.hunt?t('Đoán ba địa danh trên bản đồ.','Guess three places on the world map.'):
+        p.country+' · '+(target.ride?t('Lời mời khởi hành','Ride invitation'):target.view?t('Bưu thiếp có vị trí chụp','Postcard with a viewpoint'):t('Bưu thiếp địa danh','Destination postcard'));
+      const action=target.hunt?t('Chơi thử thách','Play this hunt'):target.ride?t('Mở lời mời','Open invitation'):
+        target.view?t('Mở vị trí chụp','Open photo location'):t('Mở địa danh','Open this place');
+      modal('<div class="modal-content"><h2>'+safe(heading)+'</h2><p>'+safe(description)+
+        '</p><div class="modal-actions"><a id="postcard-visit" class="primary">'+action+'</a><button id="postcard-cancel" class="outline">'+t('Hủy','Cancel')+'</button></div></div>');
       q('postcard-visit').href=target.url.href;
       q('postcard-cancel').onclick=closeModal;
     }catch{

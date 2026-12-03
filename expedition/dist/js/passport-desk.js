@@ -1,3 +1,4 @@
+import {huntInLanguage} from './hunt-codec.js';
 import {passportLog, validateRecord} from './passport-log.js';
 import {continentName} from './explorer-language.js';
 import {isFilmRace,sideName} from './match-result.js';
@@ -68,7 +69,7 @@ export function createPassportDesk({places,voyages,en,safe,openPlace,legacy,moda
     const stamp=new Date(at);
     const caption=(played?t('Đã chơi','Played'):t('Đã lưu','Saved'))+
       (at>0 && Number.isFinite(stamp.getTime())?' · '+when.format(stamp):'');
-    const course=title||t('Bộ ảnh ngày ','Daily course · ')+match.date+' UTC';
+    const course=huntInLanguage(match.huntText,en?'en':'vi')?.title||title||t('Bộ ảnh ngày ','Daily course · ')+match.date+' UTC';
     return '<a href="'+safe(scorecardHref(id,en))+'"><b>'+safe(totals)+'</b><span>'+safe(course)+
       ' · '+caption+'</span></a>';
   }

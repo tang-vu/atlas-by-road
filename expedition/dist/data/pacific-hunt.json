@@ -1,0 +1,10 @@
+{
+  "language": "vi",
+  "title": "Dấu vết Thái Bình Dương",
+  "otherTitle": "Traces of the Pacific",
+  "stops": [
+    {"id":"milford-sound","clue":"Tìm một nhánh biển hẹp ăn sâu vào phía tây nam Đảo Nam của New Zealand.","otherClue":"Look for an inlet that cuts deep into the southwest of New Zealand’s South Island."},
+    {"id":"bora-bora","clue":"Đỉnh núi lửa nằm giữa một đầm phá. Hãy tìm quần đảo Société.","otherClue":"A lagoon surrounds a volcanic peak. Look in the Society Islands."},
+    {"id":"rano-raraku","clue":"Những tượng đá đứng trên sườn một mỏ đá cổ giữa Thái Bình Dương.","otherClue":"Stone figures stand on the slopes of an ancient quarry in the Pacific."}
+  ]
+}

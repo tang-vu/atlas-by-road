@@ -1,4 +1,4 @@
-import {decodeHunt,huntPlayUrl} from "./hunt-codec.js";
+import {decodeHunt,encodeHunt,huntInLanguage,huntPlayUrl} from "./hunt-codec.js";
 import {drawInvitation} from "./hunt-invitation-art.js";
 
 const $=id=>document.getElementById(id);
@@ -25,16 +25,19 @@ function resetCard() {
   $("card").removeAttribute("src");
   if(blobUrl){URL.revokeObjectURL(blobUrl);blobUrl=null;}
 }
-async function showCard(target,hunt) {
+async function showCard(target,hunt,translation) {
   const run=++revision;
   resetCard();$("status").textContent=t("Đang tạo thẻ mời…","Preparing invitation…");
   const title=$("include-title").checked?hunt.title:"";
+  const otherTitle=translation?($("include-title").checked?translation.title:""):null;
   try {
-    const blob=await drawInvitation(target,title,en);
+    const blob=await drawInvitation(target,title,en,otherTitle);
     if(run!==revision)return;
     blobUrl=URL.createObjectURL(blob);
     const img=$("card");img.src=blobUrl;
-    img.alt=t("Thẻ mời Atlas by Road có mã QR để mở thử thách ba ảnh.","Atlas by Road invitation with a QR code to play the three-photo hunt.")+(title?" "+title:"");
+    const names=[...new Set([title,otherTitle].filter(Boolean))];
+    img.alt=t("Thẻ mời Atlas by Road có mã QR để mở thử thách ba ảnh.","Atlas by Road invitation with a QR code to play the three-photo hunt.")+
+      (translation?t(" Hướng dẫn tiếng Việt và tiếng Anh."," Instructions in Vietnamese and English."):"")+(names.length?" "+names.join(" · "):"");
     await img.decode();
     if(run!==revision)return;
     img.closest("figure").hidden=false;
@@ -47,22 +50,31 @@ async function showCard(target,hunt) {
 }
 async function start(){
   try {
-    const code=params.get("hunt");
-    if(params.getAll("hunt").length!==1)throw Error("hunt");
+    let code=params.get("hunt");
+    if(params.has("example")){
+      if(params.getAll("example").length!==1||params.get("example")!=="pacific"||params.has("hunt"))throw Error("example");
+      const sample=await fetch("data/pacific-hunt.json");
+      if(!sample.ok)throw Error("example");
+      code=encodeHunt(await sample.json());
+    }else if(params.getAll("hunt").length!==1)throw Error("hunt");
     const res=await fetch("data/places.json");
     if(!res.ok)throw Error("catalog");
-    const hunt=decodeHunt(code,await res.json());
+    const original=decodeHunt(code,await res.json());
+    const hunt=huntInLanguage(original,lang),translation=original?.language?huntInLanguage(original,en?"vi":"en"):null;
     if(!hunt)throw Error("hunt");
     const url=huntPlayUrl(code,lang).href;
+    const studio=new URL("hunt-studio.html",location.href);studio.searchParams.set("lang",lang);studio.searchParams.set("hunt",code);
+    $("studio").href=studio.href;$("studio").textContent=t("Sửa bản sao trong Studio","Edit a copy in Studio");
     $("play").href=url;$("copy-url").value=url;$("options").hidden=false;
     $("include-title").checked=false;
-    $("include-title").onchange=()=>showCard(url,hunt);
+    if(translation)$("intro").textContent=t("In thẻ hoặc gửi PNG. Trên thẻ có hướng dẫn bằng tiếng Việt và tiếng Anh. Người chơi có thể đổi ngôn ngữ trong cùng lượt.","Print the card or send the PNG. It carries Vietnamese and English instructions. Players can switch languages during the same game.");
+    $("include-title").onchange=()=>showCard(url,hunt,translation);
     $("print").onclick=()=>window.print();
     $("copy").onclick=async()=>{
       try{await navigator.clipboard.writeText(url);$("copy-url").hidden=true;$("status").textContent=t("Đã sao chép liên kết chơi.","Play link copied.");}
       catch{const input=$("copy-url");input.hidden=false;input.focus();input.select();$("status").textContent=t("Sao chép liên kết đã chọn.","Copy the selected play link.");}
     };
-    await showCard(url,hunt);
+    await showCard(url,hunt,translation);
   }catch{$("status").textContent=t("Chưa mở được thẻ mời. Hãy tạo thẻ từ phần xem trước bộ ảnh trong Studio.",
     "Could not open this invitation. Open the hunt preview in the studio to make a card.");}
 }

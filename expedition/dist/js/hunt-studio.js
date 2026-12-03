@@ -1,4 +1,4 @@
-import { decodeHunt, encodeHunt, huntPlayUrl } from './hunt-codec.js';
+import { decodeHunt, encodeHunt, huntInLanguage, huntPlayUrl } from './hunt-codec.js';
 import {readHuntSeed} from './trip-hunt.js';
 import { en, tr, continentName } from './explorer-language.js';
 import {indexDestinations,regionKeys,searchDestinations} from './destination-search.js';
@@ -13,7 +13,11 @@ const labels = {
   previewShare:tr('Xem trước và chia sẻ','Preview and share'), credits:tr('Tác giả và giấy phép ảnh','Photo credits and licences'),
   edit:tr('Sửa bộ ảnh','Back to editor'), prev:tr('Ảnh trước','Previous photo'), next:tr('Ảnh sau','Next photo'),
   copy:tr('Sao chép liên kết','Copy hunt link'), open:tr('Chơi thử thách','Play this hunt'), link:tr('Liên kết thử thách','Hunt link'),
-  invitation:tr('Tạo thẻ mời có mã QR','Make a QR invitation')
+  invitation:tr('Tạo thẻ mời có mã QR','Make a QR invitation'),
+  translation:tr('Thêm bản tiếng Anh hoặc tiếng Việt','Add a Vietnamese or English version'),
+  baseLanguage:tr('Ngôn ngữ của tên và gợi ý gốc','Language of your original title and clues'),
+  originalFallback:tr('Mục để trống sẽ dùng nội dung gốc. Một mã QR mở được cả hai bản.','Empty translations use the original text. One QR code opens both versions.'),
+  visitorLanguage:tr('Ngôn ngữ người chơi','Player language')
 };
 const $ = id => document.getElementById(id);
 const lang = en ? 'en' : 'vi';
@@ -22,6 +26,8 @@ const legacyDraftKey = 'atlas.hunt.studio.v1';
 let source = null, routeSeed = null;
 let catalog = [], byId = new Map(), stops = [], previewRound = 0, visibleLimit = 12;
 let storageOK = true;
+let previewHunt,previewCode;
+let fieldClues=new Map();
 
 function node(tag, text, className) {
   const el = document.createElement(tag);
@@ -69,7 +75,7 @@ function showStorageStatus() {
     : tr('Bản nháp chỉ được giữ trong trang đang mở. Hãy sao chép liên kết khi hoàn tất.','This draft lasts for this visit. Copy the link when you finish.');
 }
 function saveDraft() {
-  try { localStorage.setItem(draftKey(),JSON.stringify({source,title:$('hunt-title').value,stops})); storageOK = true; }
+  try { localStorage.setItem(draftKey(),JSON.stringify({source,...editorHunt()})); storageOK = true; }
   catch { storageOK = false; }
   showStorageStatus();
 }
@@ -98,7 +104,11 @@ function restoreDraft(places) {
     new Set(saved.stops.map(s=>s.id)).size === saved.stops.length;
   const draft = safeSaved ? saved : routeSeed || remix;
   $('hunt-title').value = draft?.title || '';
-  stops = (draft?.stops || []).map(({id,clue})=>({id,clue}));
+  const otherText=(s,limit)=>typeof s==='string'&&s.length<=limit?s:'';
+  $('base-language').value=['vi','en'].includes(draft?.language)?draft.language:lang;
+  $('other-title').value=otherText(draft?.otherTitle,64);
+  stops = (draft?.stops || []).map(({id,clue,otherClue})=>({id,clue,otherClue:otherText(otherClue,96)}));
+  $('hunt-translation').open=!!$('other-title').value||stops.some(s=>s.otherClue);
   if(routeSeed){
     $('studio-notice').textContent=safeSaved?tr('Đã mở lại bản nháp cho các điểm bạn đã chọn.','Reopened your draft for these stops.'):
       tr('Đã thêm các điểm từ lịch trình vào một bản nháp riêng.','Your selected stops are ready in a separate draft.');
@@ -154,6 +164,22 @@ function rowButton(action, text, name, disabled = false) {
   button.setAttribute('aria-label',text+' · '+name);
   return button;
 }
+function editorHunt(){
+  return {title:$('hunt-title').value,language:$('base-language').value,otherTitle:$('other-title').value,stops};
+}
+function translationFields(){
+  const base=$('base-language').value,other=base==='en'?'vi':'en';
+  const name=other==='en'?tr('tiếng Anh','English'):tr('tiếng Việt','Vietnamese');
+  $('hunt-title').lang=base;$('other-title').lang=other;
+  $('other-title-label').textContent=tr('Tên thử thách bằng ','Hunt name in ')+name;
+  for(const field of $('hunt-stops').querySelectorAll('[data-clue]'))field.lang=base;
+  $('other-clues').replaceChildren(...stops.map(stop=>{
+    const label=node('label',tr('Gợi ý bằng ','Clue in ')+name+' · '+byId.get(stop.id).name);
+    const input=node('input');input.lang=other;input.type='text';input.autocomplete='off';
+    input.maxLength=96;input.value=stop.otherClue||'';input.dataset.otherClue=stop.id;
+    label.append(input);return label;
+  }));
+}
 function selectionChanged() {
   const rows = Array.from({length:3},(_,i)=>{
     const stop = stops[i];
@@ -182,7 +208,7 @@ function selectionChanged() {
   const count = stops.length + '/3';
   $('picked-count').textContent = count;
   document.querySelector('.mobile-count').textContent = count;
-  updatePicks(); updateReady();
+  updatePicks(); updateReady(); translationFields();
 }
 function updateReady() {
   const need = 3-stops.length;
@@ -201,29 +227,34 @@ function switchPane(pane) {
     $('studio').scrollIntoView({block:'start'});
 }
 function renderPreview() {
-  const stop = stops[previewRound], p = byId.get(stop.id), clue = stop.clue.trim();
+  const visitor=$('preview-language').value;
+  const copy=huntInLanguage(previewHunt,visitor),stop=copy.stops[previewRound],p=byId.get(stop.id),clue=stop.clue;
+  const url=huntPlayUrl(previewCode,visitor);
+  $('hunt-open').href=url;$('hunt-link').value=url.href;
+  const invitation=route('hunt-invite.html',visitor);invitation.searchParams.set('hunt',previewCode);
+  $('hunt-invitation').href=invitation.href;
+  $('preview-title').textContent=copy.title;$('preview-title').lang=copy.titleLanguage||visitor;
   $('preview-photo').alt = tr('Phong cảnh bí ẩn · ','Mystery landscape · ') + roundText(previewRound);
   $('preview-photo').src = p.image;
   $('preview-position').textContent = roundText(previewRound);
-  $('clue-text').textContent = clue || p.clue;
+  $('clue-text').textContent = clue || fieldClues.get(stop.id)[visitor];
+  $('clue-text').lang=clue?(stop.clueLanguage||visitor):visitor;
   $('clue-label').textContent = clue ? tr('Gợi ý của tác giả','Author’s clue') : tr('Gợi ý thực địa','Field clue');
   $('preview-clue').open = !!clue;
   $('prev-round').disabled = previewRound===0; $('next-round').disabled = previewRound===2;
 }
 function openPreview() {
-  const title = $('hunt-title').value.trim();
-  let encoded;
-  try { encoded = encodeHunt({title,stops}); }
+  try {
+    previewCode=encodeHunt(editorHunt());previewHunt=decodeHunt(previewCode,catalog);
+    if(!previewHunt)throw Error('Unreadable hunt');
+  }
   catch {
     $('edit-hint').textContent = tr('Hãy kiểm tra tên và gợi ý. Chỉ dùng văn bản trên một dòng.','Check the hunt name and clues. Use a single line of text for each.');
     return;
   }
-  const url = huntPlayUrl(encoded,lang);
-  $('hunt-open').href=url; $('hunt-link').value=url.href;
-  const invitation=route('hunt-invite.html');invitation.searchParams.set('hunt',encoded);
-  $('hunt-invitation').href=invitation.href;
+  $('preview-language-row').hidden=!previewHunt.language;$('preview-language').value=lang;
   $('manual-share').hidden=true; $('share-status').textContent='';
-  $('preview-title').textContent=title; previewRound=0; renderPreview();
+  previewRound=0; renderPreview();
   $('hunt-dialog').showModal();
 }
 async function copyLink() {
@@ -254,6 +285,13 @@ function wire() {
     selectionChanged(); saveDraft();
   };
   $('hunt-title').oninput=()=>{updateReady();saveDraft()};
+  $('base-language').onchange=()=>{translationFields();saveDraft();};
+  $('other-title').oninput=saveDraft;
+  $('other-clues').oninput=e=>{
+    const stop=stops.find(s=>s.id===e.target.dataset.otherClue);
+    if(stop){stop.otherClue=e.target.value;saveDraft();}
+  };
+  $('preview-language').onchange=()=>{$('manual-share').hidden=true;$('share-status').textContent='';renderPreview();};
   $('hunt-stops').oninput=e=>{
     const stop=stops.find(s=>s.id===e.target.dataset.clue);
     if(stop){stop.clue=e.target.value;saveDraft()}
@@ -281,6 +319,7 @@ async function start() {
   setupLanguage();
   try {
     const [places,translations]=await Promise.all([json('data/places.json'),json('data/challenge-en.json')]);
+    fieldClues=new Map(places.map(p=>[p.id,{vi:p.clue,en:translations[p.id]?.clue||p.clue}]));
     catalog=interleaveContinents(places).map(p=>{
       const translation=translations[p.id] || p;
       return {...p,...(en?translation:{})};

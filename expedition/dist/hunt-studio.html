@@ -51,6 +51,15 @@
           <label for="hunt-title" data-label="name">Tên thử thách</label>
           <input id="hunt-title" type="text" maxlength="64" autocomplete="off">
           <ol id="hunt-stops" class="stops"></ol>
+          <details id="hunt-translation">
+            <summary data-label="translation">Thêm bản tiếng Anh hoặc tiếng Việt</summary>
+            <label for="base-language" data-label="baseLanguage">Ngôn ngữ của tên và gợi ý gốc</label>
+            <select id="base-language"><option value="vi" lang="vi">Tiếng Việt</option><option value="en" lang="en">English</option></select>
+            <label for="other-title" id="other-title-label"></label>
+            <input id="other-title" maxlength="64" autocomplete="off">
+            <div id="other-clues"></div>
+            <p class="hint" data-label="originalFallback">Mục để trống sẽ dùng nội dung gốc. Một mã QR mở được cả hai bản.</p>
+          </details>
           <p class="hint" id="edit-hint"></p>
           <button id="hunt-preview" class="primary" type="button" disabled data-label="previewShare">Xem trước và chia sẻ</button>
           <p id="draft-status" class="draft-note"></p>
@@ -64,6 +73,9 @@
     <div class="preview-head"><h2 id="preview-title"></h2><button id="close-preview" type="button" class="quiet" data-label="edit">Sửa bộ ảnh</button></div>
     <figure class="mystery"><img id="preview-photo" alt=""><figcaption id="preview-position"></figcaption></figure>
     <div class="dialog-body">
+      <label id="preview-language-row" hidden><span data-label="visitorLanguage">Ngôn ngữ người chơi</span>
+        <select id="preview-language"><option value="vi" lang="vi">Tiếng Việt</option><option value="en" lang="en">English</option></select>
+      </label>
       <details id="preview-clue"><summary id="clue-label"></summary><p id="clue-text"></p></details>
       <div class="round-controls"><button id="prev-round" type="button" data-label="prev">Ảnh trước</button><button id="next-round" type="button" data-label="next">Ảnh sau</button></div>
       <div class="share-controls"><button id="hunt-copy" class="primary" type="button" data-label="copy">Sao chép liên kết</button><a id="hunt-open" class="action" data-label="open">Chơi thử thách</a></div>

@@ -30,7 +30,55 @@ function cleanHunt(hunt) {
 }
 export function encodeHunt(value) {
   const {title,stops} = cleanHunt(value);
+  if(value.language==='en'||value.language==='vi'){
+    const otherTitle=field(value.otherTitle??'',64,false);
+    const otherClues=value.stops.map(s=>field(s.otherClue??'',96,false));
+    if(otherTitle||otherClues.some(Boolean)){
+      // Short ASCII fields take one byte per unit. Wide fields keep their UTF-16
+      // units, so even two full sets of accented clues fit on a printed QR.
+      const bytes=[2,value.language==='en'?1:0];
+      for(const text of [title,otherTitle,...stops.flatMap((s,i)=>[s.id,s.clue,otherClues[i]])]){
+        const wide=/[^\x00-\x7f]/.test(text);
+        bytes.push(text.length+(wide?128:0));
+        for(let i=0;i<text.length;i++){
+          const unit=text.charCodeAt(i);
+          bytes.push(unit&255);
+          if(wide)bytes.push(unit>>>8);
+        }
+      }
+      return pack(Uint8Array.from(bytes));
+    }
+  }
   return pack(utf8.encode(JSON.stringify([1,title,...stops.map(({id,clue}) => [id,clue])])));
+}
+
+function bilingualHunt(bytes){
+  if(bytes[1]!==0&&bytes[1]!==1)return null;
+  let cursor=2;
+  function text(){
+    if(cursor>=bytes.length)throw Error('Missing field');
+    const header=bytes[cursor++],wide=header>=128,count=header&127;
+    if(cursor+count*(wide?2:1)>bytes.length)throw Error('Incomplete field');
+    let result='';
+    for(let i=0;i<count;i++){
+      let unit=bytes[cursor++];
+      if(wide)unit+=bytes[cursor++]*256;
+      result+=String.fromCharCode(unit);
+    }
+    return result;
+  }
+  const title=text(),otherTitle=text();
+  const stops=Array.from({length:3},()=>({id:text(),clue:text(),otherClue:text()}));
+  return cursor===bytes.length?{language:bytes[1]?'en':'vi',title,otherTitle,stops}:null;
+}
+
+export function huntInLanguage(hunt,language){
+  if(!hunt?.language)return hunt;
+  const translated=hunt.language!==language;
+  return {title:translated&&hunt.otherTitle?hunt.otherTitle:hunt.title,
+    titleLanguage:translated&&hunt.otherTitle?language:hunt.language,
+    stops:hunt.stops.map(s=>({id:s.id,clue:translated&&s.otherClue?s.otherClue:s.clue,
+      clueLanguage:translated&&s.otherClue?language:hunt.language}))};
 }
 export function huntPlayUrl(code,lang,base=location.href) {
   const url=new URL("challenge.html",base);
@@ -42,6 +90,10 @@ export function decodeHunt(value, places) {
   const bytes = unpack(value,3000);
   if (!bytes) return null;
   try {
+    if(bytes[0]===2){
+      const hunt=bilingualHunt(bytes);
+      return hunt&&encodeHunt(hunt)===value&&hunt.stops.every(s=>places.some(p=>p.id===s.id))?hunt:null;
+    }
     const parts = JSON.parse(decoder.decode(bytes));
     if (!Array.isArray(parts) || parts.length !== 5 || parts[0] !== 1) return null;
     const lists = parts.slice(2);

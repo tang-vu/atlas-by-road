@@ -5,6 +5,7 @@ import {surveyTrack} from './map-drive.js';
 import {readRide,rideHref} from './route-waypoints.js';
 import {sceneSignature} from './drive-journal.js';
 import {shareLink} from './copy-link.js';
+import {decodeHunt,huntPlayUrl} from './hunt-codec.js';
 
 export function photoCardUrl(id,view,lang,base=location.href) {
   if(readPhotoView(view,id))return photoViewUrl(id,view,lang,base);
@@ -16,15 +17,24 @@ export function photoCardUrl(id,view,lang,base=location.href) {
 
 // A postcard from the published atlas also works on a local copy. Always open the local route.
 export function readCardLink(text,places,lang,base=location.href) {
-  if(typeof text!=='string'||text.length>1200)return null;
+  if(typeof text!=='string'||text.length>4096)return null;
   let url;
   try {url=new URL(text);} catch {return null;}
   const home=new URL('./',base), query=url.searchParams;
+  if(!['https:','http:'].includes(url.protocol)||url.username||url.password||url.hash)return null;
+  if(query.has('hunt')){
+    const localHunt=new URL('challenge.html',home);
+    const publishedHunt='https://atlas-by-road-expeditions.tang-vu.chatgpt.site/challenge.html';
+    if((url.origin+url.pathname!==localHunt.origin+localHunt.pathname&&url.origin+url.pathname!==publishedHunt)||
+      query.size!==2||query.getAll('hunt').length!==1||!['en','vi'].includes(query.get('lang')))return null;
+    const code=query.get('hunt'),hunt=decodeHunt(code,Array.from(places,id=>({id})));
+    return hunt?{hunt,url:huntPlayUrl(code,lang,base)}:null;
+  }
+  if(text.length>1200)return null;
   const local=url.origin===home.origin&&url.pathname===home.pathname;
   const published=url.origin==='https://atlas-by-road-expeditions.tang-vu.chatgpt.site'&&url.pathname==='/';
   const allowed=query.has('ride')?['place','at','lang','ride']:['place','view','lang'];
-  if(!['https:','http:'].includes(url.protocol)||(!local&&!published)||
-    url.username||url.password||url.hash||[...query.keys()].some(k=>!allowed.includes(k)))return null;
+  if((!local&&!published)||[...query.keys()].some(k=>!allowed.includes(k)))return null;
   const id=query.get('place'), view=query.get('view');
   if(query.getAll('place').length!==1||!places.has(id)||query.getAll('view').length>1||
     (query.has('view')&&!readPhotoView(view,id))||query.getAll('lang').length!==1||!['vi','en'].includes(query.get('lang')))return null;

@@ -4,6 +4,7 @@ import {encodePhotoPack, decodePhotoPack} from '../dist/js/photo-pack.js';
 import {legacyCard} from '../dist/js/camera-store.js';
 import {capturePhotoView,readPhotoView,resolvePhotoView,photoViewUrl} from '../dist/js/photo-view.js';
 import {arrivalDetails,photoCardUrl,readCardLink} from '../dist/js/photo-card.js';
+import {encodeHunt,huntPlayUrl} from '../dist/js/hunt-codec.js';
 import {surveyTrack} from '../dist/js/map-drive.js';
 
 const places=JSON.parse(await readFile(new URL('../dist/data/places.json',import.meta.url)));
@@ -28,6 +29,14 @@ const link=photoViewUrl(dated.id,code,'vi','https://example.com/game/?rival=priv
 assert.equal(link.pathname,'/game/');assert.equal(link.hash,'');
 assert.deepEqual([...link.searchParams],[['place',dated.id],['view',code],['lang','vi']]);
 const readCard=value=>readCardLink(value,ids,'en',link.href);
+const pacific=JSON.parse(await readFile(new URL('../dist/data/pacific-hunt.json',import.meta.url)));
+const huntCode=encodeHunt(pacific);
+const huntInvitation=huntPlayUrl(huntCode,'vi','https://atlas-by-road-expeditions.tang-vu.chatgpt.site/');
+assert.deepEqual(readCard(huntInvitation.href).hunt,pacific);
+assert.equal(readCard(huntInvitation.href).url.href,huntPlayUrl(huntCode,'en',link.href).href);
+for(const invalid of [huntInvitation.href+'&rival=abc',huntInvitation.href+'&hunt='+huntCode,huntInvitation.href+'#redirect',
+  huntInvitation.href.replace('challenge.html','verify-course.html'),huntInvitation.href.replace('atlas-by-road-expeditions.tang-vu.chatgpt.site','other.example')])
+  assert.equal(readCard(invalid),null);
 const arrivalInput={place:dated,scene,distance:1274,seconds:125.9,en:true,base:link.href};
 const departure={percent:72.25,engine:'3d',light:'golden',stamped:false};
 const segment=arrivalDetails({...arrivalInput,departure});

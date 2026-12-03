@@ -40,11 +40,11 @@ export function readMatch(hash,places) {
   } else if (version!=='1' || data.size!==4) return null;
   const demo=data.get('demo')==='waterlines', date=data.get('date');
   const hunt=demo ? atlasHunt : data.get('hunt');
-  let stops;
+  let stops,huntText;
   if (hunt) {
-    const decoded=decodeHunt(hunt,places);
-    if (!decoded) return null;
-    stops=decoded.stops.map(stop=>places.find(place=>place.id===stop.id));
+    huntText=decodeHunt(hunt,places);
+    if (!huntText) return null;
+    stops=huntText.stops.map(stop=>places.find(place=>place.id===stop.id));
   } else {
     if (!validTourDate(date)) return null;
     stops=snapshotDailyStops(places,date);
@@ -58,7 +58,7 @@ export function readMatch(hash,places) {
   };
   const rounds=stops.map((p,i)=>({host:measure(host[i],p),guest:measure(guest[i],p)}));
   const total=seat=>rounds.reduce((sum,r)=>sum+r[seat].points,0);
-  return {hunt,date,demo,source,stops,host,guest,sharedPins:samePins(host,guest),rounds,hostTotal:total('host'),guestTotal:total('guest')};
+  return {hunt,huntText,date,demo,source,stops,host,guest,sharedPins:samePins(host,guest),rounds,hostTotal:total('host'),guestTotal:total('guest')};
 }
 
 export async function matchCourseRecord(match,places) {
