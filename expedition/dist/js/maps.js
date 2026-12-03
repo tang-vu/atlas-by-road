@@ -33,25 +33,8 @@ export function routeMeters(s) {
       0,
     );
 }
-export function drawRoute(canvas, scene, pos) {
-  if (!scene) return;
-  let layer = layers.get(canvas);
-  if (layer?.scene !== scene) {
-    const base = document.createElement("canvas"),
-      image = new Image();
-    layer = { scene, base, image, key: null };
-    layers.set(canvas, layer);
-    image.onload = () => {
-      if (layers.get(canvas) !== layer || !canvas.isConnected) return;
-      layer.key = null;
-      drawRoute(canvas, scene, layer.position);
-    };
-    image.src = scene.texture;
-  }
-  layer.position = pos;
-  const w = canvas.width,
-    h = canvas.height;
-  const { route, bounds } = routeGeometry(scene);
+export function routeFrame(scene,w,h,pos) {
+  const { bounds } = routeGeometry(scene);
   const xmin = Math.min(bounds[0], pos?.u ?? Infinity),
     xmax = Math.max(bounds[1], pos?.u ?? -Infinity);
   const ymin = Math.min(bounds[2], pos?.v ?? Infinity),
@@ -64,17 +47,39 @@ export function drawRoute(canvas, scene, pos) {
     ((((xmax - xmin) * 1.5 * h) / w) * scene.size[0]) / scene.size[1],
   );
   const dx = (((dy * w) / h) * scene.size[1]) / scene.size[0];
+  return {mx,my,dx,dy};
+}
+export function drawRoute(canvas, scene, pos, pixelRatio=1) {
+  if (!scene) return;
+  let layer = layers.get(canvas);
+  if (layer?.scene !== scene) {
+    const base = document.createElement("canvas"),
+      image = new Image();
+    layer = { scene, base, image, key: null };
+    layers.set(canvas, layer);
+    image.onload = () => {
+      if (layers.get(canvas) !== layer || !canvas.isConnected) return;
+      layer.key = null;
+      drawRoute(canvas, scene, layer.position,layer.pixelRatio);
+    };
+    image.src = scene.texture;
+  }
+  layer.position = pos;
+  layer.pixelRatio = pixelRatio;
+  const w = canvas.width/pixelRatio, h = canvas.height/pixelRatio;
+  const {route}=routeGeometry(scene), {mx,my,dx,dy}=routeFrame(scene,w,h,pos);
   const X = (v) => (0.5 + (v - mx) / dx) * w,
     Y = (v) => (0.5 + (v - my) / dy) * h;
-  const key = [w, h, mx, my, dx, dy].join(",");
+  const key = [w, h, mx, my, dx, dy, pixelRatio].join(",");
   if (key !== layer.key) {
     layer.key = key;
     const base = layer.base;
-    if (base.width !== w || base.height !== h) {
-      base.width = w;
-      base.height = h;
+    if (base.width !== canvas.width || base.height !== canvas.height) {
+      base.width = canvas.width;
+      base.height = canvas.height;
     }
     const ctx = base.getContext("2d");
+    ctx.setTransform(pixelRatio,0,0,pixelRatio,0,0);
     ctx.fillStyle = "#24372d";
     ctx.fillRect(0, 0, w, h);
     const im = layer.image;
@@ -121,6 +126,7 @@ export function drawRoute(canvas, scene, pos) {
   ctx.drawImage(layer.base, 0, 0);
   if (pos) {
     ctx.save();
+    ctx.scale(pixelRatio,pixelRatio);
     ctx.translate(X(pos.u), Y(pos.v));
     ctx.rotate(pos.heading);
     ctx.beginPath();

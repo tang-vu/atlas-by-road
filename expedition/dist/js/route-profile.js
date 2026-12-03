@@ -120,4 +120,5 @@ export function drawRouteProfile(canvas, samples, fraction, {en = false, water =
     }
   }
   ctx.restore();
+  return {left,right,top,bottom,width:w,height:h};
 }

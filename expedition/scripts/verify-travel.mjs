@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { readFile, stat } from "node:fs/promises";
 import { runInNewContext } from "node:vm";
 import { surveyTrack } from "../dist/js/map-drive.js";
-import { routeMeters } from "../dist/js/maps.js";
-import {surveyPosition,surveyParam,routeGpx} from "../dist/js/route-book.js";
+import { routeFrame,routeMeters } from "../dist/js/maps.js";
+import {surveyMapPicks,surveyPosition,surveyParam,routeGpx} from "../dist/js/route-book.js";
 import {gateSpacing,nextRouteGate} from "../dist/js/drive-journal.js";
 
 const root = new URL("../dist/", import.meta.url);
@@ -17,6 +17,25 @@ const pack = await load("data/offline-pack.json");
 const cached = new Set(pack.files);
 const voyages = await load("data/voyages.json");
 const profiles = await load("data/route-profiles.json");
+function screenPoint(scene,track,width,height,percent) {
+  const p=surveyPosition(scene,track,percent/100),f=routeFrame(scene,width,height);
+  return [width*(0.5+(p.u-f.mx)/f.dx),height*(0.5+(p.v-f.my)/f.dy)];
+}
+// These two passes travel in opposite directions and fall under one fingertip.
+const bends=scenes['machu-picchu'],bendTrack=surveyTrack(bends);
+const mobile=[230,144];
+const first=screenPoint(bends,bendTrack,...mobile,40),later=screenPoint(bends,bendTrack,...mobile,65.5);
+const halfway=first.map((n,i)=>(n+later[i])/2);
+const pick=(xy,current)=>surveyMapPicks(bends,bendTrack,...mobile,...xy,current);
+assert.equal(pick(first,65.5)[0],40);
+assert.equal(pick(later,40)[0],65.5);
+assert.ok(pick(halfway,40)[0]<45 && pick(halfway,65.5)[0]>60);
+assert.ok(pick(halfway,40).length>=2);
+assert.deepEqual(pick([-100,-100],40),[]);
+const loop={bounds:[0,0,1,1],size:[1000,1000],route:[[0.2,0.2],[0.8,0.2],[0.8,0.8],[0.2,0.8],[0.2,0.2]]};
+const loopTrack=surveyTrack(loop),joint=screenPoint(loop,loopTrack,...mobile,0);
+assert.deepEqual(surveyMapPicks(loop,loopTrack,...mobile,...joint,100),[100,0]);
+assert.deepEqual(surveyMapPicks(loop,loopTrack,...mobile,...joint,0),[0,100]);
 for (const percent of [0,0.25,12.5,42.75,50,99.75,100])
   assert.equal(surveyParam(new URLSearchParams({at:percent})),percent);
 for (const query of ['','at=','at=100.5','at=25.01','at=2&at=3','at=-0.25','at=1e1','at=09'])
@@ -73,6 +92,10 @@ for (const p of places) {
     trace = surveyTrack(scene);
   const row=profiles[p.id];
   assert.equal(row.length,81);
+  for(const [w,h] of [[230,144],[510,215]])for(const percent of [0,25,50,75,100]){
+    const position=screenPoint(scene,trace,w,h,percent);
+    assert.equal(surveyMapPicks(scene,trace,w,h,...position,percent)[0],percent,p.id+' at '+percent);
+  }
   const step=gateSpacing[scene.vehicle],finish=Math.ceil(trace.total/step);
   for(let quarter=0;quarter<=400;quarter++){
     const distance=trace.total*(quarter/400),gate=nextRouteGate(distance,trace.total,step);
