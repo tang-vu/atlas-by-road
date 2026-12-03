@@ -1,0 +1,363 @@
+@font-face {
+  font-family: AtlasDM;
+  src: url(assets/fonts/dm.ttf);
+}
+@font-face {
+  font-family: AtlasBarlow;
+  src: url(assets/fonts/barlow.ttf);
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+:root {
+  color-scheme: dark;
+  font-family: AtlasDM, system-ui, sans-serif;
+  background: #101b1b;
+  color: #f4f0df;
+  --lime: #d4f999;
+  --panel: #172828;
+  --sub: #bbc9c2;
+}
+body {
+  margin: 0;
+}
+.mast,
+main {
+  width: min(100% - 2.5rem, 76rem);
+  margin: auto;
+}
+.mast {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.3rem 0;
+}
+.mast a {
+  color: inherit;
+  text-decoration: none;
+}
+.mast a:first-child {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: bold;
+}
+.mast a:last-child {
+  font-size: 0.92rem;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.spread,
+.finish {
+  display: grid;
+  grid-template-columns: 1.12fr 1fr;
+  background: var(--panel);
+  border-radius: 1rem;
+  overflow: hidden;
+}
+.landscape {
+  position: relative;
+  margin: 0;
+  min-height: 34rem;
+}
+.landscape img {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  object-fit: cover;
+  object-position: 48% center;
+}
+.landscape figcaption {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 5rem 2rem 2rem;
+  background: linear-gradient(transparent, rgba(5, 22, 20, 0.93));
+}
+.landscape span,
+.kicker {
+  font-size: 0.78rem;
+  font-weight: bold;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--lime);
+}
+h1,
+h2 {
+  font-family: AtlasBarlow, system-ui, sans-serif;
+  font-weight: 700;
+  line-height: 1;
+  margin: 0.4rem 0;
+}
+h1 {
+  font-size: clamp(2.6rem, 5.4vw, 5.5rem);
+}
+h2 {
+  font-size: clamp(2.2rem, 3.1vw, 3.25rem);
+}
+.chart {
+  padding: clamp(1.25rem, 3.2vw, 3rem);
+  align-self: center;
+}
+.chart p:not(.kicker),
+#help {
+  color: var(--sub);
+  line-height: 1.5;
+}
+.kicker {
+  margin: 0 0 0.7rem;
+}
+#world {
+  aspect-ratio: 2/1;
+  background: #102329;
+  border: 1px solid #58756c;
+  border-radius: 0.5rem;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+#world svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+}
+.country {
+  fill: #738f7e;
+  stroke: #26443e;
+  stroke-width: 0.7;
+}
+.pin {
+  fill: #ffc178;
+  stroke: #112d29;
+  stroke-width: 2;
+}
+.target {
+  fill: var(--lime);
+  stroke: #122820;
+  stroke-width: 2;
+}
+#coordinates {
+  display: block;
+  margin: 0.65rem 0;
+  min-height: 1.2em;
+  color: #e7ecdc;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.91rem;
+}
+button,
+.primary {
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+  min-height: 44px;
+  border-radius: 0.45rem;
+  border: 1px solid #69847b;
+  color: inherit;
+  background: #213734;
+  padding: 0.65rem 1rem;
+  text-decoration: none;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+}
+.primary {
+  background: var(--lime);
+  border-color: var(--lime);
+  color: #142823;
+}
+button:disabled {
+  opacity: 0.46;
+  cursor: default;
+}
+button[aria-pressed="true"],
+button[data-held] {
+  outline: 2px solid var(--lime);
+  outline-offset: -2px;
+}
+.primary:focus-visible,
+button:focus-visible,
+a:focus-visible,
+svg:focus-visible {
+  outline: 3px solid #ffcb83;
+  outline-offset: -3px;
+}
+#map-key {
+  display: block;
+  color: var(--sub);
+  margin: 0.6rem 0 0;
+  font-size: 0.8rem;
+}
+.actions,
+.controls,
+footer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+footer {
+  justify-content: space-between;
+  padding: 0.85rem 0 1.5rem;
+}
+footer a,
+.plain {
+  color: var(--sub);
+  font-size: 0.88rem;
+}
+.bridge {
+  position: relative;
+  height: clamp(16rem, 66svh, 43rem);
+  overflow: hidden;
+  background: #163532;
+  border-radius: 0.8rem;
+}
+#sea,
+#sea > canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.instrument,
+#radar,
+#subtitles,
+.loading {
+  position: absolute;
+}
+.instrument {
+  top: 0.8rem;
+  left: 0.8rem;
+  background: #102222e8;
+  border-radius: 0.4rem;
+  padding: 0.48rem 0.8rem;
+  display: grid;
+  font-size: 0.9rem;
+}
+.instrument b {
+  color: var(--lime);
+  font-variant-numeric: tabular-nums;
+}
+#radar {
+  right: 0.8rem;
+  top: 0.8rem;
+  width: 5.5rem;
+  height: 3.1rem;
+  border-radius: 0.3rem;
+}
+#subtitles {
+  bottom: 0.6rem;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #0e1c1cf5;
+  color: white;
+  padding: 0.55rem 0.8rem;
+  border-radius: 0.4rem;
+  width: max-content;
+  max-width: 90%;
+  text-align: center;
+  margin: 0;
+}
+.loading {
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  background: #132424e8;
+}
+#helm {
+  padding: 0.2rem 0 0.75rem;
+}
+.controls {
+  gap: 0.45rem;
+}
+.controls button {
+  touch-action: manipulation;
+  user-select: none;
+}
+.finish {
+  margin-top: 1rem;
+}
+#card {
+  width: 100%;
+  display: block;
+}
+#card-frame {
+  align-self: center;
+}
+#share-status:empty {
+  display: none;
+}
+.plain {
+  display: inline-block;
+  margin-top: 1rem;
+}
+@media (max-width: 780px) {
+  .mast,
+  main {
+    width: min(100% - 1.2rem, 40rem);
+  }
+  .mast {
+    padding: 0.6rem 0.1rem;
+  }
+  .spread,
+  .finish {
+    grid-template-columns: 1fr;
+  }
+  .landscape {
+    min-height: clamp(11rem, 31svh, 18rem);
+  }
+  .landscape figcaption {
+    padding: 2rem 1rem 0.85rem;
+  }
+  .chart {
+    padding: 1.1rem;
+  }
+  .chart p:not(.kicker) {
+    margin: 0.45rem 0 0.7rem;
+  }
+  #world {
+    max-height: 24svh;
+  }
+  .kicker {
+    margin: 0 0 0.3rem;
+  }
+  .bridge {
+    height: 56svh;
+  }
+  .controls button {
+    padding: 0.55rem 0.75rem;
+  }
+  .finish {
+    margin-top: 0;
+  }
+  #card-frame {
+    max-width: 30rem;
+  }
+  #map-key {
+    display: none;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .mast {
+    padding: 0.25rem;
+  }
+  .bridge {
+    height: 60svh;
+  }
+  .landscape {
+    min-height: 17rem;
+  }
+  #helm {
+    padding: 0;
+  }
+  #help {
+    margin: 0.3rem 0;
+  }
+  .spread {
+    grid-template-columns: 1fr 1fr;
+  }
+}

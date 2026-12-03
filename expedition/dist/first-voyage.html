@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#101b1b" />
+    <title>Mystery voyage · Atlas by Road</title>
+    <link rel="icon" href="assets/mark.svg" />
+    <link rel="stylesheet" href="first-voyage.css" />
+    <script type="importmap">
+      { "imports": { "three": "./vendor/three.module.min.js" } }
+    </script>
+    <script type="module" src="js/first-voyage.js"></script>
+  </head>
+  <body>
+    <header class="mast">
+      <a href="entry.html" id="home"
+        ><img src="assets/mark.svg" width="30" height="32" alt="" />Atlas by
+        Road</a
+      >
+      <a href="?lang=vi" id="language" lang="vi">Tiếng Việt</a>
+    </header>
+    <main>
+      <section class="spread" id="guess">
+        <figure class="landscape">
+          <img
+            id="bay-photo"
+            src="assets/hero/ha-long-bay-1200.webp"
+            alt="Small boats on green water between steep, tree-covered islands."
+            fetchpriority="high"
+          />
+          <figcaption>
+            <span data-vi="Chuyến khám phá · Khoảng 1 phút"
+              >Mystery voyage · About 1 minute</span
+            >
+            <h1 id="headline" data-vi="Bạn đang ở đâu?">Where in the world?</h1>
+          </figcaption>
+        </figure>
+        <div class="chart">
+          <p class="kicker" data-vi="Nhật ký hàng hải">Ship’s log</p>
+          <h2 id="map-title" data-vi="Đặt ghim lên bản đồ">Drop your pin</h2>
+          <p
+            id="instruction"
+            data-vi="Nhìn bức ảnh rồi chạm vào nơi bạn đoán trên bản đồ."
+          >
+            Study the photo, then tap where you think it was taken.
+          </p>
+          <div id="world" aria-busy="true"></div>
+          <output id="coordinates" aria-live="polite"></output>
+          <button id="confirm" class="primary" disabled data-vi="Chốt vị trí">
+            Lock in my guess
+          </button>
+          <button
+            id="sail"
+            class="primary"
+            hidden
+            data-vi="Lái thuyền ở vịnh Hạ Long"
+          >
+            Sail Hạ Long Bay
+          </button>
+          <small id="map-key" data-vi="Dùng phím mũi tên để di chuyển ghim."
+            >Use the arrow keys on the map to move your pin.</small
+          >
+        </div>
+      </section>
+      <section id="sailing" hidden aria-label="Hạ Long Bay">
+        <div class="bridge">
+          <div id="sea"></div>
+          <div class="instrument">
+            <span data-vi="Vịnh Hạ Long">Hạ Long Bay</span
+            ><b id="log-distance">0 / 180 m</b>
+          </div>
+          <canvas
+            id="radar"
+            width="140"
+            height="80"
+            aria-hidden="true"
+          ></canvas>
+          <div id="loading" class="loading" role="status">
+            <strong id="load-message" data-vi="Đang chuẩn bị thuyền…"
+              >Preparing the boat…</strong
+            ><button id="use-map" hidden data-vi="Dùng bản đồ vệ tinh">
+              Use satellite view
+            </button>
+          </div>
+          <p id="subtitles" aria-live="polite" hidden></p>
+        </div>
+        <div id="helm">
+          <p id="help" role="status"></p>
+          <div class="controls" aria-label="Boat controls">
+            <button data-key="KeyA" id="port" data-vi="Lái trái">
+              Steer left
+            </button>
+            <button data-key="KeyW" id="throttle" data-vi="Tăng ga">
+              Throttle
+            </button>
+            <button data-key="KeyD" id="starboard" data-vi="Lái phải">
+              Steer right
+            </button>
+            <button id="cruise" aria-pressed="false" data-vi="Trợ lái">
+              Cruise
+            </button>
+            <button id="listen" data-vi="Nghe hướng dẫn">Hear guide</button>
+          </div>
+        </div>
+      </section>
+      <section id="finish" class="finish" hidden>
+        <div id="card-frame">
+          <img id="card" alt="Hạ Long Bay voyage postcard" />
+        </div>
+        <div class="chart">
+          <p class="kicker" data-vi="Vịnh Bắc Bộ · Việt Nam">
+            Gulf of Tonkin · Vietnam
+          </p>
+          <h2 tabindex="-1" id="finish-title" data-vi="Bưu thiếp từ Hạ Long">
+            A postcard from Hạ Long
+          </h2>
+          <p id="log-summary"></p>
+          <div class="actions">
+            <a
+              id="download"
+              class="primary"
+              download="atlas-ha-long-bay.png"
+              hidden
+              data-vi="Lưu bưu thiếp"
+              >Save postcard</a
+            ><button id="send-card" hidden data-vi="Gửi bưu thiếp">
+              Share postcard</button
+            ><button id="share" data-vi="Mời bạn đoán">
+              Invite a friend to guess
+            </button>
+          </div>
+          <p id="share-status" role="status"></p>
+          <a
+            class="plain"
+            href="challenge.html?lang=en"
+            id="next"
+            data-vi="Chơi thử thách hôm nay"
+            >Play the daily challenge</a
+          >
+        </div>
+      </section>
+      <footer>
+        <a
+          href="credits.html#ha-long-bay"
+          id="credit"
+          data-vi="Ảnh của Taewangkorea · CC BY-SA 4.0"
+          >Photo by Taewangkorea · CC BY-SA 4.0</a
+        ><a
+          id="geology"
+          href="https://whc.unesco.org/en/list/672/"
+          hidden
+          data-vi="Địa chất · UNESCO"
+          >Geology · UNESCO</a
+        >
+      </footer>
+    </main>
+  </body>
+</html>
