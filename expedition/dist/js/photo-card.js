@@ -3,6 +3,8 @@ import {qrCanvas} from './field-qr.js';
 import {photoViewUrl, readPhotoView, resolvePhotoView} from './photo-view.js';
 import {surveyTrack} from './map-drive.js';
 import {readRide,rideHref} from './route-waypoints.js';
+import {sceneSignature} from './drive-journal.js';
+import {shareLink} from './copy-link.js';
 
 export function photoCardUrl(id,view,lang,base=location.href) {
   if(readPhotoView(view,id))return photoViewUrl(id,view,lang,base);
@@ -33,9 +35,28 @@ export function readCardLink(text,places,lang,base=location.href) {
   return {id,view,url:photoCardUrl(id,view,lang,base)};
 }
 
-export async function renderPhotoCard({card,place,scene,en,base=location.href}) {
+export function arrivalDetails({place,scene,departure,distance,seconds,en,base=location.href}) {
+  const t=(vi,english)=>en?english:vi;
+  const fmt=new Intl.NumberFormat(en?'en':'vi',{maximumFractionDigits:2});
+  const {percent,engine,light,view}=departure;
+  const hasView=!!readPhotoView(view,place.id);
+  const url=hasView?photoViewUrl(place.id,view,en?'en':'vi',base):
+    rideHref({place:place.id,percent,signature:sceneSignature(scene),engine,light},en,base);
+  const instruction=hasView?t('Quét để mở góc chụp xuất phát','Scan to open the starting viewpoint'):
+    percent===0?t('Quét để lái từ đầu tuyến','Scan to drive from the start'):
+    t('Quét để lái từ mốc ','Scan to drive from ')+fmt.format(percent)+'%';
+  const length=distance<1000?fmt.format(Math.round(distance))+' m':fmt.format(distance/1000)+' km';
+  const time=Math.floor(seconds/60)+':'+String(Math.floor(seconds)%60).padStart(2,'0');
+  return {url,instruction,lines:[
+    departure.stamped?t('Đã nhận dấu tuyến','Route stamp earned'):t('Đã đi một chặng','Route segment'),
+    (departure.resumed?t('Tổng quãng đường ','Trip total '):t('Đã đi ','Travelled '))+length,
+    (departure.resumed?t('Tổng thời gian ','Total time '):t('Thời gian ','Time '))+time
+  ]};
+}
+
+export async function renderPhotoCard({card,place,scene,en,arrival,base=location.href}) {
   const exact=!!readPhotoView(card.view,place.id);
-  const url=photoCardUrl(place.id,card.view,en?'en':'vi',base);
+  const url=arrival?.url??photoCardUrl(place.id,card.view,en?'en':'vi',base);
   const [photo,qr]=await Promise.all([readPhoto(card.image),qrCanvas(url.href,'Atlas by Road','M'),document.fonts?.ready]);
   const width=1200, margin=48, modules=qr.width/Number(qr.dataset.moduleScale);
   const qrSide=modules*Math.min(9,Math.floor(680/modules)), photoW=width-2*margin;
@@ -50,11 +71,11 @@ export async function renderPhotoCard({card,place,scene,en,base=location.href}) 
   const countries=wrap(ctx,place.country,textWidth);
   const position=scene&&exact&&resolvePhotoView(place.id,card.view,scene,surveyTrack(scene));
   const degrees=new Intl.NumberFormat(en?'en':'vi',{minimumFractionDigits:4,maximumFractionDigits:4});
-  const coordinates=position?[
+  const coordinates=arrival?.lines??(position?[
     degrees.format(Math.abs(position.lat))+'° '+(position.lat>=0?(en?'N':'B'):(en?'S':'N')),
     degrees.format(Math.abs(position.lon))+'° '+(position.lon>=0?(en?'E':'Đ'):(en?'W':'T')),
-  ]:[];
-  const instruction=exact?(en?'Scan to visit this viewpoint':'Quét để đến góc chụp này'):(en?'Scan to visit this place':'Quét để đến địa danh này');
+  ]:[]);
+  const instruction=arrival?.instruction??(exact?(en?'Scan to visit this viewpoint':'Quét để đến góc chụp này'):(en?'Scan to visit this place':'Quét để đến địa danh này'));
   ctx.font='600 38px DM, Arial, sans-serif';
   const prompt=wrap(ctx,instruction,textWidth);
   const body=Math.max(qrSide,155+names.length*70+countries.length*44+coordinates.length*38+prompt.length*44);
@@ -66,21 +87,21 @@ export async function renderPhotoCard({card,place,scene,en,base=location.href}) 
   const w=photo.naturalWidth*ratio,h=photo.naturalHeight*ratio;
   ctx.drawImage(photo,margin+(photoW-w)/2,margin+(photoH-h)/2,w,h);
   ctx.fillStyle='#315544';ctx.font='700 34px DM, Arial, sans-serif';
-  ctx.fillText('ATLAS BY ROAD',margin,footerY+41);
+  ctx.fillText(arrival?(en?'ATLAS BY ROAD · ARRIVAL':'ATLAS BY ROAD · VỀ ĐÍCH'):'ATLAS BY ROAD',margin,footerY+41,textWidth);
   let y=footerY+116;
   ctx.fillStyle='#12392f';ctx.font=titleFont;
   for(const line of names){ctx.fillText(line,margin,y);y+=70;}
   ctx.font='36px DM, Arial, sans-serif';ctx.fillStyle='#395849';
   y-=15;for(const line of countries){ctx.fillText(line,margin,y);y+=44;}
   ctx.font='32px monospace';y+=13;
-  for(const line of coordinates){ctx.fillText(line,margin,y);y+=38;}
+  for(const line of coordinates){ctx.fillText(line,margin,y,textWidth);y+=38;}
   y=footerY+body-prompt.length*44+24;
   ctx.fillStyle='#a9b8aa';ctx.fillRect(margin,y-52,textWidth,2);
   ctx.fillStyle='#244c3e';ctx.font='600 38px DM, Arial, sans-serif';
   for(const line of prompt){ctx.fillText(line,margin,y);y+=44;}
   ctx.imageSmoothingEnabled=false;
   ctx.drawImage(qr,width-margin-qrSide,footerY+Math.floor((body-qrSide)/2),qrSide,qrSide);
-  const alt=place.name+' · '+place.country+'. '+instruction+'.';
+  const alt=[place.name+' · '+place.country,...(arrival?.lines??[]),instruction].join('. ')+'.';
   canvas.setAttribute('role','img');canvas.setAttribute('aria-label',alt);
   const blob=await new Promise((resolve,reject)=>canvas.toBlob(png=>png?resolve(png):reject(Error('PNG unavailable')),'image/png'));
   return {canvas,blob,alt};
@@ -102,25 +123,63 @@ export async function showCardExport({card,place,scene,en,modal,back,after}) {
   try {
     const {canvas,blob}=await renderPhotoCard({card,place,scene,en});
     if(!root.isConnected||!root.closest('dialog')?.open)return;
-    root.append(canvas);status.textContent='';save.hidden=false;
-    const name='atlas-'+place.id+'-postcard.png';
-    save.onclick=()=>{
-      const url=URL.createObjectURL(blob),a=document.createElement('a');
-      a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
-    };
-    if(typeof File==='function'&&navigator.share&&navigator.canShare) {
-      const files=[new File([blob],name,{type:'image/png'})];
-      let supported=false;
-      try{supported=navigator.canShare({files});}catch{ /* A download is always available. */ }
-      if(supported) {
-        share.hidden=false;
-        share.onclick=async()=>{
-          try{await navigator.share({files});}
-          catch(e){if(e.name!=='AbortError')status.textContent=t('Hãy tải PNG để gửi bưu thiếp.','Download the PNG to send this postcard.');}
-        };
-      }
-    }
+    root.append(canvas);status.textContent='';
+    offerPNG({blob,name:'atlas-'+place.id+'-postcard.png',save,share,status,en});
   }catch {status.textContent=t('Chưa tạo được bưu thiếp. Bạn có thể quay về ảnh gốc và thử lại.','Could not create the postcard. Return to the original photo and try again.');}
+}
+
+function offerPNG({blob,name,save,share,status,en}) {
+  save.hidden=false;
+  save.onclick=()=>{
+    const url=URL.createObjectURL(blob),a=document.createElement('a');
+    a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
+  };
+  if(typeof File!=='function'||!navigator.share||!navigator.canShare)return;
+  const files=[new File([blob],name,{type:'image/png'})];
+  try{if(!navigator.canShare({files}))return;}catch{return;}
+  share.hidden=false;
+  share.onclick=async()=>{
+    try{await navigator.share({files});}
+    catch(e){if(e.name!=='AbortError')status.textContent=en?'Download the PNG to send this postcard.':'Hãy tải PNG để gửi bưu thiếp.';}
+  };
+}
+
+export async function showArrivalCard(container,{place,scene,departure,distance,seconds,en,capture}) {
+  const t=(vi,english)=>en?english:vi;
+  const arrival=arrivalDetails({place,scene,departure,distance,seconds,en});
+  container.innerHTML='<div class="arrival-art"></div><p role="status"></p><div class="modal-actions">'+
+    '<button type="button" class="primary" data-download-card hidden>'+t('Tải bưu thiếp PNG','Download postcard PNG')+'</button>'+
+    '<button type="button" class="outline" data-share-card hidden>'+t('Gửi ảnh bưu thiếp','Share postcard image')+'</button>'+
+    '<a class="outline" data-send-start>'+t('Gửi liên kết xuất phát','Share starting point')+'</a></div>'+
+    '<input aria-label="'+t('Liên kết xuất phát','Starting point link')+'" readonly hidden>'+
+    '<button type="button" class="text-btn" data-retry-card hidden>'+t('Thử tạo lại ảnh','Retry image')+'</button>';
+  const q=selector=>container.querySelector(selector),status=q('[role=status]'),link=q('[data-send-start]'),retry=q('[data-retry-card]');
+  const field=q('input'),save=q('[data-download-card]'),share=q('[data-share-card]');
+  link.href=arrival.url.href;
+  link.onclick=async event=>{
+    if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+    event.preventDefault();
+    const method=await shareLink(place.name,link.href);
+    if(!container.isConnected)return;
+    if(method==='manual'){field.value=link.href;field.hidden=false;field.focus();field.select();}
+    if(method==='copied')status.textContent=t('Đã chép liên kết xuất phát.','Starting point link copied.');
+  };
+  async function render(){
+    retry.hidden=true;
+    status.textContent=t('Đang tạo bưu thiếp…','Creating postcard…');
+    try{
+      const {canvas,blob}=await renderPhotoCard({card:{image:capture()},place,scene,en,arrival});
+      if(!container.isConnected||!container.closest('dialog')?.open)return;
+      q('.arrival-art').replaceChildren(canvas);status.textContent='';
+      offerPNG({blob,name:'atlas-'+place.id+'-arrival.png',save,share,status,en});
+    }catch{
+      if(!container.isConnected)return;
+      status.textContent=t('Chưa tạo được ảnh. Bạn vẫn có thể gửi liên kết xuất phát.','The image could not be created. You can still share the starting point.');
+      retry.hidden=false;
+    }
+  }
+  retry.onclick=render;
+  await render();
 }
 
 export async function scanPhotoCard(file,places,lang,base=location.href) {

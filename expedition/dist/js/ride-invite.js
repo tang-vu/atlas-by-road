@@ -5,7 +5,7 @@ import {sceneSignature} from './drive-journal.js';
 import {rideHref} from './route-waypoints.js';
 import {shareLink} from './copy-link.js';
 
-export function showRideInvitation({ride,place,scene,en,modal,safe,offline,start,detail,back}) {
+export function showRideInvitation({ride,place,scene,en,modal,safe,offline,start,detail,back,selection}) {
   const t=(vi,english)=>en?english:vi;
   const el=id=>document.getElementById(id);
   if(!ride||!place||!scene||ride.signature!==sceneSignature(scene)){
@@ -38,10 +38,11 @@ export function showRideInvitation({ride,place,scene,en,modal,safe,offline,start
     '<div class="ride-actions"><a class="outline" id="ride-share">'+t('Gửi lời mời','Share invitation')+'</a>'+
     (back?'<button class="text-btn" id="ride-back">'+t('Quay lại','Go back')+'</button>':'')+'</div>'+
     '<input id="ride-url" hidden readonly aria-label="'+t('Liên kết mời','Invitation link')+'"><p role="status" id="ride-status"></p>'+
-    '<details id="ride-qr"><summary>'+t('Mở mã QR','Show QR code')+'</summary><div></div></details></div>',back);
+    '<details id="ride-qr"><summary>'+t('Mở mã QR','Show QR code')+'</summary><div></div></details>'+
+    (back?'':'<a class="text-btn" id="ride-language" lang="'+(en?'vi':'en')+'" hreflang="'+(en?'vi':'en')+'">'+(en?'Tiếng Việt':'English')+'</a>')+'</div>',back);
   const root=el('ride-invite'), share=el('ride-share'), qr=el('ride-qr'), field=el('ride-url'), status=el('ride-status');
   drawRoute(el('ride-map'),scene,marker,2);
-  let choice=original, qrRun=0, activeUrl='';
+  let choice=selection?(selection.engine==='map'?'map':selection.light):original, qrRun=0, activeUrl='';
   function options(){
     const mapOnly=offline(), select=el('ride-mode');
     if(select){
@@ -86,6 +87,7 @@ export function showRideInvitation({ride,place,scene,en,modal,safe,offline,start
   qr.ontoggle=drawQR;
   if(back)el('ride-back').onclick=back;
   else {
+    el('ride-language').href=rideHref(ride,!en).href;
     const mode=el('ride-mode');
     mode.onchange=()=>{choice=mode.value;refresh();};
     el('ride-start').onclick=()=>start(selected(offline()?'map':mode.value));

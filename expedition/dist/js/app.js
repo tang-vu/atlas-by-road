@@ -1014,25 +1014,25 @@ async function openPhotoLocation(place,code) {
       visit:(engine,checkpoint,frame)=>launch(place,{kind:"viewpoint",engine,checkpoint,viewpoint:{code,frame}})});
   }catch{if(pending.isConnected)pending.textContent=tr("Chưa mở được vị trí chụp. Hãy thử tải lại.","Could not open the viewpoint. Try reloading.");}
 }
-function startInvitedRide(place,ride){
-  return launch(place,{kind:"viewpoint",engine:ride.engine,viewpoint:{percent:ride.percent,ride}});
+function startInvitedRide(place,ride,invitation=ride){
+  return launch(place,{kind:"viewpoint",engine:ride.engine,viewpoint:{percent:ride.percent,ride,invitation}});
 }
-async function openRideInvitation(place,ride,back=null){
+async function openRideInvitation(place,ride,back=null,selection=null){
   modal('<div class="modal-content" id="ride-opening" role="status">'+tr("Đang mở lời mời…","Opening ride invitation…")+'</div>',back);
   const pending=$("#ride-opening");
   try{
     const {showRideInvitation}=await import("./ride-invite.js");
     if(!pending.isConnected||!$("#dialog").open)return;
-    refreshRide=showRideInvitation({place,scene:place&&scenes[place.id],ride,en,modal,safe,offline:usingOfflinePack,detail,back,
-      start:settings=>startInvitedRide(place,settings)});
+    refreshRide=showRideInvitation({place,scene:place&&scenes[place.id],ride,en,modal,safe,offline:usingOfflinePack,detail,back,selection,
+      start:settings=>startInvitedRide(place,settings,ride)});
   }catch{
-    if(pending.isConnected)retrySection(pending,tr("Chưa mở được lời mời.","The ride invitation could not load."),()=>openRideInvitation(place,ride,back));
+    if(pending.isConnected)retrySection(pending,tr("Chưa mở được lời mời.","The ride invitation could not load."),()=>openRideInvitation(place,ride,back,selection));
   }
 }
 function returnToViewpoint(place,point) {
   const engine=mapMode?"map":"3d";
   leave();
-  if(point.ride)openRideInvitation(place,point.ride);
+  if(point.ride)openRideInvitation(place,point.invitation,null,point.ride);
   else if(point.percent!==undefined)detail(place,new URLSearchParams({at:String(point.percent)}),engine);
   else openPhotoLocation(place,point.code);
 }
@@ -1118,7 +1118,8 @@ async function launch(p, { kind = "free", engine = preferredEngine(kind), checkp
       return;
     }
     drive = game;
-    tripRun={writer,light,preferred:preferred ?? checkpoint?.preferredEngine ?? checkpoint?.engine ?? (mapMode?"map":"3d"),
+    tripRun={writer,light,departureEngine:mapMode?"map":"3d",resumedFree:kind==="free"&&!!checkpoint,
+      preferred:preferred ?? checkpoint?.preferredEngine ?? checkpoint?.engine ?? (mapMode?"map":"3d"),
       origin:checkpoint,lastSave:performance.now(),viewpoint,voyageId};
     if (voyageId) game.guide(checkpoint?.guided ?? true);
     if(checkpoint)saveDriveProgress();
@@ -1399,13 +1400,37 @@ function snap() {
 }
 function startFullRoute(place,point){
   const engine=mapMode?"map":"3d";
-  if(point.ride)return startInvitedRide(place,{...point.ride,engine,percent:0});
+  if(point.ride)return startInvitedRide(place,{...point.ride,engine,percent:0},point.invitation);
   return launch(place,{engine});
+}
+function offerArrivalCard(after,place,departure,distance,seconds){
+  const game=drive,details=document.createElement("details");
+  details.id="arrival-card";
+  details.innerHTML='<summary>'+tr("Tạo bưu thiếp về đích","Make an arrival postcard")+'</summary><div></div>';
+  after.after(details);
+  const container=details.querySelector("div");
+  let opened=false;
+  async function open(){
+    if(!details.open||opened)return;
+    opened=true;
+    container.textContent=tr("Đang mở máy ảnh…","Opening camera…");
+    try{
+      const {showArrivalCard}=await import("./photo-card.js");
+      if(!details.isConnected||!details.closest("dialog")?.open)return;
+      await showArrivalCard(container,{place,scene:scenes[place.id],departure,distance,seconds,en,capture:()=>game.photo()});
+    }catch{
+      if(!details.isConnected)return;
+      opened=false;retrySection(container,tr("Chưa mở được bưu thiếp.","The postcard could not open."),open);
+    }
+  }
+  details.ontoggle=open;
 }
 function finished(distance, seconds) {
   const p = currentPlace;
   const point=tripRun?.viewpoint;
-  if(point && !(point.ride && point.percent===0)) {
+  const departure={percent:point?.percent??0,view:point?.code,engine:tripRun?.departureEngine??(mapMode?"map":"3d"),
+    light:tripRun?.light??"day",resumed:!!tripRun?.resumedFree,stamped:!point||!!(point.ride&&point.percent===0)};
+  if(!departure.stamped) {
     drive?.pause(true);
     const back=()=>returnToViewpoint(p,point);
     modal('<div class="modal-content"><h2>'+tr("Đã đến cuối tuyến","You reached the end of the route")+'</h2><p>'+
@@ -1416,6 +1441,7 @@ function finished(distance, seconds) {
       '<button class="outline" id="view-return">'+backToPointLabel(point)+'</button></div>',back);
     $("#view-full").onclick=()=>startFullRoute(p,point);
     $("#view-return").onclick=back;
+    offerArrivalCard($("#view-return"),p,departure,distance,seconds);
     return;
   }
   if(tripRun) {tripRun.writer?.finish();tripRun=null;}
@@ -1467,6 +1493,7 @@ function finished(distance, seconds) {
     $("#after-finish").before(paragraph);
   }
   const finishButton=$("#after-finish");
+  offerArrivalCard(finishButton,p,departure,distance,seconds);
   let displayedNext=next;
   finishButton.onclick = () => {
     const following=displayedNext && planRun ? planner.nextFor(planRun) : displayedNext;
