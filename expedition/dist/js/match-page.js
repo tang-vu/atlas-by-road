@@ -1,6 +1,6 @@
 import {exampleMatch,exampleSide,isFilmRace,matchUrl,readMatch,rematchUrl,sideName} from './match-result.js';
 import {courseSource} from './tapeout.js';
-import {pointsFor,watchUtcDay} from './challenge-week.js';
+import {passportImportKey,pointsFor,watchUtcDay} from './challenge-week.js';
 import {resultTripUrl} from './challenge-finish.js';
 import {matchJournal,scorecardHref,scorecardId,scorecardPrefix} from './match-journal.js';
 import {shareLink} from './copy-link.js';
@@ -51,7 +51,7 @@ el('share-card').onclick=async()=>{
     t('Sao chép liên kết bên dưới.','Copy the link below.');
   if(!field.hidden){field.value=url;field.focus();field.select();}
 };
-window.addEventListener('storage',e=>{if(currentCard && (!e.key || e.key===scorecardPrefix+currentCard))paintCard();});
+window.addEventListener('storage',e=>{if(currentCard && (!e.key || e.key===passportImportKey || e.key===scorecardPrefix+currentCard))paintCard();});
 window.addEventListener('pageshow',()=>{if(currentCard)paintCard();});
 watchUtcDay(day=>{today=day;el('today').hidden=day===courseDate;});
 async function read(path){

@@ -4,7 +4,8 @@ import {createPassportLog,validateRecord,recordChanges,combineRecords} from '../
 import {encodeHunt,encodeRival} from '../dist/js/hunt-codec.js';
 import {createDraftStore,validDraft,validDraftView} from '../dist/js/challenge-draft.js';
 import {getDailyTour,courseSource} from '../dist/js/tapeout.js';
-import {atlasHunt,atlasPins,filmPins,raceKey} from '../dist/js/match-result.js';
+import {atlasHunt,atlasPins,exampleMatch,filmPins,matchUrl,raceKey} from '../dist/js/match-result.js';
+import {createMatchJournal,scorecardId} from '../dist/js/match-journal.js';
 import {restoreProgress} from '../dist/js/world-challenge.js';
 import {dailyBestRecords,importedDailyBest,passportImportKey} from '../dist/js/challenge-week.js';
 const data=async name=>JSON.parse(await readFile(new URL('../dist/data/'+name+'.json',import.meta.url),'utf8'));
@@ -175,4 +176,53 @@ assert.deepEqual(late.log.exportFile(places,voyages).dailyBests,[zero,equal]);
 const lowerFile={...sent,dailyBests:[low]};
 assert.deepEqual(await late.log.transfer(lowerFile,places,voyages),{added:0,improved:0,kept:1});
 assert.deepEqual(dailyBestRecords(places,late.disk).get(day),equal);
-console.log('Passport verified: legacy journals, course-checked pin transfer, zero scores, tie preservation, late local wins, quota rollback, and untouched active games.');
+const receipt=JSON.parse(await readFile(new URL('../dist/assets/daily-course-2026-12-02.json',import.meta.url)));
+const sampleGame={...exampleMatch,ids:receipt.stops,proof:receipt.proof};
+const cardId=(game,sample=false)=>scorecardId(matchUrl(game,'https://atlas.test/'),sample);
+const sample=cardId(sampleGame,true);
+const race={...sampleGame,host:sampleGame.guest,guest:[[0,0],[1,1],[2,2]],reference:'b'};
+const played=cardId(race);
+const custom=cardId({hunt:atlasHunt,ids:[],host:atlasPins,guest:race.guest});
+const cards=createMatchJournal(sender.disk);
+cards.save(sample,'saved',10);cards.save(played,'played',20);cards.save(custom,'saved',30);
+const portable=sender.log.exportFile(places,voyages);
+assert.equal(portable.version,3);
+assert.deepEqual(portable.dailyBests,sent.dailyBests);
+const fresh=device(),book=createMatchJournal(fresh.disk);
+const counts=(added=0,played=0,kept=0,hidden=0)=>({added,played,kept,hidden});
+assert.deepEqual(fresh.log.preview(portable,places,voyages).scorecards,counts(3));
+assert.equal(fresh.entries.size,0);
+for(const edit of [
+  row=>({...row,id:'https://other.test/'+row.id}),row=>({...row,at:-1}),row=>({...row,kind:'hidden'}),
+  row=>({...row,id:cardId({...race,date:'2026-02-30'})}),row=>({...row,id:'a'+played.slice(1)}),
+  row=>({...row,id:cardId({...sampleGame,proof:null},true)}),row=>({...row,id:cardId({...sampleGame,proof:a.proof},true)}),
+  row=>({...row,id:sample,kind:'played'}),row=>({...row,id:played.replace('v=2','v=%32')}),
+]){
+  await assert.rejects(()=>fresh.log.transfer({...portable,scorecards:[edit(portable.scorecards[0])]},places,voyages),/scorecards/);
+}
+await assert.rejects(()=>fresh.log.transfer({...portable,scorecards:[portable.scorecards[0],portable.scorecards[0]]},places,voyages),/scorecards/);
+assert.equal(fresh.entries.size,0);
+const setter=fresh.disk.setItem;
+fresh.disk.setItem=()=>{throw Error('Quota');};
+await assert.rejects(()=>fresh.log.transfer(portable,places,voyages));assert.equal(fresh.entries.size,0);
+fresh.disk.setItem=setter;
+book.save(played,'saved',5);
+assert.deepEqual((await fresh.log.transfer(portable,places,voyages)).scorecards,counts(2,1));
+assert.deepEqual([...fresh.entries.keys()].length,2);
+assert.deepEqual(fresh.log.exportFile(places,voyages),portable);
+assert.deepEqual((await fresh.log.transfer(portable,places,voyages)).scorecards,counts(0,0,3));
+book.remove(played);
+assert.deepEqual((await fresh.log.transfer(portable,places,voyages)).scorecards,counts(0,0,2,1));
+assert.ok(!fresh.log.exportFile(places,voyages).scorecards.some(row=>row.id===played));
+book.save(played);assert.equal(book.stored(played),'played');
+await fresh.log.transfer(empty,places,voyages);
+assert.equal(book.list(places).length,3);
+const viewer=device(),other=device();
+createMatchJournal(viewer.disk).save(sample);
+const spectator=viewer.log.exportFile(places,voyages);
+assert.equal(spectator.version,3);assert.equal(spectator.dailyBests,undefined);
+await other.log.transfer(spectator,places,voyages);
+assert.deepEqual(other.log.exportFile(places,voyages),spectator);
+assert.deepEqual(other.log.capture(places,voyages),empty);
+assert.equal(dailyBestRecords(places,other.disk).size,0);
+console.log('Passport verified for legacy journals, daily bests and portable scorecards, including source checks, spectator bookmarks, idempotent merges, hidden entries and quota rollback.');

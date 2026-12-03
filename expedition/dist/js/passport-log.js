@@ -4,6 +4,7 @@ import {draftPrefix,validDraft,withRoundLock} from './challenge-draft.js';
 import {dailyBestRecords,passportImportKey,scoreGuess,validateDailyBests} from './challenge-week.js';
 import {atlasHunt,atlasPins,isFilmRace,scorecardSide} from './match-result.js';
 import {samePins} from './challenge-finish.js';
+import {createMatchJournal,validateScorecards} from './match-journal.js';
 
 const prefix = 'atlas.passport.v1/';
 const importKey = passportImportKey;
@@ -29,7 +30,8 @@ export function combineRecords(a,b) {
 function validateJournal(value,places,voyages) {
   const ids = new Set(places.map(p=>p.id));
   const stops = new Set(voyages.flatMap(v=>v.stops.map(s=>v.id+'/'+s.place)));
-  if (!value || value.format !== format || (value.version!==1&&(value.version!==2||!Array.isArray(value.dailyBests)))) throw Error('format');
+  if (!value || value.format!==format || ![1,2,3].includes(value.version) ||
+    (value.version===2&&!Array.isArray(value.dailyBests)) || (value.version===3&&!Array.isArray(value.scorecards))) throw Error('format');
   const list = (key,limit,test) => {
     const rows = value[key];
     if (!Array.isArray(rows) || rows.length > limit || !rows.every(test)) throw Error('records');
@@ -45,6 +47,7 @@ function validateJournal(value,places,voyages) {
 export function validateRecord(value,places,voyages) {
   const journal=validateJournal(value,places,voyages);
   if(Object.hasOwn(value,'dailyBests'))journal.dailyBests=validateDailyBests(value.dailyBests,places);
+  if(Object.hasOwn(value,'scorecards'))journal.scorecards=validateScorecards(value.scorecards,places);
   return journal;
 }
 
@@ -70,6 +73,7 @@ export function recordChanges(before,after) {
 
 export function createPassportLog(storage) {
   const pending = new Map();
+  const matches=createMatchJournal(storage);
   function get(key) {
     if (pending.has(key)) return pending.get(key);
     try { return storage?.getItem(key) ?? null; } catch { return null; }
@@ -195,7 +199,22 @@ export function createPassportLog(storage) {
   function exportFile(places,voyages,legacy){
     const journal=capture(places,voyages,legacy);
     const dailyBests=[...dailyBestRecords(places,storage).values()].sort((a,b)=>a.day.localeCompare(b.day));
+    const scorecards=matches.list(places,{persistRecovered:false}).map(({id,kind,at})=>({id,kind,at}));
+    if(scorecards.length)return {...journal,version:3,...(dailyBests.length?{dailyBests}:{}),scorecards};
     return dailyBests.length?{...journal,version:2,dailyBests}:journal;
+  }
+  function planCards(file,places) {
+    const changes={added:0,played:0,kept:0,hidden:0},accepted=[];
+    if(!file.scorecards?.length)return {changes,accepted};
+    const kinds=new Map(matches.list(places,{persistRecovered:false,includeHidden:true}).map(row=>[row.id,row.kind]));
+    for(const row of file.scorecards){
+      const kind=kinds.get(row.id);
+      if(!kind || (kind==='saved'&&row.kind==='played')){
+        changes[kind?'played':'added']++;
+        accepted.push(row);
+      }else changes[kind==='hidden'?'hidden':'kept']++;
+    }
+    return {changes,accepted};
   }
   function planScores(file,places){
     const rows=file.dailyBests??[];
@@ -213,10 +232,14 @@ export function createPassportLog(storage) {
       const byDay=new Map((old.dailyBests??[]).map(row=>[row.day,row]));
       for(const row of plan.accepted)byDay.set(row.day,row);
       if(byDay.size)merged.dailyBests=[...byDay.values()].sort((a,b)=>a.day.localeCompare(b.day));
+      const cards=planCards(file,places);
+      const byCard=new Map((old.scorecards??[]).map(row=>[row.id,row]));
+      for(const row of cards.accepted)byCard.set(row.id,row);
+      if(byCard.size)merged.scorecards=[...byCard.values()];
       // A single write keeps the prior passport intact if the device runs out of space.
       const next=JSON.stringify(merged);
       if(next!==raw)storage.setItem(importKey,next);
-      applied=plan.changes;
+      applied=file.scorecards?{...plan.changes,scorecards:cards.changes}:plan.changes;
     };
     if (globalThis.navigator?.locks||typeof indexedDB!=='undefined') await withRoundLock(importKey,save);
     else save();
@@ -227,6 +250,7 @@ export function createPassportLog(storage) {
       const before=capture(places,voyages,legacy);
       const changes=recordChanges(before,capture(places,voyages,legacy,combineRecords(before,file)));
       if(file.dailyBests)changes.dailyBests=planScores(file,places).changes;
+      if(file.scorecards)changes.scorecards=planCards(file,places).changes;
       return changes;
     },
     setWish:(id,on)=>put(prefix+'wish/'+id,on?'1':'0'),
