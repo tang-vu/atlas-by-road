@@ -15,7 +15,7 @@ export function createCameraAlbum({places,en,safe,legacy,modal,closeModal,view,t
     a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
   }
   root.innerHTML='<header class="album-heading"><div><h2>'+t('Album máy ảnh','Camera album')+'</h2><p id="album-count"></p></div>'+
-    '<div class="album-file-actions"><label class="outline album-file-action">'+t('Đọc bưu thiếp QR','Read a QR postcard')+
+    '<div class="album-file-actions"><label class="outline album-file-action">'+t('Đọc mã QR bưu thiếp hoặc lời mời lái','Read a postcard or ride QR')+
     '<input type="file" id="postcard-file" accept="image/png,image/jpeg,image/webp"></label>'+
     '<label class="outline album-file-action">'+t('Nhập album ZIP','Import album ZIP')+'<input type="file" id="album-file" accept=".zip,application/zip"></label></div></header>'+
     '<p id="postcard-read-status" role="status"></p>'+
@@ -106,15 +106,15 @@ export function createCameraAlbum({places,en,safe,legacy,modal,closeModal,view,t
       const {target,foundCode}=await scanPhotoCard(file,ids,en?'en':'vi');
       if(!current())return;
       if(!target){
-        message.textContent=foundCode?t('Mã này không dẫn đến bưu thiếp Atlas.','This code does not open an Atlas postcard.'):
-          t('Chưa thấy mã QR. Hãy chọn bưu thiếp có trọn ô QR, hoặc dùng ảnh lớn hơn.','No QR code found. Choose a larger postcard image with the entire code visible.');
+        message.textContent=foundCode?t('Hãy chọn mã QR trên bưu thiếp hoặc lời mời khởi hành của Atlas.','Choose a QR code from an Atlas postcard or ride invitation.'):
+          t('Chưa thấy mã QR. Hãy chọn ảnh lớn hơn, có trọn ô QR.','No QR code found. Choose a larger image with the entire code visible.');
         return;
       }
       const p=placeMap.get(target.id);
       message.textContent='';
       modal('<div class="modal-content"><h2>'+safe(p.name)+'</h2><p>'+safe(p.country)+' · '+
-        (target.view?t('Bưu thiếp có vị trí chụp','Postcard with a viewpoint'):t('Bưu thiếp địa danh','Destination postcard'))+
-        '</p><div class="modal-actions"><a id="postcard-visit" class="primary">'+(target.view?t('Mở vị trí chụp','Open photo location'):
+        (target.ride?t('Lời mời khởi hành','Ride invitation'):target.view?t('Bưu thiếp có vị trí chụp','Postcard with a viewpoint'):t('Bưu thiếp địa danh','Destination postcard'))+
+        '</p><div class="modal-actions"><a id="postcard-visit" class="primary">'+(target.ride?t('Mở lời mời','Open invitation'):target.view?t('Mở vị trí chụp','Open photo location'):
         t('Mở địa danh','Open this place'))+'</a><button id="postcard-cancel" class="outline">'+t('Hủy','Cancel')+'</button></div></div>');
       q('postcard-visit').href=target.url.href;
       q('postcard-cancel').onclick=closeModal;

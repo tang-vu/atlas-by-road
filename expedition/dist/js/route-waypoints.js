@@ -8,6 +8,23 @@ const validRow=row=>row && typeof row.place==='string' && validPercent(row.perce
 export function waypointHref(place,percent,en) {
   return './?'+new URLSearchParams({place,at:String(percent),lang:en?'en':'vi'});
 }
+export function surveyParam(params) {
+  if (params.getAll('at').length!==1) return null;
+  const value=params.get('at');
+  return /^(?:0|[1-9]\d?|100)(?:\.(?:25|5|75))?$/.test(value) && Number(value)<=100 ? Number(value) : null;
+}
+export function rideHref(ride,en,base=location.href) {
+  const url=new URL(waypointHref(ride.place,ride.percent,en),base);
+  url.searchParams.set('ride',['1',ride.signature,ride.engine,ride.light].join('.'));
+  return url;
+}
+export function readRide(params) {
+  const place=params.get('place'),percent=surveyParam(params);
+  if(params.getAll('place').length!==1||!/^[a-z0-9-]{1,64}$/.test(place)||percent===null||
+     params.getAll('ride').length!==1||['view','trip','field','classroom','voyage','tour'].some(k=>params.has(k)))return null;
+  const match=/^1\.(route1-[a-z0-9]{1,7})\.(map|3d)\.(day|golden)$/.exec(params.get('ride'));
+  return match?{place,percent,signature:match[1],engine:match[2],light:match[3]}:null;
+}
 export function validateWaypoints(rows,places) {
   const ids=new Set(places.map(p=>p.id)),seen=new Set();
   if(!Array.isArray(rows)||rows.length>ids.size*401)throw Error('waypoints');

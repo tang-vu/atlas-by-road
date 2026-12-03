@@ -2,6 +2,7 @@ import {readPhoto, wrap} from './album-sheet.js';
 import {qrCanvas} from './field-qr.js';
 import {photoViewUrl, readPhotoView, resolvePhotoView} from './photo-view.js';
 import {surveyTrack} from './map-drive.js';
+import {readRide,rideHref} from './route-waypoints.js';
 
 export function photoCardUrl(id,view,lang,base=location.href) {
   if(readPhotoView(view,id))return photoViewUrl(id,view,lang,base);
@@ -19,11 +20,16 @@ export function readCardLink(text,places,lang,base=location.href) {
   const home=new URL('./',base), query=url.searchParams;
   const local=url.origin===home.origin&&url.pathname===home.pathname;
   const published=url.origin==='https://atlas-by-road-expeditions.tang-vu.chatgpt.site'&&url.pathname==='/';
+  const allowed=query.has('ride')?['place','at','lang','ride']:['place','view','lang'];
   if(!['https:','http:'].includes(url.protocol)||(!local&&!published)||
-    url.username||url.password||url.hash||[...query.keys()].some(k=>!['place','view','lang'].includes(k)))return null;
+    url.username||url.password||url.hash||[...query.keys()].some(k=>!allowed.includes(k)))return null;
   const id=query.get('place'), view=query.get('view');
   if(query.getAll('place').length!==1||!places.has(id)||query.getAll('view').length>1||
     (query.has('view')&&!readPhotoView(view,id))||query.getAll('lang').length!==1||!['vi','en'].includes(query.get('lang')))return null;
+  if(query.has('ride')){
+    const ride=readRide(query);
+    return ride?{id,view:null,ride,url:rideHref(ride,lang==='en',base)}:null;
+  }
   return {id,view,url:photoCardUrl(id,view,lang,base)};
 }
 

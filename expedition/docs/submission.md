@@ -14,7 +14,7 @@ The film follows the 2 December 2026 course. Race its three pins, reconstructed 
 
 The first audience is people who already enjoy geography puzzles or exploring distant places from home. A dated challenge gives two friends something specific to compare. A player who recognises a place can go there, drive a route and share an itinerary with their own notes. A returning visitor has a fresh UTC course and a journal of unfinished voyages. The core atlas and these sharing tools are free.
 
-A friend’s invitation is one way a new player can discover Atlas. It can open directly on a mystery photograph to guess or at a viewpoint to explore. To test that idea with players, we would ask whether the recipient actually played and whether either friend came back for another trip. These are proposed tests.
+A friend’s invitation is one way a new player can discover Atlas. It can open a mystery photograph to guess or a drive from the spot a friend just paused at. The recipient sees the route, the distance remaining and the sender’s cockpit or map choice before setting off. To test that idea with players, we would ask whether the recipient actually played and whether either friend came back for another trip. These are proposed tests.
 
 Our proposed first paid product is a commissioned regional voyage for a museum or visitor bureau. A partner would pay for sourced editorial work, local expertise, a bilingual route and a visitor-ready trail card. Players could discover a partner route through a printed QR at the venue or through the curator’s existing public channels. A later consumer experiment would offer additional specialist guide packs. Partner demand, repeat use and willingness to pay still need validation.
 

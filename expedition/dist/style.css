@@ -982,6 +982,17 @@ kbd {
 #photo-view-hold > div { display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap }
 #switch-drive-mode { display:block;margin-top:10px }
 #pause-save-point { display:block;margin-top:10px }
+#pause-invite { display:block; margin:8px 0 }
+#ride-map { display:block; width:100%; height:auto; border-radius:8px; border:1px solid var(--edge) }
+.ride-position { font-variant-numeric:tabular-nums; overflow-wrap:anywhere }
+.ride-choice { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin:12px 0 }
+.ride-choice select { max-width:100%; min-height:40px; font:inherit }
+.ride-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:12px 0 }
+#ride-url { max-width:100%; width:100%; box-sizing:border-box; font:inherit }
+#ride-status:empty { display:none }
+#ride-qr { padding-top:10px; border-top:1px solid var(--edge) }
+#ride-qr summary,#survey-invite { color:var(--lime); cursor:pointer; width:fit-content; padding:6px 0 }
+#ride-qr canvas { width:min(100%,240px); height:auto; display:block; margin:10px 0; image-rendering:pixelated }
 .hud-top,
 .hud-bottom {
   position: absolute;

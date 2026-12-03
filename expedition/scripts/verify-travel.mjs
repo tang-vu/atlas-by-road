@@ -4,13 +4,31 @@ import { runInNewContext } from "node:vm";
 import { surveyTrack } from "../dist/js/map-drive.js";
 import { routeFrame,routeMeters } from "../dist/js/maps.js";
 import {surveyMapPicks,surveyPosition,surveyParam,routeGpx} from "../dist/js/route-book.js";
-import {gateSpacing,nextRouteGate} from "../dist/js/drive-journal.js";
+import {gateSpacing,nextRouteGate,sceneSignature} from "../dist/js/drive-journal.js";
+import {readRide,rideHref} from "../dist/js/route-waypoints.js";
 
 const root = new URL("../dist/", import.meta.url);
 const load = async (path) =>
   JSON.parse(await readFile(new URL(path, root), "utf8"));
 const places = await load("data/places.json");
 const scenes = await load("assets/terrain/scenes.json");
+const home="https://example.com/game/?trip=private#album";
+const signature=sceneSignature(scenes.pyramids);
+for(const percent of [0,50.25,99.75,100])for(const engine of ['map','3d'])for(const light of ['day','golden']){
+  const ride={place:'pyramids',percent,signature,engine,light};
+  for(const en of [true,false]){
+    const url=rideHref(ride,en,home);
+    assert.deepEqual(readRide(url.searchParams),ride);
+    assert.equal(url.pathname,'/game/');assert.equal(url.hash,'');
+    assert.equal(url.searchParams.get('lang'),en?'en':'vi');
+    assert.equal(url.searchParams.has('trip'),false);
+  }
+}
+const valid='place=pyramids&at=50.25&ride=1.'+signature+'.3d.golden';
+for(const query of [valid+'&place=pyramids',valid+'&at=50',valid+'&ride=x',valid+'&view=x',valid+'&trip=x',
+  valid.replace('50.25','100.25'),valid.replace('50.25','50.24'),valid.replace('3d','fast'),valid.replace('golden','night'),
+  valid.replace('1.route','2.route'),valid.replace('place=pyramids','place='),valid.replace('at=50.25&','')])
+  assert.equal(readRide(new URLSearchParams(query)),null,query);
 const routes = await load("data/roadview.json");
 const index = await load("data/roadview-index.json");
 const pack = await load("data/offline-pack.json");

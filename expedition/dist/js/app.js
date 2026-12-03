@@ -8,12 +8,12 @@ import { createPlanner } from "./planner.js";
 import { en, tr, localize, continentName, syncLanguageLink } from "./explorer-language.js";
 import {atlasResultsUrl,indexDestinations,readAtlasFilters,regionKeys,searchDestinations} from "./destination-search.js";
 import { passportLog } from "./passport-log.js";
-import {quarterPercent,waypointPrefix} from "./route-waypoints.js";
+import {quarterPercent,waypointPrefix,readRide,rideHref} from "./route-waypoints.js";
 import {passportImportKey} from "./challenge-week.js";
 import { draftPrefix } from "./challenge-draft.js";
 import { scorecardPrefix } from "./match-journal.js";
 import { createCameraAlbum } from "./camera-album.js";
-import { checkpointPrefix, voyageCheckpointPrefix, createDriveJournal, tripCheckpoint } from "./drive-journal.js";
+import { checkpointPrefix, voyageCheckpointPrefix, createDriveJournal, sceneSignature, tripCheckpoint } from "./drive-journal.js";
 import {capturePhotoView,photoViewUrl,readPhotoView} from "./photo-view.js";
 const $ = (s) => document.querySelector(s),
   all = (s) => [...document.querySelectorAll(s)];
@@ -76,7 +76,7 @@ let places = [],
   dayRun = null,
   dialogAfter = null;
 let fieldDesk,fieldRequest,coreReady=false;
-let voyages, sourcePlaces, passportDesk, cameraAlbum, detachSurvey, voyageCatalog=[];
+let voyages, sourcePlaces, passportDesk, cameraAlbum, detachSurvey, refreshRide, voyageCatalog=[];
 let voyageRequest,passportRequest,photoIndex,panoIndex;
 let tripRun;
 const driveStorage=(()=>{try{return window.localStorage}catch{return null}})();
@@ -147,6 +147,7 @@ function coords(p) {
 }
 const getPlace = (id) => places.find((p) => p.id === id);
 function modal(html, after = null) {
+  refreshRide=null;
   for (const release of padReleases) release();
   const d = $("#dialog");
   detachSurvey?.();detachSurvey=null;
@@ -167,6 +168,7 @@ function closeModal() {
 }
 $("#dialog").addEventListener("close", () => {
   if ($("#dialog").open) return;
+  refreshRide=null;
   detachSurvey?.();detachSurvey=null;
   $("#dialog").classList.remove("lookout-wide");
   const fn = dialogAfter;
@@ -255,6 +257,7 @@ function navigate(which) {
 }
 function openURL(scroll = true) {
   photoController?.abort();
+  if($("#ride-invite")||$("#ride-opening"))dialogAfter=null;
   if (drive || !$("#game").hidden) leave();
   closeModal();
   if (/^#(?:decision|report)=/.test(location.hash)) {openField(desk=>desk.openReportHash());return;}
@@ -267,7 +270,11 @@ function openURL(scroll = true) {
   page(location.hash.slice(1), scroll);
   if (location.hash) return;
   const query = new URLSearchParams(location.search);
-  if (query.has("view")) {
+  if(query.has("ride")){
+    const p=query.getAll("place").length===1?getPlace(query.get("place")):null;
+    openRideInvitation(p,readRide(query));
+  }
+  else if (query.has("view")) {
     const p=query.getAll("place").length===1?getPlace(query.get("place")):null;
     openPhotoLocation(p,query.getAll("view").length===1?query.get("view"):null);
   }
@@ -395,11 +402,19 @@ function detail(p, routeQuery=null, routeEngine=null) {
   }
   const routeMap=$(".detail-route");
   drawRoute(routeMap, spec);
+  const lightSelect=$("#dialog [data-light]");
+  const departureAt=percent=>({place:p.id,percent,signature:sceneSignature(spec),engine:engineChoice.value,
+    light:lightSelect.value});
   import("./route-book.js").then(({attachRouteBook,surveyParam})=>{
     if(routeMap.isConnected && $("#dialog").open)
       detachSurvey=attachRouteBook({map:routeMap,scene:spec,place:p,en,initial:routeQuery ? surveyParam(routeQuery) : null,
         book:passportLog.waypoints,changed:()=>{if(currentPage==="passport")passport();},
         showSavedPoints:()=>{closeModal();navigate("saved-points");},
+        invitationHref:percent=>rideHref(departureAt(percent),en).href,
+        previewInvitation:percent=>{
+          const invite=departureAt(percent);
+          openRideInvitation(p,invite,()=>detail(p,new URLSearchParams({at:String(percent)}),invite.engine));
+        },
         visit:percent=>launch(p,{kind:"viewpoint",engine:engineChoice.value,viewpoint:{percent}})});
   }).catch(()=>{if(routeMap.isConnected && $("#dialog").open)toast(tr("Chưa tải được khảo sát tuyến.","The route survey could not load."));});
   addExperiences(p);
@@ -999,13 +1014,30 @@ async function openPhotoLocation(place,code) {
       visit:(engine,checkpoint,frame)=>launch(place,{kind:"viewpoint",engine,checkpoint,viewpoint:{code,frame}})});
   }catch{if(pending.isConnected)pending.textContent=tr("Chưa mở được vị trí chụp. Hãy thử tải lại.","Could not open the viewpoint. Try reloading.");}
 }
+function startInvitedRide(place,ride){
+  return launch(place,{kind:"viewpoint",engine:ride.engine,viewpoint:{percent:ride.percent,ride}});
+}
+async function openRideInvitation(place,ride,back=null){
+  modal('<div class="modal-content" id="ride-opening" role="status">'+tr("Đang mở lời mời…","Opening ride invitation…")+'</div>',back);
+  const pending=$("#ride-opening");
+  try{
+    const {showRideInvitation}=await import("./ride-invite.js");
+    if(!pending.isConnected||!$("#dialog").open)return;
+    refreshRide=showRideInvitation({place,scene:place&&scenes[place.id],ride,en,modal,safe,offline:usingOfflinePack,detail,back,
+      start:settings=>startInvitedRide(place,settings)});
+  }catch{
+    if(pending.isConnected)retrySection(pending,tr("Chưa mở được lời mời.","The ride invitation could not load."),()=>openRideInvitation(place,ride,back));
+  }
+}
 function returnToViewpoint(place,point) {
   const engine=mapMode?"map":"3d";
   leave();
-  if(point.percent!==undefined)detail(place,new URLSearchParams({at:String(point.percent)}),engine);
+  if(point.ride)openRideInvitation(place,point.ride);
+  else if(point.percent!==undefined)detail(place,new URLSearchParams({at:String(point.percent)}),engine);
   else openPhotoLocation(place,point.code);
 }
 function backToPointLabel(point) {
+  if(point.ride)return tr("Về lời mời","Back to invitation");
   return point.percent!==undefined ? tr("Về điểm đã chọn trên tuyến","Back to route survey") : tr("Về vị trí chụp","Back to photo location");
 }
 function paintPointButton(button) {
@@ -1041,7 +1073,7 @@ function holdView(on,waypoint=false) {
 async function launch(p, { kind = "free", engine = preferredEngine(kind), checkpoint = null, itinerary = null, preferred, viewpoint, voyageId, voyageWriter } = {}) {
   if (!p) return;
   saveDriveProgress();
-  const light=checkpoint?.light ?? (saved.light==="golden"?"golden":"day");
+  const light=checkpoint?.light ?? viewpoint?.ride?.light ?? (saved.light==="golden"?"golden":"day");
   tripRun=null;
   holdView(false);
   const token = ++launchToken;
@@ -1091,7 +1123,7 @@ async function launch(p, { kind = "free", engine = preferredEngine(kind), checkp
     if (voyageId) game.guide(checkpoint?.guided ?? true);
     if(checkpoint)saveDriveProgress();
     loadingDrive(false);
-    if(viewpoint) {
+    if(viewpoint && (!viewpoint.ride || viewpoint.percent===100)) {
       game.pause(true);
       const percent=viewpoint.percent;
       holdView(true,percent!==undefined);
@@ -1114,7 +1146,7 @@ async function launch(p, { kind = "free", engine = preferredEngine(kind), checkp
       const go=$("#photo-view-go");
       const fullRoute=percent===0 || percent===100;
       go.textContent=fullRoute?tr("Khởi hành từ đầu tuyến","Start a full route"):tr("Khám phá từ đây","Explore from here");
-      go.onclick=fullRoute?()=>launch(p,{engine:mapMode?"map":"3d"}):()=>{holdView(false);game.pause(false);$("#viewport").focus({preventScroll:true});};
+      go.onclick=fullRoute?()=>startFullRoute(p,viewpoint):()=>{holdView(false);game.pause(false);$("#viewport").focus({preventScroll:true});};
       $("#photo-view-back").textContent=backToPointLabel(viewpoint);
       $("#photo-view-back").onclick=exit;
       go.focus({preventScroll:true});
@@ -1244,7 +1276,7 @@ function leave() {
   if (launchFocus?.isConnected) launchFocus.focus({ preventScroll: true });
 }
 function pauseMenu() {
-  if (!drive || switchController || !$("#photo-view-hold").hidden) return;
+  if (!drive || !tripRun || switchController || !$("#photo-view-hold").hidden) return;
   drive.pause(true);
   const parked=saveDriveProgress();
   const savedMessage=parked===null ? tr("Điểm dừng ở địa danh này đã thay đổi trong một thẻ khác.","This place’s stopping point changed in another tab.") :
@@ -1269,6 +1301,13 @@ function pauseMenu() {
   pointButton.id="pause-save-point";pointButton.type="button";pointButton.className="outline";
   offerPoint(pointButton,currentPlace,quarterPercent(drive.checkpoint().fraction));
   $("#resume").after(pointButton);
+  const inviteButton=document.createElement("button");
+  inviteButton.id="pause-invite";inviteButton.type="button";inviteButton.className="outline";
+  inviteButton.textContent=tr("Mời bạn khởi hành từ đây","Invite a friend to start here");
+  const invite={place:currentPlace.id,percent:quarterPercent(drive.checkpoint().fraction),
+    signature:sceneSignature(scenes[currentPlace.id]),engine:mapMode?"map":"3d",light:tripRun.light};
+  inviteButton.onclick=()=>openRideInvitation(currentPlace,invite,pauseMenu);
+  pointButton.after(inviteButton);
   if(tripRun && (!mapMode || !usingOfflinePack())) {
     const change=document.createElement("button");
     change.id="switch-drive-mode";change.type="button";change.className="outline";
@@ -1358,10 +1397,15 @@ function snap() {
   cameraAlbum.capture(card);
   postcard(card, true);
 }
+function startFullRoute(place,point){
+  const engine=mapMode?"map":"3d";
+  if(point.ride)return startInvitedRide(place,{...point.ride,engine,percent:0});
+  return launch(place,{engine});
+}
 function finished(distance, seconds) {
   const p = currentPlace;
   const point=tripRun?.viewpoint;
-  if(point) {
+  if(point && !(point.ride && point.percent===0)) {
     drive?.pause(true);
     const back=()=>returnToViewpoint(p,point);
     modal('<div class="modal-content"><h2>'+tr("Đã đến cuối tuyến","You reached the end of the route")+'</h2><p>'+
@@ -1370,7 +1414,7 @@ function finished(distance, seconds) {
         tr("Bạn vừa khám phá từ vị trí chụp. Khởi hành từ đầu tuyến để nhận dấu hộ chiếu.","You explored from a photo location. Start a full route to earn its passport stamp."))+
       '</p><button class="primary" id="view-full">'+tr("Khởi hành từ đầu tuyến","Start a full route")+'</button>'+
       '<button class="outline" id="view-return">'+backToPointLabel(point)+'</button></div>',back);
-    $("#view-full").onclick=()=>launch(p,{engine:mapMode?"map":"3d"});
+    $("#view-full").onclick=()=>startFullRoute(p,point);
     $("#view-return").onclick=back;
     return;
   }
@@ -1708,6 +1752,7 @@ function openField(action){
     document.body.classList.toggle("offline-travel", usingOfflinePack());
     syncEngine();
     renderParkedTrips();
+    refreshRide?.();
   };
   updateConnection();
   window.addEventListener("online", () => {

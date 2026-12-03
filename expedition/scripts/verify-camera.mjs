@@ -28,6 +28,14 @@ const link=photoViewUrl(dated.id,code,'vi','https://example.com/game/?rival=priv
 assert.equal(link.pathname,'/game/');assert.equal(link.hash,'');
 assert.deepEqual([...link.searchParams],[['place',dated.id],['view',code],['lang','vi']]);
 const readCard=value=>readCardLink(value,ids,'en',link.href);
+const invitation='https://atlas-by-road-expeditions.tang-vu.chatgpt.site/?place=pyramids&at=50.25&lang=vi&ride=1.route1-15l83hx.3d.golden';
+const invited=readCard(invitation);
+assert.deepEqual(invited.ride,{place:'pyramids',percent:50.25,signature:'route1-15l83hx',engine:'3d',light:'golden'});
+assert.equal(invited.url.origin,link.origin);assert.equal(invited.url.pathname,link.pathname);
+assert.equal(invited.url.searchParams.get('lang'),'en');
+for(const invalid of [invitation+'&view=',invitation+'&at=0',invitation+'&lang=vi',invitation+'&photo=1',
+  invitation.replace('pyramids','unknown'),invitation.replace('3d','fly'),invitation.replace('https://atlas-by-road-expeditions.tang-vu.chatgpt.site','https://other.example')])
+  assert.equal(readCard(invalid),null,invalid);
 assert.equal(readCard(link.href).url.href,photoViewUrl(dated.id,code,'en',link.href).href);
 const published=photoCardUrl(dated.id,code,'vi','https://atlas-by-road-expeditions.tang-vu.chatgpt.site/');
 assert.equal(readCard(published.href).url.href,photoViewUrl(dated.id,code,'en',link.href).href);
