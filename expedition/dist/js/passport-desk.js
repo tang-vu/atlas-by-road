@@ -60,11 +60,11 @@ export function createPassportDesk({places,voyages,en,safe,openPlace,legacy,moda
   }
   function scorecardRow({id,tag,match,title,kind,at}) {
     const sample=tag==='sample', played=kind==='played';
-    const host=sample?sideName('a',en):tag?sideName(tag,en):match.demo?'Atlas':
+    const host=match.duo?sideName('p1',en):sample?sideName('a',en):tag?sideName(tag,en):match.demo?'Atlas':
       isFilmRace(match.date,match.host)?t('Ghim trong phim','Film pins'):sideName('host',en);
-    const guest=sample?sideName('b',en):sideName('guest',en);
+    const guest=sideName(match.duo?'p2':sample?'b':'guest',en);
     const score=(name,total)=>name+' '+numbers.format(total);
-    const totals=played?score(t('Bạn','You'),match.guestTotal)+' · '+score(host,match.hostTotal):
+    const totals=played&&!match.duo?score(t('Bạn','You'),match.guestTotal)+' · '+score(host,match.hostTotal):
       score(host,match.hostTotal)+' · '+score(guest,match.guestTotal);
     const stamp=new Date(at);
     const caption=(played?t('Đã chơi','Played'):t('Đã lưu','Saved'))+

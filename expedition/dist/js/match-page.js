@@ -59,11 +59,11 @@ async function read(path){
   const r=await fetch(path);if(!r.ok)throw Error(path);return r.json();
 }
 function render(match,translations,version,example){
-  const film=!match.hunt&&isFilmRace(match.date,match.host);
+  const film=!match.duo&&!match.hunt&&isFilmRace(match.date,match.host);
   const refs=new URL(location.href).searchParams.getAll('ref');
-  const hostRef=example?'a':refs.length===1?exampleSide(refs[0],match.date,match.host):null;
-  const host=film?t('Ghim trong phim','Film pins'):match.demo?'Atlas':sideName(hostRef??'host',en);
-  const guest=sideName(example?'b':'guest',en);
+  const hostRef=example?'a':!match.duo && refs.length===1?exampleSide(refs[0],match.date,match.host):null;
+  const host=match.duo?sideName('p1',en):film?t('Ghim trong phim','Film pins'):match.demo?'Atlas':sideName(hostRef??'host',en);
+  const guest=sideName(match.duo?'p2':example?'b':'guest',en);
   el('example-note').hidden=!example&&!film&&!hostRef;
   if(hostRef&&!example)el('example-note').textContent=t('Trận này dùng bộ ghim '+hostRef.toUpperCase()+' của bảng điểm minh họa ngày 02/12/2026.',
     'This race uses the '+hostRef.toUpperCase()+' pins from the December 2, 2026 example match.');
@@ -87,7 +87,7 @@ function render(match,translations,version,example){
   }
   const diff=match.hostTotal-match.guestTotal, winner=diff>0?host:guest;
   const margin=number.format(Math.abs(diff));
-  const englishWinner=example || (winner===host && hostRef) || winner==='Atlas'?winner:'The '+winner.toLowerCase();
+  const englishWinner=match.duo || example || (winner===host && hostRef) || winner==='Atlas'?winner:'The '+winner.toLowerCase();
   el('outcome').textContent=diff ? t(winner+' thắng cách biệt '+margin+' điểm.',englishWinner+' won by '+margin+(Math.abs(diff)===1?' point.':' points.')):
     match.sharedPins?t('Hai bên hòa điểm và đặt trùng cả ba ghim.','The match ended in a tie. Both players placed the same three pins.'):
       t('Hai bên hòa điểm.','The match ended in a tie.');

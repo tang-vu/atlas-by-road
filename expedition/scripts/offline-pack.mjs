@@ -16,6 +16,7 @@ else if (JSON.stringify(places)!==JSON.stringify(catalog))
 const files = new Set([
   "index.html",
   "challenge.html",
+  "duo.html",
   "challenge.css",
   "match.html",
   "match.css",
@@ -69,6 +70,9 @@ const files = new Set([
     "match-page",
     "match-source",
     "challenge-map-view",
+    "challenge-markers",
+    "duo-rounds",
+    "duo-game",
     "map-place-finder",
     "challenge-photo",
     "challenge-draft",

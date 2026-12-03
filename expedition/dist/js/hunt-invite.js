@@ -1,5 +1,6 @@
 import {decodeHunt,encodeHunt,huntInLanguage,huntPlayUrl} from "./hunt-codec.js";
 import {drawInvitation} from "./hunt-invitation-art.js";
+import {duoUrl} from "./duo-rounds.js";
 
 const $=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search);
@@ -63,6 +64,8 @@ async function start(){
     const hunt=huntInLanguage(original,lang),translation=original?.language?huntInLanguage(original,en?"vi":"en"):null;
     if(!hunt)throw Error("hunt");
     const url=huntPlayUrl(code,lang).href;
+    $("duo").href=duoUrl({hunt:code},lang,location.href).href;
+    $("duo").textContent=t("Hai người chơi trên một máy","Two players on one phone");
     const studio=new URL("hunt-studio.html",location.href);studio.searchParams.set("lang",lang);studio.searchParams.set("hunt",code);
     $("studio").href=studio.href;$("studio").textContent=t("Sửa bản sao trong Studio","Edit a copy in Studio");
     $("play").href=url;$("copy-url").value=url;$("options").hidden=false;

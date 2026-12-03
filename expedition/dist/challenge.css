@@ -172,6 +172,14 @@ input { display:block; width:100%; margin-top:3px; min-height:38px; background:v
 .selection { color:var(--amber); min-height:1.3em }
 .primary { width:100%; background:var(--lime); color:#152210; border:0 }
 .summary { max-width:900px }
+.duo-entry:has(a:not([hidden])) { margin:0 0 16px }
+.duo-game .handoff { max-width:42rem; border-top:3px solid var(--lime); padding:clamp(20px,4vw,44px) }
+.handoff h2 { margin:.4rem 0 }
+.handoff .primary { width:auto; margin-top:1rem }
+.duo-game #results { list-style:none; padding:0; margin:12px 0 }
+.duo-game #results li { padding:.4rem 0; border-top:1px solid var(--edge) }
+.duo-game #scorecard { background:var(--lime); color:#152210 }
+.duo-game #map { min-width:0 }
 .heading>div:first-child { min-width:0; overflow-wrap:anywhere }
 #clue { white-space:pre-line; overflow-wrap:anywhere }
 path.rival-pin { stroke:#99e2ff; stroke-width:2.5; fill:none; vector-effect:non-scaling-stroke }

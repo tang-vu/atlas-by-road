@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#121a16">
+  <meta name="description" content="Hai người lần lượt đoán cùng một phong cảnh trên điện thoại. Khi cả hai đã chốt, mở bản đồ để xem ai đặt ghim gần hơn.">
+  <title>Hai người, một bản đồ · Atlas by Road</title>
+  <link rel="icon" href="assets/mark.svg">
+  <link rel="stylesheet" href="challenge.css">
+  <link rel="modulepreload" href="js/duo-game.js">
+</head>
+<body class="duo-game">
+  <header class="mast"><div class="shell bar">
+    <a class="brand" id="home" href="./"><img src="assets/mark.svg" width="28" height="32" alt="">Atlas by Road</a>
+    <nav><a id="language" lang="en" hreflang="en" href="?lang=en">English</a></nav>
+  </div></header>
+  <main class="shell">
+    <header class="heading"><div><p class="date" id="course"></p>
+      <h1 id="title">Hai người, một bản đồ</h1><p class="intro" id="intro"></p>
+    </div></header>
+    <p id="status" role="status">Đang mở bộ ảnh…</p>
+    <a id="retry" class="action" href="" hidden></a>
+    <section class="summary handoff" id="pass" aria-labelledby="holder" hidden>
+      <p class="country" id="pass-round"></p><h2 id="holder"></h2>
+      <p id="pass-help"></p><button class="primary" type="button" id="ready"></button>
+    </section>
+    <section id="play" hidden>
+      <figure class="photo-panel" tabindex="-1" aria-labelledby="round">
+        <div class="photo-wrap"><img id="photo" alt=""><span class="round" id="round"></span>
+          <div id="photo-missing" hidden><p id="photo-error"></p><button id="retry-photo" type="button"></button></div>
+        </div>
+        <figcaption><p id="clue"></p>
+          <details id="description" hidden><summary id="desc-label"></summary><p id="words"></p></details>
+          <a id="credit" class="credit" href="credits.html"></a>
+        </figcaption>
+      </figure>
+      <section class="map-panel" aria-labelledby="map-title">
+        <header class="map-heading"><h2 id="map-title" tabindex="-1"></h2>
+          <div class="zoom"><button type="button" id="out">−</button><button type="button" id="in">+</button></div>
+        </header>
+        <div class="map-stage"><div id="map"></div><span class="zoom-level" id="scale">1×</span></div>
+        <div id="pin-action">
+          <p class="selection" id="selection" role="status"></p><button class="primary" type="button" id="confirm" disabled></button>
+        </div>
+        <p id="map-description" class="hint"></p>
+        <details id="manual"><summary id="manual-label"></summary>
+          <form id="coord-form" autocomplete="off">
+            <label><span id="lat-label"></span><input id="lat" type="number" step="any" min="-90" max="90" required></label>
+            <label><span id="lon-label"></span><input id="lon" type="number" step="any" min="-180" max="180" required></label>
+            <button id="place-pin" type="submit"></button>
+          </form>
+        </details>
+        <section id="reveal" aria-labelledby="landmark" hidden>
+          <p class="country" id="country"></p><h3 id="landmark" tabindex="-1"></h3><ul id="results"></ul>
+          <button type="button" id="next" class="primary"></button>
+          <p id="outcome" hidden></p>
+          <div id="finish-actions" class="inline-links" hidden>
+            <a id="scorecard" class="action"></a><button type="button" id="replay"></button>
+          </div>
+        </section>
+      </section>
+    </section>
+    <p class="hint" id="storage-note" hidden></p>
+    <noscript>Hãy bật JavaScript để chơi. Enable JavaScript to play.</noscript>
+  </main>
+  <script type="module" src="js/duo-game.js"></script>
+</body>
+</html>
