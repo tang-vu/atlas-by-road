@@ -1,6 +1,6 @@
 # Atlas by Road
 
-Atlas by Road is a browser game for exploring real places. Sail among the towers of Hạ Long Bay, steer through the Dolomites or fly over the Grand Canyon. Its 46 routes span seven continents. The driving scenes use real terrain and imagery, and the lookout photographs carry their sources. [Play in Vietnamese](https://atlas-by-road-expeditions.tang-vu.chatgpt.site/) · [Play in English](https://atlas-by-road-expeditions.tang-vu.chatgpt.site/?lang=en) · [Judge walkthrough and film](https://atlas-by-road-expeditions.tang-vu.chatgpt.site/entry.html) · [Xem phim và chơi từng cảnh bằng tiếng Việt](https://atlas-by-road-expeditions.tang-vu.chatgpt.site/entry-vi.html)
+Atlas by Road is a browser game for exploring real places. Sail among the towers of Hạ Long Bay, steer through the Dolomites or fly over the Grand Canyon. Its 46 routes span seven continents. The driving scenes use real terrain and imagery, and the lookout photographs carry their sources. [Play in English](https://atlas-by-road-expeditions.tang-vu.chatgpt.site/?lang=en) · [Judge walkthrough and film](https://atlas-by-road-expeditions.tang-vu.chatgpt.site/entry.html) · [Play in Vietnamese](https://atlas-by-road-expeditions.tang-vu.chatgpt.site/?lang=vi)
 
 ## Where will you go?
 
@@ -25,11 +25,11 @@ On the Sella Pass road, the navigator shows how far you are from each hairpin in
 - **Follow an expedition.** Trace glaciers through Canada, Norway and Argentina, follow the work of stonecutters through Petra, Lalibela and Machu Picchu, or explore three volcanic landscapes. Cruise or take the controls. A short measured leg opens a sourced lookout at each site. Collect all three to download your photographic travel postcard. The journal remembers where you stopped. [Follow the glaciers](https://atlas-by-road-expeditions.tang-vu.chatgpt.site/?voyage=ice-and-water&lang=en)
 - **Make a route for someone.** Connect places on the trip map, inspect each leg’s great-circle distance and initial bearing, and write notes for your travelling companions. A suggested shorter order keeps the endpoints and completed stops in position. Review it before applying. The shared link and printable QR card carry the map and notes. [Preview a Pacific itinerary](https://atlas-by-road-expeditions.tang-vu.chatgpt.site/?trip=mount-fuji,bora-bora,grand-canyon&lang=en)
 - **Keep several trips on the go.** Save a friend’s itinerary alongside your own. Each trip keeps its notes, completed stops and selected map leg. To switch devices, download your itinerary file and preview it in the library on your other device. Choose which trips to restore. Matching routes and notes combine completed stops, and edited versions can be kept alongside each other. [My saved trips](https://atlas-by-road-expeditions.tang-vu.chatgpt.site/?lang=en#library)
-- **Roam at your own pace.** Choose a cockpit or a 2D satellite map. Take a photo, switch cameras or complete a full route to stamp your passport. The daily challenge, curated lookouts and satellite routes work offline once the atlas pack has finished downloading. Pause the download or reopen it after an interruption to pick up from the last saved file. Updates reuse unchanged assets, and the installed atlas stays playable while the new one downloads. Models, street-photo sequences and videos stream separately. [Prepare the offline atlas](https://atlas-by-road-expeditions.tang-vu.chatgpt.site/#offline)
+- **Roam at your own pace.** Choose a cockpit or a 2D satellite map. Take a photo, switch cameras or complete a full route to stamp your passport. The daily challenge, curated lookouts and satellite routes work offline once the atlas pack has finished downloading. Pause the download or reopen it after an interruption to pick up from the last saved file. Updates reuse unchanged assets, and the installed atlas stays playable while the new one downloads. Models, street-photo sequences and videos stream separately. [Prepare the offline atlas](https://atlas-by-road-expeditions.tang-vu.chatgpt.site/?lang=en#offline)
 
 ## Using Atlas with a class
 
-Vietnamese geography teachers can assign a route, collect report links or QR codes, compare predictions with final answers, and export a local class ledger. The Hạ Long and Mount Fuji unit includes a printable transfer task. Teachers can voluntarily send aggregate feedback and withdraw it on the same device. [Teacher desk](https://atlas-by-road-expeditions.tang-vu.chatgpt.site/?classroom=1) · [Teaching unit](https://atlas-by-road-expeditions.tang-vu.chatgpt.site/landforms-unit.html) · [Teacher feedback](https://atlas-teacher-feedback.tang-vu.chatgpt.site/)
+Vietnamese geography teachers can assign a route, collect report links or QR codes, compare predictions with final answers, and export a local class ledger. The Hạ Long and Mount Fuji unit includes a printable transfer task. Teachers can voluntarily send aggregate feedback and withdraw it on the same device. [Teacher desk](https://atlas-by-road-expeditions.tang-vu.chatgpt.site/?classroom=1&lang=vi) · [Teaching unit](https://atlas-by-road-expeditions.tang-vu.chatgpt.site/landforms-unit.html) · [Teacher feedback](https://atlas-teacher-feedback.tang-vu.chatgpt.site/)
 
 ## Play locally
 
@@ -54,7 +54,7 @@ Open [the local game](http://127.0.0.1:4179). The game client is buildless. The 
 | Save a postcard | P | Tap the camera |
 | Pause, recover the route or leave | Esc | Tap Pause |
 
-The touch controls expose steering, throttle, brake and aircraft altitude. **Trợ lái** follows the route while you look around. **Ngắm cảnh** opens an actual on-location photograph or a spherical panorama. Finish a route to earn a passport stamp. Photos stay in the browser’s album until you choose to export them. Existing postcards appear when you open the album in the same browser.
+The touch controls expose steering, throttle, brake and aircraft altitude. **Cruise** follows the route while you look around. **Look around** opens an actual on-location photograph or a spherical panorama. Finish a route to earn a passport stamp. Photos stay in the browser’s album until you choose to export them. Existing postcards appear when you open the album in the same browser.
 
 ## World and daily tour
 
@@ -68,4 +68,4 @@ At Giza the road passes the three principal pyramids. The Agra flight crosses th
 
 ## Hackathon
 
-The game was developed for the 2026 X Layer TapeOut Accelerate event. The repository began with a concept README. The working renderer, input and vehicle systems, world dataset, road-photo experience, passport and circuit integration were added during the event. [Event](https://web3.okx.com/vi/xlayer/build-x-series) · [Submission copy](expedition/docs/submission.md)
+The game was developed for the 2026 X Layer TapeOut Accelerate event. The repository began with a concept README. The working renderer, input and vehicle systems, world dataset, road-photo experience, passport and circuit integration were added during the event. [Event](https://web3.okx.com/xlayer/build-x-series) · [Submission copy](expedition/docs/submission.md)

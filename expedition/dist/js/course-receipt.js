@@ -1,3 +1,4 @@
+import { displayLanguage } from "./display-language.js";
 import { reconstruct, checkHistoricBlock, Inconclusive, roundRead } from "../assets/verify-course.mjs";
 import { playableReceiptUrl, receiptText, receiptUrl } from "./course-receipt-link.js";
 import { receiptRaceContext, receiptGameUrl } from "./receipt-race.js";
@@ -38,8 +39,7 @@ const labels = {
   copied:["Đã sao chép liên kết đến đúng biên nhận này.","Link to this exact receipt copied."],
   manual:["Chọn và sao chép liên kết bên dưới.","Select and copy the link below."],
 };
-const params = new URLSearchParams(location.search);
-let en = params.get("lang") === "en";
+let en = displayLanguage() === "en";
 const t = key => labels[key][en ? 1 : 0];
 let request = 0, controller, data, rounds, race, evidence, busy = false;
 let sourceStatus = "", failure = null, shareStatus = "";
@@ -99,7 +99,7 @@ function paint() {
     ? playableReceiptUrl(data,!en,race) : new URL(location.href);
   other.searchParams.set("lang",en?"vi":"en");
   language.href = other.href; language.textContent = en?"Tiếng Việt":"English"; language.lang = language.hreflang = en?"vi":"en";
-  $("home").href = en?"./?lang=en":"./";
+  $("home").href = "./?lang=" + (en ? "en" : "vi");
   $("source-status").textContent = sourceStatus ? t(sourceStatus) : "";
   $("source-status").dataset.error = String(!!sourceStatus && sourceStatus!=="waiting");
   if (failure && sourceStatus==="invalid") {

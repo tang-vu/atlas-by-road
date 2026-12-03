@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="vi">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#111a19">
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
-  <title>Nguồn cảnh 3D · Atlas by Road</title>
+  <title>Terrain and model credits · Atlas by Road</title>
   <style>
     *{box-sizing:border-box}html{color-scheme:dark;background:#111a19;color:#f0f2e9;font:100%/1.58 system-ui,sans-serif}
     body{max-width:62rem;margin:auto;padding:2rem clamp(1.1rem,4vw,4rem) 6rem}nav,summary{font-weight:650}
@@ -18,36 +18,36 @@
   </style>
 </head>
 <body>
-  <nav><a href="./">Về game</a><a href="credits.html">Ảnh, địa danh và tọa độ</a></nav>
+  <nav><a href="./">Back to the atlas</a><a href="credits.html">Photography and coordinates</a></nav>
   <main>
-    <h1>Nguồn cảnh 3D</h1>
-    <p>Các vùng chơi dùng ảnh chụp từ trên không và độ cao đo được. Cây, cỏ và vật liệu bề mặt được dựng thêm để tạo chiều sâu khi đến gần. Lớp phủ đất, độ dốc và màu trên ảnh quyết định nơi đặt cây.</p>
-    <h2>Địa hình, ảnh và đường đi</h2>
+    <h1>Terrain and model credits</h1>
+    <p>Each scene combines aerial imagery and measured elevations. Atlas adds trees, grass and surface materials for close-up views. Land cover, slope and image colour guide tree placement.</p>
+    <h2>Terrain, imagery and routes</h2>
     <ul>
-      <li>Độ cao dùng mô hình bề mặt Copernicus DEM. Dữ liệu được cắt theo vùng, lấy mẫu trên lưới và chuyển sang đơn vị mét. Ở Hạ Long, các ô thấp nằm trong phần mặt nước do WorldCover xác định được đưa về mực biển. <a href="https://registry.opendata.aws/copernicus-dem/">Copernicus DEM</a>.</li>
-      <li>Ảnh màu và lớp phủ đất sử dụng ESA WorldCover 2021. Một số vùng có thêm ảnh màu Sentinel-2 Level-2A. Hành lang Lemaire sử dụng ảnh Sentinel-2 chụp ngày 29/12/2023. <a href="https://esa-worldcover.org/en/data-access">ESA WorldCover</a> · <a href="https://doi.org/10.5281/zenodo.7254221">Zanaga và cộng sự, 2022</a>.</li>
-      <li>Ảnh hàng không cho đèo Sella do tỉnh tự trị Bolzano phát hành. Ở Grand Canyon và Delicate Arch, ảnh do chương trình NAIP của Hoa Kỳ cung cấp. Các ảnh đã được cắt, lấy mẫu lại và nén. <a href="https://data.civis.bz.it/dataset/ortofoto-2023">Ortofoto 2023</a> · <a href="https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer">USGS và USDA</a>.</li>
-      <li>Tuyến ô tô theo hình học đường bộ của © OpenStreetMap contributors, truy xuất qua OSRM. Những tuyến tàu và máy bay do nhóm thiết kế cho trò chơi. <a href="https://www.openstreetmap.org/copyright">Open Database License 1.0</a> · <a href="https://project-osrm.org/">OSRM</a>.</li>
-      <li>Đường biên trên bản đồ thế giới dùng dữ liệu Natural Earth ở tỷ lệ 1:110 triệu, lấy từ World Atlas. <a href="https://www.naturalearthdata.com/about/terms-of-use/">Natural Earth, phạm vi công cộng</a> · <a href="https://github.com/topojson/world-atlas">World Atlas</a>.</li>
-      <li id="map-search">Công cụ tìm địa danh dùng tên song ngữ và điểm đặt nhãn quốc gia, lãnh thổ cùng tọa độ các khu dân cư, trạm và địa danh lịch sử từ Natural Earth 1:10 triệu, phiên bản 5.1.2. Điểm đặt nhãn là vị trí tham chiếu trên bản đồ. <span lang="en">The map finder uses Natural Earth country label points and populated-place geometry.</span> <a href="https://github.com/nvkelso/natural-earth-vector/tree/v5.1.2/geojson">Natural Earth v5.1.2</a> · <a href="https://www.naturalearthdata.com/about/terms-of-use/">Public domain</a>.</li>
-      <li>Ba kim tự tháp Giza và lăng Taj Mahal dùng đường bao, chiều cao và các phần công trình của © OpenStreetMap contributors. Hình dáng mái vòm, vân đá và họa tiết mặt đứng được dựng cho trò chơi. Hai tệp dẫn xuất chứa tọa độ và mã đối tượng nguồn theo <a href="https://www.openstreetmap.org/copyright">ODbL 1.0</a>. <a href="data/pyramids-buildings.json">Tải dữ liệu Giza</a> · <a href="data/taj-mahal-buildings.json">Tải dữ liệu Taj Mahal</a>.</li>
+      <li>Terrain elevations come from the Copernicus DEM surface model. Atlas clips each region, samples it on a grid and stores heights in metres. In Hạ Long Bay, low cells classified as water by WorldCover are set to sea level. <a href="https://registry.opendata.aws/copernicus-dem/">Copernicus DEM</a>.</li>
+      <li>Colour imagery and land cover come from ESA WorldCover 2021, with Sentinel-2 Level-2A imagery in selected regions. The Lemaire Channel image was captured on 29 December 2023. <a href="https://esa-worldcover.org/en/data-access">ESA WorldCover</a> · <a href="https://doi.org/10.5281/zenodo.7254221">Zanaga et al., 2022</a>.</li>
+      <li>The Autonomous Province of Bolzano supplies aerial photography of Sella Pass. The US National Agriculture Imagery Program supplies imagery of the Grand Canyon and Delicate Arch. Atlas cropped, resampled and compressed these images. <a href="https://data.civis.bz.it/dataset/ortofoto-2023">Ortofoto 2023</a> · <a href="https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer">USGS and USDA</a>.</li>
+      <li>Road geometry comes from © OpenStreetMap contributors via OSRM. The Atlas team designed the boat and aircraft routes. <a href="https://www.openstreetmap.org/copyright">Open Database License 1.0</a> · <a href="https://project-osrm.org/">OSRM</a>.</li>
+      <li>World map boundaries come from Natural Earth at 1:110 million scale via World Atlas. <a href="https://www.naturalearthdata.com/about/terms-of-use/">Natural Earth public domain data</a> · <a href="https://github.com/topojson/world-atlas">World Atlas</a>.</li>
+      <li id="map-search">Place search uses bilingual names, country and territory label points, and coordinates for settlements, stations and historic places from Natural Earth v5.1.2 at 1:10 million scale. A country label marks a reference point on the map. <a href="https://github.com/nvkelso/natural-earth-vector/tree/v5.1.2/geojson">Natural Earth v5.1.2</a> · <a href="https://www.naturalearthdata.com/about/terms-of-use/">Public domain</a>.</li>
+      <li>The three Giza pyramids and the Taj Mahal use footprints, heights and building parts from © OpenStreetMap contributors. Atlas created the dome shapes, stone textures and facade details. Both derived datasets include coordinates and source object IDs under <a href="https://www.openstreetmap.org/copyright">ODbL 1.0</a>. <a href="data/pyramids-buildings.json">Download the Giza data</a> · <a href="data/taj-mahal-buildings.json">Download the Taj Mahal data</a>.</li>
     </ul>
-    <h2 id="vehicles">Phương tiện và vật liệu</h2>
+    <h2 id="vehicles">Vehicles and materials</h2>
     <ul>
-      <li>Ferrari 458 Italia của vicent091036, từ ví dụ của Three.js. Game thêm vật liệu sơn và nội thất, đồng hồ chạy theo vận tốc, gương chiếu hậu, chuyển động bánh xe, vô lăng và đèn phanh. <a href="https://sketchfab.com/models/57bf6cc56931426e87494f554df1dab6">Mô hình gốc</a> · <a href="https://threejs.org/examples/webgl_materials_car">Bản Three.js</a> · <a href="https://github.com/mrdoob/three.js/issues/23089">Hồ sơ tác quyền</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</li>
-      <li>Ca nô Bowrider của Vinish.dev. Thân tàu, kính và cụm chân vịt được chuyển từ mô hình gốc. Game dựng thêm bàn lái, đồng hồ hàng hải, tay ga và sàn khoang. <a href="https://vinish.dev/free-3d-models/motorboats">Nguồn Bowrider</a> · <a href="assets/models/boat-source.txt">Chi tiết bản chuyển đổi</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</li>
-      <li>Cessna 172P của nhóm FlightGear C172P và các tác giả gốc. Atlas by Road chuyển mô hình sang glTF, hiệu chỉnh vật liệu và nối các mặt lái, cánh quạt, cần lái và kim đồng hồ với trạng thái chuyến bay. Bản dựng và nguồn chỉnh sửa được phát hành theo GNU GPL phiên bản 2. <a href="assets/models/aircraft-source.html">Tác giả, giấy phép và bộ nguồn để dựng lại</a> · <a href="https://github.com/c172p-team/c172p">Dự án FlightGear C172P</a>.</li>
-      <li>Ảnh toàn cảnh bầu trời của Greg Zaal và Jarod Guest. Vật liệu đá phủ địa y của Rico Cilliers. Bầu trời, đá, nhựa đường và gỗ được thu nhỏ cho trình duyệt. <a href="https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky">Bầu trời</a> · <a href="https://polyhaven.com/a/lichen_rock">Đá</a> · <a href="https://polyhaven.com/a/asphalt_04">Nhựa đường</a> · <a href="https://polyhaven.com/a/wood_planks">Ván gỗ</a> · <a href="https://polyhaven.com/license">Poly Haven CC0</a>.</li>
-      <li>Chế độ hoàng hôn sử dụng ảnh toàn cảnh Evening Road 01 của Sergej Majboroda, được Jarod Guest xử lý phần bầu trời. Game cân màu, xoay hướng mặt trời và nén ảnh thành WebP 4K. <a href="https://polyhaven.com/a/evening_road_01_puresky">Evening Road 01 (Pure Sky)</a> · <a href="https://polyhaven.com/license">Poly Haven CC0</a>.</li>
-      <li>Tán cây từ bộ Tree Sprites © 2026 của klamtii. Các góc nhìn đã được thu nhỏ và ghép thành một ảnh dùng chung. <a href="https://klamtii.itch.io/tree-sprites">Trang tác giả</a> · <a href="assets/terrain/tree-sprites-LICENSE.txt">Giấy phép tác giả</a>.</li>
+      <li>The Ferrari 458 Italia by vicent091036 comes from the Three.js example. Atlas added paint and interior materials, speed-linked instruments, mirrors, moving wheels, steering and brake lights. <a href="https://sketchfab.com/models/57bf6cc56931426e87494f554df1dab6">Original model</a> · <a href="https://threejs.org/examples/webgl_materials_car">Three.js example</a> · <a href="https://github.com/mrdoob/three.js/issues/23089">Attribution record</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</li>
+      <li>The bowrider by Vinish.dev supplies the hull, glass and propeller assembly. Atlas added the helm, instruments, throttle and cockpit deck. <a href="https://vinish.dev/free-3d-models/motorboats">Bowrider source</a> · <a href="assets/models/boat-source.txt">Conversion details</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</li>
+      <li>The FlightGear C172P team and the original contributors created the Cessna 172P. Atlas converted the model to glTF, adjusted the materials and linked the control surfaces, propeller, yoke and instruments to the flight simulation. The converted model and its modified source are distributed under GNU GPL version 2. <a href="assets/models/aircraft-source.html">Authors, licence and build sources</a> · <a href="https://github.com/c172p-team/c172p">FlightGear C172P project</a>.</li>
+      <li>Greg Zaal and Jarod Guest created the sky panorama. Rico Cilliers created the lichen-covered rock material. Atlas resized the sky, rock, asphalt and wood assets for the browser. <a href="https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky">Sky</a> · <a href="https://polyhaven.com/a/lichen_rock">Rock</a> · <a href="https://polyhaven.com/a/asphalt_04">Asphalt</a> · <a href="https://polyhaven.com/a/wood_planks">Wood planks</a> · <a href="https://polyhaven.com/license">Poly Haven CC0</a>.</li>
+      <li>Golden hour uses the Evening Road 01 panorama by Sergej Majboroda with sky processing by Jarod Guest. Atlas adjusted the colour, rotated the sun direction and compressed the panorama to 4K WebP. <a href="https://polyhaven.com/a/evening_road_01_puresky">Evening Road 01 (Pure Sky)</a> · <a href="https://polyhaven.com/license">Poly Haven CC0</a>.</li>
+      <li>Tree canopies use Tree Sprites © 2026 by klamtii. Atlas resized the views and combined them into one image. <a href="https://klamtii.itch.io/tree-sprites">Creator’s page</a> · <a href="assets/terrain/tree-sprites-LICENSE.txt">Creator’s licence</a>.</li>
     </ul>
-    <h2>Phần mềm và chữ</h2>
+    <h2>Software and fonts</h2>
     <ul>
-      <li>Three.js và các mô-đun Water, GLTFLoader, DRACOLoader, BufferGeometryUtils. Draco giải mã mô hình 3D trong trình duyệt. <a href="vendor/three-LICENSE.txt">Three.js MIT</a> · <a href="vendor/draco/LICENSE.txt">Draco Apache 2.0</a>.</li>
-      <li>Phông chữ được đóng gói kèm giấy phép SIL Open Font License. <a href="assets/fonts/barlow-OFL.txt">Barlow Condensed</a> · <a href="assets/fonts/dm-OFL.txt">DM Sans</a> · <a href="assets/fonts/plex-OFL.txt">IBM Plex Mono</a>.</li>
+      <li>Atlas uses Three.js and its Water, GLTFLoader, DRACOLoader and BufferGeometryUtils modules. Draco decodes the 3D models in the browser. <a href="vendor/three-LICENSE.txt">Three.js MIT</a> · <a href="vendor/draco/LICENSE.txt">Draco Apache 2.0</a>.</li>
+      <li>The bundled fonts are distributed with their SIL Open Font License files. <a href="assets/fonts/barlow-OFL.txt">Barlow Condensed</a> · <a href="assets/fonts/dm-OFL.txt">DM Sans</a> · <a href="assets/fonts/plex-OFL.txt">IBM Plex Mono</a>.</li>
     </ul>
-    <h2>Nguồn theo địa danh</h2>
-    <p>Mở từng địa danh để xem tác giả, giấy phép và tệp dữ liệu gốc. <a href="assets/terrain/scenes.json">Tải danh mục nguồn</a>.</p>
+    <h2>Sources by destination</h2>
+    <p>Open a destination to see its credits, licences and original data files. <a href="assets/terrain/scenes.json">Download the source catalog</a>.</p>
     <div id="scenes"></div>
   </main>
   <script type="module">
@@ -55,7 +55,7 @@
     const link=(text,url)=>{const el=node('a',text);el.href=url;return el};
     const list=document.querySelector('#scenes');
     try {
-      const [places,scenes]=await Promise.all(['data/places.json','assets/terrain/scenes.json'].map(async path=>{
+      const [places,scenes,names]=await Promise.all(['data/places.json','assets/terrain/scenes.json','data/challenge-en.json'].map(async path=>{
         const response=await fetch(path);
         if(!response.ok)throw Error();
         return response.json();
@@ -65,18 +65,18 @@
         const details=document.createElement('details');
         details.id=place.id;
         details.open=location.hash==='#'+place.id;
-        details.append(node('summary',place.name+' · '+place.country));
+        details.append(node('summary',names[place.id].name+' · '+names[place.id].country));
         for(const source of scene.sources){
           const section=document.createElement('section'), heading=node('h3','');
           heading.append(link(source.name,source.url));section.append(heading,node('p',source.credit));
           section.append(link(source.license,source.licenseUrl));
-          (source.tiles||[]).forEach((url,i)=>section.append(' · ',link('Dữ liệu '+(i+1),url)));
+          (source.tiles||[]).forEach((url,i)=>section.append(' · ',link('Data file '+(i+1),url)));
           details.append(section);
         }
         list.append(details);
       }
     } catch {
-      list.append(node('p','Bạn có thể mở danh mục nguồn ở liên kết phía trên.'));
+      list.append(node('p','Open the source catalog above to view the data.'));
     }
   </script>
 </body>

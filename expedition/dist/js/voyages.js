@@ -30,7 +30,7 @@ export function createVoyages({ catalog, getPlace, scenes, en, safe, modal, laun
   function href(v) {
     const url = new URL("./", location.href);
     url.searchParams.set("voyage", v.id);
-    if (en) url.searchParams.set("lang", "en");
+    url.searchParams.set("lang", en ? "en" : "vi");
     return url;
   }
   function card(v) {
@@ -98,7 +98,7 @@ export function createVoyages({ catalog, getPlace, scenes, en, safe, modal, laun
     const v = catalog.find(story => story.id === id);
     if (!v) {
       modal('<div class="modal-content"><h2>' + text("Chưa tìm thấy hành trình","Voyage unavailable") +
-        '</h2><a class="primary" href="./' + (en ? '?lang=en' : '') + '#voyages">' + text("Xem các chuyến khác","Browse voyages") + '</a></div>');
+        '</h2><a class="primary" href="./' + (en ? '?lang=en' : '?lang=vi') + '#voyages">' + text("Xem các chuyến khác","Browse voyages") + '</a></div>');
       return;
     }
     const recorded = count(v);
@@ -111,7 +111,7 @@ export function createVoyages({ catalog, getPlace, scenes, en, safe, modal, laun
     const remix = new URL("./", location.href);
     remix.searchParams.set("trip", v.stops.map(s => s.place).join(","));
     remix.searchParams.set("story", encodeStory({ title: title(v), notes: Object.fromEntries(v.stops.map(s => [s.place,note(s)])) }));
-    if (en) remix.searchParams.set("lang","en");
+    remix.searchParams.set("lang", en ? "en" : "vi");
     modal('<div class="voyage-cover"><img src="' + safe(getPlace(target.place).image) +
       '" alt=""></div><div class="modal-content voyage-panel"><span class="eyebrow">' +
       text("NHẬT KÝ THÁM HIỂM","EXPEDITION JOURNAL") + ' · ' + recorded + '/' + v.stops.length + '</span><h2>' +
@@ -130,7 +130,7 @@ export function createVoyages({ catalog, getPlace, scenes, en, safe, modal, laun
       }).join("") + '</ol><details class="voyage-options"><summary>' + text("Tùy chọn hành trình","Travel options") + '</summary>' +
       lightChoice("voyage", parked?.state?.preferredEngine ?? parked?.state?.engine) + '</details><div class="voyage-share"><button id="voyage-share" class="outline">' +
       text("Gửi hành trình này","Share this voyage") + '</button><a id="voyage-remix" href="' + safe(remix.href) + '">' +
-      text("Tạo phiên bản của bạn","Make your own version") + '</a><a href="./' + (en ? '?lang=en' : '') + '#voyages">' +
+      text("Tạo phiên bản của bạn","Make your own version") + '</a><a href="./' + (en ? '?lang=en' : '?lang=vi') + '#voyages">' +
       text("Chọn chuyến khác","Browse voyages") + '</a></div><div id="voyage-link"></div></div>');
     if (!complete) q("#voyage-start").onclick = () => start(v);
     for (const b of document.querySelectorAll("[data-revisit]")) b.onclick = () => readStop(v, Number(b.dataset.revisit), false);

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="vi">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta
@@ -9,9 +9,9 @@
     <meta name="theme-color" content="#101310" />
     <meta
       name="description"
-      content="Khám phá 46 địa danh qua những chuyến lái xe, đi thuyền và bay. Ghim vị trí trong thử thách hằng ngày, viết hành trình và gửi lời mời cho bạn bè."
+      content="Drive, sail or fly through 46 real places. Play the daily map challenge and share a journey with a friend."
     />
-    <title>Atlas by Road · Khởi hành</title>
+    <title>Atlas by Road · Departure</title>
     <meta property="og:title" content="Atlas by Road · Explore the world at the controls">
     <meta property="og:description" content="Explore 46 real places, play a daily map challenge, or share a voyage you wrote.">
     <meta property="og:image" content="https://atlas-by-road-expeditions.tang-vu.chatgpt.site/assets/places/ha-long-bay.webp">
@@ -36,27 +36,27 @@
       <button
         class="brand"
         data-nav="home"
-        aria-label="Atlas by Road, về trang khởi hành"
+        aria-label="Atlas by Road, return to departures"
       >
         <img src="assets/mark.svg" alt="" /><b>ATLAS<span>BY ROAD</span></b>
       </button>
-      <nav aria-label="Điều hướng chính">
+      <nav aria-label="Main navigation">
         <button data-nav="home" class="active">
-          <i data-i="compass"></i>Khởi hành
+          <i data-i="compass"></i>Departures
         </button>
-        <button data-nav="atlas"><i data-i="globe"></i>Bản đồ</button>
-        <button data-nav="passport"><i data-i="passport"></i>Hộ chiếu</button>
+        <button data-nav="atlas"><i data-i="globe"></i>Atlas</button>
+        <button data-nav="passport"><i data-i="passport"></i>Passport</button>
       </nav>
       <div class="header-right">
-        <a id="language-link" class="language-link" href="?lang=en" hreflang="en" aria-label="Play in English">EN</a>
+        <a id="language-link" class="language-link" href="?lang=vi" lang="vi" hreflang="vi" aria-label="Chơi bằng tiếng Việt">VI</a>
         <button
           class="sound icon-btn"
-          aria-label="Bật âm thanh"
-          title="Bật âm thanh"
+          aria-label="Enable sound"
+          title="Enable sound"
         >
           <i data-i="mute"></i></button
-        ><button class="profile" data-nav="passport" title="Hộ chiếu của bạn">
-          <i data-i="user"></i><span>Nhà lữ hành</span>
+        ><button class="profile" data-nav="passport" title="Your passport">
+          <i data-i="user"></i><span>Explorer</span>
         </button>
       </div>
     </header>
@@ -68,99 +68,99 @@
           src="assets/places/ha-long-bay.webp"
           srcset="assets/place-cards/ha-long-bay.webp 480w, assets/hero/ha-long-bay-800.webp 800w, assets/hero/ha-long-bay-1200.webp 1200w, assets/places/ha-long-bay.webp 1920w"
           sizes="100vw" fetchpriority="high"
-          alt="Vịnh Hạ Long nhìn từ đảo Ti Tốp"
+          alt="Hạ Long Bay seen from Ti Tốp Island"
         />
         <div class="hero-shade"></div>
         <div class="hero-top">
-          <span class="live-chip">46 ĐỊA DANH · 7 CHÂU LỤC</span
+          <span class="live-chip">46 PLACES · 7 CONTINENTS</span
           ><span id="hero-coords" class="coords"></span>
         </div>
         <div class="hero-content">
           <div class="hero-loc">
-            <i data-i="pin"></i><span id="hero-loc">VIỆT NAM</span
+            <i data-i="pin"></i><span id="hero-loc">VIETNAM</span
             ><span class="line"></span>
           </div>
-          <h1 id="hero-title">Vịnh Hạ Long</h1>
+          <h1 id="hero-title">Hạ Long Bay</h1>
           <p id="hero-desc">
-            Lướt giữa những đảo đá vôi trên làn nước xanh của vịnh Bắc Bộ.
+            Take a boat between limestone towers in the Gulf of Tonkin.
           </p>
           <div class="hero-actions">
             <button id="depart" class="primary">
-              <i data-i="play"></i>Bắt đầu hành trình</button
-            ><a class="ghost challenge-link" href="challenge.html"><i data-i="globe"></i>Thử thách bản đồ</a>
+              <i data-i="play"></i>Take the controls</button
+            ><a class="ghost challenge-link" href="challenge.html"><i data-i="globe"></i>Daily map challenge</a>
           </div>
         </div>
         <button
           class="route-preview"
           id="route-preview"
-          title="Xem tuyến trên bản đồ"
+          title="See the route"
         >
           <div>
-            <i data-i="route"></i><span>LỘ TRÌNH</span><b id="route-km"></b>
+            <i data-i="route"></i><span>ROUTE</span><b id="route-km"></b>
           </div>
           <canvas id="preview-map" width="400" height="175"></canvas>
         </button>
         <div class="hero-pager">
           <span id="slide-index">01</span
           ><span class="pager-track"><b></b></span><span>03</span
-          ><button id="slide-prev" aria-label="Điểm khởi hành trước">
+          ><button id="slide-prev" aria-label="Previous departure">
             <i data-i="left"></i></button
-          ><button id="slide-next" aria-label="Điểm khởi hành kế tiếp">
+          ><button id="slide-next" aria-label="Next departure">
             <i data-i="right"></i>
           </button>
         </div>
       </section>
       <section id="resume-trips" class="parked-trips section-pad" data-parked-trips hidden></section>
       <section id="voyages" class="voyages section-pad" aria-labelledby="voyages-title">
-        <div class="section-heading"><div><h2 id="voyages-title">Chọn một chuyến thám hiểm</h2>
-          <p>Qua ba điểm dừng, mang về ba câu chuyện và một bưu thiếp của riêng bạn.</p></div>
-          <button class="text-btn" data-nav="atlas">Xem 46 địa danh</button></div>
+        <div class="section-heading"><div><h2 id="voyages-title">Choose an expedition</h2>
+          <p>Three stops, three discoveries and a postcard to keep.</p></div>
+          <button class="text-btn" data-nav="atlas">Browse all 46 places</button></div>
         <div id="voyage-grid" class="voyage-grid"></div>
       </section>
       <section class="daily section-pad">
         <div class="daily-emblem"><i data-i="globe"></i></div>
-        <div><h2>Ba nơi bí ẩn hôm nay</h2>
-          <p>Nhìn phong cảnh, ghim vị trí bạn đoán lên bản đồ rồi rủ bạn bè chơi cùng bộ ba do FabX chọn.</p></div>
-        <div class="daily-actions"><a class="primary challenge-link" href="challenge.html">Chơi thử thách ngày</a>
-          <a class="outline studio-link" href="hunt-studio.html">Tạo thử thách riêng</a>
-          <a class="text-btn waterlines-link" href="challenge.html?demo=waterlines">Đấu thử với Atlas</a>
-          <a class="text-btn archive-link" href="daily-history.html">Lịch thử thách ngày</a>
-          <button class="text-btn" id="open-daily">Xem cách chọn tuyến</button></div>
+        <div><h2>Today’s three mystery places</h2>
+          <p>Study a landscape, drop a pin and invite a friend to play the same three places picked by FabX.</p></div>
+        <div class="daily-actions"><a class="primary challenge-link" href="challenge.html">Play today’s challenge</a>
+          <a class="outline studio-link" href="hunt-studio.html">Make a mystery hunt</a>
+          <a class="text-btn waterlines-link" href="challenge.html?demo=waterlines">Race the Atlas pins</a>
+          <a class="text-btn archive-link" href="daily-history.html">Daily challenge calendar</a>
+          <button class="text-btn" id="open-daily">See how the route is picked</button></div>
       </section>
       <section class="fleet section-pad">
         <div class="departure-options">
           <div class="travel-links">
             <button class="text-btn" data-plan-open>
-              <i data-i="route"></i>Lịch trình của tôi
+              <i data-i="route"></i>My itinerary
               <span data-plan-count></span>
             </button>
-            <button class="text-btn" data-nav="album"><i data-i="camera"></i>Album máy ảnh</button>
+            <button class="text-btn" data-nav="album"><i data-i="camera"></i>Camera album</button>
             <a class="text-btn" href="#offline"
-              ><i data-i="map"></i>Atlas ngoại tuyến</a
+              ><i data-i="map"></i>Offline atlas</a
             >
           </div>
           <label class="light-bar"
-            >Chế độ hành trình
+            >Travel mode
             <select data-engine>
-              <option value="3d">Buồng lái 3D</option>
-              <option value="map">Bản đồ vệ tinh 2D</option>
+              <option value="3d">3D cockpit</option>
+              <option value="map">2D satellite map</option>
             </select>
           </label>
           <div class="light-bar">
-            <label for="departure-light">Ánh sáng khi khởi hành</label>
+            <label for="departure-light">Departure light</label>
             <select id="departure-light" data-light>
-              <option value="day">Ban ngày</option>
-              <option value="golden">Hoàng hôn</option>
+              <option value="day">Daylight</option>
+              <option value="golden">Golden hour</option>
             </select>
           </div>
         </div>
         <div class="section-heading">
           <div>
-            <span class="eyebrow"><i></i>NHÀ XE</span>
-            <h2>Chọn phương tiện</h2>
+            <span class="eyebrow"><i></i>GARAGE</span>
+            <h2>Choose a vehicle</h2>
           </div>
           <button class="text-btn" data-nav="atlas">
-            <i data-i="globe"></i><span id="total-places">Khám phá bản đồ</span>
+            <i data-i="globe"></i><span id="total-places">Explore the atlas</span>
           </button>
         </div>
         <div id="fleet-cards" class="fleet-grid"></div>
@@ -170,7 +170,7 @@
       <div class="workspace-head">
         <div>
           <span class="eyebrow"><i></i>ATLAS BY ROAD</span>
-          <h1>Bản đồ thế giới</h1>
+          <h1>World atlas</h1>
         </div>
         <label class="search"
           ><i data-i="search"></i
@@ -179,35 +179,35 @@
             type="search"
             maxlength="120"
             enterkeyhint="search"
-            placeholder="Tìm địa danh, quốc gia"
-            aria-label="Tìm địa danh, quốc gia"
+            placeholder="Find a place or country"
+            aria-label="Find a place or country"
         /></label>
       </div>
       <section id="atlas-origin" aria-labelledby="origin-title" hidden>
         <div><h2 id="origin-title" tabindex="-1"></h2><p id="origin-help"></p></div>
-        <button class="text-btn" id="clear-origin" type="button">Bỏ điểm xuất phát</button>
+        <button class="text-btn" id="clear-origin" type="button">Clear starting point</button>
       </section>
-      <div id="world-map" aria-label="Bản đồ chọn điểm đến"></div>
-      <button class="text-btn" id="atlas-map-extent" type="button" aria-controls="world-map" hidden>Xem toàn thế giới</button>
-      <ol id="nearby-key" aria-label="Các điểm gần nhất" hidden></ol>
+      <div id="world-map" aria-label="Destination map"></div>
+      <button class="text-btn" id="atlas-map-extent" type="button" aria-controls="world-map" hidden>Show the whole world</button>
+      <ol id="nearby-key" aria-label="Nearest destinations" hidden></ol>
       <div id="atlas-filters" class="filters"></div>
       <div class="atlas-tools">
         <label class="light-bar"
-          >Phương tiện
+          >Vehicle
           <select id="atlas-vehicle">
-            <option value="">Tất cả</option>
-            <option value="car">Ô tô</option>
-            <option value="boat">Tàu thủy</option>
-            <option value="plane">Máy bay</option>
+            <option value="">All</option>
+            <option value="car">Car</option>
+            <option value="boat">Boat</option>
+            <option value="plane">Plane</option>
           </select>
         </label>
         <button class="outline" data-plan-open>
-          <i data-i="route"></i>Lịch trình của tôi <span data-plan-count></span>
+          <i data-i="route"></i>My itinerary <span data-plan-count></span>
         </button>
-        <button class="outline" id="share-atlas-results" hidden>Chép liên kết kết quả</button>
-        <button class="text-btn" id="reset-filters" hidden>Xóa bộ lọc</button>
+        <button class="outline" id="share-atlas-results" hidden>Copy results link</button>
+        <button class="text-btn" id="reset-filters" hidden>Clear filters</button>
       </div>
-      <input id="atlas-share-url" type="url" readonly hidden aria-label="Liên kết kết quả tìm kiếm">
+      <input id="atlas-share-url" type="url" readonly hidden aria-label="Search results link">
       <p id="atlas-count" class="muted" role="status"></p>
       <div id="atlas-grid" class="place-grid"></div>
     </main>
@@ -215,39 +215,38 @@
       <div class="workspace-head">
         <div>
           <span class="eyebrow"><i></i>ATLAS BY ROAD</span>
-          <h1>Hộ chiếu của bạn</h1>
+          <h1>Your passport</h1>
         </div>
-        <div class="passport-nav"><button class="outline" data-nav="album">Album máy ảnh</button><button class="outline" data-plan-open>
-          <i data-i="route"></i>Lịch trình của tôi <span data-plan-count></span>
-        </button><button class="outline" data-nav="library">Bộ sưu tập lịch trình</button></div>
+        <div class="passport-nav"><button class="outline" data-nav="album">Camera album</button><button class="outline" data-plan-open>
+          <i data-i="route"></i>My itinerary <span data-plan-count></span>
+        </button><button class="outline" data-nav="library">My saved trips</button></div>
       </div>
       <section class="parked-trips" data-parked-trips hidden></section>
-      <section id="continent-passport" aria-label="Hộ chiếu bảy châu lục"></section>
+      <section id="continent-passport" aria-label="Seven-continent passport"></section>
       <div id="passport-content"></div>
       <section id="camera-album" tabindex="-1"></section>
       <section
         id="offline-atlas"
         class="offline-atlas"
         tabindex="-1"
-        aria-label="Atlas ngoại tuyến"
+        aria-label="Offline atlas"
       >
         <div>
-          <h2>Atlas ngoại tuyến</h2>
+          <h2>Offline atlas</h2>
           <p>
-            Khám phá 46 điểm đến trên bản đồ vệ tinh, xem ảnh và chơi thử thách
-            hằng ngày khi mất mạng. Gói tải khoảng 30 MB.
+            Explore 46 destinations on the satellite map, view photos and play the daily challenge offline. About 30 MB.
           </p>
         </div>
         <div class="offline-actions">
-          <button class="outline" data-download>Tải bản đồ ngoại tuyến</button>
-          <button class="outline" data-cancel hidden>Hủy tải</button>
-          <button class="text-btn" data-discard hidden>Xóa phần tải dở</button>
-          <button class="text-btn" data-remove hidden>Gỡ gói đã tải</button>
+          <button class="outline" data-download>Download offline atlas</button>
+          <button class="outline" data-cancel hidden>Cancel download</button>
+          <button class="text-btn" data-discard hidden>Discard partial download</button>
+          <button class="text-btn" data-remove hidden>Remove download</button>
         </div>
         <progress
           max="100"
           value="0"
-          aria-label="Đang tải gói ngoại tuyến"
+          aria-label="Downloading offline atlas"
           hidden
         ></progress>
         <p role="status"></p>
@@ -256,22 +255,22 @@
     <footer>
       <span>ATLAS BY ROAD</span>
       <div>
-        <a href="credits.html">Nguồn ảnh & địa danh</a
-        ><a href="data-credits.html">Dữ liệu 3D</a
-        ><a id="entry-link" href="entry-vi.html">Hackathon</a><a id="open-field" href="./?classroom=1" hreflang="vi">Góc giáo viên</a><button id="help">Cách chơi</button>
+        <a href="credits.html">Photography and places</a
+        ><a href="data-credits.html">Terrain and models</a
+        ><a id="entry-link" href="entry.html">Hackathon</a><a id="open-field" href="./?classroom=1&amp;lang=vi" hreflang="vi">Teacher resources (Vietnamese)</a><button id="help">How to play</button>
       </div>
     </footer>
-    <dialog id="dialog" aria-label="Chi tiết hành trình">
-      <button class="dialog-close icon-btn" aria-label="Đóng">
+    <dialog id="dialog" aria-label="Journey details">
+      <button class="dialog-close icon-btn" aria-label="Close">
         <i data-i="close"></i>
       </button>
       <div id="dialog-body"></div>
     </dialog>
-    <section id="game" hidden aria-label="Buồng lái">
+    <section id="game" hidden aria-label="Cockpit">
       <div id="viewport" tabindex="0" role="group" aria-labelledby="game-title game-subtitle" aria-describedby="game-notice"></div>
       <div class="hud-top">
-        <button id="exit-game" class="dark-btn" aria-label="Rời buồng lái">
-          <i data-i="exit"></i><span>Rời buồng lái</span>
+        <button id="exit-game" class="dark-btn" aria-label="Leave cockpit">
+          <i data-i="exit"></i><span>Leave cockpit</span>
         </button>
         <div class="hud-location">
           <strong id="game-title"></strong><span id="game-subtitle"></span>
@@ -280,37 +279,37 @@
           <button
             id="snap"
             class="dark-btn"
-            title="Chụp bưu thiếp (P)"
-            aria-label="Chụp bưu thiếp"
+            title="Take a postcard (P)"
+            aria-label="Take a postcard"
           >
             <i data-i="camera"></i></button
           ><button
             id="view-mode"
             class="dark-btn"
-            title="Đổi góc nhìn (C)"
-            aria-label="Đổi góc nhìn"
+            title="Change view (C)"
+            aria-label="Change view"
           >
             <i data-i="eye"></i></button
           ><button
             class="sound dark-btn"
-            title="Âm thanh"
-            aria-label="Âm thanh"
+            title="Sound"
+            aria-label="Sound"
           >
             <i data-i="mute"></i></button
           ><button
             id="pause"
             class="dark-btn"
-            title="Tạm dừng (Esc)"
-            aria-label="Tạm dừng"
+            title="Pause (Esc)"
+            aria-label="Pause"
           >
             <i data-i="pause"></i>
           </button>
         </div>
       </div>
-      <button id="bearing" type="button"><b>000°</b><span>Tìm địa danh</span></button>
+      <button id="bearing" type="button"><b>000°</b><span>Locate landmark</span></button>
       <div class="route-progress">
         <div id="map-image-control" hidden><span id="map-image-status" role="status"></span>
-          <button type="button" id="map-image-retry" hidden>Tải lại ảnh</button></div>
+          <button type="button" id="map-image-retry" hidden>Reload image</button></div>
         <div>
           <span id="progress-label"></span><b id="progress-percent"></b>
         </div>
@@ -318,7 +317,7 @@
           id="route-progress"
           max="100"
           value="0"
-          aria-label="Tiến độ tuyến"
+          aria-label="Route progress"
         ></progress>
         <div id="route-cue" hidden>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path></path></svg>
@@ -334,18 +333,18 @@
           <i id="instrument-icon"></i>
           <div><b id="speed">0</b><small>km/h</small></div>
           <div class="meter"><span></span></div>
-          <label id="drive-state">Sẵn sàng</label>
+          <label id="drive-state">Ready</label>
         </div>
         <div class="game-controls">
           <button id="cruise" class="dark-btn">
-            <i data-i="route"></i><span>Trợ lái</span></button
-          ><button id="lookout" class="dark-btn" title="Xem ảnh chụp thực địa">
-            <i data-i="pin"></i><span>Ngắm cảnh</span></button
+            <i data-i="route"></i><span>Cruise</span></button
+          ><button id="lookout" class="dark-btn" title="View lookout photos">
+            <i data-i="pin"></i><span>Look around</span></button
           ><button
             id="game-help"
             class="dark-btn"
-            title="Cách điều khiển"
-            aria-label="Cách điều khiển"
+            title="Controls"
+            aria-label="Controls"
           >
             <i data-i="help"></i>
           </button>
@@ -356,40 +355,40 @@
             id="radar-progress"
             max="100"
             value="0"
-            aria-label="Tiến độ tuyến"
+            aria-label="Route progress"
           ></progress>
-          <div><span id="checkpoint">Chặng 1</span><b id="remaining"></b></div>
+          <div><span id="checkpoint">Leg 1</span><b id="remaining"></b></div>
         </div>
         <div class="touch-drive">
           <div>
-            <button data-key="KeyA" aria-label="Lái trái">◀</button
-            ><button data-key="KeyD" aria-label="Lái phải">▶</button>
+            <button data-key="KeyA" aria-label="Steer left">◀</button
+            ><button data-key="KeyD" aria-label="Steer right">▶</button>
           </div>
           <div>
-            <button class="alt-btn" data-key="KeyR" aria-label="Lên cao">
+            <button class="alt-btn" data-key="KeyR" aria-label="Climb">
               ↑</button
-            ><button class="alt-btn" data-key="KeyF" aria-label="Hạ thấp">
+            ><button class="alt-btn" data-key="KeyF" aria-label="Descend">
               ↓</button
-            ><button class="pedal" data-key="KeyS">Phanh</button
-            ><button class="pedal" data-key="KeyW">Ga</button>
+            ><button class="pedal" data-key="KeyS">Brake</button
+            ><button class="pedal" data-key="KeyW">Go</button>
           </div>
         </div>
       </div>
       <div id="photo-view-hold" hidden>
         <p id="photo-view-caption" aria-live="polite"></p>
-        <div><button type="button" class="primary" id="photo-view-go">Khám phá từ đây</button>
-        <button type="button" class="dark-btn" id="waypoint-view" hidden>Đổi góc nhìn</button>
-        <button type="button" class="dark-btn" id="waypoint-sight" hidden>Tìm địa danh</button>
+        <div><button type="button" class="primary" id="photo-view-go">Explore from here</button>
+        <button type="button" class="dark-btn" id="waypoint-view" hidden>Change view</button>
+        <button type="button" class="dark-btn" id="waypoint-sight" hidden>Locate landmark</button>
         <button type="button" class="dark-btn" id="waypoint-keep" hidden></button>
-        <button type="button" class="dark-btn" id="photo-view-back">Về vị trí chụp</button></div>
+        <button type="button" class="dark-btn" id="photo-view-back">Return to photo location</button></div>
       </div>
       <div id="loading">
         <div class="spinner"></div>
-        <p>Đang mở buồng lái…</p>
+        <p>Opening the cockpit…</p>
       </div>
     </section>
     <div id="toast" role="status"></div>
-    <div id="departure-wait" hidden><p role="status"></p><button type="button" id="departure-retry" hidden>Tải lại</button></div>
+    <div id="departure-wait" hidden><p role="status"></p><button type="button" id="departure-retry" hidden>Reload</button></div>
     <script>
       // Capture taps as soon as the HTML is visible, even if the module graph is still in flight.
       (() => {

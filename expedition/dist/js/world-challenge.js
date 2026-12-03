@@ -1,3 +1,4 @@
+import { displayLanguage } from "./display-language.js";
 import {markerMap} from './challenge-markers.js';
 import {duoUrl} from './duo-rounds.js';
 import {installPlaceFinder} from './map-place-finder.js';
@@ -172,8 +173,8 @@ async function readJson(path) {
 }
 async function play() {
   const params = new URLSearchParams(location.search);
-  const english = params.get('lang') === 'en';
-  const lang = english ? 'en' : 'vi';
+  const lang = displayLanguage();
+  const english = lang === "en";
   const sample = params.get('demo') === 'waterlines' && params.getAll('demo').length === 1 &&
     !['hunt','rival','date','target'].some(key => params.has(key));
   const tr = {...(english ? en : vi)};
@@ -196,7 +197,7 @@ async function play() {
   const show = (id, visible) => { byId(id).hidden = !visible; };
   const fixed = n => new Intl.NumberFormat(lang,{maximumFractionDigits:2}).format(n);
   const coords = pin => fixed(pin[0]) + '°, ' + fixed(pin[1]) + '°';
-  const home = english ? './?lang=en' : './';
+  const home = './?lang=' + lang;
   byId('open-passport').href = home+'#passport';
   byId('summary-passport').href = home+'#passport';
   byId('draft-passport').href=home+'#passport';
@@ -306,7 +307,7 @@ async function play() {
       url.searchParams.set('date',tour.date);
       url.searchParams.set('draw',courseSource(activeProof));
     }
-    if (english) url.searchParams.set('lang','en');
+    url.searchParams.set("lang", lang);
     if (pins) {
       url.searchParams.set('rival',encodeRival(course,pins));
       if (!hunt) url.searchParams.set('target',score);
@@ -482,7 +483,7 @@ async function play() {
     state.best = pins;
     paintBest();
   });
-  const placeUrl = p => './?place=' + encodeURIComponent(p.id) + (english ? '&lang=en' : '');
+  const placeUrl = p => './?place=' + encodeURIComponent(p.id) + '&lang=' + lang;
   function updateHistory() {
     show('review-history',state.step<3 && !!(historyStore.read() || personalBest()));
     write('review-history',tr.reviewHistory);
@@ -935,7 +936,7 @@ async function play() {
     const url=new URL('./',location.href);
     url.searchParams.set('tour',tour.date);
     url.searchParams.set('receipt',tourReceipt(tour));
-    if (english) url.searchParams.set('lang','en');
+    url.searchParams.set("lang", lang);
     route.href=url.href;
   }
   function displayProof(proof,status) {

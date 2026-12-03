@@ -1,3 +1,4 @@
+import { displayLanguage } from "./display-language.js";
 import {worldMap} from './maps.js';
 import {markerMap} from './challenge-markers.js';
 import {decodeHunt,huntInLanguage,validPin} from './hunt-codec.js';
@@ -9,7 +10,8 @@ import {duoUrl,freshDuo,lockGuess,nextPhoto,nextSeat,restoreDuo,roundIndex,seatP
 
 const $=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search);
-const en=params.get('lang')==='en',lang=en?'en':'vi';
+const lang = displayLanguage();
+const en = lang === "en";
 const t=(vi,english)=>en?english:vi;
 const write=(id,text)=>{$(id).textContent=text;};
 const show=(id,visible)=>{$(id).hidden=!visible;};

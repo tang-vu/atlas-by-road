@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="vi">
+<html lang="en">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="referrer" content="no-referrer"><title>Atlas by Road · Thẻ hành trình</title>
+<meta name="referrer" content="no-referrer"><title>Atlas by Road · Trail card</title>
 <link rel="stylesheet" href="itinerary.css">
 <style>
   @font-face{font-family:DM;src:url(assets/fonts/dm.woff2) format("woff2")}*{box-sizing:border-box}
@@ -22,8 +22,8 @@
   .route-figures{display:grid;grid-template-columns:minmax(0,0.8fr) minmax(0,1.2fr);gap:5mm;align-items:center;break-inside:avoid}}
 </style>
 <main>
-  <header><div class="brand"><img src="assets/mark.svg" alt="">ATLAS BY ROAD</div><nav><a id="open" href="./">Mở trong Atlas</a><button id="print" disabled>In thẻ</button></nav></header>
-  <h1 id="title">Thẻ hành trình</h1><p id="status" role="status">Đang mở hành trình…</p>
+  <header><div class="brand"><img src="assets/mark.svg" alt="">ATLAS BY ROAD</div><nav><a id="open" href="./">Open in Atlas</a><button id="print" disabled>Print trail card</button></nav></header>
+  <h1 id="title">Trail card</h1><p id="status" role="status">Opening trip…</p>
   <div class="route-figures"><figure hidden><img id="photo" alt=""><figcaption><a id="credit"></a></figcaption></figure>
   <section class="trip-overview"></section></div>
   <ol id="stops"></ol><footer id="code"></footer>
@@ -33,7 +33,8 @@
   import {endpointsTitle,legText,linkedLeg,setLinkedLeg,showTripOverview} from "./js/itinerary-overview.js";
   import {qrCanvas} from "./js/field-qr.js";
   const $ = s => document.querySelector(s), params = new URLSearchParams(location.search);
-  const en = params.get("lang") === "en", t = (vi,eng) => en ? eng : vi;
+  import { displayLanguage } from "./js/display-language.js";
+  const en = displayLanguage() === "en", t = (vi,eng) => en ? eng : vi;
   document.documentElement.lang = en ? "en" : "vi";
   $("#open").textContent = t("Mở trong Atlas","Open in Atlas");
   $("#print").textContent = t("In thẻ","Print trail card");
@@ -49,7 +50,7 @@
     const url = new URL("./", location.href);
     url.searchParams.set("trip",raw);
     if (params.has("story")) url.searchParams.set("story",params.get("story"));
-    if (en) url.searchParams.set("lang","en");
+    url.searchParams.set("lang", en ? "en" : "vi");
     $("#open").href = url.href;
     const localized=places.map(p=>({...p,...names[p.id]}));
     const title = story.title || endpointsTitle(localized);

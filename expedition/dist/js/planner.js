@@ -359,7 +359,7 @@ export function createPlanner({ places, modal, safe, toast, launch, navigate, ch
         if(!applied){start.disabled=false;return;}
         read();changed();
         const url = new URL("./", location.href);
-        if (en) url.searchParams.set("lang", "en");
+        url.searchParams.set("lang", en ? "en" : "vi");
         url.hash = "atlas";
         history.replaceState(null, "", url);
         navigate("atlas");
@@ -383,7 +383,7 @@ export function createPlanner({ places, modal, safe, toast, launch, navigate, ch
         return;
       }
       if (encoded) url.searchParams.set("story", encoded);
-      if (en) url.searchParams.set("lang", "en");
+      url.searchParams.set("lang", en ? "en" : "vi");
       const box = document.querySelector("#plan-link");
       box.innerHTML = '<label>' + t("Liên kết lịch trình", "Itinerary link") + '<input type="text" readonly></label>';
       const input = box.querySelector("input");

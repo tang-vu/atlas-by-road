@@ -37,6 +37,6 @@ export function resultTripUrl(ids,title,en,base=location.href) {
   url.searchParams.set("trip",ids.join(","));
   const story=encodeStory(storyFor(ids,title,{}));
   if(story)url.searchParams.set("story",story);
-  if(en)url.searchParams.set("lang","en");
+  url.searchParams.set("lang", en ? "en" : "vi");
   return url;
 }

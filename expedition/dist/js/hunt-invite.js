@@ -1,10 +1,12 @@
+import { displayLanguage } from "./display-language.js";
 import {decodeHunt,encodeHunt,huntInLanguage,huntPlayUrl} from "./hunt-codec.js";
 import {drawInvitation} from "./hunt-invitation-art.js";
 import {duoUrl} from "./duo-rounds.js";
 
 const $=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search);
-const en=params.get("lang")==="en", lang=en?"en":"vi";
+const lang = displayLanguage();
+const en = lang === "en";
 const t=(vi,english)=>en?english:vi;
 const other=new URL(location.href);other.searchParams.set("lang",en?"vi":"en");
 $("language").href=other.href;$("language").lang=$("language").hreflang=en?"vi":"en";$("language").textContent=en?"Tiếng Việt":"English";

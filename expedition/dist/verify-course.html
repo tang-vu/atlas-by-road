@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="vi">
+<html lang="en">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="theme-color" content="#121a16">
-    <title>Kiểm chứng hành trình · Atlas by Road</title>
+    <title>Verify a daily course · Atlas by Road</title>
     <link rel="icon" href="assets/mark.svg">
     <link rel="stylesheet" href="challenge.css">
     <link rel="stylesheet" href="course-receipt.css">
@@ -12,18 +12,18 @@
   <body>
     <header class="mast"><div class="shell bar">
       <a class="brand" id="home" href="./"><img src="assets/mark.svg" alt="" width="28" height="28">Atlas by Road</a>
-      <a id="switch-language" href="?lang=en" lang="en" hreflang="en">English</a>
+      <a id="switch-language" href="?lang=vi" lang="vi" hreflang="vi">Tiếng Việt</a>
     </div></header>
     <main class="shell receipt-page">
-      <h1 data-label="title">Kiểm chứng hành trình</h1>
-      <p class="intro" data-label="intro">Xem cách mạch FabX chọn ba địa danh trong ngày. Mở biên nhận để tính lại lộ trình trên máy, rồi đối chiếu với đúng khối đã ghi trên X Layer.</p>
+      <h1 data-label="title">Verify a daily course</h1>
+      <p class="intro" data-label="intro">See how the FabX circuit picked the day’s three destinations. Replay a course receipt on this device, then check it against its recorded X Layer block.</p>
       <div class="receipt-actions">
-        <button id="open-file" type="button" data-label="open">Mở tệp biên nhận</button>
+        <button id="open-file" type="button" data-label="open">Open receipt file</button>
         <input type="file" id="file" accept=".json,application/json" hidden>
-        <button id="open-example" type="button" data-label="example">Thử với ngày 02/12/2026</button>
+        <button id="open-example" type="button" data-label="example">Try the 2 December 2026 example</button>
       </div>
       <p id="source-status" role="status"></p>
-      <noscript>Trang này cần JavaScript. <a href="assets/verify-course.mjs" download>Download the standalone Node.js verifier</a>.</noscript>
+      <noscript>Enable JavaScript to check a course in this browser. <a href="assets/verify-course.mjs" download>Download the standalone Node.js verifier</a>.</noscript>
       <section id="course" hidden aria-labelledby="draw-title">
         <p id="draw-source" class="date"></p>
         <h2 id="draw-title" tabindex="-1"></h2>
@@ -36,22 +36,22 @@
         </div>
         <p id="race-warning" role="status" hidden></p>
         <details id="answers">
-          <summary data-label="answers">Xem ba đáp án và cách mạch chọn địa danh</summary>
+          <summary data-label="answers">Reveal the three answers and how they were selected</summary>
           <ol id="stops"></ol>
         </details>
         <div class="receipt-actions">
-          <button id="share" type="button" data-label="share">Sao chép liên kết biên nhận</button>
-          <a id="download" download data-label="json">Tải biên nhận JSON</a>
+          <button id="share" type="button" data-label="share">Copy receipt link</button>
+          <a id="download" download data-label="json">Download receipt JSON</a>
         </div>
         <p id="share-status" role="status"></p>
         <input id="share-url" type="text" readonly hidden>
         <section class="chain" aria-labelledby="block-title">
-          <h2 id="block-title" tabindex="-1" data-label="blockTitle">Đối chiếu khối X Layer</h2>
+          <h2 id="block-title" tabindex="-1" data-label="blockTitle">Check the X Layer block</h2>
           <p id="original-mode"></p>
           <dl class="identity">
-            <div><dt data-label="block">Khối được ghi</dt><dd><a id="block-number"></a></dd></div>
-            <div><dt data-label="hash">Hash của khối</dt><dd><code id="block-hash"></code></dd></div>
-            <div><dt data-label="processor">Bộ xử lý FabX</dt><dd><a id="processor"></a></dd></div>
+            <div><dt data-label="block">Recorded block</dt><dd><a id="block-number"></a></dd></div>
+            <div><dt data-label="hash">Block hash</dt><dd><code id="block-hash"></code></dd></div>
+            <div><dt data-label="processor">FabX processor</dt><dd><a id="processor"></a></dd></div>
             <div><dt>Factory · cpuAt(323)</dt><dd><a id="factory"></a></dd></div>
           </dl>
           <button id="check-block" type="button"></button>
@@ -59,7 +59,7 @@
           <ul id="providers"></ul>
         </section>
       </section>
-      <footer><a href="assets/verify-course.mjs" download data-label="cli">Tải công cụ kiểm chứng cho Node.js</a></footer>
+      <footer><a href="assets/verify-course.mjs" download data-label="cli">Download standalone Node.js verifier</a></footer>
     </main>
     <script type="module" src="js/course-receipt.js"></script>
   </body>

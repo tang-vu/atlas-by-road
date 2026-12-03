@@ -1,3 +1,4 @@
+import { displayLanguage } from "./display-language.js";
 import {huntInLanguage} from './hunt-codec.js';
 import {exampleMatch,exampleSide,isFilmRace,matchUrl,readMatch,rematchUrl,sideName} from './match-result.js';
 import {courseSource} from './tapeout.js';
@@ -7,7 +8,8 @@ import {matchJournal,scorecardHref,scorecardId,scorecardPrefix} from './match-jo
 import {shareLink} from './copy-link.js';
 
 const el=id=>document.getElementById(id);
-const en=new URL(location.href).searchParams.get('lang')==='en', lang=en?'en':'vi';
+const lang = displayLanguage();
+const en = lang === "en";
 const t=(vi,english)=>en?english:vi;
 const number=new Intl.NumberFormat(lang);
 const title=t('Kết quả đối đầu','Match result');

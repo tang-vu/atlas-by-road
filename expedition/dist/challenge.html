@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="vi">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#121a16">
-  <meta name="description" content="Đoán ba địa danh mỗi ngày từ ảnh thực địa và đánh dấu phỏng đoán trên bản đồ thế giới.">
-  <title>Nhận diện thế giới · Atlas by Road</title>
+  <meta name="description" content="Three photographs from three continents. Where will you put your pin?">
+  <title>Where in the world? · Atlas by Road</title>
   <meta property="og:title" content="Atlas by Road · Where would you put your pin?">
   <meta property="og:description" content="Three mystery landscapes. Play the same daily course as a friend and compare your guesses.">
   <meta property="og:image" content="https://atlas-by-road-expeditions.tang-vu.chatgpt.site/assets/fleet/ingame-plane.webp">
@@ -19,31 +19,31 @@
 <body>
   <header class="mast"><div class="shell bar">
     <a class="brand" href="./" aria-label="Atlas by Road"><img src="assets/mark.svg" width="28" height="32" alt="">Atlas by Road</a>
-    <nav aria-label="Atlas"><a id="home" href="./" data-t="home">Khởi hành</a><a id="language" href="?lang=en" lang="en">English</a></nav>
+    <nav aria-label="Atlas"><a id="home" href="./" data-t="home">Atlas home</a><a id="language" href="?lang=vi" lang="vi">Tiếng Việt</a></nav>
   </div></header>
   <main class="shell">
     <header class="heading">
-      <div><p class="date" id="day"></p><h1 id="course-title" data-t="title">Nhận diện thế giới</h1>
-        <p class="intro" id="course-intro" data-t="intro">Ba bức ảnh từ ba châu lục. Bạn sẽ đặt ghim ở đâu?</p>
+      <div><p class="date" id="day"></p><h1 id="course-title" data-t="title">Where in the world?</h1>
+        <p class="intro" id="course-intro" data-t="intro">Three photographs from three continents. Where will you put your pin?</p>
       </div>
-      <dl id="scoreboard" hidden><div><dt data-t="score">Điểm</dt><dd id="score"></dd></div><div><dt data-t="best">Kỷ lục ngày</dt><dd id="best"></dd></div></dl>
+      <dl id="scoreboard" hidden><div><dt data-t="score">Score</dt><dd id="score"></dd></div><div><dt data-t="best">Daily best</dt><dd id="best"></dd></div></dl>
     </header>
     <p class="duo-entry"><a id="duo" hidden></a></p>
-    <details id="daily-draw" class="proof" hidden><summary>Vì sao mọi người nhận cùng bộ ảnh?</summary>
+    <details id="daily-draw" class="proof" hidden><summary>Why does everyone get the same photos?</summary>
       <p id="provenance"></p>
       <p id="block-line"><a id="block" target="_blank" rel="noopener"></a></p>
       <p id="draw-local" role="status"></p>
-      <button type="button" id="draw-check" disabled>Đối chiếu khối này trên X Layer</button>
+      <button type="button" id="draw-check" disabled>Check this block on X Layer</button>
       <p id="draw-chain" role="status"></p><ul id="draw-providers"></ul>
       <ol id="draw-rounds"></ol><p id="draw-hint"></p>
-      <p id="receipt-line" hidden><a id="exact-block" data-t="exactBlock">Kiểm chứng bộ ảnh rồi trở về lượt chơi</a><span id="receipt-finished" hidden> · <a id="receipt" data-t="receipt">Mở lộ trình và tải biên nhận của ngày này</a></span></p>
+      <p id="receipt-line" hidden><a id="exact-block" data-t="exactBlock">Verify the draw and return to this game</a><span id="receipt-finished" hidden> · <a id="receipt" data-t="receipt">Open the dated route and download its circuit receipt</a></span></p>
     </details>
     <button type="button" id="review-history" hidden></button><p id="history-note" role="status" hidden></p>
     <aside id="friend-benchmark" hidden>
-      <strong id="friend-score"></strong><span id="friend-note" data-t="friendNote">Mốc điểm do người gửi chia sẻ qua liên kết.</span>
+      <strong id="friend-score"></strong><span id="friend-note" data-t="friendNote">This target is the score shared by the sender.</span>
     </aside>
     <p id="invalid-rival" class="hint" role="status" hidden></p>
-    <p id="loading" role="status">Đang mở thử thách…</p>
+    <p id="loading" role="status">Opening the challenge…</p>
     <a id="restart-load" class="action" href="challenge.html" hidden></a>
     <p id="challenge-update" class="hint" role="status"></p>
     <section id="play" hidden aria-label="Challenge">
@@ -51,22 +51,22 @@
         <div class="photo-wrap">
           <img id="photo" alt="">
           <span class="round" id="round"></span>
-          <div id="photo-missing" hidden><p id="photo-error-text" role="status"></p><button type="button" id="retry-photo" data-t="retryPhoto">Tải lại ảnh</button></div>
-          <button type="button" id="inspect-photo" aria-haspopup="dialog" aria-controls="photo-inspector" hidden><span data-t="inspectPhoto">Xem ảnh lớn</span></button>
+          <div id="photo-missing" hidden><p id="photo-error-text" role="status"></p><button type="button" id="retry-photo" data-t="retryPhoto">Retry photo</button></div>
+          <button type="button" id="inspect-photo" aria-haspopup="dialog" aria-controls="photo-inspector" hidden><span data-t="inspectPhoto">Inspect photo</span></button>
         </div>
         <figcaption>
-          <details id="photo-text" hidden><summary data-t="photoDescription">Mô tả ảnh</summary><p id="photo-words"></p></details>
-          <details id="clue-wrap"><summary data-t="clue">Gợi ý thực địa</summary><p id="clue"></p></details>
-          <a id="credit" class="credit" href="credits.html" target="_blank" rel="noopener" data-t="credits">Nguồn ảnh</a>
+          <details id="photo-text" hidden><summary data-t="photoDescription">Photo description</summary><p id="photo-words"></p></details>
+          <details id="clue-wrap"><summary data-t="clue">Field clue</summary><p id="clue"></p></details>
+          <a id="credit" class="credit" href="credits.html" target="_blank" rel="noopener" data-t="credits">Photo credits</a>
         </figcaption>
       </figure>
       <section class="map-panel" aria-labelledby="map-title">
-        <div class="map-heading"><h2 id="map-title" data-t="mapTitle">Đặt ghim của bạn</h2>
+        <div class="map-heading"><h2 id="map-title" data-t="mapTitle">Place your pin</h2>
           <div class="zoom"><button type="button" id="out" aria-label="Thu nhỏ">−</button><button type="button" id="in" aria-label="Phóng to">+</button></div>
         </div>
         <button type="button" id="find-place" aria-haspopup="dialog" aria-controls="place-finder" hidden>Tìm địa danh</button>
         <button type="button" id="expand-map" aria-haspopup="dialog" aria-controls="expanded-map" aria-expanded="false">Mở rộng bản đồ</button>
-        <button type="button" id="fit-result" data-t="fitPins" hidden>Xem tất cả ghim</button>
+        <button type="button" id="fit-result" data-t="fitPins" hidden>Show all pins</button>
         <div class="map-stage" id="stage">
           <div id="map"></div>
           <span class="zoom-level" id="scale">1×</span>
@@ -76,58 +76,58 @@
         </div>
         <div id="pin-action">
           <p class="selection" id="selection" role="status"></p>
-          <button type="button" class="primary" id="confirm" disabled data-t="confirm">Chốt vị trí</button>
+          <button type="button" class="primary" id="confirm" disabled data-t="confirm">Lock in my guess</button>
         </div>
         <div id="round-draft" hidden><p id="draft-note" class="hint"></p><div class="inline-links">
-          <button type="button" id="inspect-draft" aria-haspopup="dialog" aria-controls="photo-inspector" data-t="recheckPhoto" hidden>Xem lại ảnh</button><a id="draft-passport" href="./#passport"></a><button type="button" id="draft-clear"></button></div></div>
+          <button type="button" id="inspect-draft" aria-haspopup="dialog" aria-controls="photo-inspector" data-t="recheckPhoto" hidden>Check photo again</button><a id="draft-passport" href="./#passport"></a><button type="button" id="draft-clear"></button></div></div>
         <section id="reveal" aria-labelledby="landmark" hidden>
           <p class="country" id="country"></p><h3 id="landmark" tabindex="-1"></h3>
           <p id="distance" class="distance"></p><p id="rival-round" hidden></p><p id="practice-round" hidden></p>
           <button type="button" class="primary" id="next"></button>
           <details id="place-story">
-            <summary data-t="aboutPlace">Khám phá địa danh này</summary>
+            <summary data-t="aboutPlace">Explore this landmark</summary>
             <p id="fact"></p>
-            <div class="inline-links"><button type="button" id="inspect-result" aria-haspopup="dialog" aria-controls="photo-inspector" data-t="recheckPhoto" hidden>Xem lại ảnh</button><a id="visit" class="visit" data-t="visit">Đến địa danh này</a></div>
-            <div class="inline-links"><a id="source" target="_blank" rel="noopener" data-t="source">Tìm hiểu địa danh</a><button type="button" id="wish-place" aria-pressed="false"></button><a id="open-passport" href="./#passport" data-t="passport">Hộ chiếu của tôi</a></div>
+            <div class="inline-links"><button type="button" id="inspect-result" aria-haspopup="dialog" aria-controls="photo-inspector" data-t="recheckPhoto" hidden>Check photo again</button><a id="visit" class="visit" data-t="visit">Explore this place</a></div>
+            <div class="inline-links"><a id="source" target="_blank" rel="noopener" data-t="source">Read about this place</a><button type="button" id="wish-place" aria-pressed="false"></button><a id="open-passport" href="./#passport" data-t="passport">My passport</a></div>
           </details>
         </section>
         <p id="map-description" class="hint"></p>
-        <details id="manual"><summary data-t="coordinates">Nhập tọa độ</summary>
+        <details id="manual"><summary data-t="coordinates">Enter coordinates</summary>
           <p class="hint" data-t="mapKeys"></p>
           <form id="coord-form">
-            <label><span data-t="latitude">Vĩ độ</span><input id="lat" type="number" step="any" min="-90" max="90" required placeholder="−90 … 90"></label>
-            <label><span data-t="longitude">Kinh độ</span><input id="lon" type="number" step="any" min="-180" max="180" required placeholder="−180 … 180"></label>
-            <button type="submit" data-t="placePin">Đặt ghim</button>
+            <label><span data-t="latitude">Latitude</span><input id="lat" type="number" step="any" min="-90" max="90" required placeholder="−90 … 90"></label>
+            <label><span data-t="longitude">Longitude</span><input id="lon" type="number" step="any" min="-180" max="180" required placeholder="−180 … 180"></label>
+            <button type="submit" data-t="placePin">Place pin</button>
           </form>
         </details>
       </section>
     </section>
     <section class="summary" id="summary" hidden aria-labelledby="finish-title">
-      <h2 id="finish-title" tabindex="-1" data-t="finish">Đã khám phá đủ ba điểm</h2>
+      <h2 id="finish-title" tabindex="-1" data-t="finish">Three places discovered</h2>
       <p id="final-score"></p><p id="friend-outcome" hidden></p><p id="duel-distance" hidden></p>
       <div id="match-share" hidden><div class="inline-links"><a id="match-view" class="action"></a><button type="button" id="match-copy"></button></div>
         <p id="match-note" class="hint" role="status"></p><input id="match-url" type="text" readonly hidden></div>
       <p id="practice-outcome" hidden></p>
       <div class="inline-links"><a id="result-practice" class="action" hidden></a><a id="new-daily" hidden></a><a id="result-archive" hidden></a></div>
-      <div class="finish-actions"><a class="action" id="invite" data-t="invite" hidden>Thách bạn chơi cùng</a>
-        <button type="button" id="postcard-download" data-t="postcard">Tải bưu thiếp kết quả</button></div>
-      <label class="reveal-option"><input type="checkbox" id="postcard-reveal"><span data-t="spoilers">Kèm đáp án và bản đồ ba lượt</span></label>
+      <div class="finish-actions"><a class="action" id="invite" data-t="invite" hidden>Race my three pins</a>
+        <button type="button" id="postcard-download" data-t="postcard">Download results postcard</button></div>
+      <label class="reveal-option"><input type="checkbox" id="postcard-reveal"><span data-t="spoilers">Include place names and result maps</span></label>
       <p id="postcard-note" class="hint" role="status"></p><ol id="recap"></ol>
-      <div class="inline-links"><a class="action" id="result-trip" data-t="resultTrip">Xem lịch trình ba điểm</a><button type="button" id="replay" data-t="again">Chơi lại bộ ảnh này</button><a class="action" href="./" id="atlas-home" data-t="travel">Khám phá Atlas</a><a id="summary-passport" href="./#passport" data-t="passport">Hộ chiếu của tôi</a></div>
+      <div class="inline-links"><a class="action" id="result-trip" data-t="resultTrip">Preview a three-stop trip</a><button type="button" id="replay" data-t="again">Play this course again</button><a class="action" href="./" id="atlas-home" data-t="travel">Explore the atlas</a><a id="summary-passport" href="./#passport" data-t="passport">My passport</a></div>
     </section>
     <section id="tools" hidden>
       <div class="share">
-        <button type="button" id="share" data-t="share">Chia sẻ bộ ảnh theo ngày</button>
-        <a id="create-hunt" class="action" href="hunt-studio.html" data-t="studio">Tạo thử thách riêng</a>
+        <button type="button" id="share" data-t="share">Share the daily course</button>
+        <a id="create-hunt" class="action" href="hunt-studio.html" data-t="studio">Make a mystery hunt</a>
         <p id="share-note" role="status"></p><input type="text" id="share-url" readonly hidden></div>
       <p id="store-note" class="hint"></p>
-      <details id="week" class="proof" hidden><summary data-t="week">Bảy ngày khám phá</summary>
+      <details id="week" class="proof" hidden><summary data-t="week">Your seven-day atlas</summary>
         <p id="week-status" aria-live="polite"></p><div id="week-days"></div><a id="week-archive" href="daily-history.html">Lịch thử thách ngày</a>
       </details>
-      <details class="proof"><summary data-t="about">Cách tính điểm và chọn địa danh</summary>
-        <p data-t="formula">Khoảng cách được đo theo đường tròn lớn. Mỗi lượt có tối đa 1.000 điểm, giảm theo khoảng cách giữa ghim và địa danh.</p>
+      <details class="proof"><summary data-t="about">How scoring works</summary>
+        <p data-t="formula">Distance follows a great circle. Each round awards 1,000 × exp(−distance in km ÷ 1,600), rounded to the nearest point.</p>
         <p id="hunt-source" hidden></p>
-        <p><a href="data-credits.html" data-t="mapSource">Nguồn bản đồ</a></p>
+        <p><a href="data-credits.html" data-t="mapSource">Map credits</a></p>
       </details>
     </section>
     <dialog id="expanded-map" aria-label="Mở rộng bản đồ">
@@ -145,13 +145,13 @@
     </dialog>
     <dialog id="pin-review"></dialog>
     <dialog id="photo-inspector" aria-labelledby="inspector-title">
-      <header><h2 id="inspector-title"></h2><button type="button" id="inspector-close" data-t="closePhoto">Đóng ảnh</button></header>
+      <header><h2 id="inspector-title"></h2><button type="button" id="inspector-close" data-t="closePhoto">Close photo</button></header>
       <div id="inspector-stage" tabindex="0" role="group" aria-describedby="inspector-help inspector-scale"><img id="inspector-image" draggable="false" alt=""></div>
       <footer><div class="inspector-tools"><button type="button" id="inspector-out">−</button><output id="inspector-scale" aria-live="off">1×</output>
-        <button type="button" id="inspector-in">+</button><button type="button" id="inspector-fit" data-t="fitPhoto">Toàn ảnh</button>
+        <button type="button" id="inspector-in">+</button><button type="button" id="inspector-fit" data-t="fitPhoto">Fit photo</button>
         <button type="button" id="inspector-map" class="primary"></button></div><p id="inspector-help" class="hint" data-t="photoKeys"></p></footer>
     </dialog>
-    <noscript>Hãy bật JavaScript để chơi. Enable JavaScript to play.</noscript>
+    <noscript>Enable JavaScript to play.</noscript>
   </main>
   <script type="module" src="js/world-challenge.js"></script>
 </body>

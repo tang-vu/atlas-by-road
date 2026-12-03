@@ -1,130 +1,101 @@
 WEBVTT
 
-00:00:00.150 --> 00:00:02.365
-Where on Earth are these sea stacks?
+00:00:00.150 --> 00:00:02.340
+Look at those rock towers.
 
-00:00:02.365 --> 00:00:05.214
-I think this is the south coast of
-Australia.
+00:00:02.340 --> 00:00:04.440
+Australia's south coast, maybe?
 
-00:00:05.324 --> 00:00:08.258
-I'll put a pin near Melbourne and lock
-in my guess.
+00:00:05.020 --> 00:00:06.600
+I'll put my pin near Melbourne.
 
-00:00:08.590 --> 00:00:10.956
-It's the Twelve Apostles.
+00:00:08.590 --> 00:00:14.500
+The Twelve Apostles! I was 176 kilometres away.
 
-00:00:10.956 --> 00:00:16.278
-My pin was 176 kilometres away, worth
-896 points.
+00:00:14.500 --> 00:00:17.619
+That's 896 points.
 
-00:00:16.388 --> 00:00:18.619
-France and South Africa come next.
+00:00:17.629 --> 00:00:20.129
+Next up, France and South Africa.
 
-00:00:18.619 --> 00:00:23.081
-A public circuit gives everyone playing
-this date the same three places.
+00:00:20.129 --> 00:00:23.240
+Everyone playing today gets the same three places.
 
-00:00:23.430 --> 00:00:24.727
-Now take the controls.
+00:00:23.430 --> 00:00:29.320
+Let's drive. From the cockpit of a Ferrari, this
+is Sella Pass in the Italian Dolomites.
 
-00:00:24.727 --> 00:00:29.266
-At Sella Pass in Italy, I can drive a
-Ferrari through the Dolomites and
+00:00:30.910 --> 00:00:32.560
+Now we're on the water.
 
-00:00:29.266 --> 00:00:30.563
-switch into the cockpit.
+00:00:32.560 --> 00:00:36.260
+These limestone islands are in Hạ Long Bay,
+Vietnam.
 
-00:00:30.910 --> 00:00:33.085
-In Vietnam, the route becomes water.
+00:00:37.430 --> 00:00:40.260
+Here, I'm flying a Cessna over the Grand Canyon.
 
-00:00:33.085 --> 00:00:37.074
-I can cruise between the limestone
-islands of Hạ Long Bay.
+00:00:41.460 --> 00:00:44.440
+46 destinations. Seven continents.
 
-00:00:37.430 --> 00:00:41.854
-At the Grand Canyon, I can fly a Cessna
-above the rim.
+00:00:45.150 --> 00:00:48.350
+For a longer trip, I'll follow the footsteps of
+glaciers.
 
-00:00:41.854 --> 00:00:44.803
-There are forty-six destinations across
-all seven continents.
+00:00:48.350 --> 00:00:50.790
+First stop, Moraine Lake in Canada.
 
-00:00:45.150 --> 00:00:48.834
-For a connected journey, I'll follow
-the footsteps of glaciers.
-
-00:00:48.834 --> 00:00:51.413
-I start at Moraine Lake in Canada.
-
-00:00:51.523 --> 00:00:52.805
+00:00:51.520 --> 00:00:52.810
 Cruise follows the route.
 
-00:00:52.805 --> 00:00:57.290
-Once I've travelled far enough, I can
-open the lookout and see the mountains
+00:00:52.810 --> 00:00:56.260
+At the lookout, I can see the mountains reflected
+in the lake.
 
-00:00:57.290 --> 00:00:58.572
-reflected in the lake.
+00:00:58.910 --> 00:01:02.310
+In Norway, the sea fills a glacier-carved valley.
 
-00:00:58.910 --> 00:01:02.387
-In Norway, seawater fills a valley
-carved by ice.
+00:01:02.310 --> 00:01:05.390
+In Argentina, we reach a wall of ice.
 
-00:01:02.387 --> 00:01:05.863
-In Argentina, the glacier ends in a
-jagged wall.
+00:01:06.500 --> 00:01:08.160
+My journal saves each stop.
 
-00:01:05.973 --> 00:01:08.805
-My sightings stay in this browser's
-journal.
+00:01:08.160 --> 00:01:10.970
+After all three, I can download this postcard.
 
-00:01:08.805 --> 00:01:12.042
-After all three, I can download this
-postcard.
+00:01:12.390 --> 00:01:13.850
+Here's the TapeOut receipt.
 
-00:01:12.390 --> 00:01:15.227
-How can two players get the same
-challenge?
+00:01:15.140 --> 00:01:20.040
+On X Layer, FabX circuit 24 reads three inputs
+based on the date.
 
-00:01:15.227 --> 00:01:19.838
-The December second date generates
-three inputs for FabX circuit 24 on X
+00:01:20.050 --> 00:01:24.050
+First output: 0xe200.
 
-00:01:19.838 --> 00:01:20.193
-Layer.
+00:01:24.060 --> 00:01:26.480
+Replay the receipt in another browser.
 
-00:01:20.303 --> 00:01:22.332
-Here the first input returns 0xe200.
+00:01:26.480 --> 00:01:27.820
+Same three stops.
 
-00:01:22.332 --> 00:01:26.391
-Open the dated receipt in another
-browser and it recomputes the same
+00:01:27.830 --> 00:01:31.640
+The receipt identifies the live block or saved
+circuit.
 
-00:01:26.391 --> 00:01:27.068
-three stops.
+00:01:31.830 --> 00:01:34.680
+The atlas and daily challenge are free.
 
-00:01:27.068 --> 00:01:31.465
-The receipt shows whether it used a
-live block or the saved circuit.
-
-00:01:31.830 --> 00:01:34.694
-The daily challenge and open atlas are
-free.
-
-00:01:34.694 --> 00:01:37.915
-We're exploring optional regional
-voyages for travellers and curator
-
-00:01:37.915 --> 00:01:40.063
+00:01:34.700 --> 00:01:39.780
+We're considering paid regional tours and curator
 packs for museums and local guides.
 
-00:01:40.173 --> 00:01:41.340
-Pricing is untested.
+00:01:39.780 --> 00:01:41.460
+We haven't tested prices yet.
 
-00:01:41.340 --> 00:01:44.452
-For now, there's a fresh challenge
-every day.
+00:01:41.470 --> 00:01:44.810
+For now, there's a fresh challenge every day.
 
-00:01:44.452 --> 00:01:46.786
+00:01:45.086 --> 00:01:46.786
 Where would you put your pin?

@@ -255,7 +255,7 @@ function navigate(which) {
     if (url.href!==location.href) history.pushState(null,"",url);
     page(which);
   } else if (location.search) {
-    history.pushState(null, "", new URL("./" + (en ? "?lang=en" : "") + "#" + which, location.href));
+    history.pushState(null, "", new URL("./" + (en ? "?lang=en" : "?lang=vi") + "#" + which, location.href));
     page(which);
   } else if (location.hash === "#" + which) page(which);
   else location.hash = which;
@@ -383,7 +383,7 @@ function detail(p, routeQuery=null, routeEngine=null) {
       '</b></div><div class="control-row"><span>Chiều dài lộ trình</span><b>' +
       dist(routeMeters(spec)) +
       "</b></div>" +
-      '<canvas class="detail-route" width="720" height="210" aria-label="Sơ đồ tuyến ' +
+      '<canvas class="detail-route" width="720" height="210" aria-label="' + tr("Sơ đồ tuyến ", "Route map for ") +
       safe(p.name) +
       '"></canvas>' +
       lightChoice("free",routeEngine ?? parked?.state.preferredEngine ?? parked?.state.engine) +
@@ -1709,7 +1709,7 @@ async function daily(day = "daily", receipt = null) {
   const url = new URL("./", location.href);
   url.searchParams.set("tour", tour.date);
   url.searchParams.set("receipt", computed);
-  if (en) url.searchParams.set("lang", "en");
+  url.searchParams.set("lang", en ? "en" : "vi");
   const status = receipt === null ? "" : matches
     ? '<p class="receipt-status" id="receipt-status">'+tr("Khớp · Cả ba kết quả mạch và địa danh đều khớp với lịch trình được chia sẻ.","Match · All three circuit outputs and stops match the shared itinerary.")+'</p>'
     : '<p class="receipt-status mismatch" id="receipt-status">'+tr("Không khớp · Mã đã chia sẻ khác kết quả tính lại. Bên dưới là các chặng do thiết bị này tính.","Mismatch · The shared key differs from the recomputed course. The stops below were selected on this device.")+'</p>';
@@ -1734,8 +1734,8 @@ async function daily(day = "daily", receipt = null) {
         .join("") +
       '<p class="links">' +
       (pf.mode === "live"
-        ? "Đã đọc trực tiếp trên X Layer"
-        : "Đang dùng bản lưu mạch đã xác minh") +
+        ? tr("Đã đọc trực tiếp trên X Layer", "Read live on X Layer")
+        : tr("Đang dùng bản lưu mạch đã xác minh", "Replayed the saved circuit")) +
       ' · <a href="' +
       safe(pf.explorerUrl) +
       '" target="_blank" rel="noopener">FabX #24</a> · <a href="' +

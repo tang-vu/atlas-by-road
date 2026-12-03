@@ -1,22 +1,22 @@
 <!doctype html>
-<html lang="vi">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#121a16">
-  <meta name="description" content="Xem điểm của hai người chơi Atlas by Road và mở bản đồ để so ba lượt đoán.">
+  <meta name="description" content="Compare two sets of guesses across three landscapes. Open each round to reveal the pins.">
   <meta property="og:title" content="Atlas by Road · Match result">
   <meta property="og:description" content="Compare two sets of guesses across three landscapes. Open each round to reveal the pins.">
-  <title>Kết quả đối đầu · Atlas by Road</title>
+  <title>Match result · Atlas by Road</title>
   <link rel="icon" href="assets/mark.svg"><link rel="stylesheet" href="challenge.css"><link rel="stylesheet" href="match.css">
 </head>
 <body>
   <header class="mast"><div class="shell bar"><a id="brand" class="brand" href="./"><img src="assets/mark.svg" width="28" height="32" alt="">Atlas by Road</a>
-    <nav aria-label="Atlas"><a id="language" href="?lang=en" lang="en">English</a></nav></div></header>
+    <nav aria-label="Atlas"><a id="language" href="?lang=vi" lang="vi">Tiếng Việt</a></nav></div></header>
   <main class="shell match-shell">
     <p class="date" id="match-course" hidden></p>
-    <h1 id="match-title">Kết quả đối đầu</h1>
-    <p id="load-status" role="status">Đang mở kết quả…</p>
+    <h1 id="match-title">Match result</h1>
+    <p id="load-status" role="status">Opening match result…</p>
     <div id="unavailable" hidden><button type="button" id="retry" hidden></button> <a id="daily" class="action" href="challenge.html"></a></div>
     <section id="match" hidden aria-labelledby="match-title">
       <p id="example-note" class="hint" hidden></p>
@@ -41,7 +41,7 @@
       </section>
       <div class="inline-links"><a id="solo" class="action"></a><a id="today" hidden></a></div>
     </section>
-    <dialog id="pin-review"></dialog><noscript>Hãy bật JavaScript để mở bảng điểm. Enable JavaScript to view the match.</noscript>
+    <dialog id="pin-review"></dialog><noscript>Enable JavaScript to view the match.</noscript>
   </main>
   <script type="module" src="js/match-page.js"></script>
 </body></html>

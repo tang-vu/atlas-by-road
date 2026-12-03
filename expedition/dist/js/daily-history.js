@@ -1,8 +1,11 @@
+import { displayLanguage } from "./display-language.js";
 import {dailyBestRecords,monthDates,passportImportKey,utcDay,watchUtcDay} from './challenge-week.js';
 import {practiceFromBests,practiceHref} from './photo-practice.js';
 
 const params=new URLSearchParams(location.search);
-const en=params.get('lang')==='en',lang=en?'en':'vi',t=(vi,eng)=>en?eng:vi;
+const lang = displayLanguage();
+const en = lang === "en";
+const t = (vi,eng)=>en?eng:vi;
 const el=id=>document.getElementById(id);
 const dateText=options=>new Intl.DateTimeFormat(lang,{...options,timeZone:'UTC'});
 const fullDate=dateText({dateStyle:'full'}),monthText=dateText({month:'long',year:'numeric'});

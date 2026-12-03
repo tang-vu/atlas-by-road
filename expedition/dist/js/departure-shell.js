@@ -1,12 +1,12 @@
-import {en,languageLink,localize} from './explorer-language.js';
+import {en,languageLink,localizeDeparture} from './explorer-language.js';
 
 export function start(){
   if(en){
     const preload=document.createElement('link');preload.rel='preload';preload.as='fetch';
     preload.crossOrigin='anonymous';preload.href='data/challenge-en.json';document.head.append(preload);
   }
+  localizeDeparture();
   languageLink();
-  localize(document.body);
   const home=document.getElementById('home'), passport=document.getElementById('passport');
   const offline=document.getElementById('offline-atlas');
   const download=offline.querySelector('[data-download]');

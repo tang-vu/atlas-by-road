@@ -74,16 +74,16 @@ def restore_photo(place):
 
 def credit_card(place):
     photo = place["photo"]
-    metadata = "Phương tiện"
+    metadata = "Vehicle"
     detail_links = ""
     if "country" in place:
         metadata = escape(place['country']) + " · " + escape(place['continent'])
-        detail_links = (f'<a href="{escape(place["source"])}">Tọa độ</a> '
-                        f'<a href="{escape(place["article"])}">Đọc thêm</a>')
+        detail_links = (f'<a href="{escape(place["source"])}">Coordinates</a> '
+                        f'<a href="{escape(place["article"])}">Learn more</a>')
     elif "sphereWidth" in place:
-        metadata = "Ảnh toàn cảnh 360° × 180°"
+        metadata = "360° × 180° panorama"
         if "coordinateSourceUrl" in place:
-            detail_links = f'<a href="{escape(place["coordinateSourceUrl"])}">Vị trí máy ảnh</a>'
+            detail_links = f'<a href="{escape(place["coordinateSourceUrl"])}">Camera location</a>'
     return f"""
     <article id="{escape(place['id'])}">
       <img src="{escape(place['image'])}" loading="lazy" alt="">
@@ -91,8 +91,8 @@ def credit_card(place):
         <h2>{escape(place['name'])}</h2>
         <p class="meta">{metadata}</p>
         <p>{escape(photo['title'])} <span>— {escape(photo['author'])}</span></p>
-        <nav aria-label="Nguồn {escape(place['name'])}">
-          <a href="{escape(photo['url'])}">Ảnh gốc</a>
+        <nav aria-label="Sources for {escape(place['name'])}">
+          <a href="{escape(photo['url'])}">Original photo</a>
           <a href="{escape(photo['licenseUrl'])}">{escape(photo['license'])}</a>
           {detail_links}
         </nav>
@@ -101,13 +101,24 @@ def credit_card(place):
 
 
 def build_credits(places):
-    cards = "\n".join(credit_card(place) for place in places)
+    names = json.loads((DIST / "data" / "challenge-en.json").read_text(encoding="utf-8"))
+    vehicles = {"car": "Car", "boat": "Boat", "plane": "Plane"}
+    continents = {"Châu Á": "Asia", "Châu Âu": "Europe", "Châu Phi": "Africa",
+                  "Bắc Mỹ": "North America", "Nam Mỹ": "South America",
+                  "Châu Đại Dương": "Oceania", "Nam Cực": "Antarctica"}
+    cards = []
+    for place in places:
+        details = names.get(place["id"].removeprefix("pano-"), {})
+        record = dict(place, name=details.get("name") or vehicles.get(place["id"], place["name"]))
+        if "country" in place:
+            record.update(country=details["country"], continent=continents[place["continent"]])
+        cards.append(credit_card(record))
     document = """<!doctype html>
-<html lang="vi">
+<html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#111a19">
-<title>Nguồn ảnh và dữ liệu · Atlas by Road</title>
+<title>Photography and geographic sources · Atlas by Road</title>
 <style>
 *{box-sizing:border-box}
 html{color-scheme:dark;scroll-padding-top:2rem;background:#111a19;color:#f2f0e8;font:100%/1.55 system-ui,sans-serif}
@@ -130,21 +141,28 @@ article span,.meta{color:#bcc9c0}
 nav{display:flex;flex-wrap:wrap;gap:.35rem 1rem;font-size:.92rem}
 @media(max-width:34rem){article img{width:4.65rem}}
 </style>
-<nav aria-label="Điều hướng"><a href="./">Về game</a>
-  <a href="data-credits.html">Nguồn cảnh 3D</a></nav>
+<nav aria-label="Navigation"><a href="./">Back to the atlas</a>
+  <a href="data-credits.html">Terrain and model credits</a></nav>
 <header>
-  <h1>Nguồn ảnh và dữ liệu</h1>
-  <p>Tọa độ các địa danh lấy từ Wikidata theo
+  <h1>Photography and geographic sources</h1>
+  <p>Landmark coordinates come from Wikidata under
     <a href="https://www.wikidata.org/wiki/Wikidata:Licensing">CC0</a>.
-    Lời gợi ý và phần khám phá được viết bằng tiếng Việt cho Atlas by Road.</p>
-  <p>Ảnh được thu nhỏ, chuyển sang WebP và có thể cắt khung khi hiển thị. Bản ảnh trong game
-    mang giấy phép ghi bên dưới từng tác phẩm.
-    <a href="data/places.json">Danh mục địa danh</a> ·
-    <a href="data/fleet-photos.json">Danh mục ảnh phương tiện</a>.</p>
-  <p><a href="data/panoramas.json">Danh mục ảnh toàn cảnh 360°</a>
-    ghi tọa độ máy ảnh và nguồn xác nhận ảnh cầu. Ảnh toàn cảnh giữ nguyên toàn bộ trường nhìn.</p>
+    Atlas by Road provides the clues and field notes.</p>
+  <p>Photos are resized, converted to WebP and sometimes cropped for display. The licence for each image appears below its credit.
+    <a href="data/places.json">Destination catalog</a> ·
+    <a href="data/fleet-photos.json">Vehicle photos</a>.</p>
+  <p><a href="data/panoramas.json">The panorama catalog</a>
+    lists the camera coordinates and sources for the spherical images. Each panorama retains its full field of view.</p>
 </header>
-<main>""" + cards + "\n</main>\n</html>\n"
+<main>""" + "\n".join(cards) + """
+<section><h2>QR codes</h2>
+<p>Atlas creates and reads QR codes on the device using
+<a href="https://github.com/kazuhikoarase/qrcode-generator">Kazuhiko Arase’s QR Code Generator</a>
+(<a href="vendor/qrcode-LICENSE.txt">MIT</a>) and
+<a href="https://github.com/cozmo/jsQR">jsQR</a> (<a href="vendor/jsQR-LICENSE.txt">Apache 2.0</a>).</p></section>
+</main>
+</html>
+"""
     (DIST / "credits.html").write_text(document, encoding="utf-8")
 
 

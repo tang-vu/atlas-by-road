@@ -61,6 +61,7 @@ const files = new Set([
     "app",
     "departure-shell",
     "copy-link",
+    "display-language",
     "explorer-language",
     "voyages",
     "voyage-postcard",

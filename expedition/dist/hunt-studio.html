@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="vi">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#121a16">
-  <meta name="description" content="Chọn ba bức ảnh từ Atlas by Road, viết gợi ý và mời bạn bè đoán địa danh trên bản đồ.">
-  <title>Tạo thử thách ảnh · Atlas by Road</title>
+  <meta name="description" content="Choose three photographs, write clues and invite a friend to guess each place on the map.">
+  <title>Make a mystery hunt · Atlas by Road</title>
   <link rel="icon" href="assets/mark.svg">
   <link rel="stylesheet" href="hunt-studio.css">
   <link rel="modulepreload" href="js/hunt-codec.js">
@@ -14,14 +14,14 @@
   <header class="mast">
     <div class="shell topbar">
       <a id="studio-home" class="brand" href="./"><img src="assets/mark.svg" alt="" width="28" height="30">Atlas by Road</a>
-      <nav aria-label="Atlas"><a id="studio-daily" href="challenge.html" data-label="daily">Thử thách ngày</a><a id="studio-language" href="?lang=en" lang="en">English</a></nav>
+      <nav aria-label="Atlas"><a id="studio-daily" href="challenge.html" data-label="daily">Daily challenge</a><a id="studio-language" href="?lang=vi" lang="vi">Tiếng Việt</a></nav>
     </div>
   </header>
   <main class="shell">
     <header class="hero">
       <div>
-        <h1 data-label="heading">Tạo thử thách ảnh</h1>
-        <p data-label="intro">Chọn ba phong cảnh, để lại gợi ý rồi thách bạn bè ghim đúng địa điểm trên bản đồ.</p>
+        <h1 data-label="heading">Make a mystery hunt</h1>
+        <p data-label="intro">Choose three landscapes, leave a clue and challenge a friend to put each place on the map.</p>
       </div>
       <figure class="hero-photo">
         <img src="assets/places/petra.webp" alt="" fetchpriority="high" width="840" height="310">
@@ -29,58 +29,58 @@
       </figure>
     </header>
     <p id="studio-notice" class="notice" role="status" hidden></p>
-    <p id="studio-loading" role="status">Đang mở thư viện ảnh…</p>
+    <p id="studio-loading" role="status">Opening photo library…</p>
     <div id="studio" data-pane="library" hidden>
       <nav class="pane-switch" aria-label="Studio">
-        <button type="button" id="tab-library" aria-controls="library" aria-pressed="true" data-label="library">Thư viện ảnh</button>
-        <button type="button" id="tab-editor" aria-controls="editor" aria-pressed="false"><span data-label="myHunt">Bộ ảnh của bạn</span> <span class="counter mobile-count">0/3</span></button>
+        <button type="button" id="tab-library" aria-controls="library" aria-pressed="true" data-label="library">Photo library</button>
+        <button type="button" id="tab-editor" aria-controls="editor" aria-pressed="false"><span data-label="myHunt">Your hunt</span> <span class="counter mobile-count">0/3</span></button>
       </nav>
       <div class="workspace">
         <section class="library" id="library" aria-labelledby="library-title">
-          <div class="section-head"><h2 id="library-title" data-label="library">Thư viện ảnh</h2><span id="result-count" class="meta" role="status"></span></div>
+          <div class="section-head"><h2 id="library-title" data-label="library">Photo library</h2><span id="result-count" class="meta" role="status"></span></div>
           <div class="filters">
-            <label><span data-label="search">Tìm địa danh hoặc quốc gia</span><input id="hunt-search" type="search" autocomplete="off"></label>
-            <label><span data-label="continent">Châu lục</span><select id="hunt-region"></select></label>
+            <label><span data-label="search">Find a place or country</span><input id="hunt-search" type="search" autocomplete="off"></label>
+            <label><span data-label="continent">Continent</span><select id="hunt-region"></select></label>
           </div>
           <div class="gallery" id="photo-grid"></div>
-          <p id="empty-search" hidden data-label="noPhotos">Không có ảnh phù hợp. Hãy đổi từ khóa hoặc châu lục.</p>
+          <p id="empty-search" hidden data-label="noPhotos">No matching photographs. Try another search or continent.</p>
           <button id="hunt-more" class="more" type="button" hidden></button>
         </section>
         <section class="editor" id="editor" aria-labelledby="editor-title">
-          <div class="section-head"><h2 id="editor-title" data-label="myHunt">Bộ ảnh của bạn</h2><span class="counter" id="picked-count">0/3</span></div>
-          <label for="hunt-title" data-label="name">Tên thử thách</label>
+          <div class="section-head"><h2 id="editor-title" data-label="myHunt">Your hunt</h2><span class="counter" id="picked-count">0/3</span></div>
+          <label for="hunt-title" data-label="name">Hunt name</label>
           <input id="hunt-title" type="text" maxlength="64" autocomplete="off">
           <ol id="hunt-stops" class="stops"></ol>
           <details id="hunt-translation">
-            <summary data-label="translation">Thêm bản tiếng Anh hoặc tiếng Việt</summary>
-            <label for="base-language" data-label="baseLanguage">Ngôn ngữ của tên và gợi ý gốc</label>
+            <summary data-label="translation">Add a Vietnamese or English version</summary>
+            <label for="base-language" data-label="baseLanguage">Language of your original title and clues</label>
             <select id="base-language"><option value="vi" lang="vi">Tiếng Việt</option><option value="en" lang="en">English</option></select>
             <label for="other-title" id="other-title-label"></label>
             <input id="other-title" maxlength="64" autocomplete="off">
             <div id="other-clues"></div>
-            <p class="hint" data-label="originalFallback">Mục để trống sẽ dùng nội dung gốc. Một mã QR mở được cả hai bản.</p>
+            <p class="hint" data-label="originalFallback">Empty translations use the original text. One QR code opens both versions.</p>
           </details>
           <p class="hint" id="edit-hint"></p>
-          <button id="hunt-preview" class="primary" type="button" disabled data-label="previewShare">Xem trước và chia sẻ</button>
+          <button id="hunt-preview" class="primary" type="button" disabled data-label="previewShare">Preview and share</button>
           <p id="draft-status" class="draft-note"></p>
         </section>
       </div>
     </div>
-    <noscript><p>Hãy bật JavaScript để tạo thử thách. Enable JavaScript to make a hunt.</p></noscript>
+    <noscript><p>Enable JavaScript to make a hunt.</p></noscript>
   </main>
-  <footer class="shell foot"><a href="credits.html" data-label="credits">Tác giả và giấy phép ảnh</a></footer>
+  <footer class="shell foot"><a href="credits.html" data-label="credits">Photo credits and licences</a></footer>
   <dialog id="hunt-dialog" aria-labelledby="preview-title">
-    <div class="preview-head"><h2 id="preview-title"></h2><button id="close-preview" type="button" class="quiet" data-label="edit">Sửa bộ ảnh</button></div>
+    <div class="preview-head"><h2 id="preview-title"></h2><button id="close-preview" type="button" class="quiet" data-label="edit">Back to editor</button></div>
     <figure class="mystery"><img id="preview-photo" alt=""><figcaption id="preview-position"></figcaption></figure>
     <div class="dialog-body">
-      <label id="preview-language-row" hidden><span data-label="visitorLanguage">Ngôn ngữ người chơi</span>
+      <label id="preview-language-row" hidden><span data-label="visitorLanguage">Player language</span>
         <select id="preview-language"><option value="vi" lang="vi">Tiếng Việt</option><option value="en" lang="en">English</option></select>
       </label>
       <details id="preview-clue"><summary id="clue-label"></summary><p id="clue-text"></p></details>
-      <div class="round-controls"><button id="prev-round" type="button" data-label="prev">Ảnh trước</button><button id="next-round" type="button" data-label="next">Ảnh sau</button></div>
-      <div class="share-controls"><button id="hunt-copy" class="primary" type="button" data-label="copy">Sao chép liên kết</button><a id="hunt-open" class="action" data-label="open">Chơi thử thách</a></div>
-      <p><a id="hunt-invitation" target="_blank" rel="noopener" data-label="invitation">Tạo thẻ mời có mã QR</a></p>
-      <label id="manual-share" hidden><span data-label="link">Liên kết thử thách</span><input id="hunt-link" readonly></label>
+      <div class="round-controls"><button id="prev-round" type="button" data-label="prev">Previous photo</button><button id="next-round" type="button" data-label="next">Next photo</button></div>
+      <div class="share-controls"><button id="hunt-copy" class="primary" type="button" data-label="copy">Copy hunt link</button><a id="hunt-open" class="action" data-label="open">Play this hunt</a></div>
+      <p><a id="hunt-invitation" target="_blank" rel="noopener" data-label="invitation">Make a QR invitation</a></p>
+      <label id="manual-share" hidden><span data-label="link">Hunt link</span><input id="hunt-link" readonly></label>
       <p id="share-status" role="status"></p>
     </div>
   </dialog>
