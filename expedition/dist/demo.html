@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1110">
+  <title>Atlas by Road · Demo video</title>
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+  <style>
+    * { box-sizing: border-box; }
+    html { color-scheme: dark; background: #0b1110; color: #f3f3ed; font: 100%/1.4 system-ui, sans-serif; }
+    body {
+      margin: 0; min-height: 100vh; min-height: 100svh; display: grid; place-items: center;
+      padding: max(.5rem, env(safe-area-inset-top)) env(safe-area-inset-right) max(.5rem, env(safe-area-inset-bottom)) env(safe-area-inset-left);
+    }
+    main { width: min(100%, 85.333rem); }
+    video {
+      display: block; width: 100%; height: auto; aspect-ratio: 16 / 9;
+      max-height: calc(100vh - 5rem); max-height: calc(100svh - 5rem);
+      margin: auto; background: #000; object-fit: contain;
+    }
+    fieldset {
+      border: 0; margin: .55rem auto 0; padding: 0 .5rem; display: flex;
+      align-items: center; justify-content: center; flex-wrap: wrap; gap: .25rem;
+    }
+    [hidden] { display: none; }
+    legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .label { margin-inline-end: .35rem; color: #c6cec9; font-size: .875rem; }
+    label { position: relative; cursor: pointer; }
+    input { position: absolute; opacity: 0; }
+    label span {
+      min-height: 44px; display: grid; place-items: center; padding: .45rem .8rem;
+      border: 1px solid #49534d; border-radius: .45rem; font-size: .9375rem;
+    }
+    input:checked + span { color: #102018; background: #c6eccf; border-color: #c6eccf; font-weight: 650; }
+    input:focus-visible + span { outline: 2px solid white; outline-offset: 2px; }
+  </style>
+  <script src="/js/demo-player.js" defer></script>
+</head>
+<body>
+  <main aria-label="Atlas by Road demo">
+    <video controls playsinline preload="metadata" width="1280" height="720" aria-label="Atlas by Road gameplay demo" poster="/assets/places/twelve-apostles.webp">
+      <source src="/assets/demo.mp4" type="video/mp4">
+      <track kind="captions" srclang="en" label="English" src="/assets/demo-en.vtt" default>
+      <track kind="subtitles" srclang="vi" label="Tiếng Việt" src="/assets/demo-vi.vtt">
+      <a href="/assets/demo.mp4">Open the demo video</a>
+    </video>
+    <fieldset id="captions" hidden>
+      <legend>Subtitles</legend>
+      <span class="label" aria-hidden="true">Subtitles</span>
+      <label><input type="radio" name="subtitles" value="en" checked><span>English</span></label>
+      <label lang="vi"><input type="radio" name="subtitles" value="vi"><span>Tiếng Việt</span></label>
+      <label><input type="radio" name="subtitles" value="off"><span>Off</span></label>
+    </fieldset>
+  </main>
+</body>
+</html>

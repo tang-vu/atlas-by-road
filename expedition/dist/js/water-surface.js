@@ -100,10 +100,11 @@ export function rippleNormals() {
 export const surfaceNoise = `
   vec4 getNoise(vec2 uv) {
     vec2 turn = vec2(dot(uv,vec2(.87,.49)), dot(uv,vec2(-.49,.87)));
-    vec3 swell = texture2D(normalSampler,uv/37.0+time*vec2(-.011,.007)).rgb;
-    vec3 chop = texture2D(normalSampler,turn/12.0+time*vec2(.013,-.008)).rgb;
-    vec3 ripple = texture2D(normalSampler,(uv+turn*.18)/4.5+time*vec2(-.009,.014)).rgb;
-    return vec4(2.0*(.46*swell+.36*chop+.18*ripple)-1.0,1.0);
+    vec2 drift=texture2D(normalSampler,uv/109.+time*vec2(.001,-.0013)).rg-.5;
+    vec3 swell = texture2D(normalSampler,uv/47.+drift*.11+time*vec2(-.009,.004)).rgb;
+    vec3 chop = texture2D(normalSampler,turn/13.+drift*.07+time*vec2(.009,-.006)).rgb;
+    vec3 ripple = texture2D(normalSampler,(uv+turn*.18)/3.6+time*vec2(-.012,.017)).rgb;
+    return vec4(2.*(.32*swell+.40*chop+.28*ripple)-1.,1.);
   }
 `;
 

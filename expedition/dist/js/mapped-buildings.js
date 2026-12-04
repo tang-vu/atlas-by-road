@@ -35,7 +35,7 @@ function palette(value, tag, fallback) {
 
 // Build one batch. Projected OSM rings and holes define the silhouettes, including
 // terraces built from nested mapped parts. Unspecified roofs are kept low and flat.
-export function addFootprints(group, features, scene, ground, image) {
+export function addFootprints(group, features, scene, ground, aerial, surface) {
   if (!features?.length) return;
   const [w, d] = scene.size,
     [west, south, east, north] = scene.bounds;
@@ -47,18 +47,19 @@ export function addFootprints(group, features, scene, ground, image) {
   const sample = document.createElement("canvas");
   sample.width = sample.height = 256;
   const ctx = sample.getContext("2d", { willReadFrequently: true });
-  ctx.drawImage(image, 0, 0, 256, 256);
+  ctx.drawImage(aerial.image, 0, 0, 256, 256);
   const pixels = ctx.getImageData(0, 0, 256, 256).data,
     positions = [],
     colors = [],
     uv = [],
-    stone = [];
-  function triangle(a, b, c, color, masonry = 0) {
+    stone = [], facades = [];
+  function triangle(a, b, c, color, masonry = 0, bays = 0) {
     for (const p of [a, b, c]) {
       positions.push(p[0], p[1], p[2]);
       colors.push(color.r, color.g, color.b);
       uv.push(p[3] ?? p[0], p[4] ?? p[2]);
       stone.push(masonry);
+      facades.push(bays);
     }
   }
   for (const f of features) {
@@ -174,8 +175,9 @@ export function addFootprints(group, features, scene, ground, image) {
             hi = vert(p, height(p)),
             lo2 = vert(q, bottom(q)),
             hi2 = vert(q, height(q));
-          triangle(lo, hi, hi2, wall, masonry);
-          triangle(lo, hi2, lo2, wall, masonry);
+          const bays = f.neighbourhood && a.distanceTo(b)>4.2 && eave-base>=3.2 ? 1 : 0;
+          triangle(lo, hi, hi2, wall, masonry,bays);
+          triangle(lo, hi2, lo2, wall, masonry,bays);
         }
       }
     if (peak) {
@@ -220,6 +222,7 @@ export function addFootprints(group, features, scene, ground, image) {
   geometry.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
   geometry.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
   geometry.setAttribute("masonry", new T.Float32BufferAttribute(stone, 1));
+  geometry.setAttribute("facade", new T.Float32BufferAttribute(facades, 1));
   geometry.computeVertexNormals();
   const mat = new T.MeshStandardMaterial({
     vertexColors: true,
@@ -227,15 +230,18 @@ export function addFootprints(group, features, scene, ground, image) {
     roughness: 0.91,
   });
   mat.onBeforeCompile = (shader) => {
+    shader.uniforms.cladding = {value:surface.scans};
+    shader.uniforms.localStone={value:surface.field};
+    shader.uniforms.stoneMean={value:new T.Vector3(...surface.sample.mean)};
     shader.vertexShader =
-      "attribute float masonry; varying vec3 wallCourse;\n" +
+      "attribute float masonry,facade; varying vec4 wallCourse;\n" +
       shader.vertexShader;
     shader.vertexShader = shader.vertexShader.replace(
       "#include <begin_vertex>",
-      "#include <begin_vertex>\nwallCourse=vec3(uv,masonry);",
+      "#include <begin_vertex>\nwallCourse=vec4(uv,masonry,facade);",
     );
     shader.fragmentShader =
-      "varying vec3 wallCourse;\n" + shader.fragmentShader;
+      "uniform highp sampler2DArray cladding; uniform sampler2D localStone; uniform vec3 stoneMean; varying vec4 wallCourse;\n" + shader.fragmentShader;
     shader.fragmentShader = shader.fragmentShader.replace(
       "#include <color_fragment>",
       `
@@ -245,10 +251,24 @@ export function addFootprints(group, features, scene, ground, image) {
       vec2 face=smoothstep(vec2(.02),aa+.027,seam);
       float closeView=1.-smoothstep(.2,.9,max(aa.x,aa.y));
       diffuseColor.rgb*=1.-wallCourse.z*closeView*.20*(1.-min(face.x,face.y));
+      vec3 stoneGrain=texture(cladding,vec3(wallCourse.xy*.18,4.)).rgb*2.5;
+      diffuseColor.rgb*=mix(vec3(1.),stoneGrain,.22+.32*wallCourse.z);
+      ${surface.sample.kind==="masonry" ? `
+        vec3 localPigment=texture2D(localStone,wallCourse.xy/${surface.sample.metres.toFixed(1)}).rgb;
+        diffuseColor.rgb*=mix(vec3(1.),clamp(localPigment/max(stoneMean,vec3(.012)),.4,2.),wallCourse.z*.8);
+      ` : ""}
+      // Recessed window bays only on generalised neighbourhood envelopes.
+      vec2 bay=wallCourse.xy/vec2(3.3,3.15);
+      vec2 fw=max(fwidth(bay),.002);
+      vec2 opening=1.-smoothstep(vec2(.245,.235)-fw,vec2(.245,.235)+fw,abs(fract(bay)-vec2(.5,.57)));
+      float glass=opening.x*opening.y*wallCourse.w*(1.-smoothstep(.14,.5,max(fw.x,fw.y)));
+      vec3 glazing=mix(vec3(.043,.064,.073),vec3(.16,.20,.21),fract(sin(dot(floor(bay),vec2(12.73,9.42)))*1357.5));
+      diffuseColor.rgb=mix(diffuseColor.rgb,glazing,glass*.85);
     `,
     );
   };
   const mesh = new T.Mesh(geometry, mat);
   mesh.name = "OpenStreetMap building footprints";
   group.add(mesh);
+  return mesh;
 }

@@ -139,6 +139,7 @@ export async function startDrive({
     if (env?.sky) resources.add(env.sky);
     if (env?.normal) resources.add(env.normal);
     env?.surface?.dispose();
+    env?.staticShadows?.dispose();
     for (const r of resources) r.dispose();
     renderer.dispose();
     renderer.forceContextLoss();
@@ -170,15 +171,45 @@ export async function startDrive({
   scene.background = env.sky;
   scene.environment = env.sky;
   scene.backgroundIntensity = env.golden ? 1.12 : 1.03;
-  scene.environmentIntensity = env.golden ? 0.8 : 0.95;
+  scene.environmentIntensity = env.golden ? 0.50 : 0.60;
   const fogRange = Math.max(...spec.size);
   scene.fog = new T.FogExp2(
     env.golden ? 0xd6b99c : env.haze,
     env.illumination.density/Math.max(7200,fogRange*(mode==="plane"?1.8:1.2)),
   );
+  // Match distant air to the photographed band just above this sky's horizon.
+  const strip=document.createElement("canvas");
+  strip.width=48;strip.height=1;
+  const skyPixels=strip.getContext("2d");
+  const skyImage=env.sky.image;
+  skyPixels.drawImage(skyImage,0,skyImage.height*.479,skyImage.width,skyImage.height*.016,0,0,48,1);
+  const skyBand=skyPixels.getImageData(0,0,48,1).data;
+  const air=new T.Color(0);
+  for(let p=0;p<skyBand.length;p+=4)
+    air.add(new T.Color().setRGB(skyBand[p]/255,skyBand[p+1]/255,skyBand[p+2]/255,T.SRGBColorSpace));
+  scene.fog.color.lerp(air.multiplyScalar(1/48),.83);
+  if(mode==="plane") {
+    // Surveyed terrain fades into air at the visibility limit. Use that air
+    // colour below the horizon instead of the underside of the sky photograph.
+    const veil=new T.Mesh(new T.SphereGeometry(1,32,16),new T.ShaderMaterial({
+      side:T.BackSide,transparent:true,depthWrite:false,
+      uniforms:{airColour:{value:scene.fog.color}},
+      vertexShader:`varying vec3 direction;
+        void main(){direction=position;gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);
+          gl_Position.z=gl_Position.w;}`,
+      fragmentShader:`uniform vec3 airColour;varying vec3 direction;
+        void main(){float elevation=normalize(direction).y;
+          gl_FragColor=vec4(airColour,1.-smoothstep(-.018,.045,elevation));
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }`,
+    }));
+    veil.frustumCulled=false;veil.renderOrder=-100;
+    scene.add(veil);
+  }
   const skyLight = env.golden
     ? new T.HemisphereLight(0xc3d5ec, 0x946949, env.illumination.fill)
-    : new T.HemisphereLight(0xe2f2ff, 0x968e7c, env.illumination.fill);
+    : new T.HemisphereLight(0xd7e9ff, 0x8a796b, env.illumination.fill);
   scene.add(skyLight);
   const sun = new T.DirectionalLight(
     env.golden ? 0xffcc90 : 0xfff1d9,
@@ -294,6 +325,10 @@ export async function startDrive({
   const from = startDistance>=total ? trackPoint(route,lengths,total-1) : start;
   heading = onSurface ? pose.heading : Math.atan2(lookAhead.x - from.x, -(lookAhead.z - from.z));
   altitude = env.ground(x, z) + spec.startAltitude;
+  if (mode === "car" && track.distance < 4.5) {
+    altitude = env.roadHeight(track.index,x,z)+.62;
+    pitch = roadPitch();
+  }
   if (onSurface && mode === 'plane') altitude = clamp(pose.altitude,
     Math.max(env.ground(x,z)+35,(env.structureTop?.(x,z) ?? -Infinity)+4),Math.max(...spec.elevationRange)+3800);
   const lighting = lightVehicle(
@@ -521,6 +556,15 @@ export async function startDrive({
     keys.clear();
     callbacks.guide(on);
   }
+  function roadPitch() {
+    const dx=Math.sin(heading)*2, dz=-Math.cos(heading)*2;
+    function wheelHeight(px,pz) {
+      if(track.distance>=4.5)return env.ground(px,pz);
+      const wheel=closest(route,lengths,px,pz,track.index,4);
+      return env.roadHeight(wheel.index,px,pz);
+    }
+    return Math.atan2(wheelHeight(x+dx,z+dz)-wheelHeight(x-dx,z-dz),4);
+  }
   function resetToRoute() {
     const p = trackPoint(route, lengths, track.along || 0),
       t = trackPoint(route, lengths, Math.min(total, (track.along || 0) + 10));
@@ -670,11 +714,8 @@ export async function startDrive({
     if (mode === "car") {
       const onRoad = track.distance < 4.5;
       if (!onRoad && speed > 10) speed -= 8 * dt;
-      const dh =
-        env.ground(x + Math.sin(heading) * 2, z - Math.cos(heading) * 2) -
-        env.ground(x - Math.sin(heading) * 2, z + Math.cos(heading) * 2);
-      pitch = T.MathUtils.damp(pitch, Math.atan2(dh, 4), 8, dt);
-      altitude = onRoad ? env.ground(track.x, track.z) + 0.62 : base + 0.07;
+      pitch = T.MathUtils.damp(pitch, roadPitch(), 8, dt);
+      altitude = onRoad ? env.roadHeight(track.index,x,z) + 0.62 : base + 0.07;
       bank = lastSteer * 0.025;
     }
     if (mode === "boat") {
@@ -708,6 +749,7 @@ export async function startDrive({
   }
   function visual(dt, first = false) {
     harbour?.(elapsed);
+    env.surface.time.value = elapsed;
     vehicle.position.set(x, altitude, z);
     vehicle.rotation.order = "YXZ";
     vehicle.rotation.set(pitch, -heading, bank, "YXZ");
@@ -828,6 +870,11 @@ export async function startDrive({
       camera.position.fromArray(stillFrame.offset).add(vehicle.position);
       camera.quaternion.fromArray(stillFrame.rotation).normalize();
     }
+    // A navigation cue should recede as the real scenery fills the windshield.
+    env.updateScenery?.(camera.position);
+    const gateDistance = camera.position.distanceTo(gate.position);
+    const gateRadius = ring.geometry.parameters.radius;
+    ring.material.opacity = .56 * T.MathUtils.smoothstep(gateDistance, 4 * gateRadius, 17 * gateRadius);
     renderer.render(scene, camera);
   }
   function updateHud() {

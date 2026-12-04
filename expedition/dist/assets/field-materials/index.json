@@ -1,0 +1,968 @@
+{
+  "ha-long-bay": {
+    "kind": "canopy",
+    "metres": 42,
+    "mean": [
+      0.05431,
+      0.07013,
+      0.01489
+    ],
+    "crop": [
+      0.11,
+      0.588,
+      0.235,
+      0.684
+    ],
+    "title": "Ha Long Bay in 2019.jpg",
+    "author": "Taewangkorea",
+    "source": "https://commons.wikimedia.org/wiki/File:Ha_Long_Bay_in_2019.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Cropped, made periodic and compressed as a representative material."
+  },
+  "angkor-wat": {
+    "kind": "masonry",
+    "metres": 8,
+    "mean": [
+      0.2662,
+      0.18653,
+      0.11359
+    ],
+    "crop": [
+      0.17,
+      0.48,
+      0.26,
+      0.505
+    ],
+    "title": "Angkor Wat.jpg",
+    "author": "Bjørn Christian Tørrissen",
+    "source": "https://commons.wikimedia.org/wiki/File:Angkor_Wat.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Cropped, made periodic and compressed as a representative material."
+  },
+  "mount-fuji": {
+    "kind": "rock",
+    "metres": 140,
+    "mean": [
+      0.08319,
+      0.18736,
+      0.40721
+    ],
+    "crop": [
+      0.38,
+      0.568,
+      0.62,
+      0.681
+    ],
+    "title": "View of Mount Fuji from Ōwakudani 20211202.jpg",
+    "author": "Suicasmo",
+    "source": "https://commons.wikimedia.org/wiki/File:View_of_Mount_Fuji_from_%C5%8Cwakudani_20211202.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Cropped, made periodic and compressed as a representative material."
+  },
+  "taj-mahal": {
+    "kind": "ground",
+    "metres": 14,
+    "mean": [
+      0.13887,
+      0.19526,
+      0.05001
+    ],
+    "crop": [
+      0.057,
+      0.54,
+      0.26,
+      0.567
+    ],
+    "title": "Aks The Reflection Taj Mahal.jpg",
+    "author": "Antrix3",
+    "source": "https://commons.wikimedia.org/wiki/File:Aks_The_Reflection_Taj_Mahal.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Cropped, made periodic and compressed as a representative material."
+  },
+  "petra": {
+    "kind": "rock",
+    "metres": 18,
+    "mean": [
+      0.17832,
+      0.01527,
+      0.00079
+    ],
+    "crop": [
+      0.058,
+      0.334,
+      0.157,
+      0.602
+    ],
+    "title": "Al khazneh.jpg",
+    "author": "Susanahajer",
+    "source": "https://commons.wikimedia.org/wiki/File:Al_khazneh.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "changes": "Cropped, made periodic and compressed as a representative material."
+  },
+  "bagan": {
+    "kind": "canopy",
+    "metres": 75,
+    "mean": [
+      0.0762,
+      0.08651,
+      0.05169
+    ],
+    "crop": [
+      0.574,
+      0.59,
+      0.715,
+      0.747
+    ],
+    "title": "Bagan, Burma.jpg",
+    "author": "Corto Maltese 1999",
+    "source": "https://commons.wikimedia.org/wiki/File:Bagan,_Burma.jpg",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "changes": "Cropped, made periodic and compressed as a representative material."
+  },
+  "borobudur": {
+    "kind": "masonry",
+    "metres": 5,
+    "mean": [
+      0.13294,
+      0.11564,
+      0.10877
+    ],
+    "crop": [
+      0.28,
+      0.398,
+      0.372,
+      0.503
+    ],
+    "title": "Pradaksina.jpg",
+    "author": "Heri nugroho",
+    "source": "https://commons.wikimedia.org/wiki/File:Pradaksina.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Cropped, made periodic and compressed as a representative material."
+  },
+  "great-wall": {
+    "kind": "canopy",
+    "metres": 38,
+    "mean": [
+      0.06356,
+      0.08462,
+      0.01969
+    ],
+    "crop": [
+      0.545,
+      0.705,
+      0.718,
+      0.861
+    ],
+    "title": "Great Wall of China July 2006.JPG",
+    "author": "Velatrix",
+    "source": "https://commons.wikimedia.org/wiki/File:Great_Wall_of_China_July_2006.JPG",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "changes": "Cropped, made periodic and compressed as a representative material."
+  },
+  "sigiriya": {
+    "kind": "rock",
+    "metres": 34,
+    "mean": [
+      0.10279,
+      0.08416,
+      0.08309
+    ],
+    "crop": [
+      0.385,
+      0.36,
+      0.581,
+      0.453
+    ],
+    "title": "Sigiriya (141688197).jpeg",
+    "author": "Wrobell",
+    "source": "https://commons.wikimedia.org/wiki/File:Sigiriya_(141688197).jpeg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "changes": "Cropped, made periodic and compressed as a representative material."
+  },
+  "bromo": {
+    "kind": "rock",
+    "metres": 85,
+    "mean": [
+      0.00479,
+      0.02747,
+      0.11811
+    ],
+    "crop": [
+      0.604,
+      0.558,
+      0.765,
+      0.725
+    ],
+    "title": "Bromo-Semeru-Batok-Widodaren.jpg",
+    "author": "Riza Nugraha",
+    "source": "https://commons.wikimedia.org/wiki/File:Bromo-Semeru-Batok-Widodaren.jpg",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "changes": "Cropped, made periodic and compressed as a representative material."
+  },
+  "pyramids": {
+    "kind": "masonry",
+    "metres": 23,
+    "mean": [
+      0.37245,
+      0.28354,
+      0.19409
+    ],
+    "crop": [
+      0.35,
+      0.492,
+      0.445,
+      0.628
+    ],
+    "title": "Pyramids of the Giza Necropolis.jpg",
+    "author": "KennyOMG",
+    "source": "https://commons.wikimedia.org/wiki/File:Pyramids_of_the_Giza_Necropolis.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Cropped, made periodic and compressed as a representative material."
+  },
+  "victoria-falls": {
+    "kind": "canopy",
+    "metres": 28,
+    "mean": [
+      0.22179,
+      0.14427,
+      0.0647
+    ],
+    "crop": [
+      0.81,
+      0.603,
+      0.897,
+      0.709
+    ],
+    "title": "Aerial view of Victoria Falls, August 2018.jpg",
+    "author": "Murray Foubister",
+    "source": "https://commons.wikimedia.org/wiki/File:Aerial_view_of_Victoria_Falls,_August_2018.jpg",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "changes": "Cropped, made periodic and compressed as a representative material."
+  },
+  "table-mountain": {
+    "kind": "rock",
+    "metres": 110,
+    "mean": [
+      0.0831,
+      0.19126,
+      0.44404
+    ],
+    "crop": [
+      0.393,
+      0.473,
+      0.559,
+      0.542
+    ],
+    "title": "Table Mountain DanieVDM.jpg",
+    "author": "Danie van der Merwe from Cape Town, South Africa",
+    "source": "https://commons.wikimedia.org/wiki/File:Table_Mountain_DanieVDM.jpg",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "changes": "Cropped, made periodic and compressed as a representative material."
+  },
+  "sossusvlei": {
+    "kind": "sand",
+    "metres": 52,
+    "mean": [
+      0.95115,
+      0.39724,
+      0.18292
+    ],
+    "crop": [
+      0.249,
+      0.36,
+      0.415,
+      0.537
+    ],
+    "title": "Sossusvlei Dune Namib Desert Namibia Luca Galuzzi 2004.JPG",
+    "author": "Luca Galuzzi ( Lucag )",
+    "source": "https://commons.wikimedia.org/wiki/File:Sossusvlei_Dune_Namib_Desert_Namibia_Luca_Galuzzi_2004.JPG",
+    "license": "CC BY-SA 2.5",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5",
+    "changes": "Cropped, made periodic and compressed as a representative material."
+  },
+  "kilimanjaro": {
+    "kind": "ground",
+    "metres": 23,
+    "mean": [
+      0.23019,
+      0.16193,
+      0.05653
+    ],
+    "crop": [
+      0.033,
+      0.845,
+      0.238,
+      0.97
+    ],
+    "title": "Kilimanjaro from Amboseli.jpg",
+    "author": "© Sergey Pesterev / Wikimedia Commons",
+    "source": "https://commons.wikimedia.org/wiki/File:Kilimanjaro_from_Amboseli.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Cropped, made periodic and compressed as a representative material."
+  },
+  "lalibela": {
+    "kind": "rock",
+    "metres": 9,
+    "mean": [
+      0.40048,
+      0.20463,
+      0.11598
+    ],
+    "crop": [
+      0.041,
+      0.658,
+      0.143,
+      0.794
+    ],
+    "title": "Lalibela, san giorgio, esterno 24.jpg",
+    "author": "Sailko",
+    "source": "https://commons.wikimedia.org/wiki/File:Lalibela,_san_giorgio,_esterno_24.jpg",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+    "changes": "Cropped, made periodic and compressed as a representative material."
+  },
+  "ait-benhaddou": {
+    "kind": "sand",
+    "metres": 10,
+    "mean": [
+      0.49123,
+      0.28067,
+      0.18139
+    ],
+    "crop": [
+      0.64,
+      0.846,
+      0.855,
+      0.953
+    ],
+    "title": "Ksar Aït Benhaddou, Marocco (أيت بن حدو، المغرب, ⴰⵢⵜ ⵃⴰⴷⴷⵓ).jpg",
+    "author": "Petar Milošević",
+    "source": "https://commons.wikimedia.org/wiki/File:Ksar_A%C3%AFt_Benhaddou,_Marocco_(%D8%A3%D9%8A%D8%AA_%D8%A8%D9%86_%D8%AD%D8%AF%D9%88%D8%8C_%D8%A7%D9%84%D9%85%D8%BA%D8%B1%D8%A8,_%E2%B4%B0%E2%B5%A2%E2%B5%9C_%E2%B5%83%E2%B4%B0%E2%B4%B7%E2%B4%B7%E2%B5%93).jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Cropped, made periodic and compressed as a representative material."
+  },
+  "avenue-baobabs": {
+    "kind": "sand",
+    "metres": 4,
+    "mean": [
+      0.49844,
+      0.26395,
+      0.15221
+    ],
+    "crop": [
+      0.581,
+      0.932,
+      0.632,
+      0.995
+    ],
+    "title": "Adansonia grandidieri Pat Hooper.jpg",
+    "author": "Pat Hooper from Chicago, IL, USA",
+    "source": "https://commons.wikimedia.org/wiki/File:Adansonia_grandidieri_Pat_Hooper.jpg",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "changes": "Cropped, made periodic and compressed as a representative material."
+  },
+  "mont-saint-michel": {
+    "kind": "masonry",
+    "metres": 7,
+    "mean": [
+      0.50704,
+      0.25989,
+      0.11716
+    ],
+    "crop": [
+      0.402,
+      0.807,
+      0.528,
+      0.838
+    ],
+    "title": "Mont-Saint-Michel vu du ciel.jpg",
+    "author": "Amaustan",
+    "source": "https://commons.wikimedia.org/wiki/File:Mont-Saint-Michel_vu_du_ciel.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Cropped, made periodic and compressed as a representative material."
+  },
+  "geirangerfjord": {
+    "kind": "canopy",
+    "metres": 30,
+    "mean": [
+      0.21921,
+      0.26875,
+      0.07432
+    ],
+    "crop": [
+      0.847,
+      0.549,
+      0.978,
+      0.746
+    ],
+    "title": "Geirangerfjord from Ørnesvingen, 2013 June.jpg",
+    "author": "Ximonic (Simo Räsänen)",
+    "source": "https://commons.wikimedia.org/wiki/File:Geirangerfjord_from_%C3%98rnesvingen,_2013_June.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "changes": "Cropped, made periodic and compressed as a representative material."
+  },
+  "meteora": {
+    "kind": "rock",
+    "metres": 33,
+    "mean": [
+      0.05364,
+      0.06643,
+      0.09136
+    ],
+    "crop": [
+      0.255,
+      0.407,
+      0.348,
+      0.568
+    ],
+    "title": "Meteora's monastery 2.jpg",
+    "author": "Stathis floros",
+    "source": "https://commons.wikimedia.org/wiki/File:Meteora%27s_monastery_2.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Cropped, made periodic and compressed as a representative material."
+  },
+  "matterhorn": {
+    "kind": "rock",
+    "metres": 55,
+    "mean": [
+      0.01382,
+      0.05348,
+      0.27535
+    ],
+    "crop": [
+      0.54,
+      0.515,
+      0.635,
+      0.656
+    ],
+    "title": "Matterhorn from Domhütte - 2.jpg",
+    "author": "Photo: chil, on Camptocamp.org Derivative work: Zacharie Grossen",
+    "source": "https://commons.wikimedia.org/wiki/File:Matterhorn_from_Domh%C3%BCtte_-_2.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "changes": "Cropped, made periodic and compressed as a representative material."
+  },
+  "giants-causeway": {
+    "kind": "rock",
+    "metres": 8,
+    "mean": [
+      0.2055,
+      0.18129,
+      0.16519
+    ],
+    "crop": [
+      0.39,
+      0.584,
+      0.603,
+      0.827
+    ],
+    "title": "Causeway-code poet-4.jpg",
+    "author": "code poet on flickr.",
+    "source": "https://commons.wikimedia.org/wiki/File:Causeway-code_poet-4.jpg",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "changes": "Cropped, made periodic and compressed as a representative material."
+  },
+  "gullfoss": {
+    "kind": "ground",
+    "metres": 18,
+    "mean": [
+      0.22462,
+      0.16549,
+      0.05863
+    ],
+    "crop": [
+      0.779,
+      0.472,
+      0.968,
+      0.69
+    ],
+    "title": "Gullfoss from the Air (cropped).jpg",
+    "author": "Nickspix",
+    "source": "https://commons.wikimedia.org/wiki/File:Gullfoss_from_the_Air_(cropped).jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Cropped, made periodic and compressed as a representative material."
+  },
+  "neuschwanstein": {
+    "kind": "canopy",
+    "metres": 22,
+    "mean": [
+      0.00909,
+      0.01489,
+      0.00503
+    ],
+    "crop": [
+      0.024,
+      0.843,
+      0.184,
+      0.978
+    ],
+    "title": "Schloss Neuschwanstein (45 mm).jpg",
+    "author": "AuHaidhausen",
+    "source": "https://commons.wikimedia.org/wiki/File:Schloss_Neuschwanstein_(45_mm).jpg",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "changes": "Cropped, made periodic and compressed as a representative material."
+  },
+  "plitvice": {
+    "kind": "canopy",
+    "metres": 15,
+    "mean": [
+      0.10988,
+      0.12078,
+      0.04137
+    ],
+    "crop": [
+      0.655,
+      0.239,
+      0.753,
+      0.332
+    ],
+    "title": "Cascade of waterfalls in Plitvice Lakes National Park. Croatia.jpg",
+    "author": "Zysko serhii",
+    "source": "https://commons.wikimedia.org/wiki/File:Cascade_of_waterfalls_in_Plitvice_Lakes_National_Park._Croatia.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Cropped, made periodic and compressed as a representative material."
+  },
+  "grand-canyon": {
+    "kind": "rock",
+    "metres": 110,
+    "mean": [
+      0.1734,
+      0.17121,
+      0.3091
+    ],
+    "crop": [
+      0.645,
+      0.269,
+      0.8,
+      0.425
+    ],
+    "title": "View from Mather Point.jpg",
+    "author": "Michael Quinn (National Park Service)",
+    "source": "https://commons.wikimedia.org/wiki/File:View_from_Mather_Point.jpg",
+    "license": "Public domain",
+    "licenseUrl": "https://commons.wikimedia.org/wiki/File:View_from_Mather_Point.jpg#Licensing",
+    "changes": "Cropped, made periodic and compressed as a representative material."
+  },
+  "chichen-itza": {
+    "kind": "masonry",
+    "metres": 9,
+    "mean": [
+      0.38029,
+      0.3751,
+      0.34523
+    ],
+    "crop": [
+      0.385,
+      0.59,
+      0.493,
+      0.81
+    ],
+    "title": "Chichen Itza 3.jpg",
+    "author": "Daniel Schwen",
+    "source": "https://commons.wikimedia.org/wiki/File:Chichen_Itza_3.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Cropped, made periodic and compressed as a representative material."
+  },
+  "moraine-lake": {
+    "kind": "rock",
+    "metres": 65,
+    "mean": [
+      0.22358,
+      0.26667,
+      0.39173
+    ],
+    "crop": [
+      0.38,
+      0.32,
+      0.55,
+      0.499
+    ],
+    "title": "Moraine Lake 17092005.jpg",
+    "author": "Gorgo",
+    "source": "https://commons.wikimedia.org/wiki/File:Moraine_Lake_17092005.jpg",
+    "license": "Public domain",
+    "licenseUrl": "https://commons.wikimedia.org/wiki/File:Moraine_Lake_17092005.jpg#Licensing",
+    "changes": "Cropped, made periodic and compressed as a representative material."
+  },
+  "niagara": {
+    "kind": "canopy",
+    "metres": 32,
+    "mean": [
+      0.00993,
+      0.01845,
+      0.00969
+    ],
+    "crop": [
+      0.053,
+      0.393,
+      0.222,
+      0.458
+    ],
+    "title": "3Falls Niagara.jpg",
+    "author": "Saffron Blaze",
+    "source": "https://commons.wikimedia.org/wiki/File:3Falls_Niagara.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "changes": "Cropped, made periodic and compressed as a representative material."
+  },
+  "tikal": {
+    "kind": "canopy",
+    "metres": 18,
+    "mean": [
+      0.16689,
+      0.08004,
+      0.00563
+    ],
+    "crop": [
+      0.184,
+      0.425,
+      0.294,
+      0.518
+    ],
+    "title": "Tikal Temple I, Funerary Pyramid of Hasaw Chan K'awil (9791284993).jpg",
+    "author": "Gary Todd from Xinzheng, China",
+    "source": "https://commons.wikimedia.org/wiki/File:Tikal_Temple_I,_Funerary_Pyramid_of_Hasaw_Chan_K%27awil_(9791284993).jpg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "changes": "Cropped, made periodic and compressed as a representative material."
+  },
+  "pitons": {
+    "kind": "canopy",
+    "metres": 36,
+    "mean": [
+      0.07548,
+      0.05578,
+      0.02813
+    ],
+    "crop": [
+      0.223,
+      0.382,
+      0.438,
+      0.552
+    ],
+    "title": "Soufriere, St. Lucia Sunset 1.jpg",
+    "author": "Jim Vajda",
+    "source": "https://commons.wikimedia.org/wiki/File:Soufriere,_St._Lucia_Sunset_1.jpg",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "changes": "Cropped, made periodic and compressed as a representative material."
+  },
+  "delicate-arch": {
+    "kind": "rock",
+    "metres": 10,
+    "mean": [
+      0.41382,
+      0.06739,
+      0.02391
+    ],
+    "crop": [
+      0.728,
+      0.385,
+      0.797,
+      0.573
+    ],
+    "title": "Delicate arch sunset.jpg",
+    "author": "Palacemusic",
+    "source": "https://commons.wikimedia.org/wiki/File:Delicate_arch_sunset.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "changes": "Cropped, made periodic and compressed as a representative material."
+  },
+  "machu-picchu": {
+    "kind": "rock",
+    "metres": 44,
+    "mean": [
+      0.32101,
+      0.28489,
+      0.20829
+    ],
+    "crop": [
+      0.468,
+      0.178,
+      0.524,
+      0.478
+    ],
+    "title": "Machu Picchu, 2023 (012).jpg",
+    "author": "Draceane",
+    "source": "https://commons.wikimedia.org/wiki/File:Machu_Picchu,_2023_(012).jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Cropped, made periodic and compressed as a representative material."
+  },
+  "iguazu": {
+    "kind": "canopy",
+    "metres": 23,
+    "mean": [
+      0.01524,
+      0.05916,
+      0.03024
+    ],
+    "crop": [
+      0.489,
+      0.665,
+      0.598,
+      0.761
+    ],
+    "title": "Aerial Foz de Iguaçu 26 Nov 2005.jpg",
+    "author": "Mariordo (Mario Roberto Durán Ortiz)",
+    "source": "https://commons.wikimedia.org/wiki/File:Aerial_Foz_de_Igua%C3%A7u_26_Nov_2005.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Cropped, made periodic and compressed as a representative material."
+  },
+  "salar-uyuni": {
+    "kind": "sand",
+    "metres": 15,
+    "mean": [
+      0.28457,
+      0.22253,
+      0.28508
+    ],
+    "crop": [
+      0.1,
+      0.824,
+      0.362,
+      0.974
+    ],
+    "title": "Salar de Uyuni, Bolivia, 2016-02-04, DD 10-12 HDR.JPG",
+    "author": "Diego Delso",
+    "source": "https://commons.wikimedia.org/wiki/File:Salar_de_Uyuni,_Bolivia,_2016-02-04,_DD_10-12_HDR.JPG",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Cropped, made periodic and compressed as a representative material."
+  },
+  "torres-paine": {
+    "kind": "rock",
+    "metres": 63,
+    "mean": [
+      0.04608,
+      0.12124,
+      0.21331
+    ],
+    "crop": [
+      0.387,
+      0.379,
+      0.558,
+      0.499
+    ],
+    "title": "Cerro Paine Grande reflected in Grey Lake.jpg",
+    "author": "Stch2022",
+    "source": "https://commons.wikimedia.org/wiki/File:Cerro_Paine_Grande_reflected_in_Grey_Lake.jpg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "changes": "Cropped, made periodic and compressed as a representative material."
+  },
+  "perito-moreno": {
+    "kind": "ice",
+    "metres": 26,
+    "mean": [
+      0.44418,
+      0.50503,
+      0.57409
+    ],
+    "crop": [
+      0.418,
+      0.566,
+      0.669,
+      0.761
+    ],
+    "title": "Perito Moreno Glacier 2023.jpg",
+    "author": "Fernando",
+    "source": "https://commons.wikimedia.org/wiki/File:Perito_Moreno_Glacier_2023.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Cropped, made periodic and compressed as a representative material."
+  },
+  "rano-raraku": {
+    "kind": "ground",
+    "metres": 10,
+    "mean": [
+      0.22086,
+      0.18595,
+      0.03205
+    ],
+    "crop": [
+      0.598,
+      0.692,
+      0.687,
+      0.815
+    ],
+    "title": "Rano-Raraku-Panorama-2013.jpg",
+    "author": "Bjørn Christian Tørrissen",
+    "source": "https://commons.wikimedia.org/wiki/File:Rano-Raraku-Panorama-2013.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "changes": "Cropped, made periodic and compressed as a representative material."
+  },
+  "uluru": {
+    "kind": "rock",
+    "metres": 33,
+    "mean": [
+      0.37255,
+      0.04633,
+      0.00353
+    ],
+    "crop": [
+      0.471,
+      0.61,
+      0.586,
+      0.725
+    ],
+    "title": "ULURU.jpg",
+    "author": "Ek2030372672",
+    "source": "https://commons.wikimedia.org/wiki/File:ULURU.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Cropped, made periodic and compressed as a representative material."
+  },
+  "milford-sound": {
+    "kind": "canopy",
+    "metres": 42,
+    "mean": [
+      0.22507,
+      0.25466,
+      0.18619
+    ],
+    "crop": [
+      0.055,
+      0.207,
+      0.203,
+      0.433
+    ],
+    "title": "Milford Sound (New Zealand).JPG",
+    "author": "Maros M r a z (Maros)",
+    "source": "https://commons.wikimedia.org/wiki/File:Milford_Sound_(New_Zealand).JPG",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "changes": "Cropped, made periodic and compressed as a representative material."
+  },
+  "twelve-apostles": {
+    "kind": "rock",
+    "metres": 15,
+    "mean": [
+      0.11996,
+      0.04662,
+      0.02224
+    ],
+    "crop": [
+      0.788,
+      0.362,
+      0.92,
+      0.463
+    ],
+    "title": "The Twelve Apostles 2011.jpg",
+    "author": "Michael J Fromholtz",
+    "source": "https://commons.wikimedia.org/wiki/File:The_Twelve_Apostles_2011.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Cropped, made periodic and compressed as a representative material."
+  },
+  "whitehaven": {
+    "kind": "sand",
+    "metres": 8,
+    "mean": [
+      0.8303,
+      0.81256,
+      0.68595
+    ],
+    "crop": [
+      0.084,
+      0.869,
+      0.304,
+      0.977
+    ],
+    "title": "Whitehaven Beach, Whitsunday Island, Queensland.jpg",
+    "author": "Slug69",
+    "source": "https://commons.wikimedia.org/wiki/File:Whitehaven_Beach,_Whitsunday_Island,_Queensland.jpg",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "changes": "Cropped, made periodic and compressed as a representative material."
+  },
+  "bora-bora": {
+    "kind": "canopy",
+    "metres": 52,
+    "mean": [
+      0.02998,
+      0.06615,
+      0.12974
+    ],
+    "crop": [
+      0.688,
+      0.458,
+      0.793,
+      0.536
+    ],
+    "title": "Bora Bora (16542797633).jpg",
+    "author": "The TerraMar Project",
+    "source": "https://commons.wikimedia.org/wiki/File:Bora_Bora_(16542797633).jpg",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "changes": "Cropped, made periodic and compressed as a representative material."
+  },
+  "lemaire-channel": {
+    "kind": "ice",
+    "metres": 40,
+    "mean": [
+      0.33011,
+      0.39399,
+      0.42069
+    ],
+    "crop": [
+      0.123,
+      0.481,
+      0.242,
+      0.546
+    ],
+    "title": "00 2286 Lemaire Channel (Antarctic Peninsula) - Fesformation.jpg",
+    "author": "W. Bulach",
+    "source": "https://commons.wikimedia.org/wiki/File:00_2286_Lemaire_Channel_(Antarctic_Peninsula)_-_Fesformation.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Cropped, made periodic and compressed as a representative material."
+  },
+  "sella-pass": {
+    "kind": "rock",
+    "metres": 70,
+    "mean": [
+      0.11782,
+      0.13917,
+      0.19592
+    ],
+    "crop": [
+      0.334,
+      0.169,
+      0.527,
+      0.33
+    ],
+    "title": "SS242 road makes a bend on the way to Passo Sella, Trentino-Alto Adige, Italy, 2025 October.jpg",
+    "author": "Simo Räsänen",
+    "source": "https://commons.wikimedia.org/wiki/File:SS242_road_makes_a_bend_on_the_way_to_Passo_Sella,_Trentino-Alto_Adige,_Italy,_2025_October.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Cropped, made periodic and compressed as a representative material."
+  }
+}

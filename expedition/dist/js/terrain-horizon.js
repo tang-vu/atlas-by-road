@@ -120,7 +120,7 @@ export async function surroundingTerrain(
   geo.setAttribute("coreBlend", new T.Float32BufferAttribute(weights, 1));
   geo.setIndex(indices);
   geo.computeVertexNormals();
-  const mat = new T.MeshStandardMaterial({ map: distant, roughness: 1 });
+  const mat = new T.MeshStandardMaterial({ map: distant, roughness: 1, transparent:true });
   mat.onBeforeCompile = (shader) => {
     shader.uniforms.corePhoto = { value: core };
     shader.vertexShader =
@@ -137,6 +137,8 @@ export async function surroundingTerrain(
       "#include <map_fragment>",
       `
       #include <map_fragment>
+      float surveyEdge=2.*max(abs(vMapUv.x-.5),abs(vMapUv.y-.5));
+      diffuseColor.a*=1.-smoothstep(.76,1.,surveyEdge);
       if(edgeBlend>.001){vec2 coreUv=clamp((vMapUv-.5)*5.+.5,0.,1.);
         diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(corePhoto,coreUv).rgb,smoothstep(0.,1.,edgeBlend));}
     `,

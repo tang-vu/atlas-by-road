@@ -94,6 +94,7 @@ export function refineTerrain(scene, coarse, ground, delta, foundations) {
     uv.push(u, 1 - v);
     return cache[k];
   }
+  const faceStart = new Uint32Array(cellWidth * cellHeight + 1);
   for (let j = 0; j < cellHeight; j++)
     for (let i = 0; i < cellWidth; i++) {
       const k = j * cellWidth + i;
@@ -121,6 +122,7 @@ export function refineTerrain(scene, coarse, ground, delta, foundations) {
   for (let j = 0; j < cellHeight; j++)
     for (let i = 0; i < cellWidth; i++) {
       const k = j * cellWidth + i;
+      faceStart[k] = tris.length;
       if (!keep[k]) continue;
       const x = 2 * i,
         z = 2 * j,
@@ -154,5 +156,22 @@ export function refineTerrain(scene, coarse, ground, delta, foundations) {
   geometry.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
   geometry.setIndex(tris);
   geometry.computeVertexNormals();
-  return { geometry, height: surveyHeight };
+  faceStart[faceStart.length-1] = tris.length;
+  const coords = geometry.attributes.position, faces = geometry.index.array;
+  function meshHeight(x,z) {
+    const i = T.MathUtils.clamp(Math.floor((x/w+.5)*cellWidth),0,cellWidth-1);
+    const j = T.MathUtils.clamp(Math.floor((z/d+.5)*cellHeight),0,cellHeight-1);
+    const cell = j*cellWidth+i;
+    for(let f=faceStart[cell]; f<faceStart[cell+1]; f+=3) {
+      const a=faces[f], b=faces[f+1], c=faces[f+2];
+      const px=x-coords.getX(a), pz=z-coords.getZ(a);
+      const bx=coords.getX(b)-coords.getX(a), bz=coords.getZ(b)-coords.getZ(a);
+      const cx=coords.getX(c)-coords.getX(a), cz=coords.getZ(c)-coords.getZ(a);
+      const det=bx*cz-bz*cx, u=(px*cz-pz*cx)/det, v=(bx*pz-bz*px)/det;
+      if(u>=-.00001 && v>=-.00001 && u+v<=1.00001)
+        return coords.getY(a)*(1-u-v)+coords.getY(b)*u+coords.getY(c)*v;
+    }
+    return surveyHeight(x,z);
+  }
+  return { geometry, height: surveyHeight, meshHeight };
 }

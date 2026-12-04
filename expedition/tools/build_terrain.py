@@ -240,7 +240,7 @@ def set_landcover(slug, scene):
     if slug == "lemaire-channel":
         return scene
     west,south,east,north = scene["bounds"]
-    pixels = 320 if slug in {"ha-long-bay","sella-pass"} else 192
+    pixels = min(1536, math.ceil(max(size_metres(scene["bounds"]))/10))
     dx,dy = (east-west)/pixels,(north-south)/pixels
     mask = np.zeros((pixels,pixels), dtype=np.uint8)
     urls = []
@@ -257,7 +257,8 @@ def set_landcover(slug, scene):
             url = ("https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/"
                    f"ESA_WorldCover_10m_2021_v200_{ns}{ew}_Map.tif")
             bounds = [west+x0*dx,north-y1*dy,west+x1*dx,north-y0*dy]
-            with rasterio.Env(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR",CURL_CA_BUNDLE=certifi.where()):
+            with rasterio.Env(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR",CURL_CA_BUNDLE=certifi.where(),
+                              GDAL_HTTP_CONNECTTIMEOUT="12",GDAL_HTTP_TIMEOUT="40"):
                 image = read_cog(url,bounds,x1-x0,y1-y0,[1],Resampling.nearest)
             if image is not None:
                 mask[y0:y1,x0:x1] = image[0]
@@ -418,6 +419,15 @@ def build(place):
     footprints = DIST / "assets" / "footprints" / (slug + ".json")
     if footprints.exists():
         entry["footprints"] = footprints.relative_to(DIST).as_posix()
+    settlement = DIST / "assets" / "settlements" / (slug + ".json")
+    if settlement.exists():
+        entry["settlement"] = settlement.relative_to(DIST).as_posix()
+    aerial_manifest = DIST/"assets/orthophotos/sources.json"
+    if aerial_manifest.exists():
+        aerial = json.loads(aerial_manifest.read_text("utf8")).get(slug)
+        if aerial:
+            entry["detailTexture"] = f"assets/orthophotos/{slug}.webp"
+            entry["sources"].append(aerial["source"])
     core_manifest = DIST / "assets" / "visual-core" / "index.json"
     if core_manifest.exists():
         detail = json.loads(core_manifest.read_text(encoding="utf-8")).get(slug)

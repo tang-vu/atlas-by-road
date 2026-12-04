@@ -94,10 +94,6 @@ function pyramid(part, floor, material) {
     const a = points[i],
       b = points[(i + 1) % points.length];
     const uAxis = b.clone().sub(a).normalize();
-    const outward = new T.Vector2(uAxis.y, -uAxis.x);
-    if (outward.dot(a.clone().sub(new T.Vector2(box.x, box.z))) < 0)
-      outward.negate();
-    const exposure = 0.79 + 0.21 * outward.dot(new T.Vector2(-0.6, -0.8));
     const distance = (p) => p.x * uAxis.x + p.y * uAxis.y;
     const at = (p, t) =>
       new T.Vector2(
@@ -105,25 +101,28 @@ function pyramid(part, floor, material) {
         T.MathUtils.lerp(p.y, box.z, t),
       );
     // The pale surviving casing near the summit distinguishes Khafre.
-    const rings = part.way === 4420396 ? [0, 0.76, 0.79, 1] : [0, 1];
-    for (let j = 1; j < rings.length; j++) {
-      const first = rings[j - 1],
-        last = rings[j];
-      const tint = exposure * (j === 3 ? 1.32 : j === 2 ? 0.89 : 1);
-      for (const [point, t] of [
-        [a, first],
-        [b, first],
-        [a, last],
-        [a, last],
-        [b, first],
-        [b, last],
+    const casing = part.way===4420396 ? .775 : 1;
+    const courses = Math.ceil(height*casing/.82);
+    function band(lowerWidth,lowerY,upperWidth,upperY,tint) {
+      for (const [corner,widthAt,yAt] of [
+        [a,lowerWidth,lowerY],[b,lowerWidth,lowerY],[a,upperWidth,upperY],
+        [a,upperWidth,upperY],[b,lowerWidth,lowerY],[b,upperWidth,upperY],
       ]) {
-        const p = at(point, t);
-        position.push(p.x, floor + t * height, p.y);
-        uv.push(distance(p) / 15, (t * height) / 6);
-        colors.push(tint, tint, tint);
+        const p=at(corner,widthAt);
+        position.push(p.x,floor+yAt*height,p.y);
+        uv.push(distance(p)/23,yAt*height/23);
+        const shade=tint;
+        colors.push(shade,shade,shade);
       }
     }
+    for (let j=0;j<courses;j++) {
+      const t=casing*j/courses, next=casing*(j+1)/courses;
+      const edge=t+.23*(next-t);
+      const tint=.91+.12*Math.sin(j*4.18+i*.3);
+      band(t,t,edge,next,tint);
+      band(edge,next,next,next,tint*.91);
+    }
+    if(casing<1)band(casing,casing,1,1,1.3);
   }
   const geometry = new T.BufferGeometry();
   geometry.setAttribute("position", new T.Float32BufferAttribute(position, 3));
@@ -439,7 +438,7 @@ function gardenSurface(features, project, scene, ground) {
   );
 }
 
-export function installMonuments(group, scene, data, samples, ground) {
+export function installMonuments(group, scene, data, samples, ground, surface) {
   if (!data) return;
   const [west, south, east, north] = scene.bounds,
     [width, depth] = scene.size;
@@ -456,11 +455,23 @@ export function installMonuments(group, scene, data, samples, ground) {
   let solids;
   if (pyramids) {
     const material = new T.MeshStandardMaterial({
-      map: stoneCourses(),
+      map: surface?.sample.kind === "masonry" ? surface.field : stoneCourses(),
       vertexColors: true,
       side: T.DoubleSide,
       roughness: 1,
     });
+    if (surface?.sample.kind==="masonry") {
+      material.onBeforeCompile=shader=>{
+        shader.fragmentShader=shader.fragmentShader.replace("#include <map_fragment>",`
+          vec2 courses=vMapUv;
+          float row=floor(courses.y*8.);
+          courses.x+=fract(sin(row*13.42)*153.7);
+          vec3 grain=texture2D(map,courses).rgb;
+          vec3 large=texture2D(map,vec2(-.51*courses.x,.68*courses.y)+.27).rgb;
+          diffuseColor.rgb*=mix(vec3(.39,.307,.208),mix(grain,large,.35),.67);
+        `);
+      };
+    }
     for (const p of parts) {
       p.floor = levelFoundation(p.box, samples, scene, ground);
       group.add(pyramid(p, p.floor, material));
